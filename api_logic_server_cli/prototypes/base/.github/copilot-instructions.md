@@ -1,4 +1,8 @@
 ---
+version: 3.77 - 11/29/26 - Logic directories get a process level: process > use case > requirement (> rule), the Versata method. A process named in the requirements (process, business process, subsystem, system, module, application area, domain, department: "HR process", "Order to Cash") becomes logic/logic_discovery/<process>/, use cases go beneath it; an unnamed level is left out, never invented. See logic_bank_api.md "Directory Structure".
+version: 3.76 - 11/29/26 - Executable Requirements records time and AI usage: STEP 1 notes the start (`date -u`); STEP 7 runs the Manager's new system/ApiLogicServer-Internal-Dev/ai_usage.py, which reads the AI tool's session record (Claude Code transcripts) and prints Started, Ended, Active Time (wall time minus waiting for the user), User Wait, Model, AI Responses and tokens for the ad-libs Execution Metrics. Measured, never estimated; "not available" where the assistant keeps no record.
+version: 3.75 - 11/29/26 - Executable Requirements STEP 1: when a requirements.md copied in from outside the project is restructured (for example into the numbered Feature sections the traceability report reads), keep the text as received as requirements_as_given.md, point to it from project_creation_prompt.md, and never modify the source outside the project.
+version: 3.74 - 11/29/26 - Vital Signs / Governance Report: the report is now written to docs/requirements/Governance Report.md (overwritten each run) as well as summarized in chat; "governance report" added as a trigger. Before, it existed only in the chat reply and was lost with the session (asked "where is this report?", an ERP modernization, Nov 2026).
 version: 3.73 - 11/21/26 - Rule names and reuse (LogicBank 1.34.06): "implement reqs" names every constraint and event (name=), and checks for an existing rule before writing one; a redundant requirement is linked to it (Uses:, and a placeholder logic file with no rules as its content anchor) and logged as an ad-lib, with the path it names noted as a test to write when tests are created - no duplicate rule, and no tests created unasked. 3.72 - 11/21/26 - B2B APIs log partner values through api_utils.safe_log() (CodeQL log-injection). 3.71 - 11/19/26 - Opt-in B2B request log ("record each request, with its outcome"): request row committed first, failure recorded on the governed session. Verify Message Subscriptions: offsets are now committed (FlaskKafka 1.02), so only the first start reads old messages. Order-flow dashboards: see queries_dashboards.md 1.6 (rule-maintained daily totals, stamping keys, zero days, no cache).
 version: 3.70 - 11/17/26 - Executable Requirements: "implement reqs" now finds the existing logic file by content (the `Feature:` line, or the verbatim requirement text in its docstring), not by name; the naming convention is the fallback. One match: edit it; none: new use case; several: ask. A renamed or moved logic file was otherwise missed, and a second file written beside it: duplicate derivations stop the server, but duplicate constraints and events run twice.
 version: 3.69 - 11/13/26 - Requirements Traceability Report (generator 2.15+): each "Logic diagram" fold now shows the numbered rules beside the diagram (the same list as logic_flow_<req>.md), so the numbers on the diagram arrows can be matched to rules. The list is read from logic_flow_<req>.md, which `logic_diagram_gv.py --each` writes with the SVG; without it the fold shows the diagram alone.
@@ -565,7 +569,7 @@ When user asks "what can I do here", "what can you help me with", "what can you 
 13. **FAQs / Eval info** - Common questions: what is this, why rules matter, 3-legged stool (rules + AI + context engineering)
 14. **EAI Consume** - Consume XML/JSON messages from a Kafka topic and persist to your existing tables.
 15. **Executable Requirements** - Name a requirements set (a path, or a folder already in `docs/requirements/`), say "implement reqs" — I copy it in if needed —, and I execute the spec end-to-end — logic, APIs, Kafka integration — reporting any "ad libs" (decisions I made beyond the spec). Phase 2 of the two-phase workflow: infrastructure first (Phase 1, from Manager), then behavior here.
-16. **Governance Report** - Say "vital signs" or "health check" — I scan your logic files and report rule adoption, dependency tracking correctness, docstring hygiene, and logic organization. For each finding I offer to fix it.
+16. **Governance Report** - Say "vital signs", "health check" or "governance report" — I scan your logic files and report rule adoption, dependency tracking correctness, docstring hygiene, and logic organization, written to `docs/requirements/Governance Report.md`. For each finding I offer to fix it.
 17. **Logic Diagram** - Say "create logic diagram" or "create logic diagram from <requirement>" — I generate an SVG showing the rule chain: which tables/columns are involved, how data flows from the trigger event through copy/formula/sum rules. Requires `brew install graphviz` once. See `docs/training/logic_diagrams/logic_diagram.md`.
 18. **Queries and Dashboards** - Ask for a query, report, or a dashboard/chart ("graph sales by category") — I write a custom API endpoint (aggregate SQLAlchemy query), and for dashboards also wire the chart into the Admin App home page. See `docs/training/queries_dashboards.md`.
 
@@ -645,6 +649,7 @@ the new schema even though `admin-merge.yaml` has the correct config.
 - "how's my project doing"
 - "doc, how am I doing"
 - "check my logic"
+- "governance report" / "create the governance report"
 - Any similar phrase requesting project health or quality assessment
 
 **MANDATORY SEQUENCE:**
@@ -652,7 +657,10 @@ the new schema even though `admin-merge.yaml` has the correct config.
 ```
 STEP 1: Read docs/training/health_check.md COMPLETELY (silently)
 STEP 2: Follow the five checks and report format defined there
-STEP 3: Offer to fix each ⚠️ finding
+STEP 3: WRITE the report to docs/requirements/Governance Report.md (overwrite the previous one), then give the
+        summary table and findings in chat with the file's path. The file is the deliverable: a report only in chat
+        is lost with the session and cannot be shared or compared with the next run.
+STEP 4: Offer to fix each ⚠️ finding
 ```
 
 ---
@@ -853,8 +861,10 @@ STEP 3: Tell user where the diagram(s) are (drag into browser, or VSCode SVG Pre
 
 **What "each requirement" means here:** one diagram per **logic file** under `logic/logic_discovery/`
 (files are named for their use case, e.g. `check_credit.py`). `system/` files are skipped. The
-`<requirement>` argument is matched as a case-insensitive **substring of the logic file path** — it
-matches file or directory names (`check_credit`, `place_order`), **not** requirement numbers like §3 or
+`<requirement>` argument is matched, case-insensitively, as a **whole file or folder name** under
+`logic/logic_discovery/` (`check_credit`, `place_order`, or a process folder such as `order_to_cash`, which
+selects all its files); only when no name matches is it taken as a substring of the path. It is **not** a
+requirement number like §3 or
 `Feature:` names. If the user names a requirement by number or title, map it to the logic file that
 implements it (the file's module docstring carries the requirement text) and pass that file's name.
 
@@ -965,10 +975,18 @@ Use the naming convention (`<name>.py`) to find a file only when no logic file c
 **MANDATORY SEQUENCE:**
 
 ```
-STEP 1: Locate docs/requirements/<name>/ — confirm it exists
+STEP 1: Record the start time FIRST: run `date -u +%Y-%m-%dT%H:%M:%SZ` and keep the value (for ad-libs.md, STEP 7).
+        Locate docs/requirements/<name>/ — confirm it exists
         If the user gave a path OUTSIDE the project (e.g. samples/requirements/<x>/docs/requirements/<name>), copy
         that directory into the project first (docs/requirements/<name>/): the traceability report and every later
         step read the requirements from the project's own docs/requirements/. Say you copied it.
+        KEEP THE AS-GIVEN TEXT: if you restructure that requirements.md (for example into numbered `## N. Title`
+        sections with `Feature:` lines, which the traceability report reads), first save the text as received as
+        docs/requirements/<name>/requirements_as_given.md, verbatim, and point to it from
+        docs/requirements/project_creation_prompt.md. Never modify the source outside the project: it is the
+        provenance record. REAL CASE (an ERP modernization, Nov 2026): requirements written as four use-case headings were
+        restructured into Feature sections mid-build, and the restructured file was also copied over the source,
+        so the requirements as written existed nowhere until rebuilt by hand.
 STEP 2: Read README.md if present (narrative context — do NOT implement)
 STEP 3: Read requirements.md — ALL steps, completely, before doing anything else
 STEP 4: Read message_formats/* if present — Kafka topic shapes / field mappings
@@ -1124,6 +1142,14 @@ STEP 6: Implement all steps in requirements.md in sequence.
              `show_when` shipped as 0 entries (11 in the reference) because the old rule read "existing
              project: only on request".
 STEP 7: Write completed ad-libs report to docs/requirements/<name>/ad-libs.md AND summarize in chat
+        TIME AND TOKENS: just before the hand-off, from the project root run
+            python ../system/ApiLogicServer-Internal-Dev/ai_usage.py --since <the STEP 1 start>
+        and paste its rows into the Execution Metrics table (Started, Ended, Active Time, User Wait, Model, AI Responses,
+        tokens). Active Time is the measure of the build: wall time includes the hours a question can wait for an answer.
+        No Manager, or another assistant: tokens "not available", Wall Time from the two `date` values. Never estimate
+        tokens or time: the AI cannot see its own usage (real case, an ERP modernization, Nov 2026: nothing was recorded, and
+        the build had to be reconstructed from the session record: 134 min wall time, of which 123 min waited on one
+        question; 11 min active, 76K output tokens).
         ⛔ ALSO MANDATORY: append a link to it from docs/requirements/project_creation_report.md's
         "Use Cases" section — see implement_requirements.md for the exact line format.
         project_creation_report.md is the project's live index of every use case implemented;
@@ -2521,6 +2547,8 @@ STEP 3: Analyze the prompt for Request Pattern signals:
       ("letter", "alert", "flag"). That's plain domain data + Rule.count + Rule.constraint.
 
 STEP 4: Parse the prompt following logic_bank_api.md instructions:
+   - Identify a process ("HR process", "Order to Cash", "Payroll module", "Subsystem: Procurement"; also system,
+     business process, application area, domain, department) → creates the top directory (see "Directory Structure")
    - Identify context phrase ("When X", "For Y", "On Z") → creates directory
    - Identify colon-terminated use cases → creates files
    - Follow directory structure rules EXACTLY as specified

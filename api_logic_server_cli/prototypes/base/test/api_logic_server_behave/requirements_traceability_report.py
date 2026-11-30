@@ -42,6 +42,11 @@ Tips
 * for tab: & emsp;
 
 Changelog:
+  2.18 - Processes: logic folders may have three levels, logic_discovery/<process>/<use case>/<requirement>.py (project CE
+        3.77, the Versata method: process > use case > requirement > rule). The first folder is the process and the second the
+        use case; with two levels (logic_discovery/place_order/check_credit.py) the folder is the use case, as before. A
+        Process column, a Processes line in the coverage summary and "Process:" in each requirement's detail appear only
+        when some logic file is three levels deep.
   2.17 - Uses: a requirement can rely on a rule another requirement defines, by its name (LogicBank 1.34.06: a derivation
         is <Table>.<column>; a constraint or event <Table>.<name=>). 'Uses: Customer.credit_limit_check' lists that rule with
         the requirement (marked "used from §1 ...") and counts it as implemented. A name no rule has is reported, with the
@@ -128,7 +133,7 @@ Changelog:
 
 """
 
-__version__ = "2.17"
+__version__ = "2.18"
 
 tab = "&emsp;"
 behave_debug_info = " # "
@@ -711,16 +716,32 @@ def _humanize(folder: str) -> str:
     return folder.replace("_", " ").strip().title()
 
 
-def _use_case_of(files: list):
-    """ the use case is the logic folder that holds the implementing file: logic_discovery/place_order/check_credit.py is
-        use case 'Place Order'. A file straight in logic_discovery (or in system/) has none: the level is optional. """
+def _levels_of(files: list):
+    """ (process, use case) from the logic folders that hold the implementing file; both levels are optional:
+            logic_discovery/order_to_cash/place_order/check_credit.py   -> ('Order To Cash', 'Place Order')
+            logic_discovery/place_order/check_credit.py                 -> (None, 'Place Order')
+            logic_discovery/check_credit.py, or anything under system/  -> (None, None) """
     for rel in files:
         parts = Path(rel).parts
         if "logic_discovery" in parts:
             i = parts.index("logic_discovery")
-            if len(parts) > i + 2 and parts[i + 1] != "system":
-                return _humanize(parts[i + 1])
-    return None
+            folders = parts[i + 1:-1]
+            if not folders or folders[0] == "system":
+                continue
+            if len(folders) >= 2:
+                return _humanize(folders[0]), _humanize(folders[1])
+            return None, _humanize(folders[0])
+    return None, None
+
+
+def _use_case_of(files: list):
+    """ the use case: the folder that holds the implementing file (see _levels_of) """
+    return _levels_of(files)[1]
+
+
+def _process_of(files: list):
+    """ the process: the folder above the use case, when the logic is three levels deep (see _levels_of) """
+    return _levels_of(files)[0]
 
 
 USES_RE = re.compile(r'^\s*Uses:\s*(.+)$', re.M)
@@ -1115,6 +1136,7 @@ def sec_requirements(root: Path, report_dir: Path, rules: list, msg_rows: list,
         scenarios = sum(n for name, n in features.items() if _norm(name) in wanted)
         records.append({"item": item, "label": label, "matched": matched, "wanted": wanted,
                         "use_case": _use_case_of(matched) or item.get("use_case"),
+                        "process": _process_of(matched),
                         "scenarios": scenarios,
                         "n_rules": sum(1 for r in rules if r["file"] in matched)})
 
@@ -1138,9 +1160,12 @@ def sec_requirements(root: Path, report_dir: Path, rules: list, msg_rows: list,
 
     # use cases are optional: with none specified nothing below changes. Requirements are grouped by use case, in order of appearance.
     use_cases = list(dict.fromkeys(r["use_case"] for r in records if r["use_case"]))
+    processes = list(dict.fromkeys(r["process"] for r in records if r.get("process")))
     has_uc = bool(use_cases)
+    has_proc = bool(processes)
     if has_uc:
-        records.sort(key=lambda r: use_cases.index(r["use_case"]) if r["use_case"] else len(use_cases))
+        records.sort(key=lambda r: ((processes.index(r["process"]) if r.get("process") else len(processes)),
+                                    (use_cases.index(r["use_case"]) if r["use_case"] else len(use_cases))))
 
     # ---- coverage summary
     all_wanted = set().union(*[r["wanted"] for r in records]) if records else set()
@@ -1166,6 +1191,8 @@ def sec_requirements(root: Path, report_dir: Path, rules: list, msg_rows: list,
                  + (f" - gap: {_gap_list(no_impl)}" if no_impl else "") + " |")
     lines.append(f"| Tested (at least one scenario) | {n - len(no_tests)} of {n}"
                  + (f" - gap: {_gap_list(no_tests)}" if no_tests else "") + " |")
+    if has_proc:
+        lines.append(f"| Processes | {len(processes)}: {_cell(', '.join(processes))} |")
     if has_uc:
         lines.append(f"| Use cases | {len(use_cases)}: {_cell(', '.join(use_cases))} |")
     FACTS.clear()
@@ -1218,8 +1245,9 @@ def sec_requirements(root: Path, report_dir: Path, rules: list, msg_rows: list,
                      "`implement reqs <name>` to turn them into rules, and name the same `Feature:` in the "
                      "logic file and the tests so this report can link them.")
     else:
-        lines += (["| Use case | Requirement | Implemented by | Rules | Tests |", "|---|---|---|---|---|"] if has_uc
-                  else ["| Requirement | Implemented by | Rules | Tests |", "|---|---|---|---|"])
+        heads = (["Process"] if has_proc else []) + (["Use case"] if has_uc else []) \
+            + ["Requirement", "Implemented by", "Rules", "Tests"]
+        lines += ["| " + " | ".join(heads) + " |", "|" + "---|" * len(heads)]
     for rec in records:
         impl_parts = [f"[{m}]({_link(root / m, report_dir)})" for m in rec["matched"]]
         impl_parts += [f"uses `{r['name']}` ({_cell('; '.join(req_by_file.get(r['file'], [])) or r['file'])})"
@@ -1231,7 +1259,8 @@ def sec_requirements(root: Path, report_dir: Path, rules: list, msg_rows: list,
                          [f"(placeholder: {f})" for f in files]
         impl = "<br>".join(impl_parts) if impl_parts else "⚠ none found"
         tests = _tests_text(rec, results, defined=True)
-        uc_cell = f"{_cell(rec['use_case'] or '-')} | " if has_uc else ""
+        uc_cell = (f"{_cell(rec.get('process') or '-')} | " if has_proc else "") \
+            + (f"{_cell(rec['use_case'] or '-')} | " if has_uc else "")
         lines.append(f"| {uc_cell}{_cell(rec['label'])} | {impl} | {rec['n_rules']} | {tests} |")
 
     # ---- rule coverage by tests
@@ -1268,7 +1297,8 @@ def sec_requirements(root: Path, report_dir: Path, rules: list, msg_rows: list,
     for rec in records:
         item, matched = rec["item"], rec["matched"]
         tests = _tests_text(rec, results, defined=False)
-        block = ["", f"#### {rec['label']}", ""] + ([f"Use case: {rec['use_case']}", ""] if rec["use_case"] else []) \
+        block = ["", f"#### {rec['label']}", ""] + ([f"Process: {rec['process']}", ""] if rec.get("process") else []) \
+            + ([f"Use case: {rec['use_case']}", ""] if rec["use_case"] else []) \
             + [f"Tests: {tests}", "", "```"]
         block += item.get("text") or ["(no requirement text found)"]
         block += ["```", ""]
@@ -2263,6 +2293,7 @@ A **requirement** is a statement of business behavior, written in plain language
 
 | Term | Meaning |
 |---|---|
+| Process | An optional business area grouping use cases (for example Order to Cash, HR); read from the top logic folder when the logic is three levels deep. |
 | Use case | An optional group of related requirements (for example Place Order); read from the logic folder, or the prompt's context phrase. |
 | Requirement | A statement of business behavior, as a prompt block or a Gherkin feature; the unit this report traces. |
 | Rule | A declaration about data (sum, count, formula, copy, constraint) that the engine enforces at every commit. |

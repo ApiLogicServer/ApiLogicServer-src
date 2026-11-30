@@ -23,8 +23,12 @@ Source: ApiLogicServer-src/prototypes/manager/.github/copilot-instructions.md
 Propagation: BLT process → Manager workspace
 Usage: AI assistants read this when user opens Manager workspace
 User Activation: Say "What can I do here?" or "Help me get started"
-version: 2.38
+version: 2.42
 changelog:
+  - 2.42 (Nov 30 2026) - "extract requirements from <path> as <system>" with no process: survey the legacy source, propose candidate processes in the package README, and ask which to extract (extraction.md STEP 1a). Users do not know process names before anything has read the code.
+  - 2.41 (Nov 29 2026) - Adding a modernization package names its path and the project: "add openbravo_modernization/invoice_to_credit to project openbravo" (no need to know the word "process"). "add process ..." and the short form "add process <process> to <system>" still work and mean the same two folders; never search for a process of that name elsewhere.
+  - 2.40 (Nov 29 2026) - Modernization by business process: "extract requirements ... as <system>, process <process>" writes the package <system>_modernization/<process>/ at the Manager root (requirements, tables, schema additions, sample data, message formats, create_script.txt); new trigger "add process <process> to <system>" runs that script against the project, including every earlier process's tests as the regression check. <name>_modernization/ folders are packages, never projects. extraction.md 1.1.
+  - 2.39 (Nov 29 2026) - New trigger "extract requirements from <system>": modernization stage 1, guided by the new system/modernization/extraction.md (where legacy logic hides, the legacy signature of each rule pattern, the requirements output contract, slice databases, findings). Written from the CardDemo, ERPNext and open-source ERP extractions.
   - 2.38 (Nov 10 2026) - The `genai-logic genai` family is retired and the commands are removed (genai, genai-utils, genai-logic, genai-graphics, genai-add-app, genai-iterate); `genai-create` remains only as a stub that prints 'retired - use your IDE coding assistant'. `genai-add-mcp-client` is kept. Method 2 now says so. Project CE 3.67.
   - 2.37 (Nov 10 2026) - CE file renamed `.github/.copilot-instructions.md` -> `.github/copilot-instructions.md` (the GitHub Copilot standard name; CLAUDE.md/GEMINI.md already pointed at it). Updated every reference, including Method 4 STEP 3, which told the AI to read the project CE at the old, nonexistent path. The old spelling stays accepted as an activation phrase.
   - 2.36 (Nov 7 2026) - Method 4 STEP 4: run the project CE's closing scans (step 8b subtype scan, and the no-`sys_config_id` bullet of its Before-you're-done scan) before STEP 5. A blind demo_emp_types build read those sections and still shipped without `show_when`, null-exclusion constraints and `SysConfig.current()`; the scans are now commands to run, not guidance to recall. See project CE 3.64.
@@ -302,6 +306,35 @@ checks the project's data against the shapes; if they are missing it says so and
 user's text says to. Reply in two or three lines: the counts it printed, the validation result, and that
 `docs/ontology/<project>.html` is the page to open. Never write or edit the `.ttl` yourself: regenerate it. The project CE's
 "Ontology and Lineage" section has the detail.
+
+---
+
+**WHEN USER SAYS: "extract requirements from <legacy path> as <system>, process <process>"** (also "modernize <system>", "extract the logic of <system>", "extract the <process> process from <path>")
+**ACTION**: Read `system/modernization/extraction.md` COMPLETELY and follow its MANDATORY SEQUENCE. It is stage 1 of
+modernization, one business process at a time: read the legacy code (blind to its tests and docs) and write the package
+`<system>_modernization/<process>/` at the Manager root: requirements.md (every requirement cited to its source, the legacy
+pattern named), code inventory, tables, schema additions, sample data, message formats, and a create_script.txt for
+stage 2. Agree the system and process names and the process's scope with the user first. Never write into the legacy
+source; it stays where the user keeps it.
+**No process named** ("extract requirements from <legacy path> as <system>", "what processes are in <system>?"): the user
+does not know the process names yet, and should not have to. Survey the legacy source and propose candidate processes
+(extraction.md STEP 1a), write them to the package README, and ask which to extract. Never invent a process name and
+start extracting.
+
+**WHEN USER SAYS: "add <package path> to project <project>"** (eg "add openbravo_modernization/invoice_to_credit to project openbravo";
+the package path is a folder holding a create_script.txt, usually `<system>_modernization/<process>`)
+(same meaning: "add process <package path> to project <project>", and the short form "add process <process> to <system>",
+which means the package `<system>_modernization/<process>/` and the project `<system>/`, both at the Manager root)
+**ACTION**: Use exactly the package folder and the project folder named. Do not search for a process of that name
+elsewhere (a logic folder in a project, samples/): if the package folder has no create_script.txt, STOP and say so. The
+project exists and the package has been extracted. Run the package's `create_script.txt` as a script (one instruction per line, in order): add the process's
+tables to the project's database, apply its schema additions and rebuild the models, implement its requirements, create
+its diagrams and tests, run ALL the project's tests (earlier processes' tests are the regression check: a later process
+adds rules to tables they use), and run the report. If `<system>/` does not exist yet, this is the first process: run the
+script, which creates the project. See extraction.md section 5.
+
+**`<name>_modernization/` folders are extraction packages, never projects.** Do not run project commands (create, rebuild,
+add-auth, implement reqs) inside one, and do not offer to open one as a project.
 
 ---
 

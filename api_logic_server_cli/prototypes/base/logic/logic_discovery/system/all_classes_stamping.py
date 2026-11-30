@@ -43,6 +43,18 @@ def declare_logic():
           Any subset works — hasattr() checks before setting each field.
           To activate: change `enable_stamping := False` to `enable_stamping := True`
 
+        THIS CODE IS MEANT TO BE CHANGED (it is in the project, not the product, for that reason). The column names
+        above are defaults, not requirements: adapt them to the schema - eg a legacy schema's created / createdby /
+        updated / updatedby or CREATED_AT / CREATED_BY. Also adapt the rules (eg fill CreatedBy only when
+        empty, as a legacy framework did) and where values come from (the logged-in user, a SysConfig default).
+        When creating a project from an existing schema (and in modernization, from the extraction's stamping
+        finding), set this up then: turn stamping on and map the names. Do not stamp in each use case's logic file.
+
+        MULTI-TENANT stamping belongs here too: tenant columns (eg client_id, org_id) set on insert,
+        only if empty, from the logged-in user's tenant (Security.current_user()), else a SysConfig default for
+        development and tests. That is the write side. The read side - each user sees only their tenant's rows - is
+        security grants (security/declare_security.py), not this file.
+
         Args:
             logic_row (LogicRow): from LogicBank - old/new row, state
         """

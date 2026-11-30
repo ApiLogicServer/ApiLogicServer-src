@@ -181,13 +181,31 @@ see docs/training/logic_bank_patterns.md
 🗂️ CRITICAL: Directory Structure = Requirements Traceability
 =============================================================================
 
+**Three levels: process > use case > requirement** (> rule). Each level that the prompt names becomes a directory
+or a file; a level it does not name is left out, never invented.
+
+| Level | What it is | Becomes | Example |
+|---|---|---|---|
+| **Process** (business process) | a business area with its own use cases: order to cash, HR, payroll, procurement | directory `logic/logic_discovery/<process>/` | `hr/` |
+| **Use case** | a user goal within a process: place order, hire employee | directory `.../<use_case>/` | `hr/hire_employee/` |
+| **Requirement** | one requirement, usually a colon-terminated phrase | file `<requirement>.py` | `hr/hire_employee/check_eligibility.py` |
+
 **Pattern Recognition:**
-- Context phrases ("When X", "For Y", "On Z") → directory: logic/logic_discovery/x/
+- A **process** is named by any of these words, used as a heading or a label: *process*, *business process*,
+  *subsystem*, *system*, *module*, *application area*, *functional area*, *domain*, *department* — for example
+  "HR process:", "Process: Order to Cash", "Payroll module", "Subsystem: Procurement", a heading "## HR" that groups
+  several use cases. Also: requirements that clearly belong to different business areas (orders and HR in one prompt)
+  each get their process directory, named for the area.
+- Context phrases ("When X", "For Y", "On Z") → use case directory: .../x/
 - After context, each colon-terminated phrase → file: phrase.py
 - Prefixes like "Use case:", "Requirement:" are optional (just noise words)
 - No context phrase → single file (flat structure OK)
+- **Existing project:** if `logic/logic_discovery/` already has process directories, put a new use case under the
+  matching process; create a new process directory only for a new business area.
 
-**Naming:** Convert to snake_case, remove articles
+**Naming:** Convert to snake_case, remove articles; drop the level word itself
+- "HR process" / "HR subsystem" / "Module: HR" → hr/
+- "Order to Cash process" → order_to_cash/
 - "When Placing Orders" / "On Placing Orders" → place_order/
 - "Check Credit:" → check_credit.py
 - "Use case: App Integration:" → app_integration.py
@@ -209,7 +227,17 @@ Result: logic/logic_discovery/customer_management/{__init__.py, validate_credit.
 
 Prompt: "Check Credit: ..." (no context)
 Result: logic/logic_discovery/check_credit.py (flat)
+
+Prompt: "Order to Cash process. On Placing Orders, Check Credit: ...
+         HR process. On Hiring, Check Eligibility: ... On Termination, Final Pay: ..."
+Result: logic/logic_discovery/order_to_cash/place_order/check_credit.py
+        logic/logic_discovery/hr/hiring/check_eligibility.py
+        logic/logic_discovery/hr/termination/final_pay.py
+        (an __init__.py in each directory)
 ```
+
+The per-requirement `docs/requirements/<use_case_name>/requirements.md` keeps its flat name (the use case's
+directory name), whatever the depth: the diagram and report tools find it by that name.
 
 =============================================================================
 
@@ -238,6 +266,13 @@ CRITICAL - DEPENDENCY TRACKING: LogicBank scans the expression body for `row.<at
      in the downstream rule.
   3. Parent attribute references (row.parent.attr) ARE supported in lambdas and calling functions —
      LB tracks cross-table dependencies correctly when the reference appears in the scanned body.
+     ⚠️ For a change in the PARENT to re-derive the child (cascade), write the reference bare, set off by spaces:
+     `lambda row: row.c_orderline.line_total` cascades; `lambda row: D(row.c_orderline.line_total)` does NOT (the
+     cascade scanner does not look inside calls), so the child goes stale when the parent changes, with no error.
+     If the value needs converting, do it in a formula on the parent column, not around the reference. A
+     reference inside a call is right only for a snapshot (eg an allocation amount fixed when it is made).
+     REAL CASE (an ERP modernization, Nov 2026): `taxbaseamt = D(row.c_orderline.line_total)` did not follow line
+     changes; the bare reference did.
   4. `old_row.<attr>` references are NEVER tracked as dependencies, even when they appear directly
      in the scanned body (unlike `row.<attr>`, which is tracked whether it's in a lambda or a
      calling= function). If a rule's *only* reference to an attribute is via `old_row.X` — no
@@ -260,10 +295,38 @@ CRITICAL - HOW TO WIRE A FUNCTION INTO A RULE:
   Rule.formula(derive=models.Item.amount, calling=my_func)
   ```
 
-  Use `as_expression=` ONLY for a literal inline lambda with no function call:
+  Use `as_expression=` for an inline lambda whose `row.<attr>` references are all in the lambda itself:
   ```python
   Rule.formula(derive=models.Item.amount, as_expression=lambda row: row.qty * row.unit_price)
   ```
+
+  PREFER ONE LINE FOR ARITHMETIC, EVEN MONEY ARITHMETIC: a value helper is fine inside the lambda, as long as it
+  receives values (`D(row.price)`), never `row` itself (`my_func(row)` hides the references: see BROKEN below).
+  Then the logic diagram, the report and the logic log show the actual expression, not a function name and a
+  docstring paraphrase, and there is no docstring to drift from the code:
+  ```python
+  def D(value) -> Decimal:
+      """Any numeric value (Decimal from the database, float or int from the API, None) as a Decimal."""
+      return Decimal(str(value or 0))
+
+  def round2(value: Decimal) -> Decimal:
+      """Rounded to cents, half up."""
+      return value.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+
+  Rule.formula(derive=models.Item.amount, as_expression=lambda row: round2(D(row.quantity) * D(row.unit_price)))
+  Rule.formula(derive=models.OrderTax.taxamt,
+               as_expression=lambda row: round2(D(row.taxbaseamt) * D(row.rate) / 100) if row.doctaxamount == 'D' else D(row.linetaxamt))
+  ```
+  `D()` is needed, not decoration: a value PATCHed through the API arrives as a float, and Decimal x float raises.
+  Use `calling=` only when the logic needs `old_row` or `logic_row` (a transition, a lookup), more than one statement,
+  or builds something (a reasons list). A conditional expression (`'Y' if ... else 'N'`) is one line, not a branch:
+  a flag or status derived from other columns is a lambda. Neighbouring `calling=` functions are no reason to add
+  another, and a requirement tag goes on the rule line as a comment (`# R23`), not in a docstring.
+  REAL CASE (an ERP modernization, Nov 2026): four money formulas were written as `calling=` functions only because the
+  Decimal conversions made them multi-line; as one-line rules the diagram showed `taxamt = round2(round2(D(taxbaseamt))
+  * D(rate) / 100)` instead of `taxamt = _line_tax_amount(row)`, and the file shrank from 113 to 90 lines. A later
+  process of the same build wrote `ispaid` (`'Y' if completed and nothing outstanding else 'N'`) as a function,
+  following the `_eligible_flag` example below, which then used `calling=` for a one-line flag.
 
   These two forms are equivalent. Every other form is wrong:
   ```python
@@ -273,9 +336,10 @@ CRITICAL - HOW TO WIRE A FUNCTION INTO A RULE:
   LB scans the lambda body `my_func(row)` and finds zero `row.attr` references,
   so it never knows to re-fire the rule when qty or unit_price change.
 
-  ✅ CORRECT — multi-condition eligibility with a reasons list, using calling= for BOTH formulas:
+  ✅ CORRECT — multi-condition eligibility: calling= for the reasons list (it builds something), a lambda for the flag:
   ```python
   def _eligible_reason(row, old_row, logic_row):
+      """Derive eligible_reason: comma-delimited reasons the order is not eligible (blank if eligible)."""
       reasons = []
       if row.customer_approved != 'Y':
           reasons.append("not approved")
@@ -285,15 +349,12 @@ CRITICAL - HOW TO WIRE A FUNCTION INTO A RULE:
           reasons.append("contains restricted items")
       return ", ".join(reasons)
 
-  def _eligible_flag(row, old_row, logic_row):
-      return 'N' if row.eligible_reason else 'Y'
-
   Rule.formula(derive=models.Order.eligible_reason, calling=_eligible_reason)
-  Rule.formula(derive=models.Order.eligible, calling=_eligible_flag)
+  Rule.formula(derive=models.Order.eligible, as_expression=lambda row: 'N' if row.eligible_reason else 'Y')
   ```
 
-  Note: _eligible_flag references row.eligible_reason directly — LB sees that dependency.
-  Note: both functions reference row.attr DIRECTLY — no nested helper functions.
+  Note: the flag's lambda references row.eligible_reason directly — LB sees that dependency.
+  Note: _eligible_reason references row.attr DIRECTLY — no nested helper functions.
 
 CRITICAL — DOCSTRING ON EVERY calling= FUNCTION:
   Every function wired via calling= MUST have a one-line docstring summarising what it derives.
@@ -607,7 +668,7 @@ class Rule:
             derive: name of parent <class.attribute> being derived
             as_sum_of: name of child <class.attribute> being summed
             where: optional where clause, designates which child rows are summed.  All referenced columns must be part of the data model - create columns in the data model as required.  Do not repeat the foreign key / primary key mappings, and use only attributes from the child table.
-            child_role_name: REQUIRED if the parent and child classes are related by 2+ relationships (e.g. Employee.works_for_dept and Employee.on_loan_dept, both pointing at Department) - names the SQLAlchemy relationship attribute on the CHILD class (e.g. "works_for_dept") that this sum should follow. Omit only when there is exactly one relationship between the two classes - LogicBank raises "Ambiguous Relationship" if omitted and 2+ exist.
+            child_role_name: REQUIRED if the parent and child classes are related by 2+ relationships (e.g. Employee.works_for_dept and Employee.on_loan_dept, both pointing at Department) - names the relationship this sum follows: the child's relationship attribute (e.g. "works_for_dept") or the parent's collection name (e.g. "EmployeeWorksForList"); both work from LogicBank 1.34.10 (before it, only the collection name: see "child_role_name REQUIRED" below). Omit only when there is exactly one relationship between the two classes - LogicBank raises "Ambiguous Relationship" if omitted and 2+ exist.
             insert_parent: create parent if it does not exist.  Do not use unless directly requested.
         """
         return Sum(derive, as_sum_of, where, child_role_name, insert_parent)
@@ -640,7 +701,9 @@ class Rule:
                    calling: Callable = None,
                    as_condition: any = None,
                    error_msg: str = "(error_msg not provided)",
-                   error_attributes=None):
+                   error_attributes=None,
+                   name: str = None,
+                   when_condition: any = None):
         """
         Constraints declare condition that must be true for all commits
 
@@ -671,12 +734,28 @@ class Rule:
             error_msg: string, with {row.attribute} replacements
             error_attributes: list of attributes
             name: the rule's name, unique on the class (eg, "credit_limit_check"); always pass it - see RULE NAMES
+            when_condition: lambda, passed row (LogicBank >= 1.34.09) - a TRANSITION constraint: checked only on the
+                change that makes when_condition True (it was False, or the row is new), not while it stays True,
+                and not when a parent changes. Use it for the checks of an action: "an invoice cannot be completed
+                without a payment method" is
+                    on_completion = lambda row: row.docstatus == 'CO'
+                    Rule.constraint(validate=models.Invoice, when_condition=on_completion,
+                                    as_condition=lambda row: row.paymentmethod_id is not None,
+                                    error_msg="The field payment method is mandatory", name="payment_method_check")
+                NOT a calling= function that tests old_row in every check (`if not _completing(...): return True`).
+                Rows that were completed before the rule existed are not re-checked when they change later.
+                Transition constraints run after the row's other constraints. Same "was False, now True" meaning as
+                after_flush_row_event's when_condition. early_row_event, row_event and commit_row_event take the same
+                when_condition, for what an action does (lock the document on completion):
+                    Rule.early_row_event(on_class=models.Invoice, when_condition=on_completion, calling=_lock_on_completion, name="lock_on_completion")
+                and the function then has no guard of its own.
 
         """
         if error_attributes is None:
             error_attributes = []
         return Constraint(validate=validate, calling=calling, as_condition=as_condition,
-                          error_attributes=error_attributes, error_msg=error_msg)
+                          error_attributes=error_attributes, error_msg=error_msg, name=name,
+                          when_condition=when_condition)
 
 
     @staticmethod
@@ -1366,9 +1445,16 @@ CRITICAL — child_role_name REQUIRED when 2+ relationships connect the same par
     cannot infer which relationship to follow — you MUST pass child_role_name to disambiguate.
     Omitting it raises "Ambiguous Relationship" at rule-declaration time (fail-fast, not silent).
 
-    child_role_name is the SQLAlchemy relationship attribute name on the CHILD class (not the
-    parent), e.g. "works_for_dept" or "on_loan_dept" — whatever the relationship() is named in
-    the child's model class.
+    child_role_name names the relationship to follow, in either form (LogicBank >= 1.34.10):
+    the child's relationship attribute ("works_for_dept", as named in the child's model class) or
+    the parent's collection of children ("EmployeeWorksForList", the child relationship's
+    back_populates). An unknown name stops the server at startup.
+    ⚠️ Before 1.34.10, Rule.sum/Rule.count matched ONLY the parent's collection name: the child's
+    name was accepted but never matched, and the sum or count was silently never adjusted (stuck at
+    its stored value, no error). Rule.copy took the child's name. On an older LogicBank, use the
+    collection name for sum/count. REAL CASE (an ERP modernization, Nov 2026): a build following
+    the earlier wording of this section found the sum never adjusted and switched to the collection
+    name.
 
     Example — Department <-> Employee via two distinct relationships:
         Prompt:
@@ -1430,6 +1516,41 @@ WRONG (do not do this):
     Rule.commit_row_event(on_class=Order, calling=my_custom_kafka_function)
 
 RIGHT (do this instead): see Rule.after_flush_row_event example above.
+
+=============================================================================
+📒 Running Balances (stock on hand, credit used, account balance) — a LEDGER, summed
+=============================================================================
+
+DETECTION: a stored quantity or amount that other things move up and down: "units in stock decrease when an order
+ships", "credit used increases when an invoice is completed", "the account balance". Legacy code moves these
+incrementally (`UPDATE stock SET qty = qty - :shipped`), often from several places.
+
+Read it as a LEDGER: the balance is the sum of a table of MOVEMENT rows, one row per change (a shipment, a receipt,
+a completed invoice, an adjustment). Declare it as a Rule.sum over that table; never set it directly, and never move
+it with an event that adds or subtracts.
+
+    Rule.sum(derive=models.Product.qty_on_hand, as_sum_of=models.MaterialTransaction.movement_qty)
+
+A RESET is a movement too: a physical count posts an ADJUSTMENT row for counted − book quantity, and an opening
+balance posts one row for the starting quantity. Take the book quantity when the count is POSTED (stock may move
+between counting and posting), with a snapshot of the balance:
+
+    # CountLine: counted_qty entered by the user; book_qty and movement written when the count is posted
+    Rule.formula(derive=models.CountLine.adjustment_qty, as_expression=lambda row: D(row.counted_qty) - D(row.book_qty))
+    # an event on posting the count: sets book_qty from the product's qty_on_hand, then inserts a MaterialTransaction
+    # for adjustment_qty (logic_row.new_logic_row(models.MaterialTransaction), set its columns, .insert(): the same
+    # form as Recipe B of logic_bank_patterns.md PATTERN 3c)
+
+Why a ledger, not an adjusting event: the sum is right on every path (insert, delete, correct a quantity, move a row
+to another product), the balance can always be rebuilt from the rows, and the adjustment row is the audit record
+(who counted, when, what the books said). An event that adds and subtracts must handle each path itself, and a
+direct `SET qty = :counted` loses the history.
+
+If the requirement names no movement table (only "stock decreases when shipped"), the movements are the rows that
+already exist (order lines shipped, invoice lines completed) when they are the only writers; otherwise add a movement
+table to the DDL and log the choice in ad-libs. REAL CASE (an ERP modernization, Nov 2026): customer credit used,
+moved incrementally by invoice completion, reactivation and payments in the legacy, was rebuilt as a sum over the
+customers' completed invoices' outstanding amounts, and every scenario passed.
 
 =============================================================================
 🔁 Running Streaks (Consecutive Counts) — NOT Rule.count
@@ -1709,12 +1830,79 @@ a similarly late-set key component.
 - an UPDATE that moves a child to a parent that does not exist yet (for example a backfill that sets a day key on
   existing rows): the parent is created (was: `Unable to Adjust Missing Adopting Parent`)
 
+**LogicBank 1.34.07: the parent's key need not be its primary key.** A summary keyed by a generated id (typical of
+legacy schemas) works through a relationship declared on its grouping key: see "Application-generated keys" below.
+
 **`insert_parent` is rare — do not reach for it by default.** Per `Rule.sum`/`Rule.count`'s own
 parameter doc: "Do not use unless directly requested." The overwhelming majority of
 parent/child aggregates have a parent that already exists (a `Customer` placing an `Order`,
 a `Course` with `Enrollment` rows) — `insert_parent=True` is specifically for the
 bucket/rollup-row case where the parent's own existence is itself implied by the first
 qualifying child, not stated anywhere else in the prompt.
+
+=============================================================================
+🔑 APPLICATION-GENERATED KEYS ("honorary autonums") — string / UUID primary keys
+=============================================================================
+
+**Detection:** a primary key that is a string the legacy APPLICATION generates, not the database and not a person:
+`VARCHAR(32)` holding 32 hex characters (eg a legacy `get_uuid()`), `VARCHAR(36)` UUIDs, a `CHAR(n)` id built by a
+sequence routine. Typical of legacy schemas (keep them: see extraction.md, "The dev database"). A key a person types
+(a product code, a country code) is a NATURAL key: never generate it.
+
+**1. Generate the key for every insert path** — in `database/customize_models.py` (it survives rebuilds), in the legacy
+format, so new rows match the rows the legacy system wrote. Without it, every API client, event and test has to invent
+keys, and an event that creates a row (find-or-create, Allocate) cannot create one.
+
+```python
+import uuid as _uuid
+from sqlalchemy import ColumnDefault as _ColumnDefault, String as _String
+
+def _legacy_uuid() -> str:
+    """A new 32-character key, in the format of the legacy get_uuid() (eg UUID, no dashes, upper case)."""
+    return _uuid.uuid4().hex.upper()
+
+for _cls in list(models.Base.registry._class_registry.values()):
+    _table = getattr(_cls, "__table__", None)
+    if _table is None:
+        continue
+    _pk = list(_table.primary_key.columns)
+    if len(_pk) == 1 and isinstance(_pk[0].type, _String) and _pk[0].type.length == 32 and _pk[0].default is None:
+        _pk[0].default = _ColumnDefault(_legacy_uuid)
+        _pk[0].default._set_parent(_pk[0])
+        _cls._s_upsert = False   # SAFRS: a POST without the key would otherwise look the row up by the missing key
+```
+Adapt the length test and the format to the legacy generator. `_s_upsert = False` is required: the API accepts
+client-supplied ids, and without it a POST that omits the key fails (`KeyError: '<pk>'`). A client may still send its
+own key. Verify with a POST that omits the key.
+
+**2. Group-by summaries over a surrogate-keyed table: `insert_parent` over a relationship on the natural key**
+(LogicBank >= 1.34.07). The summary is keyed by a generated id and identified by a natural key (eg an order tax summary `C_ORDERTAX`:
+key `c_ordertax_id`, unique on `(c_order_id, c_tax_id)`); the child has no column holding the id. Keep the legacy key
+(do not make the natural key the primary key: that reshapes the production schema) and:
+- declare a relationship on the natural key in `customize_models.py` (model only, no schema change):
+  ```python
+  _join = ("and_(foreign(COrderlinetax.c_order_id) == COrdertax.c_order_id, "
+           "foreign(COrderlinetax.c_tax_id) == COrdertax.c_tax_id)")
+  models.COrderlinetax.c_ordertax = relationship("COrdertax", primaryjoin=_join, back_populates="OrderLineTaxList", overlaps="...")
+  models.COrdertax.OrderLineTaxList = relationship("COrderlinetax", primaryjoin=_join, back_populates="c_ordertax", overlaps="...")
+  ```
+- declare the sums and counts over it with `insert_parent=True`:
+  ```python
+  Rule.sum(derive=models.COrdertax.taxbaseamt, as_sum_of=models.COrderlinetax.taxbaseamt, child_role_name="OrderLineTaxList", insert_parent=True)
+  ```
+  LogicBank finds the summary by the join columns (a row created earlier in the transaction, else a query) and
+  creates it when missing, setting only the join columns; its id comes from step 1.
+- add an `early_row_event` on the summary, for inserts, that fills its other required columns (client, org, user,
+  a line number): `insert_parent` cannot know them.
+- if the legacy deletes the summary at zero, add a `commit_row_event` on the summary that deletes it.
+
+The grouping key need not be declared unique in the legacy schema: it is the WHERE clause of the legacy upsert (or the
+GROUP BY of a batch job). Declaring the relationship is enough. If the child already has a foreign key to the summary's
+primary key, use `insert_parent` as usual (no relationship to declare).
+REAL CASE (an ERP modernization, Nov 2026): the guide said "the summary's key must be its primary key"; the build asked, kept the
+UUID key and wrote the find-or-create as an event. LogicBank 1.34.07 then made `insert_parent` find a parent by a
+non-primary key, and the event shrank to filling the summary's required columns. Test: LogicBank
+`examples/insert_parent_unique_key`.
 
 =============================================================================
 💳 EXTENDED RULE: Allocate (Provider → Recipients)

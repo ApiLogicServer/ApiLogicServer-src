@@ -67,7 +67,8 @@ python system/ApiLogicServer-Internal-Dev/logic_diagram_gv.py basic_demo --each
 
 Output: full diagram `docs/requirements/logic_diagrams/logic_diagram.svg`; scoped (and each `--each` diagram)
 `docs/requirements/<requirement>/logic_diagrams/logic_diagram_<requirement>.svg`; each with its `.dot` source.
-`<requirement>` is a substring of the logic file path (a file or directory name), not a requirement number.
+`<requirement>` is a file or folder name under `logic/logic_discovery/` (a process folder selects all its files; a
+substring of the path is used only when no name matches), not a requirement number.
 
 The generator reads:
 - `logic/declare_logic.py` + all `logic/logic_discovery/**/*.py`

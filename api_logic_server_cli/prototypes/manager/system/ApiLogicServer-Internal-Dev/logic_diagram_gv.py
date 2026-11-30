@@ -26,6 +26,15 @@ Output:
 Requires: graphviz dot binary (brew install graphviz)
 
 Changelog:
+  1.6 - Parents above children, always (top-to-bottom; the left-to-right layout for 7+ tables made diagrams far too
+        wide). A table's foreign key to itself (eg a payment reversing a payment) no longer blocks the ranking (it
+        put every table in one row). Plain row_event is drawn (it was missed), and an event that inserts rows
+        (logic_row.new_logic_row(models.X), in its function or a helper it calls) gets an "inserts" edge to each
+        table X in the diagram: allocation and posting events now show what they create.
+  1.5 - <requirement> matches a whole folder or file name under logic/logic_discovery first, and a substring of
+        the path only when no name matches. With process folders (logic_discovery/<process>/<use case>/...), a
+        substring match took every file of a process whose name contained the requirement's ('credit' matched all of
+        order_to_credit/). --each is unaffected only by accident before; now by design.
   1.4 - --each: one scoped diagram per logic file (use case) in a single run; a file that yields
         no rules is reported and skipped instead of ending the run.
   1.3 - STI subtype grouping: tables with 2+ show_when discriminator groups in
@@ -87,9 +96,12 @@ _RE_FORMULA = re.compile(r'Rule\.formula\s*\([^)]*derive\s*=\s*([^\s,)]+)[^)]*as
 _RE_FORMULA_CALL = re.compile(r'Rule\.formula\s*\([^)]*derive\s*=\s*([^\s,)]+)[^)]*calling\s*=\s*([^\s,)]+)', re.DOTALL)
 _RE_COPY    = re.compile(r'Rule\.copy\s*\([^)]*derive\s*=\s*([^\s,)]+)[^)]*from_parent\s*=\s*([^\s,)]+)', re.DOTALL)
 _RE_CONSTR  = re.compile(r'Rule\.constraint\s*\([^)]*validate\s*=\s*([^\s,)]+)', re.DOTALL)
-_RE_EVENT   = re.compile(
-    r'Rule\.(after_flush_row_event|commit_row_event|early_row_event)\s*\('
-    r'[^)]*on_class\s*=\s*([^\s,)]+)[^)]*calling\s*=\s*([^\s,)]+)', re.DOTALL)
+_RE_EVENT   = re.compile(   # 1.6: row_event too; stays within one Rule call (a lambda's ")" no longer ends the match)
+    r'Rule\.(after_flush_row_event|commit_row_event|early_row_event|row_event)\s*\('
+    r'(?:(?!Rule\.)[\s\S])*?on_class\s*=\s*([^\s,)]+)(?:(?!Rule\.)[\s\S])*?calling\s*=\s*([^\s,)]+)')
+_RE_ALLOCATE = re.compile(   # 1.6: Allocate(provider=X, recipients=f, creating_allocation=Y, while_calling_allocator=g)
+    r'\bAllocate\s*\((?:(?!Rule\.)[\s\S])*?\)\s*(?:#[^\n]*)?$', re.MULTILINE)
+_RE_NEW_ROW = re.compile(r'new_logic_row\(\s*(?:models\.)?(\w+)')
 _RE_ROW_ATTR = re.compile(r'row\.([A-Za-z_][A-Za-z0-9_]*)')
 
 # DBML: Ref: Child.(fk_col) > Parent.(id)
@@ -249,8 +261,8 @@ def topo_rank(tables, fk_parents, all_fk_parents=None):
     for _ in range(len(tables) + 2):
         changed = False
         for t in list(tables):
-            parents_in_diagram = fk.get(t, set()) & set(tables)
-            parents_full       = fk.get(t, set())
+            parents_in_diagram = (fk.get(t, set()) - {t}) & set(tables)   # a self-reference is not a parent (1.6)
+            parents_full       = fk.get(t, set()) - {t}
             if not parents_full:
                 new_rank = 0
             elif not parents_in_diagram:
@@ -281,12 +293,20 @@ def find_logic_files(project_dir: Path, requirement: str = None):
 
     disc = project_dir / "logic" / "logic_discovery"
     if disc.exists():
+        candidates = []
         for py in sorted(disc.rglob("*.py")):
             if py.name in ("auto_discovery.py", "__init__.py", "use_case.py"):
                 continue
-            rel = str(py.relative_to(project_dir))
-            if requirement is None or requirement.lower() in rel.lower():
-                files.append((py, rel))
+            candidates.append((py, str(py.relative_to(project_dir))))
+        if requirement is None:
+            files += candidates
+        else:
+            # a whole folder or file name first (credit matches credit.py, not everything under order_to_credit/);
+            # a substring of the path only when no name matches, as before 1.5
+            wanted = requirement.lower()
+            by_name = [(py, rel) for py, rel in candidates
+                       if wanted in [part.lower() for part in py.relative_to(disc).parent.parts] + [py.stem.lower()]]
+            files += by_name or [(py, rel) for py, rel in candidates if wanted in rel.lower()]
     return files
 
 
@@ -302,6 +322,27 @@ def _scan_function_docstring(src, func_name):
     # First line only
     first = m.group(1).strip().splitlines()[0].strip()
     return first
+
+
+def _function_source(src, func_name):
+    """The body of a named top-level function in src, or ""."""
+    pat = re.compile(
+        r'def\s+' + re.escape(func_name) + r'\s*\(.*?\).*?:\n(.*?)(?=\ndef |\nclass |\Z)',
+        re.DOTALL
+    )
+    m = pat.search(src)
+    return m.group(1) if m else ""
+
+
+def _inserted_tables(src, func_name):
+    """Tables an event function inserts rows into: logic_row.new_logic_row(models.X) in its body, or in a helper
+    function of the same file it calls (one level)."""
+    body = _function_source(src, func_name)
+    tables = _RE_NEW_ROW.findall(body)
+    for helper in set(re.findall(r'\b(_\w+)\s*\(', body)):
+        if helper != func_name:
+            tables += _RE_NEW_ROW.findall(_function_source(src, helper))
+    return list(dict.fromkeys(tables))
 
 
 def _scan_function_body(src, func_name):
@@ -371,8 +412,22 @@ def parse_rules(files):
                 seen_constraints.add(entity)
                 rules.append({"type":"constraint", "entity":entity, "file":rel})
         for m in _RE_EVENT.finditer(src):
+            calling = m.group(3).strip()
             rules.append({"type":"event", "kind":m.group(1),
-                          "on":_strip(m.group(2)), "calling":m.group(3).strip(), "file":rel})
+                          "on":_strip(m.group(2)), "calling":calling, "file":rel,
+                          "inserts": _inserted_tables(src, calling.split('.')[-1])})
+        for m in _RE_ALLOCATE.finditer(src):   # 1.6: an Allocate is drawn as an event that inserts the allocation rows
+            text = m.group(0)
+            def arg(name):
+                found = re.search(name + r'\s*=\s*([^\s,)]+)', text)
+                return found.group(1).strip() if found else None
+            provider, creating, allocator = arg('provider'), arg('creating_allocation'), arg('while_calling_allocator')
+            if provider is None or creating is None:
+                continue
+            label = (arg('name') or allocator or 'allocate').strip('"\'')
+            inserts = [_strip(creating)] + (_inserted_tables(src, allocator.split('.')[-1]) if allocator else [])
+            rules.append({"type":"event", "kind":"allocate", "on":_strip(provider), "calling":label, "file":rel,
+                          "inserts": list(dict.fromkeys(inserts))})
     return rules
 
 
@@ -488,7 +543,7 @@ def build_dot(rules, project_name, fk_edges, fk_parents, req_label=None, subtype
                     col_group[(table, c)] = discrim_key
 
     visible_fks = [(c, cc, p, pc) for (c, cc, p, pc) in fk_edges
-                   if c in involved_tables and p in involved_tables]
+                   if c in involved_tables and p in involved_tables and c != p]   # 1.6: no self-reference loops
 
     ranks = topo_rank(involved_tables, fk_parents, all_fk_parents=fk_parents)
     rank_groups = defaultdict(list)
@@ -514,10 +569,11 @@ def build_dot(rules, project_name, fk_edges, fk_parents, req_label=None, subtype
     # TB (top-to-bottom): good for small diagrams — wide ranks, compact height.
     # LR (left-to-right): better for large diagrams — hierarchy flows left→right,
     #   fewer nodes share a rank, so the diagram is tall rather than very wide.
+    # 1.6: always top-to-bottom, so parents are above their children; LR (used for 7+ tables) made diagrams very wide.
     n_tables = len(involved_tables)
-    rankdir  = 'LR' if n_tables > 6 else 'TB'
-    nodesep  = 0.35 if rankdir == 'LR' else 0.9
-    ranksep  = 0.7 if rankdir == 'LR' else 1.1
+    rankdir  = 'TB'
+    nodesep  = 0.5
+    ranksep  = 0.8
 
     lines = []
     w = lines.append
@@ -650,12 +706,18 @@ def build_dot(rules, project_name, fk_edges, fk_parents, req_label=None, subtype
 
         label = (f'<<TABLE BORDER="{border_width}" CELLBORDER="0" CELLSPACING="0" '
                  f'COLOR="{border_color}">{col_rows}</TABLE>>')
-        w(f'  {table} [label={label}]')
+        w(f'  {table} [label={label}, group=tables]')   # 1.6: group keeps the tables in one straight column
 
     # ── rank hints ────────────────────────────────────────────────────────────
     w('  // ── rank groupings ────────────────────────────────────────────────')
     if trigger_table:
         rank_groups[ranks.get(trigger_table, 0)].append('TRIGGER')
+    first_event = None
+    if event_rules:   # 1.6: the event column starts beside the table of its first event, to its right
+        first_event = event_rules[0]
+        first_sink = 'evt_' + re.sub(r'[^A-Za-z0-9_]', '_', first_event['calling'].split('.')[-1])
+        if first_event['on'] in ranks:
+            rank_groups[ranks[first_event['on']]].append(first_sink)
 
     max_rank = max(rank_groups.keys()) if rank_groups else 0
     for rank_level in sorted(rank_groups.keys()):
@@ -778,21 +840,34 @@ def build_dot(rules, project_name, fk_edges, fk_parents, req_label=None, subtype
             sink = 'evt_' + fn
             kind = (r['kind'].replace('after_flush_row_event', 'after_flush')
                              .replace('commit_row_event', 'commit')
-                             .replace('early_row_event', 'early'))
+                             .replace('early_row_event', 'early')
+                             .replace('row_event', 'row'))
             w(f'    {sink} [label=<<TABLE BORDER="1" CELLBORDER="0" CELLPADDING="4" '
               f'BGCOLOR="{C_TRIGGER_FILL}" COLOR="{C_TRIGGER_BORD}">'
               f'<TR><TD><FONT COLOR="{C_EVENT}" POINT-SIZE="10">&#9889; {fn}</FONT>'
+              f'<BR/><FONT COLOR="{C_EVENT}" POINT-SIZE="8">{r["on"]} {"Allocate" if kind == "allocate" else kind + " event"}</FONT>'   # 1.6: replaces the edge
               f'</TD></TR></TABLE>>, shape=plaintext]')
+        sinks = list(dict.fromkeys('evt_' + re.sub(r'[^A-Za-z0-9_]', '_', r['calling'].split('.')[-1])
+                                   for r in event_rules))
+        for upper, lower in zip(sinks, sinks[1:]):   # 1.6: stack the events in a column, not a wide row
+            w(f'    {upper} -> {lower} [style=invis, weight=2]')
         w('  }')
+        if event_rules[0]['on'] in involved_tables:   # 1.6: keeps the column to the right of the tables
+            w(f'  {event_rules[0]["on"]} -> {sinks[0]} [style=invis, weight=1]')
         for r in event_rules:
             fn   = re.sub(r'[^A-Za-z0-9_]', '_', r['calling'].split('.')[-1])
             sink = 'evt_' + fn
             kind = (r['kind'].replace('after_flush_row_event', 'after_flush')
                              .replace('commit_row_event', 'commit')
-                             .replace('early_row_event', 'early'))
-            w(f'  {r["on"]} -> {sink} '
-              f'[label="{kind}", color="{C_EVENT}", style=dashed, '
-              f'arrowhead=open, penwidth=1.2, fontcolor="{C_EVENT}", constraint=false]')
+                             .replace('early_row_event', 'early')
+                             .replace('row_event', 'row'))
+            # 1.6: no edge from the table to its event (the event box names its table and kind): those edges
+            # crossed every other line. Only what the event inserts is drawn.
+            for inserted in r.get("inserts", []):   # 1.6: what the event creates (eg allocation rows)
+                if inserted in involved_tables:
+                    w(f'  {sink} -> {inserted} '
+                      f'[label="inserts", color="{C_EVENT}", style=bold, '
+                      f'arrowhead=vee, penwidth=1.4, fontcolor="{C_EVENT}", constraint=false]')
 
     # Legend removed — rule summary is in logic_flow_*.md instead
 
