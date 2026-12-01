@@ -1,6 +1,6 @@
-# erpnext_modernize: a modernization test, built on the demo_eai_modernize pattern
+# erpnext: a modernization test, built on the demo_eai pattern
 
-Drafted 2026-10-29. This folder is the master copy; a working copy is in the Manager at `samples/requirements/erpnext_modernize/` (build_and_test/genai-logic, not gold source). Keep the two in sync by hand.
+Drafted 2026-10-29. This folder is the master copy; a working copy is in the Manager at `samples/modernization/erpnext/` (build_and_test/genai-logic, not gold source). Keep the two in sync by hand.
 
 ## What it tests
 
@@ -13,7 +13,7 @@ Whether requirements recovered from a real, unfamiliar, framework-heavy codebase
 - Rewritten in the demo_eai style: behavior statements only. The commentary on quirks was removed; each quirk is stated as plain behavior. `Feature:` lines appear on five sections; the demo_eai run had none and the AI added them, so remove these to repeat that exactly.
 - So this is not a pure extraction: it has stage 2 information in it.
 
-## Differences from demo_eai_modernize
+## Differences from demo_eai
 
 - No source database: schema is invented by the AI (expect many ad-libs).
 - No Kafka or messages; security is included for the credit-controller role.

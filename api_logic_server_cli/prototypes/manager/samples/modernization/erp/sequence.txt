@@ -1,0 +1,15 @@
+// What you type, in order, into the AI in the Manager (from the Manager root).  Each process: one extract line, then a run or add line.
+// Use a fresh AI session for each line: the extraction writes everything the build needs into erp_project_modernization/<process>/.
+// The extract lines write erp_project_modernization/; the run and add lines build the project erp_project/ (each runs that process's generated create_script.txt).
+
+// 1. Order to credit: orders, taxes, prices, completion checks, the credit check.  Creates the project.
+extract requirements from <legacy source path> as erp_project, process order_to_credit
+run erp_project_modernization/order_to_credit/create_script.txt
+
+// 2. Invoice to credit: invoices and completion.  Takes over the order line's invoiced quantity and the customer's credit used.
+extract requirements from <legacy source path> as erp_project, process invoice_to_credit
+add erp_project_modernization/invoice_to_credit to project erp_project
+
+// 3. Invoice to cash: payment plans, payments, applying a payment to open invoices.  Takes over the invoice's paid amount.
+extract requirements from <legacy source path> as erp_project, process invoice_to_cash
+add erp_project_modernization/invoice_to_cash to project erp_project

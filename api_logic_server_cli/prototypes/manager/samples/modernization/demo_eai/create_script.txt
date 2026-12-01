@@ -4,7 +4,7 @@ create project demo_eai_modernized from samples/dbs/basic_demo.sqlite
 
 add security (degrade to SQL if Keycloak is not available)
 
-implement requirements samples/requirements/demo_eai_modernize/demo_eai
+implement requirements samples/modernization/demo_eai/demo_eai
 
 verify message subscriptions (all topics)
 

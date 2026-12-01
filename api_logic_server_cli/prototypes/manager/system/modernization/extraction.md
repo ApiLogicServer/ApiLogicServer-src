@@ -298,5 +298,5 @@ This guide was distilled from three extractions:
 | System | Language | Process |
 |---|---|---|
 | AWS CardDemo | COBOL | card and account processing |
-| ERPNext | Python | credit control: the result of stage 2 is `samples/modernization/erpnext_credit_modernized` |
+| ERPNext | Python | credit control: the result of stage 2 is `samples/modernization/projects/erpnext_credit_modernized` |
 | An open-source ERP | PL/SQL, Java | order to credit: 13 tables, 10 requirements, 20 rules (the examples in this file) |

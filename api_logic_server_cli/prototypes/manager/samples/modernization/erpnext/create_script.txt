@@ -2,7 +2,7 @@ create project erpnext_credit_modernized from samples/dbs/starter.sqlite
 
 add security (degrade to SQL if Keycloak is not available)
 
-implement requirements samples/requirements/erpnext_modernize/erpnext_credit
+implement requirements samples/modernization/erpnext/erpnext_credit
 
 create logic diagram for each requirement (skip if graphviz is not available)
 
