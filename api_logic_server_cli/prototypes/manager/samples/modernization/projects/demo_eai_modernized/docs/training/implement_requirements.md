@@ -1112,6 +1112,11 @@ Create a fully functional application and database
      parent FKs nullable (see `.github/copilot-instructions.md`, System Creation Services step 4c). Put it on the DDL
      change list now; create it with SQL DDL + rebuild-from-database, never by editing models.py by hand.
    - Any requirement references a column not yet in models.py? → add it now
+   - Per-day / per-month totals (an operations or flow dashboard)? → a totals table (`daily_flow`, PK `day` TEXT) plus
+     `CreatedOn` and `CreatedOnDay` columns (FK to it) on each counted table, and stamping turned on — see
+     `queries_dashboards.md`, "Per-period totals". Add them to the DDL list now.
+   - "Record each request, with its outcome" on a custom API? → an `<Api>Request` table (project CE, B2B API section,
+     "Opt-in: record each request"). Not without that clause.
    - Does the requirement describe something already represented by an existing
      table (e.g. "past due letters" → `SysEmail`, "current rates" → `SysConfig`)?
      → reuse that table (add a column to it if needed, e.g. `SysEmail.resolved`)
@@ -1311,6 +1316,15 @@ Create a fully functional application and database
 
    | Metric | Value |
    |---|---|
+   | Started | [local time, from the `date -u` recorded at STEP 1] |
+   | Ended | [local time, at the hand-off] |
+   | Active Time | [N min: wall time minus time waiting for the user — from ai_usage.py] |
+   | User Wait | [N min (questions and turn ends; wall time N min) — from ai_usage.py] |
+   | Phase Times | [assessment N min, DDL + rebuild N, logic N, verification N — from `date` at each phase; omit if not recorded] |
+   | Model | [from ai_usage.py] |
+   | AI Responses | [from ai_usage.py] |
+   | Output Tokens | [from ai_usage.py] |
+   | Input Tokens | [from ai_usage.py: N new + N from cache] |
    | Strategy Used | [Brief summary of architectural strategy] |
    | CE Files Loaded | [Exact list of docs/training/*.md files read] |
    | Schema Read First | [Yes — models.py read before any logic or mapper / No] |
@@ -1322,6 +1336,12 @@ Create a fully functional application and database
    | Gate Test Purpose | [Final verification / Diagnostic] |
    | Error Correction Loops | [N — "None" if zero] |
    | Long-Run Diagnostics | [Anomalies, token pressure, context drops — "None" if clean] |
+
+   **Time and tokens are measured, never estimated.** The Started to Input Tokens rows are the output of
+   `python <Manager>/system/ApiLogicServer-Internal-Dev/ai_usage.py --since <the STEP 1 start>` (it reads the AI tool's
+   own session record: Claude Code transcripts). Paste its rows as printed. If it says "not available" (another
+   assistant, or no Manager), write that, and give Wall Time from the two `date` values, saying it includes any time waiting for the user. An AI cannot see its own token
+   counts: a number it estimates is invented.
 
    **Error Correction Loops** *(one block per loop; delete section if none)*:
 

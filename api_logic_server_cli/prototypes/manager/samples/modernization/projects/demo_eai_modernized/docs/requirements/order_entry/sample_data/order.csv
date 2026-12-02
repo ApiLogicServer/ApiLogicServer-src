@@ -1,0 +1,6 @@
+id,notes,customer_id,CreatedOn,date_shipped,amount_total
+1,"First Order",2,2023-02-22,2023-03-22,300
+2,"Second Order",1,2023-02-22,,90
+3,"Pending Shipment",3,2023-01-22,,220
+4,"Urgent Order",4,2023-02-22,2023-07-15,300
+5,"Silent Shipment",5,2023-01-22,,220

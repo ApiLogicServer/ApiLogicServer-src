@@ -49,3 +49,7 @@ if hasattr(models, 'SysConfig'):
         return config
 
     models.SysConfig.current = staticmethod(_sys_config_current)
+
+# R4 (order_entry): deleting an order deletes its items - a relationship cascade, not a rule.
+# LogicBank sees each item delete, so the order's and customer's sums adjust as usual.
+models.Order.ItemList.property.cascade = "all, delete-orphan"

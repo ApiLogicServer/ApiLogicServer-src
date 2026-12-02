@@ -1,9 +1,9 @@
 about:
-  date: October 27, 2026 21:48:53
+  date: December 01, 2026 17:38:37
   merged:
-    at: October 27, 2026 21:50:31
+    at: December 01, 2026 17:42:41
     new_attributes: ''
-    new_resources: 'OrderB2bMessage '
+    new_resources: 'OrderB2bMessage SysConfig '
     new_tab_groups: ''
   recent_changes: works with modified safrs-react-admin
   version: 0.0.0
@@ -173,6 +173,16 @@ resources:
       name: ProductSupplierList
       resource: ProductSupplier
     type: Supplier
+    user_key: name
+  SysConfig:
+    attributes:
+    - label: ' name*'
+      name: name
+      search: true
+      sort: true
+    - name: notes
+    - name: id
+    type: SysConfig
     user_key: name
 settings:
   HomeJS: /admin-app/home.js

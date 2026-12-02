@@ -3,13 +3,14 @@ title: Allocate Extension — Pattern Reference
 description: Rule.Allocate for distributing an amount from a Provider to Recipients, creating Allocation junction rows. Covers single-level and cascade allocation.
 source: Generic training for ApiLogicServer projects with GenAI integration
 usage: AI assistants read this when detecting allocation / distribution patterns in a user prompt
-version: 1.2
-date: March 9, 2026
+version: 1.3
+date: November 30, 2026
 related:
   - logic_bank_api.md (full rule API)
   - logic_bank_patterns.md (general patterns)
   - https://github.com/valhuber/LogicBank/wiki/Sample-Project---Allocation
 changelog:
+  - 1.3 (November 30, 2026): Variant D, allocation over two rows (a line of the provider, and a detail under it pointing to the recipient), LogicBank >= 1.34.10; a requirement that names the allocation pattern is implemented with Allocate, or flagged 🔴
   - 1.0 (March 9, 2026): Extracted from logic_bank_api.md; added cascade variant and expanded signal phrases
   - 1.1 (March 9, 2026): Added real-world examples from LogicBank wiki; added wiki reference
   - 1.2 (March 9, 2026): 🚨 Fixed cascade timing pitfall in Variant C — Level-2 EarlyRowEvent fires BEFORE Level-1 copy/formula rules; allocators must pre-compute percent+amount; updated execution trace, allocator examples, and complete logic file to match verified production behaviour
@@ -74,6 +75,16 @@ If yes → **this is an Allocate pattern**.  Use `Allocate`, not `copy`/`formula
 `while_calling_allocator` function — the framework, schema, and `Allocate` declaration
 are identical. Never use `copy`/`formula` as a substitute.
 
+**🚨 A requirement that names the pattern ("Pattern: allocation", from an extraction, or any of the phrases above) is
+implemented with `Allocate`, never with a hand-written loop in a row event.** The loop gives the same rows, but the
+pattern is lost: a reviewer must read the loop to learn it is an allocation, and re-check the draining (order, what
+remains, when to stop), while diagrams and reports show an event, not an allocation. With `Allocate`, what is left to
+review is the two business decisions: who the recipients are, in what order (`recipients`), and what each gets (the
+allocator). If the schema does not seem to fit, check Variant D. If `Allocate` really cannot express it, that is a 🔴
+in ad-libs.md, not a 🟡 FYI. REAL CASE (an ERP modernization, Nov 2026): a payment's allocation to invoice
+installments is two rows in the legacy schema; the build wrote the draining loop as a row event and noted "Allocate
+not used" as FYI. LogicBank 1.34.10 added Variant D for it.
+
 ---
 
 ## Required import
@@ -91,6 +102,9 @@ from logic_bank.extensions.allocate import Allocate
 | Provider | Payment / Charge | Amount (the total to distribute) |
 | Recipient | Order / ProjectFundingLine / DeptChargeDefinitionLine | AmountOwed or percent |
 | Allocation (junction) | PaymentAllocation / ChargeDeptAllocation | AmountAllocated / amount, FK→Provider, FK→Recipient |
+
+The allocation row usually has a foreign key to both. When it has a foreign key to the provider only, and a detail row
+under it points to the recipient (common in legacy ERP schemas), use Variant D.
 
 **► DB design conventions for junction tables — apply ALL rules from `docs/training/implement_requirements.md`:**
 - `id INTEGER PRIMARY KEY AUTOINCREMENT` on every table
@@ -561,3 +575,55 @@ def declare_logic():
              creating_allocation=models.ChargeGlAllocation,
              while_calling_allocator=allocate_dept_to_gl)
 ```
+
+
+=============================================================================
+VARIANT D — Allocation over two rows (LogicBank >= 1.34.10)
+e.g. Payment → payment lines, each with a detail pointing to an invoice installment
+=============================================================================
+
+**Pattern:** the same draining (or proportional) allocation, but no single row has both parents. The row Allocate
+creates (a payment line) is a child of the provider only; a detail row under it points to the recipient. Legacy ERP
+schemas often look like this, because a line can also carry several details, a G/L item or credit with no recipient.
+Keep the schema (it is the legacy database) and use Allocate with:
+- `creating_allocation` = the line (Allocate links it to the provider; it has no relationship to the recipient, so
+  Allocate does not link that)
+- an allocator with THREE parameters: it receives the recipient, inserts the line, then inserts the detail under it
+  pointing to the recipient
+
+```python
+def open_installments(provider):
+    """Recipients: the customer's installments with something still due, oldest first."""
+    payment = provider.row
+    rows = provider.session.query(models.Installment).filter(models.Installment.customer_id == payment.customer_id) \
+        .order_by(models.Installment.due).all()
+    return [each for each in rows if (each.amount or 0) > (each.paid_amount or 0)]
+
+
+def allocate_to_installment(line_logic_row, payment_logic_row, installment) -> bool:
+    """Allocator: the payment line takes the smaller of what the installment still owes and what the payment has
+    left, as one detail pointing to the installment; returns whether the payment has money left."""
+    payment = payment_logic_row.row
+    if payment.amount_unallocated is None:
+        payment.amount_unallocated = payment.amount
+    take = min(D(installment.amount) - D(installment.paid_amount), D(payment.amount_unallocated))
+    line_logic_row.insert(reason="Allocate payment line")
+    detail_logic_row = line_logic_row.new_logic_row(models.LineDetail)
+    detail_logic_row.link(to_parent=line_logic_row)
+    detail_logic_row.row.installment = installment
+    detail_logic_row.row.amount = take
+    detail_logic_row.insert(reason="Allocate line detail")
+    payment.amount_unallocated = D(payment.amount_unallocated) - take
+    return payment.amount_unallocated > 0
+
+
+Rule.sum(derive=models.PaymentLine.amount, as_sum_of=models.LineDetail.amount)
+Rule.sum(derive=models.Payment.allocated_amount, as_sum_of=models.PaymentLine.amount)
+Rule.sum(derive=models.Installment.paid_amount, as_sum_of=models.LineDetail.amount)
+Allocate(provider=models.Payment, recipients=open_installments, creating_allocation=models.PaymentLine,
+         while_calling_allocator=allocate_to_installment, name="allocate_payment")
+```
+
+When the allocation should run only in some cases (eg a draft payment that has no lines yet, or a setting that turns
+automatic allocation off), put the test in `recipients`: no recipients, no allocation. Test: LogicBank
+`examples/allocate_two_rows`.

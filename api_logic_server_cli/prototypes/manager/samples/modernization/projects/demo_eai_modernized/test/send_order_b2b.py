@@ -1,33 +1,26 @@
 """
-Kafka test publisher: sends one message to a topic through a real broker (confluent_kafka.Producer).
+Kafka test publisher for the order_b2b pipeline: sends one message file to a topic and reports delivery.
 
-    python test/send_order_b2b.py [topic] [payload_file]
-    defaults: order_b2b  docs/requirements/demo_eai/message_formats/order_b2b.json
+    python test/send_order_b2b.py [file] [topic] [bootstrap]
+    defaults: docs/requirements/order_entry/message_formats/order_b2b.json  order_b2b  localhost:9092
 
-The debug endpoint's live mode is the usual way to send (see api/api_discovery/order_b2b_kafka_consume_debug.py);
-this is the standalone tool.  Broker: KAFKA_SERVER (default localhost:9092).
+The usual way to send is the debug endpoint (mode=live); this is the standalone tool.
 """
-import os
 import sys
 from pathlib import Path
 from confluent_kafka import Producer
 
-topic = sys.argv[1] if len(sys.argv) > 1 else "order_b2b"
-payload_file = Path(sys.argv[2] if len(sys.argv) > 2 else "docs/requirements/demo_eai/message_formats/order_b2b.json")
-payload = payload_file.read_text()
-
-outcome = {}
+file = sys.argv[1] if len(sys.argv) > 1 else "docs/requirements/order_entry/message_formats/order_b2b.json"
+topic = sys.argv[2] if len(sys.argv) > 2 else "order_b2b"
+bootstrap = sys.argv[3] if len(sys.argv) > 3 else "localhost:9092"
 
 
 def delivered(err, msg):
-    outcome["error"] = str(err) if err else None
-    outcome["where"] = None if err else f"{msg.topic()} [{msg.partition()}] @ {msg.offset()}"
+    """Delivery report: prints where the message landed, or why it did not."""
+    print(f"delivery failed: {err}" if err else f"delivered to {msg.topic()} [{msg.partition()}] @ offset {msg.offset()}")
 
 
-producer = Producer({"bootstrap.servers": os.getenv("KAFKA_SERVER", "localhost:9092")})
-producer.produce(topic, value=payload.encode("utf-8"), callback=delivered)
-producer.flush(timeout=10)
-if outcome.get("error") or "where" not in outcome:
-    print(f"NOT delivered: {outcome}")
-    sys.exit(1)
-print(f"delivered to {outcome['where']}")
+producer = Producer({"bootstrap.servers": bootstrap})
+producer.produce(topic, value=Path(file).read_text(encoding="utf-8").encode("utf-8"), callback=delivered)
+left = producer.flush(timeout=10)
+sys.exit(1 if left else 0)

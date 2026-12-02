@@ -18,4 +18,4 @@ the project itself, not just from this source file. Also recorded in that projec
 `docs/requirements/project_creation_report.md`.
 
 ---
-Overlaid from `/Users/val/dev/ApiLogicServer/ApiLogicServer-dev/build_and_test/genai-logic/system/project_context_engineering` (genai-logic 17.05.11) at project creation, October 27, 2026 21:48:53.
+Overlaid from `/Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/system/project_context_engineering` (genai-logic 17.05.49) at project creation, December 01, 2026 17:38:36.

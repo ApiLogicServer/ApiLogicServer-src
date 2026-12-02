@@ -10,8 +10,8 @@ from sqlalchemy.ext.declarative import declarative_base
 # Alter this file per your database maintenance policy
 #    See https://apilogicserver.github.io/Docs/Project-Rebuild/#rebuilding
 #
-# Created:  October 27, 2026 21:50:31
-# Database: sqlite:////Users/val/dev/ApiLogicServer/ApiLogicServer-dev/build_and_test/genai-logic/samples/modernization/demo_eai_modernized/database/db.sqlite
+# Created:  December 01, 2026 17:42:41
+# Database: sqlite:////Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/demo_eai_modernized/database/db.sqlite
 # Dialect:  sqlite
 #
 # mypy: ignore-errors
@@ -113,13 +113,27 @@ class Supplier(Base):  # type: ignore
 
 
 
+class SysConfig(Base):  # type: ignore
+    __tablename__ = 'sys_config'
+    _s_collection_name = 'SysConfig'  # type: ignore
+
+    id = Column(Integer, primary_key=True)
+    name = Column(String(100))
+    notes = Column(String(500))
+
+    # parent relationships (access parent)
+
+    # child relationships (access children)
+
+
+
 class Order(Base):  # type: ignore
     __tablename__ = 'order'
     _s_collection_name = 'Order'  # type: ignore
 
     id = Column(Integer, primary_key=True)
     notes = Column(String)
-    customer_id = Column(ForeignKey('customer.id'), nullable=False)
+    customer_id = Column(ForeignKey('customer.id'), nullable=False, index=True)
     CreatedOn = Column(Date)
     date_shipped = Column(Date)
     amount_total : DECIMAL = Column(DECIMAL)
@@ -128,7 +142,7 @@ class Order(Base):  # type: ignore
     customer : Mapped["Customer"] = relationship(back_populates=("OrderList"))
 
     # child relationships (access children)
-    ItemList : Mapped[List["Item"]] = relationship(back_populates="order", cascade="all, delete-orphan")
+    ItemList : Mapped[List["Item"]] = relationship(back_populates="order")
 
 
 
@@ -137,8 +151,8 @@ class ProductSupplier(Base):  # type: ignore
     _s_collection_name = 'ProductSupplier'  # type: ignore
 
     id = Column(Integer, primary_key=True)
-    product_id = Column(ForeignKey('product.id'))
-    supplier_id = Column(ForeignKey('supplier.id'))
+    product_id = Column(ForeignKey('product.id'), index=True)
+    supplier_id = Column(ForeignKey('supplier.id'), index=True)
     supplier_part_number = Column(String)
     unit_cost : DECIMAL = Column(DECIMAL)
     lead_time_days = Column(Integer)
@@ -156,8 +170,8 @@ class Item(Base):  # type: ignore
     _s_collection_name = 'Item'  # type: ignore
 
     id = Column(Integer, primary_key=True)
-    order_id = Column(ForeignKey('order.id'))
-    product_id = Column(ForeignKey('product.id'), nullable=False)
+    order_id = Column(ForeignKey('order.id'), index=True)
+    product_id = Column(ForeignKey('product.id'), nullable=False, index=True)
     quantity = Column(Integer, nullable=False)
     amount : DECIMAL = Column(DECIMAL)
     unit_price : DECIMAL = Column(DECIMAL)

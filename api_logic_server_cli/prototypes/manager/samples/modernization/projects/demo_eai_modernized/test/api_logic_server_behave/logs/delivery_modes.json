@@ -1,13 +1,9 @@
 {
-  "Order B2B Intake / Inbound order message is persisted as an order": {
+  "B2B Order Intake / An inbound order message delivered to topic order_b2b creates the order": {
     "mode": "live",
     "broker": "localhost:9092"
   },
-  "Order B2B Intake / Inbound order message for an unknown account is rejected": {
-    "mode": "live",
-    "broker": "localhost:9092"
-  },
-  "Order B2B Intake / A rejected inbound order message stays on its blob with the reason (live Kafka only)": {
+  "B2B Order Intake / A rejected inbound message is recorded on its blob (live Kafka only)": {
     "mode": "live",
     "broker": "localhost:9092"
   }

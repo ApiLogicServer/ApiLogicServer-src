@@ -1,0 +1,12 @@
+// order_entry, the first process of demo_eai_modernized: creates the project. Run from the Manager root, venv active.
+Check for Docker or Podman. If neither is running, continue in degraded mode (SQL security, simulated Kafka) and tell me so up front.
+build the dev database for order_entry: python demo_eai_modernized_modernization/build_dev_db.py order_entry
+create project demo_eai_modernized from demo_eai_modernized_modernization/demo_eai_modernized.sqlite
+apply demo_eai_modernized_modernization/order_entry/schema_changes.sql to demo_eai_modernized, and rebuild its models
+add security
+implement requirements demo_eai_modernized_modernization/order_entry
+verify message subscriptions (all topics)
+create logic diagram for each requirement
+create tests from rules, using default names
+run the tests
+run the requirements traceability report

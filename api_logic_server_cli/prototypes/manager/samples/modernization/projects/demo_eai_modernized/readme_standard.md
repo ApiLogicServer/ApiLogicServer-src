@@ -39,10 +39,14 @@ See readme files under api, logic and security.
 
 # 📋 Project Summary
 
-This is a modernized order-management and integration service built on the basic_demo database. Five declarative rules keep each item's price, each order's total and each customer's balance (unshipped orders only) current, and reject any change that pushes a balance over the credit limit; shipping an order publishes a message to the `order_shipping` topic. Partner orders arrive as JSON on the `order_b2b` Kafka topic or `POST /OrderB2B`, are validated and resolved by name, and run through the same rules. Keycloak authenticates every call, and the `sales` role sees only customers with a credit limit of 3000 or more, or a balance.
+This is the modernized demo_eai order-entry system, rebuilt from the legacy Flask application's own database: customers,
+products, suppliers, orders and items. Eleven declarative rules replace the legacy session listeners: item prices are
+copied from products, item amounts and order totals are derived, a customer's balance is the sum of unshipped orders and
+may not exceed the credit limit, and product supplier counts are maintained. Partner orders arrive by Kafka (topic
+`order_b2b`) or `POST /OrderB2B` and pass through the same rules; shipped orders are published to Kafka topic
+`order_shipping`. Keycloak secures the API, and sales users see only qualifying customers.
 
-See [project_creation_report.md](docs/requirements/project_creation_report.md)
-for how this was built.
+See [project_creation_report.md](docs/requirements/project_creation_report.md) for how this was built.
 
 ---
 

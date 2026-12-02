@@ -1,0 +1,9 @@
+{
+  "order_id": 2,
+  "order_date": "2023-02-22",
+  "customer_name": "Alice",
+  "total": 90.0,
+  "items": [
+    {"quantity": 1, "product_name": "Widget", "unit_price": 90.0}
+  ]
+}

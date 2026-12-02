@@ -1,0 +1,6 @@
+id,name,balance,credit_limit,email,email_opt_out
+1,Alice,90,5000,alice@corp.org,0
+2,Bob,0,3000,bob@corp.org,0
+3,Charlie,220,2000,charlie@corp.org,0
+4,Diana,0,1000,diana@corp.org,0
+5,Silent,220,1000,silent@corp.org,1

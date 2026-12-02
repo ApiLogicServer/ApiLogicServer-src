@@ -1,0 +1,3 @@
+id,product_id,supplier_id,supplier_part_number,unit_cost,lead_time_days
+1,6,2,1,205,2
+2,6,1,1,105,1

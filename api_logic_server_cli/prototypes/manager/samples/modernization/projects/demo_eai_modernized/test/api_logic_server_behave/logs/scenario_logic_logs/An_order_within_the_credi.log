@@ -1,0 +1,50 @@
+ An order within the credit limit is accepted  - 2026-12-01 17:50:23,855 - logic_logger - INFO
+
+Logic Phase:		ROW LOGIC		(session=0x10ec34f30) (sqlalchemy before_flush)			 - 2026-12-01 17:50:23,856 - logic_logger - INFO
+..Customer[None] {Insert - client} id: None, name: Ann 1796176223855, balance: None, credit_limit: 1000, email: None, email_opt_out: None  row: 0x10ea6cc50  session: 0x10ec34f30  ins_upd_dlt: ins, initial: ins - 2026-12-01 17:50:23,856 - logic_logger - INFO
+..Customer[None] {server aggregate_defaults: balance } id: None, name: Ann 1796176223855, balance: 0, credit_limit: 1000, email: None, email_opt_out: None  row: 0x10ea6cc50  session: 0x10ec34f30  ins_upd_dlt: ins, initial: ins - 2026-12-01 17:50:23,856 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10ec34f30)   										 - 2026-12-01 17:50:23,856 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10ec34f30)   										 - 2026-12-01 17:50:23,856 - logic_logger - INFO
+
+These Rules Fired (see Logic Phases, above, for actual order):		## - 2026-12-01 17:50:23,857 - logic_logger - INFO
+
+Logic Phase:		COMPLETE(session=0x10ec34f30))       	 - 2026-12-01 17:50:23,857 - logic_logger - INFO
+
+Logic Phase:		ROW LOGIC		(session=0x10ec347c0) (sqlalchemy before_flush)			 - 2026-12-01 17:50:23,861 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: test, customer_id: 17, CreatedOn: None, date_shipped: None, amount_total: None  row: 0x10ea6ced0  session: 0x10ec347c0  ins_upd_dlt: ins, initial: ins - 2026-12-01 17:50:23,862 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total } id: None, notes: test, customer_id: 17, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x10ea6ced0  session: 0x10ec347c0  ins_upd_dlt: ins, initial: ins - 2026-12-01 17:50:23,862 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10ec347c0)   										 - 2026-12-01 17:50:23,862 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10ec347c0)   										 - 2026-12-01 17:50:23,862 - logic_logger - INFO
+..Order[11] {AfterFlush Event} id: 11, notes: test, customer_id: 17, CreatedOn: 2026-12-01, date_shipped: None, amount_total: 0  row: 0x10ea6ced0  session: 0x10ec347c0  ins_upd_dlt: ins, initial: ins - 2026-12-01 17:50:23,862 - logic_logger - INFO
+
+These Rules Fired (see Logic Phases, above, for actual order):		## - 2026-12-01 17:50:23,862 - logic_logger - INFO
+  Customer		## - 2026-12-01 17:50:23,862 - logic_logger - INFO
+    1. Derive <class 'database.models.Customer'>.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None)  # R6 - <function declare_logic.<locals>.<lambda> at 0x10e7e0ea0>)		## - 2026-12-01 17:50:23,862 - logic_logger - INFO
+  Order		## - 2026-12-01 17:50:23,862 - logic_logger - INFO
+    2. RowEvent Order._publish_order_shipping() name: shipping_publish 		## - 2026-12-01 17:50:23,862 - logic_logger - INFO
+    3. RowEvent Order._created_on_default() name: created_on_default 		## - 2026-12-01 17:50:23,862 - logic_logger - INFO
+
+Logic Phase:		COMPLETE(session=0x10ec347c0))       	 - 2026-12-01 17:50:23,862 - logic_logger - INFO
+
+Logic Phase:		ROW LOGIC		(session=0x10ec34270) (sqlalchemy before_flush)			 - 2026-12-01 17:50:23,865 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 11, product_id: 2, quantity: 1, amount: None, unit_price: None  row: 0x10ea6f8d0  session: 0x10ec34270  ins_upd_dlt: ins, initial: ins - 2026-12-01 17:50:23,865 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 11, product_id: 2, quantity: 1, amount: None, unit_price: 90.0000000000  row: 0x10ea6f8d0  session: 0x10ec34270  ins_upd_dlt: ins, initial: ins - 2026-12-01 17:50:23,866 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 11, product_id: 2, quantity: 1, amount: 90.0000000000, unit_price: 90.0000000000  row: 0x10ea6f8d0  session: 0x10ec34270  ins_upd_dlt: ins, initial: ins - 2026-12-01 17:50:23,866 - logic_logger - INFO
+....Order[11] {Update - Adjusting order: amount_total} id: 11, notes: test, customer_id: 17, CreatedOn: 2026-12-01, date_shipped: None, amount_total:  [0E-10-->] 90.0000000000  row: 0x10eda8250  session: 0x10ec34270  ins_upd_dlt: upd, initial: upd - 2026-12-01 17:50:23,866 - logic_logger - INFO
+......Customer[17] {Update - Adjusting customer: balance} id: 17, name: Ann 1796176223855, balance:  [0E-10-->] 90.0000000000, credit_limit: 1000.0000000000, email: None, email_opt_out: None  row: 0x10eda8fd0  session: 0x10ec34270  ins_upd_dlt: upd, initial: upd - 2026-12-01 17:50:23,866 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10ec34270)   										 - 2026-12-01 17:50:23,866 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10ec34270)   										 - 2026-12-01 17:50:23,867 - logic_logger - INFO
+....Order[11] {AfterFlush Event} id: 11, notes: test, customer_id: 17, CreatedOn: 2026-12-01, date_shipped: None, amount_total:  [0E-10-->] 90.0000000000  row: 0x10eda8250  session: 0x10ec34270  ins_upd_dlt: upd, initial: upd - 2026-12-01 17:50:23,867 - logic_logger - INFO
+
+These Rules Fired (see Logic Phases, above, for actual order):		## - 2026-12-01 17:50:23,867 - logic_logger - INFO
+  Customer		## - 2026-12-01 17:50:23,867 - logic_logger - INFO
+    1. Derive <class 'database.models.Customer'>.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None)  # R6 - <function declare_logic.<locals>.<lambda> at 0x10e7e0ea0>)		## - 2026-12-01 17:50:23,867 - logic_logger - INFO
+  Item		## - 2026-12-01 17:50:23,867 - logic_logger - INFO
+    2. Derive <class 'database.models.Item'>.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]		## - 2026-12-01 17:50:23,867 - logic_logger - INFO
+    3. Derive <class 'database.models.Item'>.unit_price as Copy(product.unit_price)		## - 2026-12-01 17:50:23,867 - logic_logger - INFO
+  Order		## - 2026-12-01 17:50:23,867 - logic_logger - INFO
+    4. Derive <class 'database.models.Order'>.amount_total as Sum(Item.amount Where  - None)		## - 2026-12-01 17:50:23,867 - logic_logger - INFO
+    5. RowEvent Order._publish_order_shipping() name: shipping_publish 		## - 2026-12-01 17:50:23,867 - logic_logger - INFO
+    6. RowEvent Order._created_on_default() name: created_on_default 		## - 2026-12-01 17:50:23,867 - logic_logger - INFO
+
+Logic Phase:		COMPLETE(session=0x10ec34270))       	 - 2026-12-01 17:50:23,867 - logic_logger - INFO

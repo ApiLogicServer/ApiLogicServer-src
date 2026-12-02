@@ -1,0 +1,35 @@
+ Product supplier count follows its supplier links  - 2026-12-01 17:50:24,255 - logic_logger - INFO
+
+Logic Phase:		ROW LOGIC		(session=0x10ec35480) (sqlalchemy before_flush)			 - 2026-12-01 17:50:24,256 - logic_logger - INFO
+..Product[None] {Insert - client} id: None, name: Test product 1796176224255, count_suppliers: None, unit_price: 10  row: 0x10ed9b380  session: 0x10ec35480  ins_upd_dlt: ins, initial: ins - 2026-12-01 17:50:24,256 - logic_logger - INFO
+..Product[None] {server aggregate_defaults: count_suppliers } id: None, name: Test product 1796176224255, count_suppliers: 0, unit_price: 10  row: 0x10ed9b380  session: 0x10ec35480  ins_upd_dlt: ins, initial: ins - 2026-12-01 17:50:24,256 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10ec35480)   										 - 2026-12-01 17:50:24,256 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10ec35480)   										 - 2026-12-01 17:50:24,256 - logic_logger - INFO
+
+These Rules Fired (see Logic Phases, above, for actual order):		## - 2026-12-01 17:50:24,256 - logic_logger - INFO
+
+Logic Phase:		COMPLETE(session=0x10ec35480))       	 - 2026-12-01 17:50:24,256 - logic_logger - INFO
+
+Logic Phase:		ROW LOGIC		(session=0x10ec35590) (sqlalchemy before_flush)			 - 2026-12-01 17:50:24,259 - logic_logger - INFO
+..ProductSupplier[None] {Insert - client} id: None, product_id: 8, supplier_id: 1, supplier_part_number: None, unit_cost: 5, lead_time_days: None  row: 0x10eda9dd0  session: 0x10ec35590  ins_upd_dlt: ins, initial: ins - 2026-12-01 17:50:24,259 - logic_logger - INFO
+....Product[8] {Update - Adjusting product: count_suppliers} id: 8, name: Test product 1796176224255, count_suppliers:  [0-->] 1, unit_price: 10.0000000000  row: 0x10ed9b150  session: 0x10ec35590  ins_upd_dlt: upd, initial: upd - 2026-12-01 17:50:24,260 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10ec35590)   										 - 2026-12-01 17:50:24,260 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10ec35590)   										 - 2026-12-01 17:50:24,260 - logic_logger - INFO
+
+These Rules Fired (see Logic Phases, above, for actual order):		## - 2026-12-01 17:50:24,260 - logic_logger - INFO
+  Product		## - 2026-12-01 17:50:24,260 - logic_logger - INFO
+    1. Derive <class 'database.models.Product'>.count_suppliers as Count(<class 'database.models.ProductSupplier'> Where  - None)		## - 2026-12-01 17:50:24,260 - logic_logger - INFO
+
+Logic Phase:		COMPLETE(session=0x10ec35590))       	 - 2026-12-01 17:50:24,260 - logic_logger - INFO
+
+Logic Phase:		ROW LOGIC		(session=0x10e9cabe0) (sqlalchemy before_flush)			 - 2026-12-01 17:50:24,265 - logic_logger - INFO
+..ProductSupplier[3] {Delete - client} id: 3, product_id: 8, supplier_id: 1, supplier_part_number: None, unit_cost: 5.0000000000, lead_time_days: None  row: 0x10ed8fed0  session: 0x10e9cabe0  ins_upd_dlt: dlt, initial: dlt - 2026-12-01 17:50:24,265 - logic_logger - INFO
+....Product[8] {Update - Adjusting product: count_suppliers} id: 8, name: Test product 1796176224255, count_suppliers:  [1-->] 0, unit_price: 10.0000000000  row: 0x10ed9baf0  session: 0x10e9cabe0  ins_upd_dlt: upd, initial: upd - 2026-12-01 17:50:24,266 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10e9cabe0)   										 - 2026-12-01 17:50:24,266 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e9cabe0)   										 - 2026-12-01 17:50:24,266 - logic_logger - INFO
+
+These Rules Fired (see Logic Phases, above, for actual order):		## - 2026-12-01 17:50:24,266 - logic_logger - INFO
+  Product		## - 2026-12-01 17:50:24,266 - logic_logger - INFO
+    1. Derive <class 'database.models.Product'>.count_suppliers as Count(<class 'database.models.ProductSupplier'> Where  - None)		## - 2026-12-01 17:50:24,266 - logic_logger - INFO
+
+Logic Phase:		COMPLETE(session=0x10e9cabe0))       	 - 2026-12-01 17:50:24,266 - logic_logger - INFO

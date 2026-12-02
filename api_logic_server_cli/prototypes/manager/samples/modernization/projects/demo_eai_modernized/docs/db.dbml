@@ -62,6 +62,12 @@ Table Supplier {
     region VARCHAR 
     }
 
+Table SysConfig {
+    id INTEGER [primary key]
+    name VARCHAR(100) 
+    notes VARCHAR(500) 
+    }
+
 
 
 // Relationships

@@ -1,0 +1,3 @@
+# Legacy tables for order_entry, in load order (parents first).
+# supplier and product_supplier carry no logic: plain maintenance tables, included so the API matches the legacy one.
+tables: [customer, product, supplier, product_supplier, order, item]

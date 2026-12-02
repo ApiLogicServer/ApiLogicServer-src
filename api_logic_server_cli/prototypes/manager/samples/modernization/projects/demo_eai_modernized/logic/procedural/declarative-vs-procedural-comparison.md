@@ -161,4 +161,4 @@ That's the concrete case for pointing AI at declarative rules for business logic
 
 ---
 
-*This comparison is based on an actual AI-generated implementation in the API Logic Server project. It's one example, not a benchmark — see the fuller writeup and reproducible test results in [`basic_demo_logic_gov`](../../../../basic_demo_logic_gov/logic/procedural/declarative-vs-procedural-comparison.md) for the same comparison with a committed Behave test suite.*
+*This comparison is based on an actual AI-generated implementation in the API Logic Server project. It's one example, not a benchmark — see the fuller writeup and reproducible test results in [`basic_demo_logic_gov`](../../../basic_demo_logic_gov/logic/procedural/declarative-vs-procedural-comparison.md) for the same comparison with a committed Behave test suite.*

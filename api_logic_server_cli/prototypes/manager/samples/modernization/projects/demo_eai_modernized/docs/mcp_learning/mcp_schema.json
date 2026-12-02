@@ -179,6 +179,26 @@
                 "email",
                 "region"
             ]
+        },
+        {
+            "name": "SysConfig",
+            "path": "/SysConfig",
+            "methods": [
+                "GET",
+                "PATCH",
+                "POST",
+                "DELETE"
+            ],
+            "fields": [
+                "id",
+                "name",
+                "notes"
+            ],
+            "filterable": [
+                "id",
+                "name",
+                "notes"
+            ]
         }
     ]
 }

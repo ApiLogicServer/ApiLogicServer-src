@@ -5,219 +5,243 @@ Feature: About Sample # features/about.feature:6
     When Transactions are submitted                          # features/steps/about.py:12
     Then Enforce business policies with Logic (rules + code) # features/steps/about.py:16
 
+Feature: B2B Order Intake # features/b2b_order_intake.feature:1
+
+  Scenario: A partner order posted to /OrderB2B is created and priced   # features/b2b_order_intake.feature:3
+    Given a new customer "Ann" with credit limit 5000                   # features/steps/order_entry_steps.py:98
+    When a partner order for "Ann" with 1 Widget and 2 Gadget is posted # features/steps/order_entry_steps.py:245
+    Then the post answers 201                                           # features/steps/order_entry_steps.py:440
+    And the order total is 390                                          # features/steps/order_entry_steps.py:368
+    And the order's CreatedOn is today                                  # features/steps/order_entry_steps.py:429
+    And the balance of "Ann" is 390                                     # features/steps/order_entry_steps.py:379
+
+  Scenario: A partner order for an unknown customer is rejected  # features/b2b_order_intake.feature:11
+    Given a new customer "Ann" with credit limit 5000            # features/steps/order_entry_steps.py:98
+    When a partner order for an unknown account is posted        # features/steps/order_entry_steps.py:251
+    Then the post answers 422 with "unknown customer"            # features/steps/order_entry_steps.py:434
+
+  Scenario: A partner order with no Items is rejected      # features/b2b_order_intake.feature:16
+    Given a new customer "Ann" with credit limit 5000      # features/steps/order_entry_steps.py:98
+    When a partner order for "Ann" with no Items is posted # features/steps/order_entry_steps.py:256
+    Then the post answers 400 with "order has no Items"    # features/steps/order_entry_steps.py:434
+
+  Scenario: A partner order with an unknown product is rejected      # features/b2b_order_intake.feature:21
+    Given a new customer "Ann" with credit limit 5000                # features/steps/order_entry_steps.py:98
+    When a partner order for "Ann" with an unknown product is posted # features/steps/order_entry_steps.py:261
+    Then the post answers 422 with "unknown product"                 # features/steps/order_entry_steps.py:434
+
+  Scenario: A partner order with a bad quantity is rejected  # features/b2b_order_intake.feature:26
+    Given a new customer "Ann" with credit limit 5000        # features/steps/order_entry_steps.py:98
+    When a partner order for "Ann" with quantity 0 is posted # features/steps/order_entry_steps.py:266
+    Then the post answers 400 with "bad QuantityOrdered"     # features/steps/order_entry_steps.py:434
+    And "Ann" has no orders                                  # features/steps/order_entry_steps.py:445
+
+  Scenario: A partner order over the credit limit is rejected           # features/b2b_order_intake.feature:32
+    Given a new customer "Ann" with credit limit 100                    # features/steps/order_entry_steps.py:98
+    When a partner order for "Ann" with 1 Widget and 2 Gadget is posted # features/steps/order_entry_steps.py:245
+    Then the post answers 400 with "exceeds credit limit"               # features/steps/order_entry_steps.py:434
+    And "Ann" has no orders                                             # features/steps/order_entry_steps.py:445
+
+  Scenario: A partner order without a token is rejected      # features/b2b_order_intake.feature:38
+    Given a new customer "Ann" with credit limit 5000        # features/steps/order_entry_steps.py:98
+    When a partner order for "Ann" is posted without a token # features/steps/order_entry_steps.py:271
+    Then the post answers 401                                # features/steps/order_entry_steps.py:440
+
+  Scenario: An inbound order message delivered to topic order_b2b creates the order                    # features/b2b_order_intake.feature:43
+    Given a new customer "Ann" with credit limit 5000                                                  # features/steps/order_entry_steps.py:98
+    When an inbound order message for "Ann" with 1 Widget and 2 Gadget is delivered to topic order_b2b # features/steps/order_entry_steps.py:326
+    Then the message is consumed                                                                       # features/steps/order_entry_steps.py:456
+    And "Ann" has 1 order with total 390                                                               # features/steps/order_entry_steps.py:450
+
+  Scenario: A rejected inbound message is recorded on its blob (live Kafka only)                         # features/b2b_order_intake.feature:49
+    Given a new customer "Ann" with credit limit 5000                                                    # features/steps/order_entry_steps.py:98
+    When an inbound order message for "Ann" with an unknown product is delivered live to topic order_b2b # features/steps/order_entry_steps.py:332
+    Then the message blob is not processed and its error_text has "unknown product"                      # features/steps/order_entry_steps.py:461
+    And "Ann" has no orders                                                                              # features/steps/order_entry_steps.py:445
+
+  Scenario: A REST order gets today's CreatedOn       # features/b2b_order_intake.feature:55
+    Given a new customer "Ann" with credit limit 5000 # features/steps/order_entry_steps.py:98
+    When an order for "Ann" is created with 1 Widget  # features/steps/order_entry_steps.py:136
+    Then the order's CreatedOn is today               # features/steps/order_entry_steps.py:429
+
+  Scenario: A REST item with zero quantity is rejected   # features/b2b_order_intake.feature:60
+    Given a new customer "Ann" with credit limit 5000    # features/steps/order_entry_steps.py:98
+    And an order for "Ann" is created with 1 Widget      # features/steps/order_entry_steps.py:136
+    When an item with quantity 0 is added to the order   # features/steps/order_entry_steps.py:231
+    Then the request is rejected with "must be positive" # features/steps/order_entry_steps.py:397
+    And the order total is 90                            # features/steps/order_entry_steps.py:368
+
 Feature: Check Credit # features/check_credit.feature:1
 
-  Scenario: Order placed within the credit limit                # features/check_credit.feature:3
-    Given a new customer with credit limit 1000                 # features/steps/check_credit.py:7
-    When an order is placed with 2 Widget                       # features/steps/check_credit.py:44
-    Then the item amount is 180                                 # features/steps/check_credit.py:94
-    And the order total is 180                                  # features/steps/check_credit.py:106
-    And the customer balance is 180                             # features/steps/check_credit.py:112
-    And Logic adjusts the customer balance from the order total # features/steps/check_credit.py:142
+  Scenario: An order within the credit limit is accepted  # features/check_credit.feature:3
+    Given a new customer "Ann" with credit limit 1000     # features/steps/order_entry_steps.py:98
+    When an order for "Ann" is created with 1 Widget      # features/steps/order_entry_steps.py:136
+    Then the last request is accepted                     # features/steps/order_entry_steps.py:403
+    And the balance of "Ann" is 90                        # features/steps/order_entry_steps.py:379
 
-  Scenario: Item quantity change flows to the order total and balance  # features/check_credit.feature:11
-    Given a new customer with credit limit 1000                        # features/steps/check_credit.py:7
-    And an order is placed with 2 Widget                               # features/steps/check_credit.py:44
-    When the item quantity is changed to 5                             # features/steps/check_credit.py:54
-    Then the item amount is 450                                        # features/steps/check_credit.py:94
-    And the order total is 450                                         # features/steps/check_credit.py:106
-    And the customer balance is 450                                    # features/steps/check_credit.py:112
+  Scenario: An order exactly at the credit limit is accepted      # features/check_credit.feature:9
+    Given a new customer "Ann" with credit limit 390              # features/steps/order_entry_steps.py:98
+    When an order for "Ann" is created with 1 Widget and 2 Gadget # features/steps/order_entry_steps.py:126
+    Then the last request is accepted                             # features/steps/order_entry_steps.py:403
+    And the balance of "Ann" is 390                               # features/steps/order_entry_steps.py:379
 
-  Scenario: Shipping an order removes it from the balance  # features/check_credit.feature:19
-    Given a new customer with credit limit 1000            # features/steps/check_credit.py:7
-    And an order is placed with 2 Widget                   # features/steps/check_credit.py:44
-    When the order is shipped                              # features/steps/check_credit.py:60
-    Then the customer balance is 0                         # features/steps/check_credit.py:112
+  Scenario: An order over the credit limit is rejected       # features/check_credit.feature:15
+    Given a new customer "Ann" with credit limit 1000        # features/steps/order_entry_steps.py:98
+    When an order for "Ann" is created with 1 Thingamajig    # features/steps/order_entry_steps.py:136
+    Then the request is rejected with "exceeds credit limit" # features/steps/order_entry_steps.py:397
+    And the balance of "Ann" is 0                            # features/steps/order_entry_steps.py:379
 
-  Scenario: Moving an order to another customer moves the balance  # features/check_credit.feature:25
-    Given a new customer with credit limit 1000                    # features/steps/check_credit.py:7
-    And a second customer with credit limit 1000                   # features/steps/check_credit.py:15
-    And an order is placed with 2 Widget                           # features/steps/check_credit.py:44
-    When the order is moved to the second customer                 # features/steps/check_credit.py:66
-    Then the customer balance is 0                                 # features/steps/check_credit.py:112
-    And the second customer balance is 180                         # features/steps/check_credit.py:118
+  Scenario: Lowering the credit limit below the balance is rejected  # features/check_credit.feature:21
+    Given a new customer "Ann" with credit limit 5000                # features/steps/order_entry_steps.py:98
+    And an order for "Ann" is created with 1 Widget and 2 Gadget     # features/steps/order_entry_steps.py:126
+    When the credit limit of "Ann" is changed to 100                 # features/steps/order_entry_steps.py:201
+    Then the request is rejected with "exceeds credit limit"         # features/steps/order_entry_steps.py:397
+    And the credit limit of "Ann" is 5000                            # features/steps/order_entry_steps.py:385
 
-  Scenario: Order over the credit limit is rejected          # features/check_credit.feature:33
-    Given a new customer with credit limit 100               # features/steps/check_credit.py:7
-    When an order is placed with 2 Widget                    # features/steps/check_credit.py:44
-    Then the request is rejected with "exceeds credit limit" # features/steps/check_credit.py:124
-    And the customer balance is 0                            # features/steps/check_credit.py:112
+  Scenario: A customer with no credit limit has no limit  # features/check_credit.feature:28
+    Given a new customer "Ann" with no credit limit       # features/steps/order_entry_steps.py:108
+    When an order for "Ann" is created with 1 Thingamajig # features/steps/order_entry_steps.py:136
+    Then the last request is accepted                     # features/steps/order_entry_steps.py:403
+    And the balance of "Ann" is 5075                      # features/steps/order_entry_steps.py:379
 
-  Scenario: Balance equal to the credit limit is accepted  # features/check_credit.feature:39
-    Given a new customer with credit limit 180             # features/steps/check_credit.py:7
-    When an order is placed with 2 Widget                  # features/steps/check_credit.py:44
-    Then the request is accepted                           # features/steps/check_credit.py:131
-    And the customer balance is 180                        # features/steps/check_credit.py:112
+  Scenario: Shipping an order removes it from the balance        # features/check_credit.feature:34
+    Given a new customer "Ann" with credit limit 5000            # features/steps/order_entry_steps.py:98
+    And an order for "Ann" is created with 1 Widget and 2 Gadget # features/steps/order_entry_steps.py:126
+    When the order is shipped                                    # features/steps/order_entry_steps.py:206
+    Then the balance of "Ann" is 0                               # features/steps/order_entry_steps.py:379
 
-  Scenario: Lowering the credit limit below the balance is rejected  # features/check_credit.feature:45
-    Given a new customer with credit limit 1000                      # features/steps/check_credit.py:7
-    And an order is placed with 2 Widget                             # features/steps/check_credit.py:44
-    When the credit limit is changed to 100                          # features/steps/check_credit.py:72
-    Then the request is rejected with "exceeds credit limit"         # features/steps/check_credit.py:124
+  Scenario: Unshipping an order adds it back to the balance      # features/check_credit.feature:40
+    Given a new customer "Ann" with credit limit 5000            # features/steps/order_entry_steps.py:98
+    And an order for "Ann" is created with 1 Widget and 2 Gadget # features/steps/order_entry_steps.py:126
+    And the order is shipped                                     # features/steps/order_entry_steps.py:206
+    When the order is unshipped                                  # features/steps/order_entry_steps.py:211
+    Then the balance of "Ann" is 390                             # features/steps/order_entry_steps.py:379
 
-  Scenario: Product price change does not alter existing items  # features/check_credit.feature:51
-    Given a new customer with credit limit 1000                 # features/steps/check_credit.py:7
-    And a new product priced 50                                 # features/steps/check_credit.py:20
-    And an order is placed with 2 of the new product            # features/steps/check_credit.py:49
-    When the product price is changed to 80                     # features/steps/check_credit.py:77
-    Then the item unit price is 50                              # features/steps/check_credit.py:100
-    And the item amount is 100                                  # features/steps/check_credit.py:94
+  Scenario: Moving an order to another customer adjusts both balances  # features/check_credit.feature:47
+    Given a new customer "Ann" with credit limit 5000                  # features/steps/order_entry_steps.py:98
+    And a new customer "Bob" with credit limit 5000                    # features/steps/order_entry_steps.py:98
+    And an order for "Ann" is created with 1 Widget and 2 Gadget       # features/steps/order_entry_steps.py:126
+    When the order is moved to "Bob"                                   # features/steps/order_entry_steps.py:226
+    Then the balance of "Ann" is 0                                     # features/steps/order_entry_steps.py:379
+    And the balance of "Bob" is 390                                    # features/steps/order_entry_steps.py:379
 
-  Scenario: Deleting an order deletes its items  # features/check_credit.feature:59
-    Given a new customer with credit limit 1000  # features/steps/check_credit.py:7
-    And an order is placed with 2 Widget         # features/steps/check_credit.py:44
-    When the order is deleted                    # features/steps/check_credit.py:83
-    Then the order has no items                  # features/steps/check_credit.py:136
-    And the customer balance is 0                # features/steps/check_credit.py:112
+Feature: Item Pricing # features/item_pricing.feature:1
 
-  Scenario: Item for an unknown product is rejected    # features/check_credit.feature:66
-    Given a new customer with credit limit 1000        # features/steps/check_credit.py:7
-    And an empty order                                 # features/steps/check_credit.py:27
-    When an item is added for product id 999999        # features/steps/check_credit.py:89
-    Then the request is rejected with "Missing Parent" # features/steps/check_credit.py:124
+  Scenario: Item price is copied from the product     # features/item_pricing.feature:3
+    Given a new customer "Ann" with credit limit 5000 # features/steps/order_entry_steps.py:98
+    When an order for "Ann" is created with 2 Widget  # features/steps/order_entry_steps.py:136
+    Then the item unit price is 90                    # features/steps/order_entry_steps.py:358
+    And the item amount is 180                        # features/steps/order_entry_steps.py:363
 
-Feature: Order B2B Intake # features/order_b2b_intake.feature:1
+  Scenario: Changing the item's product re-copies the price  # features/item_pricing.feature:9
+    Given a new customer "Ann" with credit limit 5000        # features/steps/order_entry_steps.py:98
+    And an order for "Ann" is created with 1 Widget          # features/steps/order_entry_steps.py:136
+    When the item's product is changed to Gadget             # features/steps/order_entry_steps.py:153
+    Then the item unit price is 150                          # features/steps/order_entry_steps.py:358
+    And the order total is 150                               # features/steps/order_entry_steps.py:368
 
-  Scenario: Partner order through the REST API is created                      # features/order_b2b_intake.feature:3
-    Given a new customer with credit limit 1000                                # features/steps/check_credit.py:7
-    When a partner order for the customer with 1 Widget and 2 Gadget is posted # features/steps/order_b2b_intake.py:24
-    Then the partner request answers 201                                       # features/steps/order_b2b_intake.py:55
-    And the partner order total is 390                                         # features/steps/order_b2b_intake.py:61
-    And the customer balance is 390                                            # features/steps/check_credit.py:112
+  Scenario: A product price change does not reprice existing items  # features/item_pricing.feature:16
+    Given a new customer "Ann" with credit limit 5000               # features/steps/order_entry_steps.py:98
+    And a new product priced 10                                     # features/steps/order_entry_steps.py:118
+    And an order for "Ann" is created with 3 of the new product     # features/steps/order_entry_steps.py:131
+    When the new product's price is changed to 20                   # features/steps/order_entry_steps.py:158
+    Then the item unit price is 10                                  # features/steps/order_entry_steps.py:358
+    And the order total is 30                                       # features/steps/order_entry_steps.py:368
 
-  Scenario: Partner order for an unknown account is refused                    # features/order_b2b_intake.feature:10
-    Given a new customer with credit limit 1000                                # features/steps/check_credit.py:7
-    When a partner order for account "No Such Account" with 1 Widget is posted # features/steps/order_b2b_intake.py:30
-    Then the partner request answers 422                                       # features/steps/order_b2b_intake.py:55
+  Scenario: Changing the quantity recomputes the amount  # features/item_pricing.feature:24
+    Given a new customer "Ann" with credit limit 5000    # features/steps/order_entry_steps.py:98
+    And an order for "Ann" is created with 1 Widget      # features/steps/order_entry_steps.py:136
+    When the item quantity is changed to 3               # features/steps/order_entry_steps.py:163
+    Then the item amount is 270                          # features/steps/order_entry_steps.py:363
+    And the order total is 270                           # features/steps/order_entry_steps.py:368
 
-  Scenario: Partner order for an unknown product is refused                  # features/order_b2b_intake.feature:15
-    Given a new customer with credit limit 1000                              # features/steps/check_credit.py:7
-    When a partner order for the customer with 1 "No Such Product" is posted # features/steps/order_b2b_intake.py:35
-    Then the partner request answers 422                                     # features/steps/order_b2b_intake.py:55
+Feature: Order Total # features/order_total.feature:1
 
-  Scenario: Partner order with no items is refused                # features/order_b2b_intake.feature:20
-    Given a new customer with credit limit 1000                   # features/steps/check_credit.py:7
-    When a partner order for the customer with no items is posted # features/steps/order_b2b_intake.py:40
-    Then the partner request answers 400                          # features/steps/order_b2b_intake.py:55
+  Scenario: Adding items totals the order                         # features/order_total.feature:3
+    Given a new customer "Ann" with credit limit 5000             # features/steps/order_entry_steps.py:98
+    When an order for "Ann" is created with 1 Widget and 2 Gadget # features/steps/order_entry_steps.py:126
+    Then the order total is 390                                   # features/steps/order_entry_steps.py:368
+    And the balance of "Ann" is 390                               # features/steps/order_entry_steps.py:379
 
-  Scenario: Partner order with a zero quantity is refused         # features/order_b2b_intake.feature:25
-    Given a new customer with credit limit 1000                   # features/steps/check_credit.py:7
-    When a partner order for the customer with 0 Widget is posted # features/steps/order_b2b_intake.py:45
-    Then the partner request answers 400                          # features/steps/order_b2b_intake.py:55
+  Scenario: Deleting an item reduces the order total             # features/order_total.feature:9
+    Given a new customer "Ann" with credit limit 5000            # features/steps/order_entry_steps.py:98
+    And an order for "Ann" is created with 1 Widget and 2 Gadget # features/steps/order_entry_steps.py:126
+    When the Gadget item is deleted                              # features/steps/order_entry_steps.py:168
+    Then the order total is 90                                   # features/steps/order_entry_steps.py:368
+    And the balance of "Ann" is 90                               # features/steps/order_entry_steps.py:379
 
-  Scenario: Partner order over the credit limit is refused                     # features/order_b2b_intake.feature:30
-    Given a new customer with credit limit 100                                 # features/steps/check_credit.py:7
-    When a partner order for the customer with 1 Widget and 2 Gadget is posted # features/steps/order_b2b_intake.py:24
-    Then the partner request answers 400                                       # features/steps/order_b2b_intake.py:55
-    And the partner error mentions "exceeds credit limit"                      # features/steps/order_b2b_intake.py:67
-    And the customer balance is 0                                              # features/steps/check_credit.py:112
+  Scenario: Moving an item to another order adjusts both orders  # features/order_total.feature:16
+    Given a new customer "Ann" with credit limit 5000            # features/steps/order_entry_steps.py:98
+    And an order for "Ann" is created with 1 Widget and 2 Gadget # features/steps/order_entry_steps.py:126
+    And a second order for "Ann" is created with 1 Widget        # features/steps/order_entry_steps.py:146
+    When the Gadget item is moved to the second order            # features/steps/order_entry_steps.py:174
+    Then the order total is 90                                   # features/steps/order_entry_steps.py:368
+    And the second order total is 390                            # features/steps/order_entry_steps.py:374
+    And the balance of "Ann" is 480                              # features/steps/order_entry_steps.py:379
 
-  Scenario: Partner order without a token is refused                              # features/order_b2b_intake.feature:37
-    Given a new customer with credit limit 1000                                   # features/steps/check_credit.py:7
-    When a partner order for the customer with 1 Widget is posted without a token # features/steps/order_b2b_intake.py:50
-    Then the partner request answers 401                                          # features/steps/order_b2b_intake.py:55
+  Scenario: Deleting an order deletes its items                  # features/order_total.feature:25
+    Given a new customer "Ann" with credit limit 5000            # features/steps/order_entry_steps.py:98
+    And an order for "Ann" is created with 1 Widget and 2 Gadget # features/steps/order_entry_steps.py:126
+    When the order is deleted                                    # features/steps/order_entry_steps.py:180
+    Then the order has no items left                             # features/steps/order_entry_steps.py:390
+    And the balance of "Ann" is 0                                # features/steps/order_entry_steps.py:379
 
-  Scenario: Inbound order message is persisted as an order                         # features/order_b2b_intake.feature:42
-    Given a new customer with credit limit 1000                                    # features/steps/check_credit.py:7
-    When an inbound order message for the customer is delivered to topic order_b2b # features/steps/order_b2b_intake.py:125
-    Then the inbound message is processed                                          # features/steps/order_b2b_intake.py:140
-    And the customer balance is 390                                                # features/steps/check_credit.py:112
+  Scenario: An order for an unknown customer is rejected        # features/order_total.feature:32
+    Given a new customer "Ann" with credit limit 5000           # features/steps/order_entry_steps.py:98
+    When an order is created for a customer that does not exist # features/steps/order_entry_steps.py:185
+    Then the request is rejected with "Missing Parent"          # features/steps/order_entry_steps.py:397
 
-  Scenario: Inbound order message for an unknown account is rejected                     # features/order_b2b_intake.feature:48
-    Given a new customer with credit limit 1000                                          # features/steps/check_credit.py:7
-    When an inbound order message for an unknown account is delivered to topic order_b2b # features/steps/order_b2b_intake.py:130
-    Then the inbound message is rejected with "no Customer"                              # features/steps/order_b2b_intake.py:145
+  Scenario: Product supplier count follows its supplier links  # features/order_total.feature:37
+    Given a new product priced 10                              # features/steps/order_entry_steps.py:118
+    When a supplier link is added for the new product          # features/steps/order_entry_steps.py:190
+    Then the new product's supplier count is 1                 # features/steps/order_entry_steps.py:408
+    When the supplier link is deleted                          # features/steps/order_entry_steps.py:196
+    Then the new product's supplier count is 0                 # features/steps/order_entry_steps.py:408
 
-  Scenario: A rejected inbound order message stays on its blob with the reason (live Kafka only)  # features/order_b2b_intake.feature:53
-    Given a new customer with credit limit 100                                                    # features/steps/check_credit.py:7
-    When an inbound order message for the customer is delivered live to topic order_b2b           # features/steps/order_b2b_intake.py:135
-    Then the inbound message blob is unprocessed and has error_text "exceeds credit limit"        # features/steps/order_b2b_intake.py:151
+Feature: Security # features/security.feature:1
 
-Feature: Order Shipping Notification # features/order_shipping_notification.feature:1
+  Scenario: A request without a token is rejected  # features/security.feature:3
+    When customers are read without a token        # features/steps/order_entry_steps.py:339
+    Then the read answers 401                      # features/steps/order_entry_steps.py:467
 
-  Scenario: Shipping an order publishes a shipping message  # features/order_shipping_notification.feature:3
-    Given a new customer with credit limit 1000             # features/steps/check_credit.py:7
-    And an order is placed with 2 Widget                    # features/steps/check_credit.py:44
-    When the order is shipped                               # features/steps/check_credit.py:60
-    Then a shipping message is published for the order      # features/steps/order_shipping_notification.py:24
+  Scenario: The health check needs no token         # features/security.feature:7
+    When the health check is called without a token # features/steps/order_entry_steps.py:344
+    Then the read answers 200                       # features/steps/order_entry_steps.py:467
 
-  Scenario: An unshipped order publishes nothing  # features/order_shipping_notification.feature:9
-    Given a new customer with credit limit 1000   # features/steps/check_credit.py:7
-    When an order is placed with 2 Widget         # features/steps/check_credit.py:44
-    Then no shipping message is published         # features/steps/order_shipping_notification.py:30
+  Scenario: A sales user sees only qualifying customers  # features/security.feature:11
+    Given a new customer "Low" with credit limit 1000    # features/steps/order_entry_steps.py:98
+    And a new customer "High" with credit limit 5000     # features/steps/order_entry_steps.py:98
+    When sales user s1 reads the customers               # features/steps/order_entry_steps.py:349
+    Then the sales user sees "High"                      # features/steps/order_entry_steps.py:472
+    And the sales user does not see "Low"                # features/steps/order_entry_steps.py:477
 
-  Scenario: An order created already shipped publishes a shipping message  # features/order_shipping_notification.feature:14
-    Given a new customer with credit limit 1000                            # features/steps/check_credit.py:7
-    When an order is created already shipped                               # features/steps/order_shipping_notification.py:11
-    Then a shipping message is published for the order                     # features/steps/order_shipping_notification.py:24
+Feature: Shipping Message # features/shipping_message.feature:1
 
-  Scenario: Changing a shipped order does not publish again  # features/order_shipping_notification.feature:19
-    Given a new customer with credit limit 1000              # features/steps/check_credit.py:7
-    And an order is placed with 2 Widget                     # features/steps/check_credit.py:44
-    And the order is shipped                                 # features/steps/check_credit.py:60
-    When the order notes are changed                         # features/steps/order_shipping_notification.py:18
-    Then one shipping message was published                  # features/steps/order_shipping_notification.py:35
+  Scenario: Shipping an order publishes it                                         # features/shipping_message.feature:3
+    Given a new customer "Ann" with credit limit 5000                              # features/steps/order_entry_steps.py:98
+    And an order for "Ann" is created with 1 Widget and 2 Gadget                   # features/steps/order_entry_steps.py:126
+    When the order is shipped                                                      # features/steps/order_entry_steps.py:206
+    Then 1 order_shipping message is published for the order                       # features/steps/order_entry_steps.py:413
+    And the message has total 390, the customer name, and items Widget then Gadget # features/steps/order_entry_steps.py:420
 
-Feature: REST API Contract # features/rest_api_contract.feature:1
+  Scenario: An order inserted already shipped is published   # features/shipping_message.feature:10
+    Given a new customer "Ann" with credit limit 5000        # features/steps/order_entry_steps.py:98
+    When an order for "Ann" is created already shipped       # features/steps/order_entry_steps.py:141
+    Then 1 order_shipping message is published for the order # features/steps/order_entry_steps.py:413
 
-  Scenario: A client value for a derived column is ignored on create  # features/rest_api_contract.feature:3
-    When a customer is created with a balance of 9999                 # features/steps/rest_api_contract.py:7
-    Then the new customer balance is 0                                # features/steps/rest_api_contract.py:42
+  Scenario: Re-dating a shipped order does not publish again  # features/shipping_message.feature:15
+    Given a new customer "Ann" with credit limit 5000         # features/steps/order_entry_steps.py:98
+    And an order for "Ann" is created with 1 Widget           # features/steps/order_entry_steps.py:136
+    And the order is shipped                                  # features/steps/order_entry_steps.py:206
+    When the ship date is changed to another date             # features/steps/order_entry_steps.py:216
+    Then 1 order_shipping message is published for the order  # features/steps/order_entry_steps.py:413
 
-  Scenario: A client value for a derived column is ignored on update  # features/rest_api_contract.feature:7
-    Given a new customer with credit limit 1000                       # features/steps/check_credit.py:7
-    And an order is placed with 2 Widget                              # features/steps/check_credit.py:44
-    When the customer balance is patched to 777                       # features/steps/rest_api_contract.py:21
-    Then the request is accepted                                      # features/steps/check_credit.py:131
-    And the customer balance is 180                                   # features/steps/check_credit.py:112
-
-  Scenario: A client value for a derived item column is ignored on update  # features/rest_api_contract.feature:14
-    Given a new customer with credit limit 1000                            # features/steps/check_credit.py:7
-    And an order is placed with 2 Widget                                   # features/steps/check_credit.py:44
-    When the item amount is patched to 1                                   # features/steps/rest_api_contract.py:26
-    Then the request is accepted                                           # features/steps/check_credit.py:131
-    And the item amount is 180                                             # features/steps/check_credit.py:94
-
-  Scenario: An unknown column is rejected              # features/rest_api_contract.feature:21
-    When a customer is created with an unknown column  # features/steps/rest_api_contract.py:15
-    Then the request is rejected with "Unknown column" # features/steps/check_credit.py:124
-
-  Scenario: An order for a missing customer is rejected  # features/rest_api_contract.feature:25
-    When an order is created for customer id 999999      # features/steps/rest_api_contract.py:31
-    Then the request is rejected with "Missing Parent"   # features/steps/check_credit.py:124
-
-  Scenario: An unknown table is not found  # features/rest_api_contract.feature:29
-    When the unknown table is requested    # features/steps/rest_api_contract.py:37
-    Then the request answers 404           # features/steps/rest_api_contract.py:48
-
-Feature: Security and Row Level Access # features/security_and_row_level_access.feature:1
-
-  Scenario: A request without a token is refused  # features/security_and_row_level_access.feature:3
-    When customers are listed without a token     # features/steps/security_and_row_level_access.py:25
-    Then the security request answers 401         # features/steps/security_and_row_level_access.py:50
-
-  Scenario: Sales sees only customers with credit limit 3000 or more, or a balance                  # features/security_and_row_level_access.feature:7
-    Given customers with credit limit 1000, credit limit 3000, and credit limit 1000 with a balance # features/steps/security_and_row_level_access.py:13
-    When customers are listed by the sales user                                                     # features/steps/security_and_row_level_access.py:30
-    Then the sales list includes the credit limit 3000 customer                                     # features/steps/security_and_row_level_access.py:56
-    And the sales list includes the customer with a balance                                         # features/steps/security_and_row_level_access.py:61
-    And the sales list excludes the credit limit 1000 customer                                      # features/steps/security_and_row_level_access.py:66
-
-  Scenario: A customer outside the sales filter is not found                                        # features/security_and_row_level_access.feature:14
-    Given customers with credit limit 1000, credit limit 3000, and credit limit 1000 with a balance # features/steps/security_and_row_level_access.py:13
-    When the credit limit 1000 customer is requested by the sales user                              # features/steps/security_and_row_level_access.py:40
-    Then the security request answers 404                                                           # features/steps/security_and_row_level_access.py:50
-
-  Scenario: A customer outside the sales filter cannot be updated by sales                          # features/security_and_row_level_access.feature:19
-    Given customers with credit limit 1000, credit limit 3000, and credit limit 1000 with a balance # features/steps/security_and_row_level_access.py:13
-    When the credit limit 1000 customer is updated by the sales user                                # features/steps/security_and_row_level_access.py:45
-    Then the security request answers 404                                                           # features/steps/security_and_row_level_access.py:50
-
-  Scenario: A manager sees every customer                                                           # features/security_and_row_level_access.feature:24
-    Given customers with credit limit 1000, credit limit 3000, and credit limit 1000 with a balance # features/steps/security_and_row_level_access.py:13
-    When customers are listed by the admin user                                                     # features/steps/security_and_row_level_access.py:35
-    Then the admin list includes the credit limit 1000 customer                                     # features/steps/security_and_row_level_access.py:71
+  Scenario: Changing an unshipped order does not publish       # features/shipping_message.feature:22
+    Given a new customer "Ann" with credit limit 5000          # features/steps/order_entry_steps.py:98
+    And an order for "Ann" is created with 1 Widget            # features/steps/order_entry_steps.py:136
+    When the order notes are changed                           # features/steps/order_entry_steps.py:221
+    Then 0 order_shipping messages are published for the order # features/steps/order_entry_steps.py:413
 
 &nbsp;&nbsp;
-/Users/val/dev/ApiLogicServer/ApiLogicServer-dev/build_and_test/genai-logic/samples/modernization/demo_eai_modernized/test/api_logic_server_behave/behave_run.py completed at October 27, 2026 22:07:41
-Behave run time: 2.370 s
+/Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/demo_eai_modernized/test/api_logic_server_behave/behave_run.py completed at December 01, 2026 17:50:24
+Behave run time: 2.111 s

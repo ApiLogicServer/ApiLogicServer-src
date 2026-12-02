@@ -1,0 +1,8 @@
+{
+  "Account": "Alice",
+  "Notes": "B2B order from partner",
+  "Items": [
+    {"Name": "Widget", "QuantityOrdered": 1},
+    {"Name": "Gadget", "QuantityOrdered": 2}
+  ]
+}

@@ -1,0 +1,13 @@
+// Type these into the AI in the Manager root, each in a fresh session.
+
+// Order entry: orders with a credit check, shipping messages to Kafka, B2B order intake, row-level security.  The whole system, one process.
+
+// 1. extract requirements into manager root
+//    the result of our run is beside this file: demo_eai_modernized_modernization/
+//    to skip step 1, copy that result to the manager root: 
+//       cp -r samples/modernization/demo_eai/demo_eai_modernized_modernization .
+extract requirements from samples/modernization/projects/demo_eai_legacy as demo_eai_modernized, process order_entry
+
+// 2. create new system from (1)
+//    the result of our run: samples/modernization/projects/demo_eai_modernized
+run demo_eai_modernized_modernization/order_entry/create_script.txt

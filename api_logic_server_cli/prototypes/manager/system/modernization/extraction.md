@@ -1,6 +1,9 @@
 ---
 title: Requirements Extraction from a Legacy System (modernization, stage 1)
-version: 1.3 (Nov 30 2026) - no process named: STEP 1a surveys the legacy source and proposes candidate processes in the
+version: 1.4 (Dec 1 2026) - create_script.txt template: a Docker/Podman check first, `add security` when the process has
+  a security requirement, and `verify message subscriptions (all topics)` when it has message_formats/. The demo_eai run
+  (its first process with Kafka topics) generated a script without the verify step, so the Kafka paths went unchecked live. The inbound and outbound message patterns are now verified (that run).
+  1.3 (Nov 30 2026) - no process named: STEP 1a surveys the legacy source and proposes candidate processes in the
   package README, then asks; client-side scripts (web/**/*.js) added to "Where logic hides" (allocation lives there);
   transition constraints (when_condition, LogicBank 1.34.09) for ready-flag checks. Pattern status from three ERP
   processes: posting, types (type table), lookup on insert and two relationships to one parent verified; running
@@ -160,8 +163,8 @@ but not yet in an extraction: check the reading against the code, and say so in 
 | **Clone** | "copy from" / "copy lines" process | "An order can be created as a copy of another, with its lines" | `copy_children` in an event | provisional (nw clone_order) |
 | **Posting** (a state change creates rows) | post procedure inserting ledger / accounting rows | "Submitting an invoice posts a ledger entry: a debit of grand total" | event inserting rows (`new_logic_row`) | verified (ERP: line tax rows on a line change; an invoice's payment plan on completion; a receipt's credit line on processing) |
 | **Lookup on insert** | `SELECT ... INTO` in a BEFORE INSERT trigger to find a parent | "The shipment's importer is the customer whose account number matches" | `early_row_event` setting the FK | verified (ERP line prices: find the price-list row, then copy the prices) |
-| **Integration side effect** | outbound queue tables, mail inserts, HTTP calls | "When an order ships, publish it to topic X" (sample in message_formats/) | `after_flush_row_event` / Request Pattern | provisional (basic_demo_eai) |
-| **Inbound messages** | import / staging tables with a payload column (eg a `JSONINFO` column) | "Orders arrive as JSON messages; ..." with samples in message_formats/ | EAI consume (2-message design) | provisional (basic_demo_eai, customs_demo_clvs) |
+| **Integration side effect** | outbound queue tables, mail inserts, HTTP calls | "When an order ships, publish it to topic X" (sample in message_formats/) | `after_flush_row_event` / Request Pattern | verified (demo_eai_legacy: outbound shipping message, live Kafka) |
+| **Inbound messages** | import / staging tables with a payload column (eg a `JSONINFO` column) | "Orders arrive as JSON messages; ..." with samples in message_formats/ | EAI consume (2-message design) | verified (demo_eai_legacy: B2B order intake, live Kafka; samples written from the mapping code) |
 | **Configuration constant** | a preference / parameter table read in code | "The fine rate per day is a setting (now 0.25)" | SysConfig column (the `sys_config` table every modernized project gets: section 6) | provisional (library_rfi) |
 | **Role-dependent rule** | `IF user has role X THEN skip check` | "A credit controller may exceed the limit" | `Security.current_user_has_role` in the rule | provisional (erpnext credit controller) |
 | **Two relationships to one parent** | two FKs to the same table (`c_bpartner_id`, `billto_id`) | name which relationship each requirement follows | `child_role_name`: the child's relationship name or the parent's collection name (LogicBank >= 1.34.10; earlier, sum and count took only the collection name and silently ignored the other) | verified (ERP payment schedule details: one relationship to the invoice's schedule, one to the order's) |
@@ -225,12 +228,15 @@ Write the pattern's name in the requirement when it is not obvious from the word
 ```
 first process                                                   later process
 -------------                                                   -------------
+Check for Docker or Podman. If neither is running, continue in degraded mode (SQL security, simulated Kafka) and tell me so up front.
 build the dev database for <process>                            add the tables of <process> to <system>
    (python <system>_modernization/build_dev_db.py <process>)       (build_dev_db.py <process> --into <system>/database/db.sqlite)
 create project <system> from <system>_modernization/<system>.sqlite
 apply <system>_modernization/<process>/schema_changes.sql to <system>, and rebuild its models
 copy <system>_modernization/<process>/project_files into <system> (if present)
+add security                                                    (first process only; if the system has a security requirement)
 implement requirements <system>_modernization/<process>
+verify message subscriptions (all topics)                       (if the process has message_formats/)
 create logic diagram for each requirement
 create tests from rules, using default names
 run the tests                                                   run the tests (ALL processes: the regression check)

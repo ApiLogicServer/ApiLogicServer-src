@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="430pt" height="83pt" viewBox="18.80 18.80 430.40 83.40">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(28.8 92.3)">
+<title>logic</title>
+<polygon fill="white" stroke="none" points="-28.8,28.8 -28.8,-92.3 439.3,-92.3 439.3,28.8 -28.8,28.8" />
+<text xml:space="preserve" text-anchor="start" x="8" y="-48.15" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="13.00">Logic Diagram — demo_eai_modernized  [shipping_message]</text>
+
+<g id="node1" class="node">
+<title>TRIGGER</title>
+<polygon fill="#e8f5e9" stroke="none" points="12.5,-4.5 12.5,-37.5 120.5,-37.5 120.5,-4.5 12.5,-4.5" />
+<text xml:space="preserve" text-anchor="start" x="21.5" y="-19.05" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#27ae60">⚡ Order inserted</text>
+<polygon fill="none" stroke="#27ae60" stroke-width="2" points="13.5,-5.5 13.5,-36.5 119.5,-36.5 119.5,-5.5 13.5,-5.5" />
+</g>
+
+<g id="node2" class="node">
+<title>Order</title>
+<polygon fill="#4a6fa5" stroke="none" points="173.5,-21 173.5,-37 213.5,-37 213.5,-21 173.5,-21" />
+<text xml:space="preserve" text-anchor="start" x="175.5" y="-25.55" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="white"> Order </text>
+<polygon fill="#dbe4f0" stroke="none" points="184.83,-5 184.83,-21 202.17,-21 202.17,-5 184.83,-5" />
+<text xml:space="preserve" text-anchor="start" x="190.5" y="-10" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e">  </text>
+<polygon fill="none" stroke="#4a6fa5" points="172.5,-4 172.5,-38 214.5,-38 214.5,-4 172.5,-4" />
+</g>
+
+<g id="edge1" class="edge">
+<title>TRIGGER-&gt;Order</title>
+<path fill="none" stroke="#27ae60" stroke-width="2" d="M128.02,-21C136.11,-21 144.21,-21 152.31,-21" />
+<polygon fill="#27ae60" stroke="#27ae60" stroke-width="2" points="162.16,-21 152.16,-25.5 159.59,-21.5 152.16,-21.5 152.16,-21 152.16,-20.5 159.59,-20.5 152.16,-16.5 162.16,-21" />
+</g>
+
+<g id="node3" class="node">
+<title>evt__publish_order_shipping</title>
+<polygon fill="#e8f5e9" stroke="none" points="267,-5 267,-37 398,-37 398,-5 267,-5" />
+<text xml:space="preserve" text-anchor="start" x="274" y="-21.5" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#27ae60">⚡ _publish_order_shipping</text>
+<text xml:space="preserve" text-anchor="start" x="291.25" y="-13.4" font-family="Helvetica,sans-Serif" font-size="8.00" fill="#27ae60">Order after_flush event</text>
+<polygon fill="none" stroke="#27ae60" points="267,-5 267,-37 398,-37 398,-5 267,-5" />
+</g>
+
+</g>
+</svg>

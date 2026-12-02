@@ -1,0 +1,21 @@
+ A sales user sees only qualifying customers  - 2026-12-01 17:50:24,272 - logic_logger - INFO
+
+Logic Phase:		ROW LOGIC		(session=0x10e9cb790) (sqlalchemy before_flush)			 - 2026-12-01 17:50:24,273 - logic_logger - INFO
+..Customer[None] {Insert - client} id: None, name: Low 1796176224272, balance: None, credit_limit: 1000, email: None, email_opt_out: None  row: 0x10eda8450  session: 0x10e9cb790  ins_upd_dlt: ins, initial: ins - 2026-12-01 17:50:24,273 - logic_logger - INFO
+..Customer[None] {server aggregate_defaults: balance } id: None, name: Low 1796176224272, balance: 0, credit_limit: 1000, email: None, email_opt_out: None  row: 0x10eda8450  session: 0x10e9cb790  ins_upd_dlt: ins, initial: ins - 2026-12-01 17:50:24,273 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10e9cb790)   										 - 2026-12-01 17:50:24,273 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e9cb790)   										 - 2026-12-01 17:50:24,273 - logic_logger - INFO
+
+These Rules Fired (see Logic Phases, above, for actual order):		## - 2026-12-01 17:50:24,274 - logic_logger - INFO
+
+Logic Phase:		COMPLETE(session=0x10e9cb790))       	 - 2026-12-01 17:50:24,274 - logic_logger - INFO
+
+Logic Phase:		ROW LOGIC		(session=0x10ec358c0) (sqlalchemy before_flush)			 - 2026-12-01 17:50:24,276 - logic_logger - INFO
+..Customer[None] {Insert - client} id: None, name: High 1796176224275, balance: None, credit_limit: 5000, email: None, email_opt_out: None  row: 0x10edab050  session: 0x10ec358c0  ins_upd_dlt: ins, initial: ins - 2026-12-01 17:50:24,276 - logic_logger - INFO
+..Customer[None] {server aggregate_defaults: balance } id: None, name: High 1796176224275, balance: 0, credit_limit: 5000, email: None, email_opt_out: None  row: 0x10edab050  session: 0x10ec358c0  ins_upd_dlt: ins, initial: ins - 2026-12-01 17:50:24,276 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10ec358c0)   										 - 2026-12-01 17:50:24,276 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10ec358c0)   										 - 2026-12-01 17:50:24,276 - logic_logger - INFO
+
+These Rules Fired (see Logic Phases, above, for actual order):		## - 2026-12-01 17:50:24,276 - logic_logger - INFO
+
+Logic Phase:		COMPLETE(session=0x10ec358c0))       	 - 2026-12-01 17:50:24,276 - logic_logger - INFO

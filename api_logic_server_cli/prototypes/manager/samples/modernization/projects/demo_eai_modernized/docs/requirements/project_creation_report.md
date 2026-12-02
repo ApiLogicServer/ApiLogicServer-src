@@ -3,17 +3,17 @@
 This project was created by `genai-logic create`.
 
 - **Project name:** demo_eai_modernized
-- **Database:** `sqlite:///samples/dbs/basic_demo.sqlite`
-- **Created:** October 27, 2026 21:48:53
+- **Database:** `sqlite:///demo_eai_modernized_modernization/demo_eai_modernized.sqlite`
+- **Created:** December 01, 2026 17:38:37
 
 ## Scaffold
 
 Every project starts from a scaffold - the template `create` clones and customizes.
 This project's scaffold:
 
-- **Base template:** `/Users/val/dev/ApiLogicServer/ApiLogicServer-dev/build_and_test/genai-logic/venv/lib/python3.13/site-packages/api_logic_server_cli/prototypes/base` (always the foundation - every project starts here)
+- **Base template:** `/Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/venv/lib/python3.13/site-packages/api_logic_server_cli/prototypes/base` (always the foundation - every project starts here)
 - **Overlay:** none - this project is the unmodified base template
-- **Overlay (Project Context Engineering):** `/Users/val/dev/ApiLogicServer/ApiLogicServer-dev/build_and_test/genai-logic/system/project_context_engineering` (training file additions/overrides copied into `docs/training/` - see this project's `docs/training/$readme.md` for the exact overlay timestamp/version)
+- **Overlay (Project Context Engineering):** `/Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/system/project_context_engineering` (training file additions/overrides copied into `docs/training/` - see this project's `docs/training/$readme.md` for the exact overlay timestamp/version)
 
 The scaffold provides, out of the box:
 
@@ -44,15 +44,30 @@ You can still add business logic at any time - say **"implement requirements"** 
 
 *(each `impl req` run appends a link here to its `docs/requirements/<use_case>/ad-libs.md`)*
 
-- [demo_eai](demo_eai/ad-libs.md) — modernized EAI demo: credit rules, order_shipping publish, order_b2b consume + REST, Keycloak RLS, REST contract guard; live Kafka not verified, 2026-10-27
+- [order_entry](order_entry/ad-libs.md) — modernized from demo_eai_legacy: pricing, totals, credit check, shipping publish, B2B intake (Kafka + REST), Keycloak security, 2026-12-01
+
+
+## Build (2026-12-01)
+
+Built by running `demo_eai_modernized_modernization/order_entry/create_script.txt` from the Manager (claude-opus-5-5), FULL
+mode (Docker running: Keycloak and Kafka broker already up). Commands:
+
+```
+python demo_eai_modernized_modernization/build_dev_db.py order_entry
+genai-logic create --project_name=demo_eai_modernized --db_url=sqlite:///demo_eai_modernized_modernization/demo_eai_modernized.sqlite
+sqlite3 demo_eai_modernized/database/db.sqlite < demo_eai_modernized_modernization/order_entry/schema_changes.sql
+cd demo_eai_modernized && genai-logic rebuild-from-database --db_url=sqlite:///database/db.sqlite
+genai-logic add-auth --provider-type=keycloak --db-url=localhost
+sqlite3 database/db.sqlite "CREATE TABLE order_b2b_message (...)"   # EAI blob table, then rebuild-from-database again
+python ../system/ApiLogicServer-Internal-Dev/logic_diagram_gv.py demo_eai_modernized --each
+cd test/api_logic_server_behave && python behave_run.py --outfile=logs/behave.log && python requirements_traceability_report.py run
+```
 
 ## CE/Training Files Read
 
-Files loaded during this run (approximate sizes where known):
-
-- `.github/copilot-instructions.md` (project CE, ~217 KB) — read by section: Verify Message Subscriptions, Run Tests, Logic Diagram, Executable Requirements, Security, B2B API pattern, EAI publish step
-- `docs/training/eai_subscribe.md` (~46 KB) — read in full
-- `docs/training/implement_requirements.md` (~67 KB) — head, ad-libs template and linking rule
-- `docs/training/security.md` (~10 KB) — read in full
-- `docs/training/testing.md` (~52 KB) — Running Tests, Step 1c/1d, Rules #0/#5/#6, logic-log section
-- Not read: `logic_bank_api.md`, `logic_bank_patterns.md`, `RequestObjectPattern.md`
+In order: Manager `.github/copilot-instructions.md` (preloaded); `system/modernization/extraction.md` (sections 5-6);
+project `.github/copilot-instructions.md` (Executable Requirements, Verify Message Subscriptions, Create/Run Tests, Logic
+Diagram, Security, B2B sections; ~250 KB file, read in parts); `docs/training/implement_requirements.md` (~70 KB);
+`docs/training/logic_bank_api.md` (~128 KB, preloaded by CLAUDE.md); `docs/training/eai_subscribe.md` (~51 KB);
+`docs/training/security.md` (~13 KB); `docs/training/logic_bank_patterns.md` (outline only); `docs/training/testing.md`
+(workflow, running, rules sections).

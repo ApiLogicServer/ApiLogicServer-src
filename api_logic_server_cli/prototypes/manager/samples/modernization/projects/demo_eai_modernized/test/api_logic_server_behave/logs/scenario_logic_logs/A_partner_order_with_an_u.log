@@ -1,0 +1,11 @@
+ A partner order with an unknown product is rejected  - 2026-12-01 17:50:22,613 - logic_logger - INFO
+
+Logic Phase:		ROW LOGIC		(session=0x10e9cb570) (sqlalchemy before_flush)			 - 2026-12-01 17:50:22,615 - logic_logger - INFO
+..Customer[None] {Insert - client} id: None, name: Ann 1796176222614, balance: None, credit_limit: 5000, email: None, email_opt_out: None  row: 0x10e9a67d0  session: 0x10e9cb570  ins_upd_dlt: ins, initial: ins - 2026-12-01 17:50:22,615 - logic_logger - INFO
+..Customer[None] {server aggregate_defaults: balance } id: None, name: Ann 1796176222614, balance: 0, credit_limit: 5000, email: None, email_opt_out: None  row: 0x10e9a67d0  session: 0x10e9cb570  ins_upd_dlt: ins, initial: ins - 2026-12-01 17:50:22,615 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10e9cb570)   										 - 2026-12-01 17:50:22,615 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e9cb570)   										 - 2026-12-01 17:50:22,616 - logic_logger - INFO
+
+These Rules Fired (see Logic Phases, above, for actual order):		## - 2026-12-01 17:50:22,616 - logic_logger - INFO
+
+Logic Phase:		COMPLETE(session=0x10e9cb570))       	 - 2026-12-01 17:50:22,616 - logic_logger - INFO

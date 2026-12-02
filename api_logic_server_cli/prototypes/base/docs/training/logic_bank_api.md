@@ -1,9 +1,12 @@
 ---
 # LogicBank API Reference
-# Version: 1.0.32
-# Last Updated: November 21, 2026
+# Version: 1.0.33
+# Last Updated: December 1, 2026
 # Description: The Logic Rosetta Stone: simplified API for creating declarative business logic rules
 # Changelog:
+#   1.0.33 (Dec 1 2026) - "A parent must exist" is built in: LogicBank rejects a non-null FK to a missing parent
+#            (Missing Parent: <relationship>) before any rule runs, so never write a constraint for it. A modernization
+#            build wrote two such constraints for R5 ("customer / product must exist"); they could never fire.
 #   1.0.32 (Nov 21 2026) - Rule names (LogicBank >= 1.34.06): name= on constraints and events; derivations are named
 #     by their column. Requirements refer to rules by name (Uses:); see "RULE NAMES" below.
 #   1.0.31 (Nov 19 2026) - insert_parent: LogicBank 1.34.05 fixes two more cases (several new children of the same
@@ -1179,6 +1182,17 @@ ALSO APPLIES inside row_event / calling= functions:
 
   The event is now reactive: inserting or updating a ShipmentCommodity re-fires the count,
   which re-fires the row_event, keeping eligibility current on every write path.
+
+CRITICAL — "THE PARENT MUST EXIST" IS BUILT IN: never write a constraint for it.
+  On every insert and update, LogicBank checks that each non-null foreign key points to an existing parent row (one
+  inserted earlier in the same transaction counts). If not, it raises ConstraintException "Missing Parent: <relationship>"
+  (eg "Missing Parent: customer") before any of your rules run. So a requirement like "an order's customer must exist" or
+  "reject an item whose product is not found" needs no rule:
+    - a Rule.constraint for it can never fire (the built-in check rejects first); do not write one
+    - the message is LogicBank's, not the requirement's wording: if the legacy message text matters to a client, log it
+      as a 🔴 ad-lib
+    - a NULL foreign key is not checked: "an order must have a customer" (required) is NOT NULL in the schema
+  Contrast the next section: a parent that EXISTS but is in the wrong state ("must be active") does need a constraint.
 
 CRITICAL — A "MISSING LOOKUP" NULL-GUARD MUST NOT SILENTLY PASS A CONSTRAINT:
   A common defensive pattern is to guard a constraint condition against a not-yet-set or

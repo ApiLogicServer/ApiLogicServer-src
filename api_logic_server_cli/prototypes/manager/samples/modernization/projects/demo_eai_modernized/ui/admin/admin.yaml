@@ -1,5 +1,5 @@
 about:
-  date: October 27, 2026 21:48:53
+  date: December 01, 2026 17:38:37
   recent_changes: works with modified safrs-react-admin
   version: 0.0.0
 api_root: '{http_type}://{swagger_host}:{port}/{api}'
@@ -59,6 +59,20 @@ resources:
       resource: Product
     type: Item
     user_key: id
+  OrderB2bMessage:
+    attributes:
+    - label: ' id*'
+      name: id
+      search: true
+      sort: true
+    - name: received_at
+      type: DATETIME
+    - name: is_processed
+    - name: error_text
+    - name: payload
+      type: textarea
+    type: OrderB2bMessage
+    user_key: id
   Order:
     attributes:
     - label: ' id*'
@@ -86,20 +100,6 @@ resources:
       name: customer
       resource: Customer
     type: Order
-    user_key: id
-  OrderB2bMessage:
-    attributes:
-    - label: ' id*'
-      name: id
-      search: true
-      sort: true
-    - name: received_at
-      type: DATETIME
-    - name: is_processed
-    - name: error_text
-    - name: payload
-      type: textarea
-    type: OrderB2bMessage
     user_key: id
   Product:
     attributes:
