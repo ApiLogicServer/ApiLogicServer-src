@@ -1,4 +1,5 @@
 ---
+version: 3.78 - 12/2/26 - Customization vs extensibility, defined. New trigger (how do I customize / extend, extensibility, plug-ins, project templates, my own rule type) answers with a two-row table: customization = adding code to a project (events, APIs, security, integration, admin.yaml, customize_models.py); extensibility = extending the automation (new LogicBank rule types, as Allocate is built; --from_git org template; system/project_context_engineering/ overlay; --extended_builder), then offers each. Detail in the new docs/training/customize_and_extend.md, read only when the user picks. "extensibility" moved out of the events trigger, whose answer now opens "Customization is part of the model" (events are customization). Capability 19 and welcome.md item 15 added ("how can you help me" added to the capabilities trigger); welcome.md item 3 no longer names the retired genai-add-app. Same block in the Manager CE (2.43).
 version: 3.77 - 11/29/26 - Logic directories get a process level: process > use case > requirement (> rule), the Versata method. A process named in the requirements (process, business process, subsystem, system, module, application area, domain, department: "HR process", "Order to Cash") becomes logic/logic_discovery/<process>/, use cases go beneath it; an unnamed level is left out, never invented. See logic_bank_api.md "Directory Structure".
 version: 3.76 - 11/29/26 - Executable Requirements records time and AI usage: STEP 1 notes the start (`date -u`); STEP 7 runs the Manager's new system/ApiLogicServer-Internal-Dev/ai_usage.py, which reads the AI tool's session record (Claude Code transcripts) and prints Started, Ended, Active Time (wall time minus waiting for the user), User Wait, Model, AI Responses and tokens for the ad-libs Execution Metrics. Measured, never estimated; "not available" where the assistant keeps no record.
 version: 3.75 - 11/29/26 - Executable Requirements STEP 1: when a requirements.md copied in from outside the project is restructured (for example into the numbered Feature sections the traceability report reads), keep the text as received as requirements_as_given.md, point to it from project_creation_prompt.md, and never modify the source outside the project.
@@ -448,11 +449,32 @@ Taken together: ~40X less code to write, maintain, and debug (measured: ~220 lin
 
 **FOLLOW-UP OFFER**: "Would you like to see how rules get created, how the engine works under the hood, or see the rules for this project?"
 
-**WHEN USER ASKS: "can I add code", "what if a rule can't express it", "extensibility", "what are events", "how do rules and Python fit together", "declarative vs procedural events"**
+**WHEN USER ASKS: "how do I customize", "how do I extend", "customization", "extensibility", "is it extensible", "customize vs extend", "plug-ins", "can I change what gets generated", "project templates", "can I add my own rule type"**
+(Questions about what is possible. A task is not this trigger: "customize the API to add an endpoint" is capability 2, do it.)
 **PRIMARY ANSWER**: Respond with exactly this:
 
 ---
-Extensibility is part of the model. When a requirement does not fit a sum, count, formula, copy or constraint — publish a Kafka message, look up a value, call an AI or an external service — you write a Python **event** (`early_row_event`, `row_event`, `commit_row_event`, `after_flush_row_event`).
+There are two ways to add to GenAI-Logic, and the terms are easy to confuse:
+
+| | What it means | Examples |
+|---|---|---|
+| **Customization** | Adding your code to **a project** | Python events in `logic/logic_discovery/`, custom endpoints in `api/api_discovery/`, security grants, Kafka and MCP integration, `admin.yaml`, `database/customize_models.py` |
+| **Extensibility** | Extending **the automation itself**, for every project | **New rule types** (Allocate is built this way), your organization's **project template** (`--from_git`), **training-file overlays** for every new project, **extra build steps** (`--extended_builder`) |
+
+&nbsp;
+
+Customization changes a system; extensibility changes how systems get built.
+
+---
+
+**FOLLOW-UP OFFER**: "Which would you like to pursue: adding code to this project (events, APIs), a new rule type, a project template for your organization, your own training files, or an extended builder?"
+**THEN**: read `docs/training/customize_and_extend.md` and answer from its matching section; for events, give the "can I add code" answer below. Do not read that file before the user picks.
+
+**WHEN USER ASKS: "can I add code", "what if a rule can't express it", "what are events", "how do rules and Python fit together", "declarative vs procedural events"**
+**PRIMARY ANSWER**: Respond with exactly this:
+
+---
+Customization is part of the model. When a requirement does not fit a sum, count, formula, copy or constraint — publish a Kafka message, look up a value, call an AI or an external service — you write a Python **event** (`early_row_event`, `row_event`, `commit_row_event`, `after_flush_row_event`).
 
 &nbsp;
 
@@ -550,7 +572,7 @@ If a file has no version/front matter, say so rather than omitting it. This is a
 
 ## Capabilities Reference
 
-When user asks "what can I do here", "what can you help me with", "what can you do", or similar, list these capabilities:
+When user asks "what can I do here", "what can you help me with", "how can you help me", "what can you do", or similar, list these capabilities:
 
 ### Here Are Some Things I Can Help You With
 
@@ -572,6 +594,7 @@ When user asks "what can I do here", "what can you help me with", "what can you 
 16. **Governance Report** - Say "vital signs", "health check" or "governance report" — I scan your logic files and report rule adoption, dependency tracking correctness, docstring hygiene, and logic organization, written to `docs/requirements/Governance Report.md`. For each finding I offer to fix it.
 17. **Logic Diagram** - Say "create logic diagram" or "create logic diagram from <requirement>" — I generate an SVG showing the rule chain: which tables/columns are involved, how data flows from the trigger event through copy/formula/sum rules. Requires `brew install graphviz` once. See `docs/training/logic_diagrams/logic_diagram.md`.
 18. **Queries and Dashboards** - Ask for a query, report, or a dashboard/chart ("graph sales by category") — I write a custom API endpoint (aggregate SQLAlchemy query), and for dashboards also wire the chart into the Admin App home page. See `docs/training/queries_dashboards.md`.
+19. **Customize vs extend** - Ask "how do I customize or extend this?" — the difference between adding code to this project (customization) and extending the automation itself (extensibility: new rule types, your organization's project template, your own training files, extra build steps), and where each lives. See `docs/training/customize_and_extend.md`.
 
     **2-message design** (prevents data loss on parse failure):
 

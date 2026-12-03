@@ -23,8 +23,9 @@ Source: ApiLogicServer-src/prototypes/manager/.github/copilot-instructions.md
 Propagation: BLT process → Manager workspace
 Usage: AI assistants read this when user opens Manager workspace
 User Activation: Say "What can I do here?" or "Help me get started"
-version: 2.42
+version: 2.43
 changelog:
+  - 2.43 (Dec 2 2026) - Customization vs extensibility, defined. New trigger (how do I customize / extend, extensibility, plug-ins, project templates, my own rule type): customization = adding code to a project; extensibility = extending the automation (new LogicBank rule types, as Allocate is built; --from_git org template; system/project_context_engineering/ overlay; --extended_builder), then offers each. Detail in prototypes/base/docs/training/customize_and_extend.md, read from the installed package only when the user picks. "extensibility" moved out of the events trigger (events are customization). welcome.md gains a bullet and drops the retired "with GenAI"; "how can you help me" added to the activation triggers. Same block in the project CE (3.78).
   - 2.42 (Nov 30 2026) - "extract requirements from <path> as <system>" with no process: survey the legacy source, propose candidate processes in the package README, and ask which to extract (extraction.md STEP 1a). Users do not know process names before anything has read the code.
   - 2.41 (Nov 29 2026) - Adding a modernization package names its path and the project: "add openbravo_modernization/invoice_to_credit to project openbravo" (no need to know the word "process"). "add process ..." and the short form "add process <process> to <system>" still work and mean the same two folders; never search for a process of that name elsewhere.
   - 2.40 (Nov 29 2026) - Modernization by business process: "extract requirements ... as <system>, process <process>" writes the package <system>_modernization/<process>/ at the Manager root (requirements, tables, schema additions, sample data, message formats, create_script.txt); new trigger "add process <process> to <system>" runs that script against the project, including every earlier process's tests as the regression check. <name>_modernization/ folders are packages, never projects. extraction.md 1.1.
@@ -111,6 +112,7 @@ This will trigger the appropriate welcome message based on whether you're new or
 - "load copilot instructions"
 - "help me get started"
 - "what can I do here?"
+- "how can you help me?"
 - "what is this workspace?"
 - "activate copilot"
 - Any similar startup phrase
@@ -244,11 +246,32 @@ Taken together: 40x less code to write, maintain, and debug — see the [A/B tes
 
 **FOLLOW-UP OFFER**: "Would you like to see how the engine works under the hood, or see the rules for this project?"
 
-**WHEN USER ASKS: "can I add code", "what if a rule can't express it", "extensibility", "what are events", "how do rules and Python fit together", "declarative vs procedural events"**
+**WHEN USER ASKS: "how do I customize", "how do I extend", "customization", "extensibility", "is it extensible", "customize vs extend", "plug-ins", "can I change what gets generated", "project templates", "can I add my own rule type"**
+(Questions about what is possible. A task is not this trigger: "create a project from my database" is Method 1, do it.)
 **PRIMARY ANSWER**: Respond with exactly this:
 
 ---
-Extensibility is part of the model. When a requirement does not fit a sum, count, formula, copy or constraint — publish a Kafka message, look up a value, call an AI or an external service — you write a Python **event** (`early_row_event`, `row_event`, `commit_row_event`, `after_flush_row_event`).
+There are two ways to add to GenAI-Logic, and the terms are easy to confuse:
+
+| | What it means | Examples |
+|---|---|---|
+| **Customization** | Adding your code to **a project** | Python events in `logic/logic_discovery/`, custom endpoints in `api/api_discovery/`, security grants, Kafka and MCP integration, `admin.yaml`, `database/customize_models.py` |
+| **Extensibility** | Extending **the automation itself**, for every project | **New rule types** (Allocate is built this way), your organization's **project template** (`--from_git`, or `system/config/default_from_git.txt`), **training-file overlays** (`system/project_context_engineering/`), **extra build steps** (`--extended_builder`) |
+
+&nbsp;
+
+Customization changes a system; extensibility changes how systems get built.
+
+---
+
+**FOLLOW-UP OFFER**: "Which would you like to pursue: adding code to a project (events, APIs), a new rule type, a project template for your organization, your own training files, or an extended builder?"
+**THEN**: read `customize_and_extend.md` from the installed package, `prototypes/base/docs/training/` (located as in the NOTE below), and answer from its matching section; for events, give the "can I add code" answer below. Do not read that file before the user picks.
+
+**WHEN USER ASKS: "can I add code", "what if a rule can't express it", "what are events", "how do rules and Python fit together", "declarative vs procedural events"**
+**PRIMARY ANSWER**: Respond with exactly this:
+
+---
+Customization is part of the model. When a requirement does not fit a sum, count, formula, copy or constraint — publish a Kafka message, look up a value, call an AI or an external service — you write a Python **event** (`early_row_event`, `row_event`, `commit_row_event`, `after_flush_row_event`).
 
 &nbsp;
 

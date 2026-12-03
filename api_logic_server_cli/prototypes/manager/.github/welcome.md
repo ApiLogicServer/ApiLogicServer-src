@@ -18,9 +18,10 @@ genai-logic create --project_name=basic_demo --db_url=basic_demo
 ## 🛠️ Returning? 
 
 **Ask me for help with:**
-- Creating projects (from database | with GenAI | with WebGenAI)
+- Creating projects (from a database | from a business description | with WebGenAI)
 - Opening existing projects
 - Deleting projects
 - Understanding what's in this workspace
+- Customizing vs extending: adding code to a project, or extending the automation itself (new rule types, your organization's project template)
 
 **Just ask - I'll help you with any of these.**
