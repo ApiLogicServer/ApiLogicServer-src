@@ -1,6 +1,6 @@
 ---
 title: Declarative vs. Procedural Business Logic — A Comparison
-version: 1.0 (07/22/2026)
+version: 1.1 (12/03/2026)
 author: Val Huber (Architect, GenAI-Logic and LogicBank)
 companion: see basic_demo_logic_gov/logic/procedural/declarative-vs-procedural-comparison.md for the fuller writeup with a committed Behave test suite
 ---
@@ -28,7 +28,7 @@ The lesson isn't "don't use AI for logic" — AI's speed here is real and worth 
 
 ### Deeper Dive
 
-[GenAI-Logic](https://www.genai-logic.com) is free and open source, so you can install it to explore declarative logic - [click here](https://apilogicserver.github.io/Docs/Install-Express/). This project is available on GitHub - [click here](https://github.com/ApiLogicServer/basic_demo/blob/main/logic/declarative-vs-procedural-comparison.md).
+[GenAI-Logic](https://www.genai-logic.com) is free and open source, so you can install it to explore declarative logic - [click here](https://apilogicserver.github.io/Docs/Install-Express/). This project is available on GitHub - [click here](https://github.com/ApiLogicServer/basic_demo/blob/main/logic/procedural/declarative-vs-procedural-comparison.md).
 
 <br>
 
@@ -36,8 +36,8 @@ The lesson isn't "don't use AI for logic" — AI's speed here is real and worth 
 
 1. Built the `basic_demo` project [as described here](https://apilogicserver.github.io/Docs/Sample-Basic-Demo/).
 2. Asked Copilot to **rebuild the logic using a procedural approach** — without the LogicBank rule engine.
-    * Resulting procedural logic: `logic/procedural_logic.py`
-    * Declarative logic: `logic/declare_logic.py` (*with LogicBank,* [below](#business-requirements))
+    * Procedural logic: the handler [below](#procedural-implementation-220-lines-total-one-handler-shown) is from that generation.  `logic/procedural/credit_service.py` is a later procedural version, kept for browsing; its header notes the same re-parenting bug.
+    * Declarative logic: `logic/logic_discovery/place_order/check_credit.py` (*with LogicBank,* [below](#business-requirements))
 3. Asked Copilot: **what would happen if an order's customer changed?**
     * Copilot found a real gap and fixed it: the old customer's balance was never adjusted, only the new one's.
 4. Asked Copilot: **what if an item's product changed?**
@@ -56,8 +56,6 @@ The lesson isn't "don't use AI for logic" — AI's speed here is real and worth 
 3. **Calculate Order total = sum of Item amounts**
 4. **Update Customer balance = sum of unshipped Order totals**
 5. **Ensure Customer balance ≤ credit_limit**
-6. **Validate Item quantity > 0**
-7. **Log order events**
 
 ## Code Comparison
 
@@ -168,4 +166,4 @@ That's the concrete case for pointing AI at declarative rules for business logic
 
 ---
 
-*This comparison is based on an actual AI-generated implementation in the API Logic Server project. It's one example, not a benchmark — see the fuller writeup in [`basic_demo_logic_gov`](../../../basic_demo_logic_gov/logic/procedural/declarative-vs-procedural-comparison.md) for the same comparison, with a committed Behave test suite covering the non-reparenting paths (the reparenting scenarios themselves are not yet in that suite — see its "What the suite does not yet cover" note).*
+*This comparison is based on an actual AI-generated implementation in the API Logic Server project. It's one example, not a benchmark — see the fuller writeup in the Manager's `samples/basic_demo_logic_gov/logic/procedural/declarative-vs-procedural-comparison.md` for the same comparison, with a committed Behave test suite covering the non-reparenting paths (the reparenting scenarios themselves are not yet in that suite — see its "What the suite does not yet cover" note).*
