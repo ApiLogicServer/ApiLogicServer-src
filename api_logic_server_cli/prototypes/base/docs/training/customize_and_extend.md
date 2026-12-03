@@ -56,6 +56,10 @@ The recipe:
 
 References:
 
+- [New Rule Types (Docs)](https://apilogicserver.github.io/Docs/Logic-Type-New/): the full walkthrough, with
+  `CopyRow` as the worked example; which event class to subclass for which phase; points to watch (`execute()`
+  replaces the standard `calling=`/`when_condition=` handling, so conditions are the rule's own arguments; do not set
+  the triggering row's attributes from a `RowEvent`)
 - [Rule Extensibility (LogicBank wiki)](https://github.com/valhuber/LogicBank/wiki/Rule-Extensibility)
 - [Allocation sample (LogicBank wiki)](https://github.com/valhuber/LogicBank/wiki/Sample-Project---Allocation): the
   worked example of an extension
