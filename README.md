@@ -97,6 +97,8 @@ This isn't new theory — it's the same paradigm (Val Huber, co-inventor with Ro
 
 ## Governance: review, and proof
 
+<img src="https://apilogicserver.github.io/Docs/images/exec_reqmts/exec-reqmts-verify.png" alt="Requirements become rules you can read and trust, verified by tests in the Req Trace report" width="420" align="right">
+
 AI output doesn't verify itself. Tests are generated from the rules, one feature per requirement, covering each change path a rule implies (for a sum: insert, update, delete, and moving a row to a different parent). The Requirements Traceability Report built from that run is an executed record you can hand an auditor, and it states what it does *not* cover.
 
 The same rules also produce logic flow diagrams, a health check, and an [ontology](https://apilogicserver.github.io/Docs/Database-Ontology/). [More on governance →](https://apilogicserver.github.io/Docs/Tech-Architects/#governance-review-and-proof)
