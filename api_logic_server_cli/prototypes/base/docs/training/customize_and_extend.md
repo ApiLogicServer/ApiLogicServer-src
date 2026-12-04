@@ -41,6 +41,7 @@ most of the table above, so point the user there first when they ask for example
 | What | Where in `samples/nw_sample/` |
 |---|---|
 | Events in every phase | `logic/logic_discovery/order_place/check_credit.py` (`early_row_event` defaults; `commit_row_event` that rejects an empty order once it is `Ready`), `order_clone/clone_order.py` (`row_event` that copies a multi-row object), `order_place/app_integration.py` (`commit_row_event` publishing a Kafka message through a RowDictMapper), `integration.py` (`after_flush_row_event` posting n8n webhooks) |
+| Kafka publish, 5 ways | `logic/logic_discovery/integration.py`, `fn_customer_workflow`: best practice first (`publish_kafka_message`, by example with `integration/kafka/kafka_publish_discovery/customer.py`, or key only), then the older `send_kafka_message` forms (row as-is, a dict, a RowDictMapper), with when to use each |
 | Audit | `logic/logic_discovery/employee_auditing/employee_audit.py` (`RuleExtension.copy_row`, and the same done as an event) |
 | Cross-cutting | `logic/declare_logic.py`, `handle_all` (one early event for every class: optimistic locking, grants, date/user stamping) |
 | Custom APIs | `api/customize_api.py` (Flask routes; SAFRS `JABase` endpoints in Swagger; `OrderB2B`, a RowDictMapper with aliases and lookups), `api/api_discovery/` (dashboard and query services) |
