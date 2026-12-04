@@ -10,6 +10,26 @@ It reads whatever form your requirements are already in — **plain English, Ghe
 
 And it **fits what you already use**: your methodology, standard tools, and shared artifacts, **fostering collaboration** between Business Users and Developers. On opening the project (or using Codespaces, below), the readme provides a First Time tour — you'll see the enforcement yourself in a few minutes. And you're not reading alone: your AI assistant is a partner throughout. Ask it anything — architecture, rules, debugging, deployment, or how the system works.
 
+## In short
+
+AI is remarkable at generating code, but **hard to govern**:
+
+- the *requirements* are incomplete, and AI fills the gaps with **guesses you never see**;
+- the *generated code* is **hard to read and trust**;
+- and you still need to prove it does what you asked: **testing is the new bottleneck**.
+
+**The answer:** context engineering directs AI to **translate requirements into rules, not code**. So you can:
+
+- **See the guesses:** AI flags every assumption it made for review, and leaves a `FIXME` where there is no safe default.
+- **Read and trust the rules:** 40x more concise than code, and enforced by the engine at commit, on every transaction from every source. No bypass.
+- **Prove the rules ran:** generated tests run, and the traceability report shows each requirement, its rules, and the logs of them firing.
+
+<img src="https://apilogicserver.github.io/Docs/images/architecture/logic-architecture-arch.png" alt="Two funnels, meeting at the rules" width="600">
+
+**Two funnels, meeting at the rules:** any form of intent becomes rules; every transaction source is governed by them, at commit; and the same rules drive the governance reports.
+
+**See every claim in one system:** the [EAI sample](https://apilogicserver.github.io/Docs/Sample-Basic-EAI/) was built by AI from six requirements: rules, a B2B API, Kafka in and out, security, and a dashboard. Its judgment calls, rules and traceability report are the evidence. More in the [Architecture Brief](https://apilogicserver.github.io/Docs/Tech-Architects/).
+
 ## See it work — no install
 
 **[Open in GitHub Codespaces →](https://codespaces.new/ApiLogicServer/codespaces_mgr)**
@@ -18,7 +38,13 @@ This opens a ready-to-go Manager workspace in your browser — no local Python, 
 
 If you'd rather work locally, see [Quick Start](#-quick-start-local-install) below.
 
-![API Logic Server Architecture](https://raw.githubusercontent.com/ApiLogicServer/Docs/main/docs/images/Architecture-What-Is.png)
+## Three business uses
+
+Rules apply to any transactional system, so the question is which business problem you are solving:
+
+- **New initiatives: prototype in minutes, and keep it.** From a business idea, a backlog item, or an AI interview, a running prototype takes 10-20 minutes, with test data and a UI. Business users vet real logic on real transactions, and the prototype is the architecture you iterate into production, not a throw-away.
+- **Modernization: recover the logic, don't port the code.** AI [recovers the requirements from the legacy system](https://apilogicserver.github.io/Docs/Modernization-Overview/), GenAI-Logic rebuilds them as rules you can read, and a person reviews the judgment calls the AI recorded. Run on [a real open-source ERP](https://apilogicserver.github.io/Docs/Tech-Modernization-ERPNext/) we did not write.
+- **Regulated systems: prove compliance.** Requirements come from your compliance specs, or AI reads the regulations directly. The result is an executed record you can hand an auditor. Examples: [Customs CLVS](https://apilogicserver.github.io/Docs/Customs-clvs-readme/) and [Customs Surtax](https://apilogicserver.github.io/Docs/Customs-readme-surtax/).
 
 ---
 
@@ -34,7 +60,7 @@ python -m pip install ApiLogicServer
 genai-logic start
 
 # Create project from your database (or use sample)
-genai-logic create --project_name=my_app --db_url=
+genai-logic create --project_name=my_app --db_url=sqlite:///samples/dbs/basic_demo.sqlite
 
 # Run it
 cd my_app
@@ -69,6 +95,14 @@ This isn't new theory — it's the same paradigm (Val Huber, co-inventor with Ro
 
 ---
 
+## Governance: review, and proof
+
+AI output doesn't verify itself. Tests are generated from the rules, one feature per requirement, covering each change path a rule implies (for a sum: insert, update, delete, and moving a row to a different parent). The Requirements Traceability Report built from that run is an executed record you can hand an auditor, and it states what it does *not* cover.
+
+The same rules also produce logic flow diagrams, a health check, and an [ontology](https://apilogicserver.github.io/Docs/Database-Ontology/). [More on governance →](https://apilogicserver.github.io/Docs/Tech-Architects/#governance-review-and-proof)
+
+---
+
 ## When to use it
 
 **Good fit** — data-centric business applications where the complexity is in multi-table calculations, constraints, and derivations:
@@ -88,10 +122,10 @@ This isn't new theory — it's the same paradigm (Val Huber, co-inventor with Ro
 It generates standard Python projects you own, extend, and deploy — not a proprietary screen-painter. Unlike plain API generators, it includes multi-table logic automation. [Detailed comparison →](https://medium.com/@valjhuber/declarative-genai-the-architecture-behind-enterprise-vibe-automation-1b8a4fe4fbd7)
 
 **Is this vendor lock-in?**
-No — Apache 2.0 + Commons Clause (free for internal use). Rules sit on top of standard, readable, version-controlled Python and SQLAlchemy events. You can keep using the rules engine as a library, or replace rules with equivalent procedural code at any time.
+The stack is standard (Python, Flask, SQLAlchemy), and the rules engine (LogicBank) is open source; projects are plain files you own. Rules are written against LogicBank's API, though: leaving means re-expressing them as procedural code, the code they replaced. License: Apache 2.0 + Commons Clause (free for internal use).
 
 **Can I customize the generated app?**
-Yes. Override the UI, extend the API, add your own logic — standard Python and SQLAlchemy, any vibe tool. The generated project is a starting point, not a black box. [Customization patterns →](https://apilogicserver.github.io/Docs/Logic/)
+Yes. Override the UI, extend the API, add your own logic — standard Python and SQLAlchemy, any vibe tool. The generated project is a starting point, not a black box. You can also **extend** the automation itself: new rule types, your organization's project template, your own training files. Ask your AI assistant *"how do I customize or extend this?"*, or see [Customize and Extend →](https://apilogicserver.github.io/Docs/Project-Structure/#customize-and-extend)
 
 **What happens when logic doesn't fit the declarative model?**
 The engine handles the large majority of typical business logic (calculations, validations, cascading updates). For workflows, state machines, or external integrations, you write standard Python event handlers that coexist with the rules — the engine calls your code at the right time.
@@ -139,24 +173,21 @@ my_app/
 ├── ui/admin/                # instant Admin App
 │   └── admin.yaml
 ├── logic/                   # business logic, enforced on every write
-│   └── declare_logic.py
+│   └── logic_discovery/     # rules, one file per use case
 ├── security/
 │   └── declare_security.py
 ├── database/
 │   └── models.py
 ├── tests/                   # BDD tests (Behave)
-├── docs/training/           # GenAI-Logic training for Copilot
+├── docs/training/           # training for your AI assistant (Copilot, Claude)
 └── devops/docker/
 ```
 
 ---
 
-## GenAI Integration
+## Create from requirements
 
-Create from natural language:
-```bash
-genai-logic genai --using=prompt.txt
-```
+In the Manager, give your AI assistant (Copilot, Claude, ...) a prompt like this, in plain English:
 
 ```text
 Create a system for customers, orders, items and products.
@@ -167,11 +198,11 @@ Copy product price to item unit price.
 Constraint: customer balance cannot exceed credit limit.
 ```
 
-That's a working microservice — database, API, Admin App, and 5 declarative rules enforcing the credit check — in about 10 seconds.
+The assistant creates the project, the database, the API and Admin App, and the 5 rules that enforce the credit check. It can also interview you to discover the requirements, or read Gherkin or regulation text.
 
-Every created project also includes AI tutoring: open it and your Copilot/Claude assistant explains what's built and what to do next (`.github/.copilot-instructions.md`), backed by training material in `docs/training/`. Ask it to translate a new requirement and it writes the rules, not procedural code, because that training tells it to.
+Every created project also includes AI tutoring: open it and your Copilot/Claude assistant explains what's built and what to do next (`.github/copilot-instructions.md`), backed by training material in `docs/training/`. Ask it to translate a new requirement and it writes the rules, not procedural code, because that training tells it to.
 
-**Living documentation:** `genai-logic add-tests` generates Behave tests from your declared rules; running them produces a report tracing requirement → test → rule → execution — so the rules stay the source of truth, not a Word doc that drifts.
+**Living documentation:** ask the assistant to create tests, and it generates Behave tests from your declared rules; running them produces a report tracing requirement → test → rule → execution — so the rules stay the source of truth, not a Word doc that drifts.
 
 ---
 
@@ -214,9 +245,9 @@ Authentication (SQL-based, Keycloak, or custom providers), role-based authorizat
 |------|---------|----------------------|
 | **API** | JSON:API, Swagger | GraphQL, gRPC |
 | **Deployment** | Docker, Azure | AWS (ECS/Lambda), Kubernetes/Helm |
-| **Logic** | Rules engine | Additional rule types, performance tuning |
+| **Logic** | Rules engine | [Additional rule types](https://apilogicserver.github.io/Docs/Logic-Type-New/), performance tuning |
 | **UI** | Admin App (React) | Custom UI frameworks, mobile SDK |
-| **GenAI** | Web version, CLI | Enhanced natural language understanding |
+| **GenAI** | Your AI assistant + training files, WebGenAI | Enhanced natural language understanding |
 
 **[See open issues](https://github.com/ApiLogicServer/ApiLogicServer-src/issues)**
 
@@ -234,13 +265,15 @@ python test/build_and_test.py
 ## Documentation
 
 - **[Full Documentation](https://apilogicserver.github.io/Docs/)**
+- **[Architecture Brief](https://apilogicserver.github.io/Docs/Tech-Architects/)** — for architects and evaluators
 - **[Quick Start Tutorial](https://apilogicserver.github.io/Docs/Tutorial/)** (20 minutes)
 - **[Logic: Why](https://apilogicserver.github.io/Docs/Logic-Why/)** — the case for declarative logic
 - **[Logic Documentation](https://apilogicserver.github.io/Docs/Logic/)** — rule types and patterns
 - **[API Self-Serve](https://apilogicserver.github.io/Docs/API-Self-Serve/)** — consumer-driven APIs
 - **[Security Guide](https://apilogicserver.github.io/Docs/Security-Overview/)**
 - **[Behave Testing](https://apilogicserver.github.io/Docs/Behave/)**
-- **[Natural Language Logic](https://apilogicserver.github.io/Docs/WebGenAI-CLI/)**
+- **[Executable Requirements](https://apilogicserver.github.io/Docs/Exec-Reqmts/)** — requirements in, rules out
+- **[Modernization](https://apilogicserver.github.io/Docs/Modernization-Overview/)** — recover the logic from legacy systems
 - **[Integration Patterns](https://apilogicserver.github.io/Docs/Sample-Integration/)** — Kafka, B2B, MCP
 - **[Database Changes](https://apilogicserver.github.io/Docs/Database-Changes/)**
 - **[Deployment](https://apilogicserver.github.io/Docs/DevOps-Containers/)**
@@ -289,7 +322,7 @@ Built on Flask, SQLAlchemy, SAFRS, React, Material-UI, and Behave — and on the
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+Apache 2.0 with the Commons Clause — see [LICENSE](LICENSE).
 
 ---
 
