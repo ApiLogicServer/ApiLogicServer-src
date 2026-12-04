@@ -19,7 +19,6 @@ import datetime
 from decimal import Decimal
 from logic_bank.exec_row_logic.logic_row import LogicRow
 from logic_bank.logic_bank import Rule
-from logic_bank.util import ConstraintException
 from database.models import *
 
 
@@ -28,7 +27,8 @@ def declare_logic():
     #als: basic rules - 5 rules vs 200 lines of code: https://github.com/valhuber/LogicBank/wiki/by-code
     Rule.constraint(validate=Customer,       # logic design translates directly into rules
         as_condition=lambda row: row.Balance <= row.CreditLimit,
-        error_msg="balance ({round(row.Balance, 2)}) exceeds credit ({round(row.CreditLimit, 2)})")
+        error_msg="balance ({round(row.Balance, 2)}) exceeds credit ({round(row.CreditLimit, 2)})",
+        name="credit_limit_check")
 
     Rule.sum(derive=Customer.Balance,        # adjust iff AmountTotal or ShippedDate or CustomerID changes
         as_sum_of=Order.AmountTotal,
@@ -58,7 +58,7 @@ def declare_logic():
         Simplify data entry with defaults
     """
 
-    def customer_defaults(row: Customer, old_row: Order, logic_row: LogicRow):
+    def customer_defaults(row: Customer, old_row: Customer, logic_row: LogicRow):
         if row.Balance is None:
             row.Balance = 0
         if row.CreditLimit is None:
@@ -78,30 +78,25 @@ def declare_logic():
         if row.Discount is None:
             row.Discount = 0
 
-    Rule.early_row_event(on_class=Customer, calling=customer_defaults)
-    Rule.early_row_event(on_class=Order, calling=order_defaults)
-    Rule.early_row_event(on_class=OrderDetail, calling=order_detail_defaults)
+    Rule.early_row_event(on_class=Customer, calling=customer_defaults, name="customer_defaults")
+    Rule.early_row_event(on_class=Order, calling=order_defaults, name="order_defaults")
+    Rule.early_row_event(on_class=OrderDetail, calling=order_detail_defaults, name="order_detail_defaults")
 
     """
-        #als: STATE TRANSITION LOGIC, using old_row
+        #als: STATE TRANSITION LOGIC: a transition constraint (when_condition), checked only when the
+        Order is shipped (ShippedDate becomes set), not on every later change to a shipped Order
     """
-    def ship_ready_orders_only(row: Order, old_row: Order, logic_row: LogicRow) -> bool:
-        invalid_row = logic_row.is_updated() and row.Ready == False and row.ShippedDate is not None and old_row.ShippedDate is None
-        return not invalid_row
-
     Rule.constraint(validate=Order,       # Do not ship orders that are not ready
-        calling=ship_ready_orders_only,
-        error_msg="Cannot Ship Order that is not Ready")
+        when_condition=lambda row: row.ShippedDate is not None,
+        as_condition=lambda row: row.Ready == True,
+        error_msg="Cannot Ship Order that is not Ready",
+        name="ship_ready_orders_only")
 
     """
-        #als: Commit Events (which reflect sum/count values)
+        #als: Commit Constraints (which reflect sum/count values): checked after the whole transaction,
+        so an Order inserted with its Items sees its final OrderDetailCount (min-cardinality)
     """
-    def do_not_ship_empty_orders(row: Order, old_row: Order, logic_row: LogicRow) -> bool:
-        if row.OrderDetailCount == 0:  # an empty order... error if trying to ship...
-            if logic_row.is_deleted():
-                pass
-            else:  # enforce child cardinality
-                if row.ShippedDate is not None or row.Ready == True:
-                    raise ConstraintException("Empty Order - Cannot Ship or Make Ready")
-
-    Rule.commit_row_event(on_class=Order, calling=do_not_ship_empty_orders)
+    Rule.commit_constraint(validate=Order,  # Do not ship (or make Ready) an empty order
+        as_condition=lambda row: row.OrderDetailCount > 0 or (row.ShippedDate is None and row.Ready != True),
+        error_msg="Empty Order - Cannot Ship or Make Ready",
+        name="do_not_ship_empty_orders")

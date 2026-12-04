@@ -110,7 +110,7 @@ def expose_services(app, api, project_dir, swagger_host: str, PORT: str):
   
     def admin_required():
         """
-        Support option to bypass security (see cats, below).
+        Require a JWT when security is enabled; none when it is not (see OrderShipping_Test).
         """
         def wrapper(fn):
             @wraps(fn)
@@ -129,7 +129,8 @@ def expose_services(app, api, project_dir, swagger_host: str, PORT: str):
     @cross_origin(supports_credentials=True)
     def OrderShipping_Test():
         """ 
-        Illustrates  redundant (declare_logic)
+        Illustrates the order_shipping Kafka message (see send_order_to_shipping in
+        logic/logic_discovery/order_place/app_integration.py), returned here instead of sent:
         
         1. SQLAlchemy row retrieval
         
@@ -144,7 +145,7 @@ def expose_services(app, api, project_dir, swagger_host: str, PORT: str):
             request_id = 10643
         db = safrs.DB           # #als: SQLAlchemy retrieval
         session = db.session    # sqlalchemy.orm.scoping.scoped_session
-        Security.set_user_sa()  # an endpoint that requires no auth header (see also @bypass_security)
+        Security.set_user_sa()  # query as sa, so row security does not filter the order
         the_order : models.Order = session.query(models.Order) \
                 .filter(models.Order.Id == request_id).one()
         
@@ -207,7 +208,7 @@ def expose_services(app, api, project_dir, swagger_host: str, PORT: str):
         $(venv) ApiLogicServer curl "http://localhost:5656/join_order?id=11077"
 
         Returns:
-            _type_: _description_
+            json: the order's id and AmountTotal, and its sales rep's LastName (a parent join field)
         """
 
         request_id = request.args.get('id')
@@ -272,7 +273,7 @@ def expose_services(app, api, project_dir, swagger_host: str, PORT: str):
         Illustrates:
         * #als: "Raw" SQLAlchemy table queries (non-mapped objects)
         * Observe phyical column name: CategoryName_ColumnName
-              * Contrast to models.py, get_cats()
+              * Contrast to CategoriesEndPoint.get_cats(), below, which queries the model
         
         Test (auth optional):
             curl -X GET "http://localhost:5656/raw_sql_cats"
@@ -314,7 +315,7 @@ Illustrates #als: custom end point with swagger, RowDictMapper
 * Custom service - visible in swagger
 * Services *not* requiring authentication (contrast to CategoriesEndPoint, below)
 * Use OrderB2B (extends RowDictMapper) to map json to rows with aliasing, joins and lookups
-* Recall business logic is not in service, but encapsulated for reuse in logic/declare_logic.py
+* Recall business logic is not in service, but encapsulated for reuse in logic/logic_discovery/order_place/check_credit.py
 """
 class ServicesEndPoint(safrs.JABase):
 

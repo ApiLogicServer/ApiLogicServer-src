@@ -28,18 +28,20 @@ app_logger = logging.getLogger(__name__)
 
 
 # ###############################################################################
-# important - only one after_flush_row_event per class
+# A class can have several after_flush_row_events; each one runs.
+# Order's is send_order_to_shipping, in logic_discovery/order_place/app_integration.py
 # ###############################################################################
 
 def declare_logic():
 
     def fn_customer_workflow(row: Customer, old_row: Customer, logic_row: LogicRow):
         """ #als: Send N8N message 
-        Webhook Workflow:  When Customer is inserted/updated - post n8n Webhook and call sendgrid email system
+        Customer event (after flush): on insert, posts an n8n webhook (whose workflow calls the sendgrid
+        email system); on every insert, update or delete, sends 3 Kafka messages, one per message format.
 
         Args:
-            row (Customer): inserted / changed Customer
-            old_row (Customer): n/a
+            row (Customer): inserted / changed / deleted Customer
+            old_row (Customer): prior values (None on insert)
             logic_row (LogicRow): bundles curr/old row, with ins/upd/dlt logic
          """
         
@@ -48,8 +50,8 @@ def declare_logic():
 
 
 
-        """ #als: Send Kafka message - illustrate 3 alerting methods 
-        See also:  send_kafka_message() in declare_logic.py.
+        """ #als: Send Kafka message - illustrate 3 message formats: the row, a dict, a RowDictMapper
+        See also:  send_kafka_message() in integration/kafka/kafka_producer.py.
         """
         
 
@@ -72,29 +74,14 @@ def declare_logic():
 
     def fn_employee_workflow(row: Employee, old_row: Employee, logic_row: LogicRow):
         """
-        Workflow:  When Employee is inserted = post n8n Webhook and call sendgrid email system
+        Employee event (after flush): on every insert, update or delete, posts an n8n webhook
+        (whose workflow calls the sendgrid email system).
         """
         send_n8n_message(logic_row=logic_row,
                 msg="1. /Webhook integration.py: n8n, sending Employee logic_row")        
 
 
-    def fn_order_workflow(row: Order, old_row: Order, logic_row: LogicRow):
-        """
-        Workflow:  When Order is inserted = post n8n Webhook and call sendgrid email system
-        """
-        if logic_row.is_updated() and row.Ready == True and old_row.Ready == False:
-            send_n8n_message(payload={
-                                    "Order Id": row.Id, 
-                                    "Customer Name": row.Customer.CompanyName, 
-                                    "Order Total": str(row.AmountTotal),
-                                    "Order Date": row.OrderDate,
-                                    #"items": [row.OrderDetailList]
-                                },
-                ins_upd_dlt="upd", wh_entity="Order",
-                msg="1. /Webhook integration.py: n8n, sending ready Order payload")        
-
-
-    Rule.after_flush_row_event(on_class=Customer, calling=fn_customer_workflow)
-    Rule.after_flush_row_event(on_class=Employee, calling=fn_employee_workflow)
+    Rule.after_flush_row_event(on_class=Customer, calling=fn_customer_workflow, name="customer_workflow")
+    Rule.after_flush_row_event(on_class=Employee, calling=fn_employee_workflow, name="employee_workflow")
 
 

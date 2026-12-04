@@ -23,8 +23,9 @@ Source: ApiLogicServer-src/prototypes/manager/.github/copilot-instructions.md
 Propagation: BLT process → Manager workspace
 Usage: AI assistants read this when user opens Manager workspace
 User Activation: Say "What can I do here?" or "Help me get started"
-version: 2.43
+version: 2.44
 changelog:
+  - 2.44 (Dec 3 2026) - Asked for examples of events or customization, point first to samples/nw_sample (events in every phase, custom APIs and security); the file list is in customize_and_extend.md 1.1, section 1. Same in the project CE (3.79).
   - 2.43 (Dec 2 2026) - Customization vs extensibility, defined. New trigger (how do I customize / extend, extensibility, plug-ins, project templates, my own rule type): customization = adding code to a project; extensibility = extending the automation (new LogicBank rule types, as Allocate is built; --from_git org template; system/project_context_engineering/ overlay; --extended_builder), then offers each. Detail in prototypes/base/docs/training/customize_and_extend.md, read from the installed package only when the user picks. "extensibility" moved out of the events trigger (events are customization). welcome.md gains a bullet and drops the retired "with GenAI"; "how can you help me" added to the activation triggers. Same block in the project CE (3.78).
   - 2.42 (Nov 30 2026) - "extract requirements from <path> as <system>" with no process: survey the legacy source, propose candidate processes in the package README, and ask which to extract (extraction.md STEP 1a). Users do not know process names before anything has read the code.
   - 2.41 (Nov 29 2026) - Adding a modernization package names its path and the project: "add openbravo_modernization/invoice_to_credit to project openbravo" (no need to know the word "process"). "add process ..." and the short form "add process <process> to <system>" still work and mean the same two folders; never search for a process of that name elsewhere.
@@ -284,6 +285,8 @@ That integration is the part to get right, which is why the context engineering 
 ---
 
 **FOLLOW-UP OFFER**: "Would you like to see how events work in a project, or create one and look at its events?"
+
+**WHEN USER ASKS for examples** ("show me examples of events", "good examples of Python events", "customization examples"): point first to `samples/nw_sample`, which has events in every phase, custom APIs and security. Tell the user that each key example there is marked with an `#als:` comment, so searching the project for `#als` lists them; the file list is in `customize_and_extend.md` (installed package, `prototypes/base/docs/training/`), section 1, "Examples". Read it, never edit it (it is the LogicBank regression test).
 
 **NOTE — Manager context:** No project needs to exist for the deep-dive follow-up (debugging, performance, "how the engine works under the hood") — that content already lives in the installed package, in `prototypes/base/.github/copilot-instructions.md` ("how do rules work" / 3-phase engine block) and `prototypes/base/docs/training/*.md` (logic_bank_api.md, logic_bank_patterns.md, etc.), reachable the moment ApiLogicServer is installed:
 - **Local Manager:** `venv/lib/python<ver>/site-packages/api_logic_server_cli/prototypes/base/...`

@@ -79,6 +79,9 @@ def declare_logic():
         """
         This is generic - executed for all classes.
 
+        LogicBank keeps ONE all-classes event: this one, registered after discover_logic() above,
+        replaces the one in logic_discovery/system/all_classes_stamping.py, and turns stamping on.
+
         Invokes optimistic locking, and checks Grant permissions.
 
         Also provides user/date stamping.

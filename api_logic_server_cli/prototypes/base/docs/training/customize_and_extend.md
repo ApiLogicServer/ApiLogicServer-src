@@ -1,7 +1,7 @@
 ---
 title: Customize and Extend
 description: The two ways to add to GenAI-Logic - customizing a project, and extending the system itself - with where each one lives.
-version: 1.0 (Dec 2 2026)
+version: 1.1 (Dec 3 2026) - section 1 points to samples/nw_sample for customization examples. 1.0 (Dec 2 2026)
 usage: Read by the AI only when the user takes an offer from the "customize vs extend" answer in the Manager or project CE. Not loaded at startup.
 ---
 
@@ -34,6 +34,23 @@ startup: add a file, never edit generated code. `rebuild-from-database` leaves t
 | Config | `config/config.py`, `config/server_setup.py` | Settings and startup hooks |
 
 The stack is standard (Flask, SQLAlchemy, SAFRS, LogicBank), so anything those frameworks support also works.
+
+**Examples: `samples/nw_sample`** (in the Manager; `../samples/nw_sample` from a project). Its customizations cover
+most of the table above, so point the user there first when they ask for examples:
+
+| What | Where in `samples/nw_sample/` |
+|---|---|
+| Events in every phase | `logic/logic_discovery/order_place/check_credit.py` (`early_row_event` defaults; `commit_row_event` that rejects an empty order once it is `Ready`), `order_clone/clone_order.py` (`row_event` that copies a multi-row object), `order_place/app_integration.py` (`commit_row_event` publishing a Kafka message through a RowDictMapper), `integration.py` (`after_flush_row_event` posting n8n webhooks) |
+| Audit | `logic/logic_discovery/employee_auditing/employee_audit.py` (`RuleExtension.copy_row`, and the same done as an event) |
+| Cross-cutting | `logic/declare_logic.py`, `handle_all` (one early event for every class: optimistic locking, grants, date/user stamping) |
+| Custom APIs | `api/customize_api.py` (Flask routes; SAFRS `JABase` endpoints in Swagger; `OrderB2B`, a RowDictMapper with aliases and lookups), `api/api_discovery/` (dashboard and query services) |
+| Security | `security/declare_security.py` (`GlobalFilter`s, which AND, and role `Grant`s, which OR) |
+| Models | `database/customize_models.py` (a relationship and a derived attribute added without changing the schema) |
+| Tests | `test/api_logic_server_behave/features/steps/place_order.py` (Behave steps that call the API from Python) |
+| React app | `ui/reference_react_app/src/` (map and tree views) |
+
+Each key example is marked with an `#als:` comment: tell the user to search the project for `#als` to list them. Read nw_sample, do not edit it: it is also the LogicBank regression
+test, regenerated from `prototypes/nw` by every build.
 
 &nbsp;
 

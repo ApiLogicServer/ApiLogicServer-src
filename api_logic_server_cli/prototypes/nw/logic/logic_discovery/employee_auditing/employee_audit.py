@@ -18,9 +18,8 @@ def declare_logic():
                     copy_to=EmployeeAudit,
                     copy_when=lambda logic_row: logic_row.ins_upd_dlt == "upd" and
                             logic_row.are_attributes_changed([Employee.Salary, Employee.Title]))
-    pass  # audited (never gets here)
 
-    ''' the logic above is simpler than
+    ''' the rule above (an EmployeeAudit row for each update that changes Salary or Title) is simpler than this event:
         def audit_by_event(row: Employee, old_row: Employee, logic_row: LogicRow):
             if logic_row.ins_upd_dlt == "upd" and logic_row.are_attributes_changed([Employee.Salary, Employee.Title]):
                 # #als: triggered inserts
