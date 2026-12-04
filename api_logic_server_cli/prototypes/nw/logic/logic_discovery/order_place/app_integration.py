@@ -19,7 +19,7 @@ def declare_logic():
 
         Order event (after flush): when an Order is inserted Ready, or becomes Ready (when_condition, below),
         sends it to Kafka topic order_shipping, formatted by the OrderShipping RowDictMapper (the Order, its
-        Items and Products), and posts an n8n webhook.
+        Items and Products); when an existing Order becomes Ready, also posts an n8n webhook.
 
         NB: the after_flush event makes Order.Id available.  Contrast to congratulate_sales_rep().
 
@@ -35,17 +35,18 @@ def declare_logic():
                                           msg="Sending Order to Shipping")
 
         """ #als: Send N8N message (also see logic_discovery/integration.py)
-        Workflow:  when an Order becomes Ready, post an n8n Webhook, whose workflow calls the sendgrid email system
+        Workflow:  when an existing Order becomes Ready (update), post an n8n Webhook, whose workflow calls the sendgrid email system
         """
-        send_n8n_message(payload={
-                                "Order Id": row.Id,
-                                "Customer Name": row.Customer.CompanyName,
-                                "Order Total": str(row.AmountTotal),
-                                "Order Date": row.OrderDate,
-                                #"items": [row.OrderDetailList]
-                            },
-                            ins_upd_dlt="upd", wh_entity="Order",
-                            msg="1. /Webhook integration.py: n8n, sending ready Order payload")
+        if logic_row.is_updated():
+            send_n8n_message(payload={
+                                    "Order Id": row.Id,
+                                    "Customer Name": row.Customer.CompanyName,
+                                    "Order Total": str(row.AmountTotal),
+                                    "Order Date": str(row.OrderDate),
+                                    #"items": [row.OrderDetailList]
+                                },
+                                ins_upd_dlt="upd", wh_entity="Order",
+                                msg="1. /Webhook integration.py: n8n, sending ready Order payload")
 
         logic_row.log("send_order_to_shipping - sent order to shipping and N8N/sendgrid")  # see in log
 
