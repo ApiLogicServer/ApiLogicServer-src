@@ -4,9 +4,10 @@ description: Message in a bottle for AI assistants - how to conduct hands-on gui
 source: org_git/ApiLogicServer-src/api_logic_server_cli/prototypes/basic_demo/tutor.md
 propagation: created basic_demo projects get it from this prototype. Identical copies are committed in prototypes/manager/samples/ (basic_demo_existing_db, basic_demo_logic_gov, basic_demo_rule_reuse, native_ai_a_b_tests/basic_demo_genai_logic, reqmts_from_interview/basic_demo_rfi); copy this file over them after editing.
 usage: AI reads this when user says "Guide me through basic_demo"
-version: 3.5
+version: 3.6
 last_updated: 2026-12-05
 changelog:
+  - 3.6 (Dec 5 2026) - Fixes for the 6 findings of the first level 2 diagnostic (basic_demo_tour/docs/tutor_diagnostic.md): the Welcome pointer is .github/welcome.md; the MCP server is api/api_discovery/mcp_discovery.py (client in integration/mcp/); the check_credit requirements file is saved by the user (add-cust does not create it); the mcp-SysMcp warning line and the tutor-meta.md pointer (no such file) removed; the Chain Down example copies a rate (Order.commission_rate from Rep.commission_rate), not an FK, which the project CE forbids.
   - 3.5 (Dec 5 2026) - Fixes from the first level 2 diagnostic (Manager CE 2.46): the GenAI block has 6 Rule lines (the sixth is the Kafka event); the B2B service calls dict_to_row, not RowDictMapper.insert(); metrics recounted (about 20 lines of code, about 60 with comments); the procedural comparison has no 'CRITICAL BUG FIX' comments or TL;DR table - point to its Foreword, its two bug comments and 'The Two Bugs'.
   - 3.4 (Dec 5 2026) - Each add-cust step now shows the AI request a user would normally type, and why the tour uses add-cust instead (exact names the tour points at, known data, recovery); Part E trimmed to match. Fixes - order_b2b.py comes from the SECOND add-cust; the discount code is row.product / product.carbon_neutral; 5 customers, not 6; s1 sees 3 because of the GlobalFilter (no Bob) as well as the two Grants; after_flush runs before commit, not after; no line numbers in the metrics; retired genai-add-app removed.
 ---
@@ -56,8 +57,6 @@ Every section MUST end with explicit user action requirement.
 
 **6. Why This Matters:**
 This tutor represents 30-45 minutes of carefully choreographed experience. Missing one section breaks the teaching flow and user understanding. Structure ensures reliability.
-
-For the full story of how these guidelines emerged, see `tutor-meta.md`.
 
 ---
 
@@ -154,7 +153,7 @@ For the full story of how these guidelines emerged, see `tutor-meta.md`.
 
 **⚠️ WHEN USER SAYS "guide me through" or similar activation phrase:**
 
-First, if you haven't already presented the Welcome section from `.github/copilot-instructions.md`, present it now.
+First, if you haven't already presented the welcome message (`.github/welcome.md`), present it now.
 
 Then continue with:
 
@@ -262,7 +261,7 @@ no UI components to build."
 The system introspected your schema and generated a complete, working microservice with 
 JSON:API standard endpoints, filtering, sorting, pagination, and automatic relationship handling.
 
-Also generated: an MCP (Model Context Protocol) server in integration/mcp/ - 
+Also generated: an MCP (Model Context Protocol) server (api/api_discovery/mcp_discovery.py, with a client in integration/mcp/) - 
 that's for Claude Desktop integration, lets AI agents query your data and invoke operations.
 
 That's a decent start, but here's the thing - this is a fresh project with no business logic yet."
@@ -344,7 +343,7 @@ genai-logic add-auth --db_url=auth
    or a balance greater than 0, and never sees Bob.
 
 I'd turn that into the same 5 rules and Grants you're about to see.
-(Saved as docs/requirements/check_credit/requirements.md, the command is 'implement reqs check_credit'.)
+(Save that text as docs/requirements/check_credit/requirements.md and say 'implement reqs check_credit'.)
 
 Why the tour doesn't: I choose my own file and function names, and this tour points you at exact ones.
 add-cust also resets the data, so what you see matches what I describe - and if a step goes wrong,
@@ -726,8 +725,6 @@ genai-logic rebuild-from-database --db_url=sqlite:///database/db.sqlite
 - Rebuilt models.py to include the new column
 - Updated logic/declare_logic.py with the discount logic
 - Added a B2B order API and a shipping message (we'll use those in Section 5)
-
-You can ignore the warning about 'mcp-SysMcp' - not present.
 
 In your own project, you'd add the column yourself (or ask me), then ask for the logic:
 
@@ -1212,12 +1209,12 @@ That's Chain Up - aggregate then use it."
 
 Here's the code (roughly):
 
-# Pattern: Chain Down (copy rep to order)
-Rule.copy(derive=Order.sales_rep_id, from_parent=Rep.id)
+# Pattern: Chain Down (copy the rep's rate down to the order; the order already has its sales_rep_id)
+Rule.copy(derive=Order.commission_rate, from_parent=Rep.commission_rate)   # Rep.commission_rate = 3%
 
 # Pattern: Formula (calculate commission)
 Rule.formula(derive=Order.commission,
-             as_expression=lambda row: row.amount_total * Decimal('0.03')
+             as_expression=lambda row: row.amount_total * row.commission_rate
                                       if row.date_shipped else 0)
 
 # Pattern: Chain Up (aggregate commissions)
@@ -1226,7 +1223,7 @@ Rule.sum(derive=Rep.total_commission,
          where=lambda row: row.date_shipped is not None)
 
 See how patterns compose?
-- Copy (Chain Down) links order to rep
+- Copy (Chain Down) brings the rep's rate down to the order
 - Formula calculates individual commission
 - Sum (Chain Up) aggregates to rep total
 
