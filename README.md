@@ -8,7 +8,7 @@ One prompt — or your existing database — builds a working API and Admin App,
 
 It reads whatever form your requirements are already in — **plain English, Gherkin, actual regulation text** — or, you can request an **interview** to discover the requirements.
 
-And it **fits what you already use**: your methodology, standard tools, and shared artifacts, **fostering collaboration** between Business Users and Developers. On opening the project (or using Codespaces, below), the readme provides a First Time tour — you'll see the enforcement yourself in a few minutes. And you're not reading alone: your AI assistant is a partner throughout. Ask it anything — architecture, rules, debugging, deployment, or how the system works.
+And it **fits what you already use**: your methodology, standard tools, and shared artifacts, **fostering collaboration** between Business Users and Developers. For a first look, create the `basic_demo` project and tell your AI assistant *"guide me through"* (or use Codespaces, below) — you'll see the enforcement yourself in a few minutes. And you're not reading alone: your AI assistant is a partner throughout. Ask it anything — architecture, rules, debugging, deployment, or how the system works.
 
 ## In short
 
@@ -18,11 +18,16 @@ AI is remarkable at generating code, but **hard to govern**:
 - the *generated code* is **hard to read and trust**;
 - and you still need to prove it does what you asked: **testing is the new bottleneck**.
 
-**The answer:** context engineering directs AI to **translate requirements into rules, not code**. So you can:
+**The answer:** context engineering directs AI to **translate requirements into rules, not code**, inside a **known enterprise architecture**. So you can:
 
 - **See the guesses:** AI flags every assumption it made for review, and leaves a `FIXME` where there is no safe default.
 - **Read and trust the rules:** 40x more concise than code, and enforced by the engine at commit, on every transaction from every source. No bypass.
 - **Prove the rules ran:** generated tests run, and the traceability report shows each requirement, its rules, and the logs of them firing.
+- **Approve the architecture once:** logic, security, API and messaging are set in advance by the engines and the context engineering, so you approve the architecture once, not each system the AI builds.
+
+**Three pieces deliver this:** a **rules engine** (think of a DBMS: the rules are the DDL, and the engine derives every change path), **context engineering** that steers AI to rules, and **generated proof** (tests and the traceability report).
+
+**Your job shifts:** your focus is the requirements. AI writes the rules; you read them, together with the assumptions it lists for your review.
 
 <img src="https://apilogicserver.github.io/Docs/images/architecture/logic-architecture-arch.png" alt="Two funnels, meeting at the rules" width="600">
 
@@ -202,6 +207,8 @@ Constraint: customer balance cannot exceed credit limit.
 
 The assistant creates the project, the database, the API and Admin App, and the 5 rules that enforce the credit check. It can also interview you to discover the requirements, or read Gherkin or regulation text.
 
+**Recommended for ongoing work:** in a project, save requirements as `docs/requirements/<name>/requirements.md` and tell the assistant *"implement reqs <name>"*. The requirement stays with the project: the assistant lists its assumptions in `ad-libs.md`, you change a rule by editing the file and running *implement reqs* again, and tests and the traceability report trace back to it. Typing a requirement straight into the assistant works too, but then it lives only in the chat.
+
 Every created project also includes AI tutoring: open it and your Copilot/Claude assistant explains what's built and what to do next (`.github/copilot-instructions.md`), backed by training material in `docs/training/`. Ask it to translate a new requirement and it writes the rules, not procedural code, because that training tells it to.
 
 **Living documentation:** ask the assistant to create tests, and it generates Behave tests from your declared rules; running them produces a report tracing requirement → test → rule → execution — so the rules stay the source of truth, not a Word doc that drifts.
@@ -258,7 +265,7 @@ Authentication (SQL-based, Keycloak, or custom providers), role-based authorizat
 git clone https://github.com/ApiLogicServer/ApiLogicServer-src.git
 cd ApiLogicServer-src
 python -m pip install -r requirements.txt
-python test/build_and_test.py
+python tests/build_and_test/build_load_and_test.py
 ```
 **[Dev installation docs →](https://apilogicserver.github.io/Docs/Architecture-Internals/)**
 
