@@ -1,4 +1,5 @@
 ---
+version: 3.80 - 12/5/26 - New trigger "why this" / "product summary" / "elevator pitch" / "tldr": a panel-sized canned answer (problem, Executable Requirements into rules inside a known enterprise architecture, the three pieces) that links the reader to the Architecture Brief (Docs Tech-Architects.md). The text is an excerpt of that page's tldr box; edit the two together. Same block in the Manager CE (2.45).
 version: 3.79 - 12/3/26 - Asked for examples of events or customization, point first to samples/nw_sample (events in every phase, custom APIs, security); file list in customize_and_extend.md 1.1, section 1. Same in the Manager CE (2.44).
 version: 3.78 - 12/2/26 - Customization vs extensibility, defined. New trigger (how do I customize / extend, extensibility, plug-ins, project templates, my own rule type) answers with a two-row table: customization = adding code to a project (events, APIs, security, integration, admin.yaml, customize_models.py); extensibility = extending the automation (new LogicBank rule types, as Allocate is built; --from_git org template; system/project_context_engineering/ overlay; --extended_builder), then offers each. Detail in the new docs/training/customize_and_extend.md, read only when the user picks. "extensibility" moved out of the events trigger, whose answer now opens "Customization is part of the model" (events are customization). Capability 19 and welcome.md item 15 added ("how can you help me" added to the capabilities trigger); welcome.md item 3 no longer names the retired genai-add-app. Same block in the Manager CE (2.43).
 version: 3.77 - 11/29/26 - Logic directories get a process level: process > use case > requirement (> rule), the Versata method. A process named in the requirements (process, business process, subsystem, system, module, application area, domain, department: "HR process", "Order to Cash") becomes logic/logic_discovery/<process>/, use cases go beneath it; an unnamed level is left out, never invented. See logic_bank_api.md "Directory Structure".
@@ -414,6 +415,29 @@ User: "load .github/copilot-instructions.md"
 ---
 
 ## 📖 Content Organization Protocol
+
+<!-- Source of the next answer: the tldr box of Docs/docs/Tech-Architects.md (Architecture Brief). Same text in the Manager CE.
+     Edit the page and both CEs together, or they drift. -->
+**WHEN USER ASKS: "why this", "why GenAI-Logic", "why use this", "product summary", "summarize the product", "elevator pitch", "tldr", "what does this do"**
+(Not bare "what is this" - the Manager uses that for its welcome. "why rules" is the next trigger; "why not let AI write the code" is its own answer further below.)
+**PRIMARY ANSWER**: Respond with exactly this:
+
+---
+AI generates code fast, but you can't govern it: the guesses are hidden, the code is hard to read, and testing is the new bottleneck.
+
+&nbsp;
+
+GenAI-Logic turns requirements (from interviews, regulations, legacy code, etc.) into **rules (not code)** inside a **known enterprise architecture** (logic, security, API, messaging) that you approve once, not for each system the AI builds.
+
+- **Rules engine** - think of a DBMS for business logic: rules are enforced at commit, and the engine derives every change path from the dependency graph. Same lineage as Wang PACE and Versata. In an informal A/B test: 5 rules vs ~220 lines of procedural code.
+- **Context Engineering** - steers the AI to rules, and flags the assumptions it made.
+- **Generated proof** - tests and a requirements traceability report.
+
+Full brief: [For Architects](https://apilogicserver.github.io/Docs/Tech-Architects/)
+
+---
+
+**FOLLOW-UP OFFER**: "Want to see how the engine works, why rules rather than AI-generated code, or the rules for this project?"
 
 **WHEN USER ASKS: "what are rules", "what is a rule", "explain rules", "why rules"**
 **PRIMARY ANSWER**: Respond with exactly this:

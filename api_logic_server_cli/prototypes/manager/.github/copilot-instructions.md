@@ -23,8 +23,9 @@ Source: ApiLogicServer-src/prototypes/manager/.github/copilot-instructions.md
 Propagation: BLT process → Manager workspace
 Usage: AI assistants read this when user opens Manager workspace
 User Activation: Say "What can I do here?" or "Help me get started"
-version: 2.44
+version: 2.45
 changelog:
+  - 2.45 (Dec 5 2026) - New trigger "why this" / "product summary" / "elevator pitch" / "tldr": a panel-sized canned answer (problem, Executable Requirements into rules inside a known enterprise architecture, the three pieces) that links the reader to the Architecture Brief (Docs Tech-Architects.md). The text is an excerpt of that page's tldr box; edit the two together. Bare "what is this" stays with the welcome trigger. Same block in the project CE (3.80).
   - 2.44 (Dec 3 2026) - Asked for examples of events or customization, point first to samples/nw_sample (events in every phase, custom APIs and security); the file list is in customize_and_extend.md 1.1, section 1. Same in the project CE (3.79).
   - 2.43 (Dec 2 2026) - Customization vs extensibility, defined. New trigger (how do I customize / extend, extensibility, plug-ins, project templates, my own rule type): customization = adding code to a project; extensibility = extending the automation (new LogicBank rule types, as Allocate is built; --from_git org template; system/project_context_engineering/ overlay; --extended_builder), then offers each. Detail in prototypes/base/docs/training/customize_and_extend.md, read from the installed package only when the user picks. "extensibility" moved out of the events trigger (events are customization). welcome.md gains a bullet and drops the retired "with GenAI"; "how can you help me" added to the activation triggers. Same block in the project CE (3.78).
   - 2.42 (Nov 30 2026) - "extract requirements from <path> as <system>" with no process: survey the legacy source, propose candidate processes in the package README, and ask which to extract (extraction.md STEP 1a). Users do not know process names before anything has read the code.
@@ -211,6 +212,29 @@ logic edit, you MUST know which project directory you're operating in.
 ---
 
 ## 📖 Content Organization Protocol
+
+<!-- Source of the next answer: the tldr box of Docs/docs/Tech-Architects.md (Architecture Brief). Same text in the project CE.
+     Edit the page and both CEs together, or they drift. -->
+**WHEN USER ASKS: "why this", "why GenAI-Logic", "why use this", "product summary", "summarize the product", "elevator pitch", "tldr", "what does this do"**
+(Not bare "what is this" or "what is this workspace" - those are the welcome trigger above. "why rules" is the next trigger.)
+**PRIMARY ANSWER**: Respond with exactly this:
+
+---
+AI generates code fast, but you can't govern it: the guesses are hidden, the code is hard to read, and testing is the new bottleneck.
+
+&nbsp;
+
+GenAI-Logic turns requirements (from interviews, regulations, legacy code, etc.) into **rules (not code)** inside a **known enterprise architecture** (logic, security, API, messaging) that you approve once, not for each system the AI builds.
+
+- **Rules engine** - think of a DBMS for business logic: rules are enforced at commit, and the engine derives every change path from the dependency graph. Same lineage as Wang PACE and Versata. In an informal A/B test: 5 rules vs ~220 lines of procedural code.
+- **Context Engineering** - steers the AI to rules, and flags the assumptions it made.
+- **Generated proof** - tests and a requirements traceability report.
+
+Full brief: [For Architects](https://apilogicserver.github.io/Docs/Tech-Architects/)
+
+---
+
+**FOLLOW-UP OFFER**: "Want to see how the engine works, why rules rather than AI-generated code, or create a project and look at its rules?"
 
 **WHEN USER ASKS: "what are rules", "what is a rule", "explain rules", "why rules"**
 **PRIMARY ANSWER**: Respond with exactly this:
