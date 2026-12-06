@@ -18,7 +18,9 @@ genai-logic create --project_name=basic_demo --db_url=basic_demo
 ## 🛠️ Returning? 
 
 **Ask me for help with:**
-- Creating projects (from a database | from a business description | with WebGenAI)
+- Creating projects: from requirements you provide | from an existing database
+- Capturing requirements: no prompt yet? I interview you about the business and draft them with you
+- Business users: the Agents Window is a simpler view for the same work
 - Opening existing projects
 - Deleting projects
 - Understanding what's in this workspace
