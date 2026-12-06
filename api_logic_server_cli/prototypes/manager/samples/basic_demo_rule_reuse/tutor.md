@@ -4,9 +4,17 @@ description: Message in a bottle for AI assistants - how to conduct hands-on gui
 source: org_git/ApiLogicServer-src/api_logic_server_cli/prototypes/basic_demo/tutor.md
 propagation: created basic_demo projects get it from this prototype. Identical copies are committed in prototypes/manager/samples/ (basic_demo_existing_db, basic_demo_logic_gov, basic_demo_rule_reuse, native_ai_a_b_tests/basic_demo_genai_logic, reqmts_from_interview/basic_demo_rfi); copy this file over them after editing.
 usage: AI reads this when user says "Guide me through basic_demo"
-version: 3.6
-last_updated: 2026-12-05
+version: 3.14
+last_updated: 2026-12-06
 changelog:
+  - 3.14 (Dec 6 2026) - Sections 4 and 5: the "in your own project" examples use a requirements file and 'implement reqs' (discount, b2b_order), as Section 2 and Part E do. Tutor walked live end to end with Val (3.7 to 3.13 came from that walk).
+  - 3.13 (Dec 6 2026) - Section 4 breakpoint: point the user to the Debug Console's Logic Phase lines, which show every rule that has already run in the transaction (how you got here).
+  - 3.12 (Dec 6 2026) - Section 3 Part E: three ways to add logic, best first - a requirements file + 'implement reqs' (recommended: the requirement stays with the project, ad-libs, change by editing and re-running, tests and report trace to it), typing into the AI assistant (works, but lives only in the chat), IDE code completion.
+  - 3.11 (Dec 6 2026) - Logging out: the upper-right control shows the user's name ('admin', 's1'); say to click it, then Logout (Sections 2B and 3A).
+  - 3.10 (Dec 6 2026) - Section 2 Part B: if refreshing does not bring up the login page, log out (the user icon); VS Code's built-in browser kept the pre-security session in a live tour.
+  - 3.9 (Dec 6 2026) - Sections 2 and 4: the guide says explicitly that it ran add-cust (and add-auth / rebuild-from-database) for the user, and what each one did; "Run these commands" read as if the user should run them. Found in a live tour, where it was not clear add-cust had run.
+  - 3.8 (Dec 6 2026) - Section 1: if VS Code's built-in browser shows an error or blank page after F5, refresh it (it can open before the server is ready).
+  - 3.7 (Dec 6 2026) - Section 3 Part D: the teaching moment "your focus is the requirements; AI writes the rules, you read and understand them", together with the ad-libs (the assumptions the AI lists in ad-libs.md) (5 rules take a minute to review; 200 lines of code don't).
   - 3.6 (Dec 5 2026) - Fixes for the 6 findings of the first level 2 diagnostic (basic_demo_tour/docs/tutor_diagnostic.md): the Welcome pointer is .github/welcome.md; the MCP server is api/api_discovery/mcp_discovery.py (client in integration/mcp/); the check_credit requirements file is saved by the user (add-cust does not create it); the mcp-SysMcp warning line and the tutor-meta.md pointer (no such file) removed; the Chain Down example copies a rate (Order.commission_rate from Rep.commission_rate), not an FK, which the project CE forbids.
   - 3.5 (Dec 5 2026) - Fixes from the first level 2 diagnostic (Manager CE 2.46): the GenAI block has 6 Rule lines (the sixth is the Kafka event); the B2B service calls dict_to_row, not RowDictMapper.insert(); metrics recounted (about 20 lines of code, about 60 with comments); the procedural comparison has no 'CRITICAL BUG FIX' comments or TL;DR table - point to its Foreword, its two bug comments and 'The Two Bugs'.
   - 3.4 (Dec 5 2026) - Each add-cust step now shows the AI request a user would normally type, and why the tour uses add-cust instead (exact names the tour points at, known data, recovery); Part E trimmed to match. Fixes - order_b2b.py comes from the SECOND add-cust; the discount code is row.product / product.carbon_neutral; 5 customers, not 6; s1 sees 3 because of the GlobalFilter (no Bob) as well as the two Grants; after_flush runs before commit, not after; no line numbers in the metrics; retired genai-add-app removed.
@@ -214,6 +222,8 @@ Let me know when the server is running (you'll see output in the terminal)."
 "Great! Server is running at http://localhost:5656
 
 Open that in your browser - you'll see the admin app.
+(If VS Code's built-in browser opened it and shows an error or a blank page, refresh it:
+it can open before the server is ready.)
 
 Type 'go' to continue the guided tour, or 'no' if you'd prefer to explore on your own."
 ```
@@ -307,10 +317,10 @@ Think of add-cust as a way to progressively add features during this tour -
 first we'll add logic and security, later we'll add schema changes and more complex logic.
 It's basically installing pre-built examples so you can see them working immediately.
 
-Run these two commands:"
+Once the server is stopped, I'll run both commands for you."
 ```
 
-**⚠️ YOU MUST run both commands in the terminal in this order:**
+**⚠️ YOU MUST run both commands yourself, in the terminal, in this order (do not ask the user to run them):**
 ```bash
 genai-logic add-cust
 genai-logic add-auth --db_url=auth
@@ -355,9 +365,12 @@ running it again puts you back on track."
 **After commands complete:**
 
 ```
-"Done! Security and logic are now active.
+"Done - I ran both commands for you:
+- genai-logic add-cust: installed the check credit logic (logic/declare_logic.py) and the
+  security grants (security/declare_security.py), and reset the data
+- genai-logic add-auth: turned security on
 
-Restart the server (F5).
+Security and logic are now active. Restart the server (F5).
 
 Type 'ready' when the server is running."
 ```
@@ -369,6 +382,9 @@ Type 'ready' when the server is running."
 **Show Login Required:**
 ```
 "Go to the admin app - refresh the page.
+(If it still shows the data without asking you to log in, log out - the user icon at the upper right -
+and you'll get the login page. The browser can keep the session from before security was on;
+VS Code's built-in browser does this.)
 
 Notice what changed? Login is now required.
 
@@ -380,7 +396,8 @@ Click on Customers - see all 5 customers? That's the same as before.
 
 Type 'done' when you see all 5 customers.
 
-Now logout (upper right) and login as:
+Now log out: click 'admin' at the upper right (it shows who you're logged in as), then Logout.
+Log in as:
 - Username: s1  
 - Password: p
 
@@ -457,7 +474,7 @@ Type 'next' to continue to the Logic section, or ask questions."
 ```
 "Now let's see the business logic in action.
 
-Make sure you're logged in as admin (logout/login if you're still s1).
+Make sure you're logged in as admin (if the upper right shows 's1', click it, Logout, and log in as admin).
 
 Go to admin app, find Customer Alice, drill into Orders, pick an Order, drill into Items.
 Change an Item quantity to 100 and save.
@@ -498,8 +515,16 @@ See those 5 rules between the GenAI comments? That's what you just watched execu
 
 (The sixth Rule line there, after_flush_row_event, is a Kafka event - we'll get to it in Section 5.)
 
-This is declarative - you say WHAT, engine figures out WHEN and ORDER."
+This is declarative - you say WHAT, engine figures out WHEN and ORDER.
+
+One thing to take away: your focus is the requirements. AI will *write* the rules for you,
+but you need to *read* and understand them - they are what the system actually enforces.
+Read them with the ad-libs: when I build from your requirements, I list in ad-libs.md every
+assumption I had to make, so you can confirm or correct each one.
+That's practical here: 5 rules take a minute to review; 200 lines of procedural code don't."
 ```
+
+**⚠️ Make this point - it is the teaching moment of this section.** The user's job shifts from writing logic to stating requirements and reviewing rules.
 
 **Provoke Question 1: Ordering**
 
@@ -660,13 +685,20 @@ it shows the actual code difference (we'll look at that shortly)."
 **CRITICAL: Explain AFTER showing it working**
 
 ```
-"You saw the requirement text earlier - that's the normal way (ask your AI assistant).
-The other way is your IDE: type 'Rule.' and code completion shows every rule type
-(Rule.sum, Rule.formula, Rule.constraint, Rule.copy...) - use it when you know exactly what you want.
+"Three ways to add logic, best first:
 
-Where rules go: the tour used logic/declare_logic.py (all in one file). In your projects,
-the AI puts each use case in its own file under logic/logic_discovery/ (e.g. check_credit.py),
-with its requirement in docs/requirements/check_credit/. Both load automatically at startup.
+1. Requirements file (recommended) - what you saw earlier: save the requirements as
+   docs/requirements/check_credit/requirements.md and say 'implement reqs check_credit'.
+   The requirements stay with the project: I list my assumptions in ad-libs.md, you change a rule
+   by editing the file and saying 'implement reqs' again, and tests and the traceability report
+   trace back to it.
+2. Type it into your AI assistant - works too, but the requirement lives only in the chat.
+3. Your IDE: type 'Rule.' and code completion shows every rule type
+   (Rule.sum, Rule.formula, Rule.constraint, Rule.copy...) - for when you know exactly what you want.
+
+Where rules go: the tour used logic/declare_logic.py (all in one file). With a requirements file,
+each use case gets its own file under logic/logic_discovery/ (e.g. check_credit.py).
+Both load automatically at startup.
 
 The key: You declare WHAT, engine handles WHEN and ORDER.
 
@@ -707,12 +739,10 @@ We're going to:
 
 For this tour, we'll use add-cust to make the changes quickly.
 
-First, stop the server (Red Stop button or Shift-F5).
-
-Now run these commands:"
+First, stop the server (Red Stop button or Shift-F5). Then I'll run the commands for you."
 ```
 
-**⚠️ YOU MUST run both commands in the terminal in this order:**
+**⚠️ YOU MUST run both commands yourself, in the terminal, in this order (do not ask the user to run them):**
 ```bash
 genai-logic add-cust
 genai-logic rebuild-from-database --db_url=sqlite:///database/db.sqlite
@@ -720,15 +750,17 @@ genai-logic rebuild-from-database --db_url=sqlite:///database/db.sqlite
 
 **After commands complete:**
 ```
-"Done! This:
+"Done - I ran genai-logic add-cust (the second time) and rebuild-from-database for you. This:
 - Updated the database with the Product.carbon_neutral column (Gadget and Green are carbon neutral)
 - Rebuilt models.py to include the new column
 - Updated logic/declare_logic.py with the discount logic
 - Added a B2B order API and a shipping message (we'll use those in Section 5)
 
-In your own project, you'd add the column yourself (or ask me), then ask for the logic:
+In your own project, you'd save the requirement as docs/requirements/discount/requirements.md:
 
    Give a 10% discount on an Item for carbon-neutral products, when the quantity is 10 or more.
+
+and say 'implement reqs discount' - I'd add the column and the logic.
 
 Same reason as before for using add-cust here: the next step puts a breakpoint on an exact line,
 so the code has to be exactly what this tour describes.
@@ -768,6 +800,9 @@ Type: row.product.carbon_neutral
 Type: row.quantity
 
 You're inspecting the exact state that triggered this rule.
+
+👉 Scroll up in the DEBUG CONSOLE: the Logic Phase lines show every rule that has already run
+in this transaction (the Item insert, the unit_price copy from the Product...) - how you got here.
 
 Press F10 to step through - see the 10% discount calculation.
 Press F5 to continue.
@@ -884,12 +919,14 @@ separates API shape from business logic.
 No duplication - the same balance check, discount calculation, and totals that work in the UI 
 automatically apply here. This is why you can support multiple channels without multiplying your code.
 
-In your own project, you'd ask for it, for example:
+In your own project, you'd save the requirement as docs/requirements/b2b_order/requirements.md:
 
    Create a B2B API to place an Order with its Items, in this partner format:
    { "Account": "Alice", "Notes": "Rush order", "Items": [ { "Name": "Gadget", "QuantityOrdered": 5 } ] }
    Account is the Customer name, Name is the Product name.
    When an Order is placed, send it to Kafka topic 'order_shipping'.
+
+and say 'implement reqs b2b_order'.
 
 I'd write the API, the mapper and the Kafka event - with names of my choosing, which is why this
 tour installed them with add-cust: the steps above point at 'ServicesEndPoint' in Swagger.
