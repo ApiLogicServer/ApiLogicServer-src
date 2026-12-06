@@ -2,10 +2,13 @@
 title: AI Guided Tour Instructions
 description: Message in a bottle for AI assistants - how to conduct hands-on guided tours
 source: org_git/ApiLogicServer-src/api_logic_server_cli/prototypes/basic_demo/tutor.md
-propagation: BLT copies to Manager samples/basic_demo_sample/tutor.md
+propagation: created basic_demo projects get it from this prototype. Identical copies are committed in prototypes/manager/samples/ (basic_demo_existing_db, basic_demo_logic_gov, basic_demo_rule_reuse, native_ai_a_b_tests/basic_demo_genai_logic, reqmts_from_interview/basic_demo_rfi); copy this file over them after editing.
 usage: AI reads this when user says "Guide me through basic_demo"
-version: 3.3 (vibe transition)
-last_updated: 2025-10-28 5 pm
+version: 3.5
+last_updated: 2026-12-05
+changelog:
+  - 3.5 (Dec 5 2026) - Fixes from the first level 2 diagnostic (Manager CE 2.46): the GenAI block has 6 Rule lines (the sixth is the Kafka event); the B2B service calls dict_to_row, not RowDictMapper.insert(); metrics recounted (about 20 lines of code, about 60 with comments); the procedural comparison has no 'CRITICAL BUG FIX' comments or TL;DR table - point to its Foreword, its two bug comments and 'The Two Bugs'.
+  - 3.4 (Dec 5 2026) - Each add-cust step now shows the AI request a user would normally type, and why the tour uses add-cust instead (exact names the tour points at, known data, recovery); Part E trimmed to match. Fixes - order_b2b.py comes from the SECOND add-cust; the discount code is row.product / product.carbon_neutral; 5 customers, not 6; s1 sees 3 because of the GlobalFilter (no Bob) as well as the two Grants; after_flush runs before commit, not after; no line numbers in the metrics; retired genai-add-app removed.
 ---
 
 # Guidelines for Maintaining This Tutor (AI: Read This When Updating)
@@ -315,15 +318,40 @@ genai-logic add-auth --db_url=auth
 ```
 
 **Why these commands?**
-- ✅ Handles schema variations (different column names, etc.)
-- ✅ Restores database integrity (fixes any broken data from earlier changes)
+- ✅ Installs logic and security with the exact names the tour points at
+- ✅ Restores the data, so the counts the user sees (5 customers, s1 sees 3) are certain
 - ✅ Demonstrates working logic and security immediately
-- ❌ Don't use natural language during tour - too error-prone with unknown schemas
+- ❌ Don't use natural language during the tour (see the next block for what you say about it)
 
 **What NOT to mention:**
 - Internal details about DB restore
 - Schema complexity
 - Just focus on: "This adds role-based security and check credit logic"
+
+**⚠️ YOU MUST tell the user what they would normally type instead. Say:**
+```
+"A note on add-cust: it's a tour utility. In your own projects, you'd ask me
+(or any AI assistant in this workspace) for the logic and the security in plain English, like this:
+
+   Check Credit:
+   1. The Customer's balance is less than the credit limit
+   2. The Customer's balance is the sum of the Order amount_total where date_shipped is null
+   3. The Order's amount_total is the sum of the Item amount
+   4. The Item amount is the quantity * unit_price
+   5. The Item unit_price is copied from the Product unit_price
+
+   Security: the sales role sees Customers with a credit_limit of at least 3000,
+   or a balance greater than 0, and never sees Bob.
+
+I'd turn that into the same 5 rules and Grants you're about to see.
+(Saved as docs/requirements/check_credit/requirements.md, the command is 'implement reqs check_credit'.)
+
+Why the tour doesn't: I choose my own file and function names, and this tour points you at exact ones.
+add-cust also resets the data, so what you see matches what I describe - and if a step goes wrong,
+running it again puts you back on track."
+```
+
+`genai-logic add-auth` is the same either way: it is the CLI command that activates security, in a real project too.
 
 **After commands complete:**
 
@@ -377,6 +405,10 @@ Grant 2:
     filter = lambda : models.Customer.balance > 0
 
 **Key insight: Grants are OR'd** - if EITHER condition is true, the customer is visible.
+That gives 4 (Alice, Bob, Charlie, Silent).
+
+Just above them, see the GlobalFilter? It applies to sales too, and it hides Bob.
+**Filters are AND'd** with the Grants - so s1 sees 3.
 
 This is RBAC - Role-Based Access Control. This worked because user s1 has role 'sales'.
 
@@ -464,6 +496,8 @@ See those 5 rules between the GenAI comments? That's what you just watched execu
 - Order amount_total sum (sum of items) 
 - Item amount formula (quantity × price)
 - Item unit_price copy (from product)
+
+(The sixth Rule line there, after_flush_row_event, is a Kafka event - we'll get to it in Section 5.)
 
 This is declarative - you say WHAT, engine figures out WHEN and ORDER."
 ```
@@ -627,45 +661,13 @@ it shows the actual code difference (we'll look at that shortly)."
 **CRITICAL: Explain AFTER showing it working**
 
 ```
-"So you saw the add-cust command add logic for this tour.
+"You saw the requirement text earlier - that's the normal way (ask your AI assistant).
+The other way is your IDE: type 'Rule.' and code completion shows every rule type
+(Rule.sum, Rule.formula, Rule.constraint, Rule.copy...) - use it when you know exactly what you want.
 
-To speed things up and avoid confusing errors, we created the logic for you. 
-
-In real life, YOU add rules using TWO methods:
-
-**METHOD 1: Natural Language (RECOMMENDED)** - Tell AI what you need:
-   'Customer balance equals sum of order totals for unshipped orders'
-   'Balance must not exceed credit limit'
-   
-   AI generates the rules for YOUR schema, whatever column names you have.
-   
-   **Example:** Open logic/declare_logic.py and look at the natural language comments 
-   between '# Logic from GenAI' markers. These nat lang requirements translate directly 
-   to the 5 rules you just saw execute. This is Method 1 in action - requirements as code.
-
-**METHOD 2: IDE Code Completion** - Type 'Rule.' and see all patterns:
-   - Rule.formula
-   - Rule.sum
-   - Rule.constraint
-   - Rule.copy
-   
-   Use when you know exactly what you want and want full control.
-
-**WHERE to put the rules? Two locations:**
-
-**logic/declare_logic.py** - Main rules file (what we showed you today)
-   - All rules in one place
-   - Good for simple projects
-
-**logic/logic_discovery/*.py** - Organized by use case:
-   - logic/logic_discovery/check_credit.py
-   - logic/logic_discovery/pricing_rules.py
-   - logic/logic_discovery/approval_workflow.py
-   - Each file = one business requirement
-   - Self-documenting, easy to find
-   - Discovery files auto-load at startup
-
-**Both methods (natural language OR IDE) work in EITHER location.**
+Where rules go: the tour used logic/declare_logic.py (all in one file). In your projects,
+the AI puts each use case in its own file under logic/logic_discovery/ (e.g. check_credit.py),
+with its requirement in docs/requirements/check_credit/. Both load automatically at startup.
 
 The key: You declare WHAT, engine handles WHEN and ORDER.
 
@@ -698,7 +700,7 @@ Type 'next' when ready to continue to Python integration, or ask questions about
 New requirement: Give a 10% discount for carbon-neutral products for 10 items or more.
 
 We're going to:
-1. Update the schema and database/models.py to add CarbonNeutral column
+1. Update the schema and database/models.py to add the carbon_neutral column
    (In real life, I can help you make schema changes, or you can do it yourself as described here:
    https://apilogicserver.github.io/Docs/Database-Changes/)
 2. Add discount logic mixing rules + Python
@@ -720,11 +722,19 @@ genai-logic rebuild-from-database --db_url=sqlite:///database/db.sqlite
 **After commands complete:**
 ```
 "Done! This:
-- Updated database with Product.CarbonNeutral column
+- Updated the database with the Product.carbon_neutral column (Gadget and Green are carbon neutral)
 - Rebuilt models.py to include the new column
 - Updated logic/declare_logic.py with the discount logic
+- Added a B2B order API and a shipping message (we'll use those in Section 5)
 
 You can ignore the warning about 'mcp-SysMcp' - not present.
+
+In your own project, you'd add the column yourself (or ask me), then ask for the logic:
+
+   Give a 10% discount on an Item for carbon-neutral products, when the quantity is 10 or more.
+
+Same reason as before for using add-cust here: the next step puts a breakpoint on an exact line,
+so the code has to be exactly what this tour describes.
 
 Type 'ready' when you've reviewed the console output."
 ```
@@ -735,7 +745,7 @@ Type 'ready' when you've reviewed the console output."
 ```
 "Open logic/declare_logic.py, scroll to the derive_amount function.
 
-Set a breakpoint on the line with 'if row.Product.CarbonNeutral...'
+Set a breakpoint on the line with 'if product.carbon_neutral == True...'
 
 ⚠️ IMPORTANT: Set the breakpoint BEFORE starting the server.
 
@@ -752,12 +762,12 @@ Set quantity to 12 and save.
 Breakpoint hits!
 
 👉 Look at VS Code LOCALS pane (left side).
-👉 See row, row.quantity, row.Product, row.Product.CarbonNeutral?
+👉 See row, row.quantity, product, product.carbon_neutral?
 
 This is live debugging with real data. Not magic - transparent Python code you can step through.
 
 👉 Open DEBUG CONSOLE (bottom panel).
-Type: row.Product.CarbonNeutral
+Type: row.product.carbon_neutral
 Type: row.quantity
 
 You're inspecting the exact state that triggered this rule.
@@ -778,7 +788,7 @@ Check the Item amount - it got the discount automatically."
    - Still gets automatic chaining (no explicit calls needed)
 
 2. **Parent References Work Automatically**:
-   - row.Product.CarbonNeutral does the SQL join for you
+   - row.product.carbon_neutral does the SQL join for you
    - No query writing, no ORM gymnastics
    - Think in business terms, engine handles SQL
 
@@ -833,7 +843,7 @@ Two big patterns to show you..."
 ```
 "First: CUSTOM APIs for partner integrations.
 
-The first add-cust command already created api/api_discovery/order_b2b.py - 
+The second add-cust command (Section 4) already created api/api_discovery/order_b2b.py - 
 a custom endpoint that accepts partner-specific JSON format and maps it to our Order/Item structure.
 
 Let's test it first, then look at the code..."
@@ -867,19 +877,25 @@ Open [`api/api_discovery/order_b2b.py`](api/api_discovery/order_b2b.py).
 See how it works:
 1. Uses api.expose_object(ServicesEndPoint) to register the API class
 2. Accepts partner JSON structure (different field names, different nesting)
-3. Calls RowDictMapper.insert() to transform and insert
-4. Returns response
+3. Calls OrderB2B().dict_to_row(...) to turn the partner JSON into an Order with its Items, and adds it to the session
+4. Returns response - the commit runs all the rules
 
 The mapping logic is in integration/row_dict_maps/OrderB2B.py - 
 separates API shape from business logic.
 
-**Key insight: The API code is short (30 lines) because the logic is automatically reused.**
+**Key insight: the service itself is a few lines of code (most of the file is docstring and Swagger example), because the logic is automatically reused.**
 No duplication - the same balance check, discount calculation, and totals that work in the UI 
 automatically apply here. This is why you can support multiple channels without multiplying your code.
 
-Important point: You can code this yourself, OR you can ask your AI assistant to create it.
-For example: 'Create a custom API endpoint that accepts orders with this JSON structure...'
-The AI can generate this pattern for you.
+In your own project, you'd ask for it, for example:
+
+   Create a B2B API to place an Order with its Items, in this partner format:
+   { "Account": "Alice", "Notes": "Rush order", "Items": [ { "Name": "Gadget", "QuantityOrdered": 5 } ] }
+   Account is the Customer name, Name is the Product name.
+   When an Order is placed, send it to Kafka topic 'order_shipping'.
+
+I'd write the API, the mapper and the Kafka event - with names of my choosing, which is why this
+tour installed them with add-cust: the steps above point at 'ServicesEndPoint' in Swagger.
 
 Pattern: Custom APIs + row mappers + automatic rule enforcement."
 ```
@@ -894,16 +910,16 @@ Open logic/declare_logic.py, scroll to the send_order_to_shipping function.
 
 See this function?
 
-This uses after_flush_row_event - triggers AFTER transaction commits.
+This uses after_flush_row_event - it runs after the rules, once the database has written the rows.
 
 Pattern:
 - Order placed, items added, rules fire (balance check, totals)
-- Transaction about to commit
+- The rows are flushed to the database, so the new Order has its id
 - This extension fires: 'hey, send message to shipping system'
-- Uses Kafka producer (commented out here, but shows the pattern)
+- Uses the Kafka producer (it sends when Kafka is configured and running; otherwise it logs and skips)
 
-Why after_flush? Because you only want to notify AFTER data is committed.
-If transaction rolls back, message never sends. Transactional consistency."
+Why after_flush? Because the message needs the Order's id, which the database assigns.
+And if a rule rejects the transaction (say, the credit check), the event never runs - no message."
 ```
 
 **The Integration Pattern:**
@@ -961,9 +977,9 @@ Quick recap of what you SAW:
 ✅ 5 declarative rules = check credit logic
 ✅ Rules fired automatically with dependency ordering (logic log showed the chain)
 ✅ Pattern: Constrain a Derived Result (aggregate up, constrain at top)
-✅ Security role-based filtering (6 customers → 3 for sales role)
+✅ Security role-based filtering (5 customers → 3 for sales role)
 ✅ Rules + Python mix (discount logic with debugging)
-✅ Schema evolution (CarbonNeutral column, rebuild-from-database)
+✅ Schema evolution (carbon_neutral column, rebuild-from-database)
 ✅ Custom APIs (B2B OrderB2B endpoint with partner format)
 ✅ Logic Extensions (Kafka send_order_to_shipping pattern)
 
@@ -986,11 +1002,12 @@ Type 'next' when ready for the underlying tech advantage, or ask questions about
 ```
 "Let's count. Open logic/declare_logic.py:
 
-Lines 39-63: The 5 declarative rules + comments ≈ 23 lines
-Lines 51-58: derive_amount Python function ≈ 8 lines  
-Lines 68-84: send_order_to_shipping Python function ≈ 17 lines
+Between '# Logic from GenAI' and '# End Logic from GenAI', not counting comments and docstrings:
+- 6 Rule declarations, one line each
+- derive_amount: 6 lines of Python
+- send_order_to_shipping: 7 lines of Python
 
-Total custom logic: ~48 lines (23 declarative + 25 Python)
+Total custom logic: about 20 lines of code (about 60 with the comments and docstrings)
 
 Now think about the procedural equivalent:
 - Handle Item insert/update/delete → recalc amount
@@ -1005,7 +1022,8 @@ Now think about the procedural equivalent:
 
 Conservative estimate: 200+ lines of procedural code.
 
-You just saw 48 lines replace 200+. That's the 40X productivity claim - with concrete numbers.
+You just saw about 20 lines replace 200+. And the check credit part alone - 5 rules - is what the
+measured A/B test compared against ~220 lines of procedural code: that's the 40X claim, with concrete numbers.
 
 And remember:
 - Zero corner case bugs (automatic chaining handles all FK changes)
@@ -1025,17 +1043,17 @@ Open logic/procedural/declarative-vs-procedural-comparison.md - let's look at it
 
 Type 'opened' when you have the comparison document visible.
 
-See the TL;DR table? 5 lines declarative vs 220+ procedural. That's the code volume.
+The Foreword says it: 5 rules declarative vs ~220 lines procedural. That's the code volume.
 
-But scroll down to the actual procedural code sample...
+But scroll down to the procedural code sample - see the two comments marking a bug
+('bug found on probing', 'a second instance of the same bug class')?
+Then read 'The Two Bugs' just below it.
 
-See those comments - 'CRITICAL BUG FIX'? 
+AI's procedural code missed what happens when an order moves to another customer
+(the old customer's balance was never reduced), and when an item's product changes
+(the item kept the old price). Both were found only by asking about those cases.
 
-AI initially MISSED product-id changes. Fixed it.
-Then MISSED order-id changes. Fixed that too.
-Multiple bug cycles just to get basic logic working.
-
-The declarative version? Zero bugs. Worked first time.
+The declarative version? Neither bug.
 
 Why? Because you listed WHAT you want (5 rules). 
 Engine handles ALL the scenarios - insert, update, delete, FK changes, old/new values.
@@ -1140,8 +1158,8 @@ The 'Rule Patterns' table is your cheat sheet.
 Also check the 'Rules Case Study' section below it -
 shows how to design solutions using patterns.
 
-And in your project: system/genai/examples/ folder
-shows training examples for these patterns."
+And in your project: docs/training/logic_bank_api.md
+shows worked examples for these patterns."
 ```
 
 ---
@@ -1361,7 +1379,7 @@ Create a database project named basic_demo_vibe from samples/dbs/basic_demo.sqli
 
 Then, in the new project, follow `readme_vibe.md` to explore:
 
-1. **Custom React Apps** - Use `genai-add-app` to create UI with natural language, then add maps, trees etc
+1. **Custom React Apps** - Ask your AI assistant to create a React app (see `ui/app_readme.md`), then add maps, trees etc
 2. **B2B Integration** - Build custom API endpoints for partner systems with vibe
 3. **MCP Implementation** - Enable business users to query/update with natural language
 4. **AI-Driven Development** - Let Copilot generate code, embrace errors, insist on fixes

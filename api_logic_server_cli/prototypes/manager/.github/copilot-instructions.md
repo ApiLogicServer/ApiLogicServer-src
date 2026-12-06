@@ -23,8 +23,9 @@ Source: ApiLogicServer-src/prototypes/manager/.github/copilot-instructions.md
 Propagation: BLT process → Manager workspace
 Usage: AI assistants read this when user opens Manager workspace
 User Activation: Say "What can I do here?" or "Help me get started"
-version: 2.45
+version: 2.46
 changelog:
+  - 2.46 (Dec 5 2026) - Level 2 diagnostic: "run a level 2 diagnostic" runs the basic_demo guided tour (tutor.md) end to end, with the AI as both guide and student. It creates basic_demo_tour (the name must start with basic_demo, so create overlays the tutor), does every step the tutor gives (UI clicks as API calls, F5 as a terminal start, the breakpoint as a check of the line and the discounted amount), checks each "you'll see" claim, and reports per section. Replaces a ~20 minute manual walk-through for each tutor change; the debugger itself (F5, Locals, stepping) still needs a person.
   - 2.45 (Dec 5 2026) - New trigger "why this" / "product summary" / "elevator pitch" / "tldr": a panel-sized canned answer (problem, Executable Requirements into rules inside a known enterprise architecture, the three pieces) that links the reader to the Architecture Brief (Docs Tech-Architects.md). The text is an excerpt of that page's tldr box; edit the two together. Bare "what is this" stays with the welcome trigger. Same block in the project CE (3.80).
   - 2.44 (Dec 3 2026) - Asked for examples of events or customization, point first to samples/nw_sample (events in every phase, custom APIs and security); the file list is in customize_and_extend.md 1.1, section 1. Same in the project CE (3.79).
   - 2.43 (Dec 2 2026) - Customization vs extensibility, defined. New trigger (how do I customize / extend, extensibility, plug-ins, project templates, my own rule type): customization = adding code to a project; extensibility = extending the automation (new LogicBank rule types, as Allocate is built; --from_git org template; system/project_context_engineering/ overlay; --extended_builder), then offers each. Detail in prototypes/base/docs/training/customize_and_extend.md, read from the installed package only when the user picks. "extensibility" moved out of the events trigger (events are customization). welcome.md gains a bullet and drops the retired "with GenAI"; "how can you help me" added to the activation triggers. Same block in the project CE (3.78).
@@ -397,6 +398,7 @@ complete system from requirements, test it, and trace it — timed, with every d
 | Level | What it runs |
 |---|---|
 | 1 | The EAI demo, `demo_eai`: paste `samples/requirements/demo_eai/create_script.txt` |
+| 2 | The basic_demo guided tour: follow `tutor.md` in a new `basic_demo_tour` project, as both guide and student (see LEVEL 2 below) |
 
 **LEVEL 1 — MANDATORY SEQUENCE:**
 
@@ -434,6 +436,57 @@ STEP 5: Write the report to demo_eai/docs/requirements/level1_diagnostic.md and 
 
 Finish by printing exactly one line: `Level 1 diagnostic: <PASS|DEGRADED|FAIL> in <N> min (<FULL|NO-CONTAINER>) - report: demo_eai/docs/requirements/level1_diagnostic.md`
 For DEGRADED or FAIL, put the reason in the line, in a few words, before `in <N> min`: `Level 1 diagnostic: DEGRADED (NO-CONTAINER run; 2 deviations) in 9 min (NO-CONTAINER) - report: ...`. The reason is the first condition from the Verdict rules that applies, plus the number of deviations.
+
+**LEVEL 2 — the basic_demo guided tour.** PURPOSE: check that `tutor.md` still matches the product: every command it gives
+works, and everything it says the user will see is true. You play both parts: the guide (read the tutor's instructions)
+and the student (do what the guide tells the student, and look at the result). This replaces a ~20 minute manual walk.
+
+```
+STEP 0: Guard. If `basic_demo_tour/` exists at the Manager root, STOP and ask: "basic_demo_tour/ exists. Move it aside to
+        basic_demo_tour_<YYYYMMDD-HHMM>/ and continue?" Never delete it. Record the start time (date +%H:%M:%S).
+STEP 1: Create the project (from the Manager root, venv active):
+            genai-logic create --project_name=basic_demo_tour --db_url=basic_demo
+        The name must start with basic_demo (create then overlays prototypes/basic_demo: tutor.md and the add-cust
+        payloads; add-cust also checks the name) and must not contain _sample (add-cust refuses).
+STEP 2: Read basic_demo_tour/tutor.md COMPLETELY. Walk it in order, section by section, from Section 1 through the
+        Readiness Check. Skip nothing: a section with no row in the report is a failure of this diagnostic.
+STEP 3: Run every command the tutor gives, exactly as written, from basic_demo_tour/ (add-cust, add-auth,
+        rebuild-from-database). The tutor's sequence is the test: do not reorder, combine or add commands.
+STEP 4: Do the student's actions with these substitutions (and only these):
+        - "Press F5" / "restart the server": stop any server on 5656, then
+          cd basic_demo_tour && python api_logic_server_run.py > logs/tour_server.log 2>&1 &   and wait until it answers.
+          "Stop the server": stop it, and confirm the port is free.
+        - Admin App clicks: the equivalent API calls (curl), e.g. list Customers, Alice's Orders and Items.
+        - Logging in (admin / s1, password p): POST /api/auth/login, then send the token.
+        - "Change an Item quantity to 100": PATCH that Item; the claim is a credit-limit error.
+        - "Watch the console log": read logs/als.log (the Logic Phase lines and their order).
+        - Swagger "Try it out": POST the endpoint with the example from its docstring.
+        - Setting a breakpoint / Locals / Debug Console: confirm the named line exists in the named file, and check the
+          result the stepping would show (e.g. the Item amount includes the 10% discount). Mark the row ⚠ "debugger not
+          exercised"; it is not a deviation.
+        - Questions the tutor asks the student ("type your guess"): answer briefly as a new user would, then continue.
+        - Links and documents the tutor opens: confirm they exist (files) or answer (URLs, one HEAD request each).
+STEP 5: Check every claim. For each "you'll see", "notice", count, name, file, function, line or number the tutor states,
+        record what actually happened. A claim that is not true is ❌, even if the step itself worked.
+STEP 6: Do not edit tutor.md, the project or any code to make a step pass. Record it and move on (if a step leaves the
+        project unusable, record that and stop). Stop the server you started.
+STEP 7: Write basic_demo_tour/docs/tutor_diagnostic.md and print the verdict line.
+```
+
+**THE REPORT** (`basic_demo_tour/docs/tutor_diagnostic.md`):
+1. **Run**: date, Manager version, tutor.md `version:`, total wall time.
+2. **Sections**: one row per tutor section and part (Section 1 ... Readiness Check): section, what was done, the claims
+   checked, status (✅ every claim true / ⚠ true, but not checked as written (debugger, browser-only) / ❌ a claim was
+   false, or a command failed).
+3. **Findings**: each ❌, with the tutor's exact words, what actually happened, and where the truth is (file and line, or
+   the API response). This is the section that matters most: it is the fix list for tutor.md.
+4. **Not exercised**: what still needs a person (F5 debugging, Locals, stepping, the Admin App's look).
+5. **Verdict**: **PASS** (no ❌), **FAIL** (any ❌).
+
+Finish by printing exactly one line: `Level 2 diagnostic: <PASS|FAIL> (<N> findings) in <N> min - report: basic_demo_tour/docs/tutor_diagnostic.md`
+
+**Fixing findings:** tutor.md's gold source is `prototypes/basic_demo/tutor.md`; identical copies are committed in five
+`prototypes/manager/samples/*` projects (its front matter lists them). Fix gold, then copy it over them.
 
 ## 🧭 Environment-Aware Steps: degrade, don't stop
 
