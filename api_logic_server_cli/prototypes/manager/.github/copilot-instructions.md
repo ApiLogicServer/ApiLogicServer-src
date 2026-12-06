@@ -23,8 +23,9 @@ Source: ApiLogicServer-src/prototypes/manager/.github/copilot-instructions.md
 Propagation: BLT process → Manager workspace
 Usage: AI assistants read this when user opens Manager workspace
 User Activation: Say "What can I do here?" or "Help me get started"
-version: 2.46
+version: 2.47
 changelog:
+  - 2.47 (Dec 5 2026) - Level 2 STEP 5: also scan the whole tutor.md for every file path it names and check each exists. Two runs that checked only the paths on the steps they walked passed, while a run on another machine found 6 wrong references elsewhere in the text.
   - 2.46 (Dec 5 2026) - Level 2 diagnostic: "run a level 2 diagnostic" runs the basic_demo guided tour (tutor.md) end to end, with the AI as both guide and student. It creates basic_demo_tour (the name must start with basic_demo, so create overlays the tutor), does every step the tutor gives (UI clicks as API calls, F5 as a terminal start, the breakpoint as a check of the line and the discounted amount), checks each "you'll see" claim, and reports per section. Replaces a ~20 minute manual walk-through for each tutor change; the debugger itself (F5, Locals, stepping) still needs a person.
   - 2.45 (Dec 5 2026) - New trigger "why this" / "product summary" / "elevator pitch" / "tldr": a panel-sized canned answer (problem, Executable Requirements into rules inside a known enterprise architecture, the three pieces) that links the reader to the Architecture Brief (Docs Tech-Architects.md). The text is an excerpt of that page's tldr box; edit the two together. Bare "what is this" stays with the welcome trigger. Same block in the project CE (3.80).
   - 2.44 (Dec 3 2026) - Asked for examples of events or customization, point first to samples/nw_sample (events in every phase, custom APIs and security); the file list is in customize_and_extend.md 1.1, section 1. Same in the project CE (3.79).
@@ -468,6 +469,12 @@ STEP 4: Do the student's actions with these substitutions (and only these):
         - Links and documents the tutor opens: confirm they exist (files) or answer (URLs, one HEAD request each).
 STEP 5: Check every claim. For each "you'll see", "notice", count, name, file, function, line or number the tutor states,
         record what actually happened. A claim that is not true is ❌, even if the step itself worked.
+        Also scan the WHOLE of tutor.md (not just the steps you ran) for every file or directory path it names, and check
+        each exists in basic_demo_tour/ (or at the Manager root). Skip only: paths in an example of what the user would
+        type (files the AI would create), the front matter, and files a later add-cust installs (check those after it).
+        A path that is named but missing is ❌. REAL CASE (Dec 2026): two runs that checked only the paths on the steps
+        they walked passed; a third run on another machine found 6 wrong references elsewhere in the text (the welcome
+        pointer, the MCP server's location, a tutor-meta.md that does not exist).
 STEP 6: Do not edit tutor.md, the project or any code to make a step pass. Record it and move on (if a step leaves the
         project unusable, record that and stop). Stop the server you started.
 STEP 7: Write basic_demo_tour/docs/tutor_diagnostic.md and print the verdict line.
