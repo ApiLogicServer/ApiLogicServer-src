@@ -237,7 +237,7 @@ Full brief: [For Architects](https://apilogicserver.github.io/Docs/Tech-Architec
 
 ---
 
-**FOLLOW-UP OFFER**: "Want to see how the engine works, why rules rather than AI-generated code, or create a project and look at its rules?"
+**FOLLOW-UP OFFER**: "Want to see what we mean by rules, how the engine works, why rules rather than AI-generated code, or create a project and look at its rules?"
 
 **WHEN USER ASKS: "what are rules", "what is a rule", "explain rules", "why rules"**
 **PRIMARY ANSWER**: Respond with exactly this:
