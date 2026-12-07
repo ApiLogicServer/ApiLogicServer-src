@@ -23,8 +23,9 @@ Source: ApiLogicServer-src/prototypes/manager/.github/copilot-instructions.md
 Propagation: BLT process → Manager workspace
 Usage: AI assistants read this when user opens Manager workspace
 User Activation: Say "What can I do here?" or "Help me get started"
-version: 2.47
+version: 2.48
 changelog:
+  - 2.48 (Dec 6 2026) - tldr answer: "spreadsheet-like rules", and the known enterprise architecture is one you "evaluate once, and know what you're getting" (it is evaluated, not approved). Same wording as the Architecture Brief and the project CE (3.81).
   - 2.47 (Dec 5 2026) - Level 2 STEP 5: also scan the whole tutor.md for every file path it names and check each exists. Two runs that checked only the paths on the steps they walked passed, while a run on another machine found 6 wrong references elsewhere in the text.
   - 2.46 (Dec 5 2026) - Level 2 diagnostic: "run a level 2 diagnostic" runs the basic_demo guided tour (tutor.md) end to end, with the AI as both guide and student. It creates basic_demo_tour (the name must start with basic_demo, so create overlays the tutor), does every step the tutor gives (UI clicks as API calls, F5 as a terminal start, the breakpoint as a check of the line and the discounted amount), checks each "you'll see" claim, and reports per section. Replaces a ~20 minute manual walk-through for each tutor change; the debugger itself (F5, Locals, stepping) still needs a person.
   - 2.45 (Dec 5 2026) - New trigger "why this" / "product summary" / "elevator pitch" / "tldr": a panel-sized canned answer (problem, Executable Requirements into rules inside a known enterprise architecture, the three pieces) that links the reader to the Architecture Brief (Docs Tech-Architects.md). The text is an excerpt of that page's tldr box; edit the two together. Bare "what is this" stays with the welcome trigger. Same block in the project CE (3.80).
@@ -226,9 +227,9 @@ AI generates code fast, but you can't govern it: the guesses are hidden, the cod
 
 &nbsp;
 
-GenAI-Logic turns requirements (from interviews, regulations, legacy code, etc.) into **rules (not code)** inside a **known enterprise architecture** (logic, security, API, messaging) that you approve once, not for each system the AI builds.
+GenAI-Logic turns requirements (from interviews, regulations, legacy code, etc.) into **spreadsheet-like rules (not code)** inside a **known enterprise architecture** (logic, security, API, messaging): evaluate it once, and know what you're getting.
 
-- **Rules engine** - think of a DBMS for business logic: rules are enforced at commit, and the engine derives every change path from the dependency graph. Same lineage as Wang PACE and Versata. In an informal A/B test: 5 rules vs ~220 lines of procedural code.
+- **Rules engine** - think of a DBMS: the rules are the DDL, and the engine applies them at commit to every incoming request, from any app, API, agent or message. Same lineage as Wang PACE and Versata. In an informal A/B test: 5 rules vs ~220 lines of procedural code.
 - **Context Engineering** - steers the AI to rules, and flags the assumptions it made.
 - **Generated proof** - tests and a requirements traceability report.
 

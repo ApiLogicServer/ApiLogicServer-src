@@ -1,4 +1,5 @@
 ---
+version: 3.81 - 12/6/26 - tldr answer: "spreadsheet-like rules", and the known enterprise architecture is one you "evaluate once, and know what you're getting" (not "approve once"). Same wording as the Architecture Brief and the Manager CE (2.48).
 version: 3.80 - 12/5/26 - New trigger "why this" / "product summary" / "elevator pitch" / "tldr": a panel-sized canned answer (problem, Executable Requirements into rules inside a known enterprise architecture, the three pieces) that links the reader to the Architecture Brief (Docs Tech-Architects.md). The text is an excerpt of that page's tldr box; edit the two together. Same block in the Manager CE (2.45).
 version: 3.79 - 12/3/26 - Asked for examples of events or customization, point first to samples/nw_sample (events in every phase, custom APIs, security); file list in customize_and_extend.md 1.1, section 1. Same in the Manager CE (2.44).
 version: 3.78 - 12/2/26 - Customization vs extensibility, defined. New trigger (how do I customize / extend, extensibility, plug-ins, project templates, my own rule type) answers with a two-row table: customization = adding code to a project (events, APIs, security, integration, admin.yaml, customize_models.py); extensibility = extending the automation (new LogicBank rule types, as Allocate is built; --from_git org template; system/project_context_engineering/ overlay; --extended_builder), then offers each. Detail in the new docs/training/customize_and_extend.md, read only when the user picks. "extensibility" moved out of the events trigger, whose answer now opens "Customization is part of the model" (events are customization). Capability 19 and welcome.md item 15 added ("how can you help me" added to the capabilities trigger); welcome.md item 3 no longer names the retired genai-add-app. Same block in the Manager CE (2.43).
@@ -427,9 +428,9 @@ AI generates code fast, but you can't govern it: the guesses are hidden, the cod
 
 &nbsp;
 
-GenAI-Logic turns requirements (from interviews, regulations, legacy code, etc.) into **rules (not code)** inside a **known enterprise architecture** (logic, security, API, messaging) that you approve once, not for each system the AI builds.
+GenAI-Logic turns requirements (from interviews, regulations, legacy code, etc.) into **spreadsheet-like rules (not code)** inside a **known enterprise architecture** (logic, security, API, messaging): evaluate it once, and know what you're getting.
 
-- **Rules engine** - think of a DBMS for business logic: rules are enforced at commit, and the engine derives every change path from the dependency graph. Same lineage as Wang PACE and Versata. In an informal A/B test: 5 rules vs ~220 lines of procedural code.
+- **Rules engine** - think of a DBMS: the rules are the DDL, and the engine applies them at commit to every incoming request, from any app, API, agent or message. Same lineage as Wang PACE and Versata. In an informal A/B test: 5 rules vs ~220 lines of procedural code.
 - **Context Engineering** - steers the AI to rules, and flags the assumptions it made.
 - **Generated proof** - tests and a requirements traceability report.
 

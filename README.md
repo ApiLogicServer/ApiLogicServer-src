@@ -18,14 +18,14 @@ AI is remarkable at generating code, but **hard to govern**:
 - the *generated code* is **hard to read and trust**;
 - and you still need to prove it does what you asked: **testing is the new bottleneck**.
 
-**The answer:** context engineering directs AI to **translate requirements into rules, not code**, inside a **known enterprise architecture**. So you can:
+**The answer:** context engineering directs AI to **translate requirements into spreadsheet-like rules, not code**, inside a **known enterprise architecture**. So you can:
 
 - **See the guesses:** AI flags every assumption it made for review, and leaves a `FIXME` where there is no safe default.
 - **Read and trust the rules:** 40x more concise than code, and enforced by the engine at commit, on every transaction from every source. No bypass.
 - **Prove the rules ran:** generated tests run, and the traceability report shows each requirement, its rules, and the logs of them firing.
-- **Approve the architecture once:** logic, security, API and messaging are set in advance by the engines and the context engineering, so you approve the architecture once, not each system the AI builds.
+- **Know what you're getting:** logic, security, API and messaging are set in advance by the engines and the context engineering: you evaluate the architecture once, not a surprise with each system the AI builds.
 
-**Three pieces deliver this:** a **rules engine** (think of a DBMS: the rules are the DDL, and the engine derives every change path), **context engineering** that steers AI to rules, and **generated proof** (tests and the traceability report).
+**Core technology:** a **rules engine** (think of a DBMS: the rules are the DDL, and the engine derives every change path), **context engineering** that steers AI to rules, and **generated proof** (tests and the traceability report).
 
 **Your job shifts:** your focus is the requirements. AI writes the rules; you read them, together with the assumptions it lists for your review.
 
@@ -33,7 +33,7 @@ AI is remarkable at generating code, but **hard to govern**:
 
 **Two funnels, meeting at the rules:** any form of intent becomes rules; every transaction source is governed by them, at commit; and the same rules drive the governance reports.
 
-**See every claim in one system:** the [EAI sample](https://apilogicserver.github.io/Docs/Sample-Basic-EAI/) was built by AI from six requirements: rules, a B2B API, Kafka in and out, security, and a dashboard. Its judgment calls, rules and traceability report are the evidence. More in the [Architecture Brief](https://apilogicserver.github.io/Docs/Tech-Architects/).
+**See every claim in one system:** the [EAI sample](https://apilogicserver.github.io/Docs/Sample-Basic-EAI/) was built by AI from six requirements: rules, a B2B API, Kafka publish and subscribe, security, and a dashboard - and every API is MCP-discoverable, with no extra work. Its judgment calls, rules and traceability report are the evidence. More in the [Architecture Brief](https://apilogicserver.github.io/Docs/Tech-Architects/).
 
 ## See it work — no install
 
