@@ -42,6 +42,14 @@ Tips
 * for tab: & emsp;
 
 Changelog:
+  2.23 - Modernization Report: note that lines compare code, not capability (generated parts cost no lines and
+         usually do more than the legacy code they replace)
+  2.22 - Modernization Report: code written counts code lines (no blank lines, comments or docstrings), and the
+         legacy read adds its code lines when the legacy source is found from the inventory's citation base
+  2.21 - Modernization Report: code written leaves out files from the prototype overlays too (eg logic/procedural/,
+         the A/B example a demo_eai or basic_demo project gets), not only prototypes/base
+  2.20 - Modernization Report: extraction time and tokens also read from a metrics table laid out across (labels in
+         the header row, values below), as the extraction writes it (showed only the labels before)
   2.19 - Modernization Report, a separate file beside this one, also written alone by the command `modernization`
          (a record of every modernization, with or without this report) (projects built from a modernization package: a docs/requirements/<process>/
          code_inventory.md). Per process: dates, versions, the legacy code read (files, lines, the share of the system
@@ -140,7 +148,7 @@ Changelog:
 
 """
 
-__version__ = "2.19"
+__version__ = "2.23"
 
 tab = "&emsp;"
 behave_debug_info = " # "
@@ -2846,13 +2854,36 @@ def _file_version(path: Path) -> str:
     return m.group(1) if m else ""
 
 
+def _code_lines(path: Path) -> list:
+    """ the code lines of a source file, stripped: not blank, not comment lines, and for Python not docstrings. Other
+        languages: lines starting with a comment marker (//, /*, *, #, --) are left out. Both sides of a modernization
+        are counted this way, so comments (which the generated code has many of) do not tilt the comparison. """
+    text_ = _read(path).replace("\r", "")
+    skip = set()
+    if path.suffix == ".py":
+        try:
+            for node in ast.walk(ast.parse(text_)):
+                body = getattr(node, "body", None)
+                if isinstance(node, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)) and body \
+                        and isinstance(body[0], ast.Expr) and isinstance(getattr(body[0], "value", None), ast.Constant) \
+                        and isinstance(body[0].value.value, str):
+                    skip.update(range(body[0].lineno, body[0].end_lineno + 1))
+        except SyntaxError:
+            pass
+    markers = ("#",) if path.suffix in (".py", ".feature") else ("//", "/*", "*", "#", "--")
+    return [line.strip() for i, line in enumerate(text_.splitlines(), 1)
+            if line.strip() and i not in skip and not line.strip().startswith(markers)]
+
+
 def non_scaffold_code(root: Path) -> list:
-    """ [(area, files, lines)] for the project's own code, in NON_SCAFFOLD_AREAS (.py and .feature, non-blank lines):
+    """ [(area, files, lines)] for the project's own code, in NON_SCAFFOLD_AREAS (.py and .feature, code lines: see _code_lines):
         a file the scaffold does not have counts whole; a scaffold file counts only the lines the project added (so a
-        scaffold that changed between versions, or line endings, are not counted as the project's code). Framework
-        folders (system/) are left out. Without the installed scaffold, only the known stub files are left out. """
+        scaffold that changed between versions, or line endings, are not counted as the project's code). The scaffold
+        is prototypes/base, plus the prototype overlays create applies by project name (eg demo_eai, basic_demo: their
+        logic/procedural/ A/B example is not the project's code). Framework folders (system/) are left out. Without
+        the installed scaffold, only the known stub files are left out. """
     base = _scaffold_dir()
-    lines_of = lambda p: [l.rstrip() for l in _read(p).replace("\r", "").splitlines() if l.strip()]
+    lines_of = _code_lines
     out, counted = [], set()
     for area, prefix in NON_SCAFFOLD_AREAS:
         target = root / prefix
@@ -2867,12 +2898,14 @@ def non_scaffold_code(root: Path) -> list:
                     or "system" in rel.parts or path.name in API_STUB_FILES:
                 continue
             mine = lines_of(path)
-            twin = base / rel if base is not None else None
-            if twin is not None and twin.is_file():
-                theirs = lines_of(twin)
-                added = sum(1 for d in difflib.ndiff(theirs, mine) if d.startswith("+ "))
-            else:
-                added = len(mine)
+            twins = []
+            if base is not None:     # base first, then the overlay prototypes (prototypes/<name>/<same path>)
+                twins = [t for t in [base / rel] + sorted(base.parent.glob(f"*/{rel.as_posix()}")) if t.is_file()]
+            added = len(mine)
+            for twin in twins:
+                added = min(added, sum(1 for d in difflib.ndiff(lines_of(twin), mine) if d.startswith("+ ")))
+                if not added:
+                    break
             if added:
                 n_files += 1
                 n_lines += added
@@ -2892,6 +2925,20 @@ def _legacy_read(inventory: str) -> tuple:
     return files, lines
 
 
+def _legacy_code_lines(inventory: str, root: Path):
+    """ code lines (see _code_lines) of the legacy files code_inventory.md lists, when the legacy source can be found
+        from its 'Citation base:' path (relative to the Manager root, a folder above the project); None otherwise """
+    base = re.search(r'Citation base:\s*`([^`]+)`', inventory)
+    paths = re.findall(r'^\|\s*`([^`]+)`\s*\|\s*[\d,]+\s*\|', inventory, re.M)
+    if not base or not paths:
+        return None
+    for up in [root] + list(root.parents)[:5]:
+        legacy = up / base.group(1)
+        if legacy.is_dir() and all((legacy / p).is_file() for p in paths):
+            return sum(len(_code_lines(legacy / p)) for p in paths)
+    return None
+
+
 def _decisions(text_: str) -> tuple:
     """ (🔴, 🟡) items in an ad-libs file: list items and table rows, not headings """
     items = [line for line in text_.splitlines() if line.lstrip().startswith(("- ", "| ", "* "))]
@@ -2899,11 +2946,27 @@ def _decisions(text_: str) -> tuple:
 
 
 def _metric_rows(text_: str, wanted=("started", "active", "token", "model", "wall")) -> list:
-    """ 'label: value' from the rows of a metrics table, for the rows whose label mentions one of the wanted words """
+    """ 'label: value' from a metrics table, for the labels that mention one of the wanted words. Reads both layouts:
+        a label per row (| Started | 2026-12-01 |), and labels across the header row with the values in the row below
+        (| Started | Active Time | Tokens |, then the separator, then the values) """
+    def cells_of(row: str) -> list:
+        return [c.strip() for c in row.strip().strip("|").split("|")] if row.strip().startswith("|") else []
+
+    def is_separator(cells: list) -> bool:
+        return bool(cells) and all(set(c) <= set("-: ") for c in cells)
+
     out = []
-    for row in text_.splitlines():
-        cells = [c.strip() for c in row.strip().strip("|").split("|")] if row.strip().startswith("|") else []
-        if len(cells) >= 2 and any(w in cells[0].lower() for w in wanted) and not set(cells[1]) <= set("-: "):
+    rows = [cells_of(row) for row in text_.splitlines()]
+    skip = set()
+    for i, header in enumerate(rows):
+        if (len(header) > 2 and i + 2 < len(rows) and is_separator(rows[i + 1]) and len(rows[i + 2]) == len(header)
+                and any(w in header[0].lower() for w in wanted)):
+            out += [f"{label}: {value}" for label, value in zip(header, rows[i + 2])
+                    if any(w in label.lower() for w in wanted) and value]
+            skip.update({i, i + 2})
+    for i, cells in enumerate(rows):
+        if (i not in skip and len(cells) >= 2 and any(w in cells[0].lower() for w in wanted)
+                and not is_separator(cells[1:2])):
             out.append(f"{cells[0]}: {cells[1]}")
     return out
 
@@ -2933,6 +2996,7 @@ def sec_modernization(root: Path, rules: list) -> list:
         inventory = _read(inventory_path)
         adlibs = _read(inventory_path.parent / "ad-libs.md") or project_adlibs
         files, n_lines = _legacy_read(inventory)
+        legacy_code = _legacy_code_lines(inventory, root)
         share = re.search(r'\*\*([\d.]+)\s*%', requirements + inventory) or re.search(r'([\d.]+)\s*%\s+of', requirements + inventory)
         n_reqs = len(re.findall(r'^\*\*R\d+[.:]', requirements, re.M)) or len(re.findall(r'^##+\s+\d+\.', requirements, re.M))
         n_patterns = len(re.findall(r'\*\*Pattern:\*\*', requirements))
@@ -2950,7 +3014,9 @@ def sec_modernization(root: Path, rules: list) -> list:
                 ("Versions", ("extracted with " + extracted_with.group(1).strip() if extracted_with else "extraction: not recorded")
                              + "; project: " + "; ".join(f"{k} {v}" for k, v in versions[2:] if v)
                              + "; installed when this report ran: " + "; ".join(f"{k} {v}" for k, v in versions[:2] if v)),
-                ("Legacy code read", f"{files} files, {n_lines:,} lines" + (f" ({share.group(1)}% of the system, as the extraction states)" if share else "")
+                ("Legacy code read", f"{files} files, {n_lines:,} lines"
+                                     + (f", {legacy_code:,} of them code" if legacy_code is not None else "")
+                                     + (f" ({share.group(1)}% of the system, as the extraction states)" if share else "")
                                      + " (from `code_inventory.md`)"),
                 ("Requirements", f"{n_reqs}" + (f"; legacy patterns named: {n_patterns}" if n_patterns else "")),
                 ("Decisions (ad-libs)", f"{red} 🔴 to review, {yellow} 🟡 FYI"),
@@ -2958,7 +3024,7 @@ def sec_modernization(root: Path, rules: list) -> list:
                           + (f": **{round(100 * n_decl / total)}% declarative**" if total else ""))]
         code = non_scaffold_code(root)
         if code:
-            rows.append(("Code written (not scaffold)", f"{sum(c[2] for c in code):,} lines in {sum(c[1] for c in code)} files: "
+            rows.append(("Code written (not scaffold)", f"{sum(c[2] for c in code):,} code lines in {sum(c[1] for c in code)} files: "
                          + ", ".join(f"{area} {n:,}" for area, _, n in code)))
         f = FACTS
         if f and f.get("passed") is not None:
@@ -2982,7 +3048,11 @@ def sec_modernization(root: Path, rules: list) -> list:
         lines.append("")
     lines += ["_Declarative rules (sum, count, formula, copy, constraint, Allocate) are enforced by the engine on every path. "
               "Python functions and events are code: review them as code. Code written counts the project's own files "
-              "(rules, services, APIs, integration, tests), not the generated scaffold._", ""]
+              "(rules, services, APIs, integration, tests), not the generated scaffold. Code lines leave out blank lines, comments "
+              "and docstrings, on both sides; the legacy total from the inventory counts every line._", "",
+              "_Lines compare code, not capability. The generated parts (API, Admin App, optimistic locking, OpenAPI, MCP) "
+              "cost no lines here, and usually do more than the legacy code they replace: a hand-written API often omits "
+              "sorting, filter operators, related rows or locking. So a line count understates the difference._", ""]
     FACTS["modernization"] = True
     return lines
 
