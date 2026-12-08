@@ -98,3 +98,40 @@ def step_impl(context):
     response_text = context.response.text
     assert "Sorry, row altered by another" in response_text,\
     "Patch Invalid Checksum"
+
+
+# Server code updating the same row twice in one transaction (custom service: api/api_discovery/opt_lock_server_update.py).
+# Before Dec 2026 the second update failed with "row altered by another user": the checksum was re-stamped after a flush
+# only for inserted rows. These scenarios also show the rules still run on server updates.
+
+def _cat1_description() -> str:
+    get_cat1 = "http://localhost:5656/api/Category/1/?fields%5BCategory%5D=Description"
+    r = requests.get(url=get_cat1, headers=test_utils.login())
+    return json.loads(r.text)["data"]["attributes"]["Description"]
+
+@when('Server updates Cat1 twice in one transaction')
+def step_impl(context):
+    context.original_description = _cat1_description()
+    r = requests.post(url="http://localhost:5656/opt_lock_server_update",
+                      params={"description": context.original_description})   # ends where it started
+    context.response = r
+
+@then('Server update accepted')
+def step_impl(context):
+    response_text = context.response.text
+    assert context.response.status_code == 200 and '"ok"' in response_text, \
+        f'Server update of the same row twice was rejected: {response_text}'
+    assert _cat1_description() == context.original_description, "Category 1 Description not restored"
+
+@when('Server updates Cat1 twice, the second to x')
+def step_impl(context):
+    context.original_description = _cat1_description()
+    r = requests.post(url="http://localhost:5656/opt_lock_server_update", params={"description": "x"})
+    context.response = r
+
+@then('Server update rejected by the Description rule')
+def step_impl(context):
+    response_text = context.response.text
+    assert context.response.status_code == 400 and "Description cannot be" in response_text, \
+        f'Rule did not run on the server update: {response_text}'
+    assert _cat1_description() == context.original_description, "Category 1 Description changed after rejection"

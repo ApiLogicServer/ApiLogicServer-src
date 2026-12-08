@@ -6,6 +6,10 @@
 # Changelog:
 #   1.0.35 (Dec 8 2026) - Parent references (cascade): from LogicBank 1.34.11 the parent's rules on the sum or count the
 #            cascade adjusts run too (issue #40: they kept stale values, and a constraint on the sum was not checked).
+#            after_flush_row_event: "when X is set" is when_condition with no guard; re-publishing on a changed value is
+#            a separate requirement (basic_demo_eai had built it as a calling= guard, and is now when_condition).
+#            kafka_producer.send_row_to_kafka takes an optional "mapper" in with_args, so a shaped publish needs no
+#            wrapper function: one Rule line (calling=send_row_to_kafka, when_condition, with_args topic + mapper).
 #   1.0.34 (Dec 7 2026) - New section "Work in Progress, then Actions (Ready Flag → Status)": the ready flag and the
 #            transition constraint are one pattern. Level gating (where= / "not ready or ...") for what holds in a
 #            state, edge gating (when_condition) for an action's checks and side effects, and a derived block-reason
@@ -862,6 +866,13 @@ class Rule:
                              Order fires it again). Use only when each commit really should act.
             A bare "if X" in a requirement is ambiguous: prefer when_condition for a publish/notify event, and log the
             choice as a 🔴 ad-lib so the user can confirm the transition reading.
+            "When X is set" is when_condition (`lambda row: row.date_shipped is not None`), with no guard in the
+            function. Do not add "and again when the value changes": re-publishing when a set value changes to
+            another value is a separate requirement, written as such ("when the ship date is set or changed"); only
+            then write a calling= guard comparing old_row, and say so in the docstring.
+            REAL CASE (basic_demo_eai, Nov 2026): "When date_shipped is set" was built as a calling= guard
+            (`old_row is None or row.date_shipped != old_row.date_shipped`) that also re-published on a changed ship
+            date, and flagged 🔴; the sample people copy then taught the guard instead of when_condition.
             Both lambdas must return a real bool (they are compared with == True / == False).
 
         Example:
@@ -871,6 +882,14 @@ class Rule:
                 Rule.after_flush_row_event(on_class=Order, calling=kafka_producer.send_row_to_kafka,
                                when_condition=lambda row: row.date_shipped is not None,
                                with_args={"topic": "order_shipping"})
+            Prompt (the message has a shape, message_formats/order_shipping.json, with a publish mapper):
+                Send the Order to Kafka topic 'order_shipping' when the date_shipped is set, shaped as order_shipping.json
+            Response (no wrapper function: the mapper goes in with_args):
+                Rule.after_flush_row_event(on_class=models.Order, calling=kafka_producer.send_row_to_kafka,
+                               when_condition=lambda row: row.date_shipped is not None,
+                               with_args={"topic": "order_shipping", "mapper": order_shipping}, name="shipping_publish")
+                # order_shipping: the module in integration/kafka/kafka_publish_discovery/ (projects created before
+                # Dec 2026: send_row_to_kafka takes no mapper; copy kafka_producer.py from the installed package)
             Prompt:
                 Send the Product to Kafka topic 'ready_to_ship' if the is_complete is True
             Response:
@@ -883,7 +902,8 @@ class Rule:
             calling: Use kafka_producer.send_row_to_kafka for Kafka integration
             if_condition: Lambda function; execute calling on every commit while it is True
             when_condition: Lambda function; execute calling only when it was False (or the row is new) and is now True
-            with_args: Dictionary with parameters like {"topic": "topic_name"}
+            with_args: Dictionary with parameters like {"topic": "topic_name"}; for send_row_to_kafka, optionally
+                       "mapper" (a kafka_publish_discovery module) for a shaped message
             name: the rule's name, unique on the class (eg, "shipping_publish"); always pass it - see RULE NAMES
         """
 

@@ -19,3 +19,12 @@ Feature: Optimistic Locking
       Given Category: 1
       When Patch Invalid Checksum
       Then Invalid Checksum    
+   Scenario: Server Updates a Row Twice
+      Given Category: 1
+      When Server updates Cat1 twice in one transaction
+      Then Server update accepted
+
+   Scenario: Server Update Still Runs Rules
+      Given Category: 1
+      When Server updates Cat1 twice, the second to x
+      Then Server update rejected by the Description rule

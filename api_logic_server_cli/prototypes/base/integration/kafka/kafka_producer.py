@@ -212,4 +212,21 @@ def publish_kafka_message(topic: str, logic_row: LogicRow, mapper=None):
 
 
 def send_row_to_kafka(row: object, old_row: object, logic_row: LogicRow, with_args: dict):
-    send_kafka_message(logic_row=logic_row, kafka_topic=with_args["topic"])
+    """Publish event: sends the row to the Kafka topic in with_args, for use directly as calling= (no wrapper function).
+
+    with_args:
+        topic:  the Kafka topic (required)
+        mapper: optional publish mapper module from kafka_publish_discovery/ (the by-example message shape).
+                Given, the message goes through publish_kafka_message: the mapped payload, the broker check, and a note
+                on the logic row when Kafka is not enabled or not reachable. Omitted, the whole row is sent (as before).
+
+    Example (publish once, when the order is shipped):
+        Rule.after_flush_row_event(on_class=models.Order, calling=kafka_producer.send_row_to_kafka,
+                                   when_condition=lambda row: row.date_shipped is not None,
+                                   with_args={"topic": "order_shipping", "mapper": order_shipping}, name="shipping_publish")
+    """
+    mapper = with_args.get("mapper")
+    if mapper is not None:
+        publish_kafka_message(topic=with_args["topic"], logic_row=logic_row, mapper=mapper)
+    else:
+        send_kafka_message(logic_row=logic_row, kafka_topic=with_args["topic"])

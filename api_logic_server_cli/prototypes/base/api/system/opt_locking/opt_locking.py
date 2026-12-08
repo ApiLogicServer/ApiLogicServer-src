@@ -37,8 +37,17 @@ def opt_locking_setup(session):
 
     @event.listens_for(session, 'after_flush')
     def receive_after_flush(session, flush_context):
-        "stamp CheckSum on newly inserted rows (symmetry with the get path - else POST returns null CheckSum)"
-        for instance in session.new:
+        """stamp CheckSum on rows this flush wrote: the stamp is "what this session last read or wrote".
+
+        - inserted rows: symmetry with the get path (else POST returns null CheckSum)
+        - updated rows (Dec 2026): their old values are now the flushed values, so a second update of the same row in
+          the same transaction (server code: update, flush, update again) is compared with what was just written, not
+          with the value first read. Without this, the second update failed with "row altered by another user", and
+          service code worked around it with bulk query.update(), which bypasses the rules. A client PATCH is checked
+          before its flush, so this does not weaken the check of a stale client checksum.
+        (in after_flush, session.new and session.dirty still list the rows this flush wrote)
+        """
+        for instance in list(session.new) + list(session.dirty):
             try:
                 setattr(instance, "_check_sum_property", checksum_row(instance))
             except NoInspectionAvailable:

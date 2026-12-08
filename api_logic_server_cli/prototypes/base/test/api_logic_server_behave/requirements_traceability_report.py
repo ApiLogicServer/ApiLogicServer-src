@@ -42,6 +42,13 @@ Tips
 * for tab: & emsp;
 
 Changelog:
+  2.19 - Modernization Report, a separate file beside this one, also written alone by the command `modernization`
+         (a record of every modernization, with or without this report) (projects built from a modernization package: a docs/requirements/<process>/
+         code_inventory.md). Per process: dates, versions, the legacy code read (files, lines, the share of the system
+         the extraction states), requirements and the patterns named, the ad-lib decisions, what was built (rules by
+         kind, the rules share), the non-scaffold code by area (files that differ from the installed scaffold), tests,
+         and time and tokens. Plus a per-requirement table of rules and events. A modernization trial came out as a
+         procedure with no declarative rules, and the numbers that show it were spread over six files.
   2.18 - Processes: logic folders may have three levels, logic_discovery/<process>/<use case>/<requirement>.py (project CE
         3.77, the Versata method: process > use case > requirement > rule). The first folder is the process and the second the
         use case; with two levels (logic_discovery/place_order/check_credit.py) the folder is the use case, as before. A
@@ -133,7 +140,7 @@ Changelog:
 
 """
 
-__version__ = "2.18"
+__version__ = "2.19"
 
 tab = "&emsp;"
 behave_debug_info = " # "
@@ -1197,7 +1204,7 @@ def sec_requirements(root: Path, report_dir: Path, rules: list, msg_rows: list,
         lines.append(f"| Use cases | {len(use_cases)}: {_cell(', '.join(use_cases))} |")
     FACTS.clear()
     FACTS.update(n_req=n, no_impl=list(no_impl), no_tests=list(no_tests), n_rules=len(rules),
-                 n_declarative=declarative, n_python=python_fn, n_events=events, seen=None,
+                 n_declarative=declarative, n_python=python_fn, n_events=events, seen=None, records=records,
                  passed=_count(results, "passed"), failed=_count(results, "failed"),
                  skipped=_count(results, "skipped") or 0,
                  skipped_reqs=[r["label"] for r in records if r["skipped"] and not r["passed"] and not r["failed"]])
@@ -2539,6 +2546,9 @@ DEFAULT_TITLES = {"report": "Requirements Traceability Report", "cover": "Cover"
 DEFAULT_TITLES["contents"] = "Contents"
 DEFAULT_TITLES["glance"] = "At a Glance"
 DEFAULT_TITLES["provenance"] = "Provenance"
+DEFAULT_TITLES["modernization"] = "Modernization"
+MODERNIZATION_REPORT = "Modernization Report.md"
+""" written beside this report, for a project built from a modernization package """
 SUB_TITLES = {"coverage-summary": "Coverage summary", "traceability-matrix": "Traceability matrix",
               "rule-coverage": "Rule coverage by tests", "requirements-detail": "Requirements in detail",
               "not-traced": "Rules not traced to a requirement", "derived-columns": "Derived columns",
@@ -2802,6 +2812,216 @@ def provenance(root: Path, behave_log: str) -> list:
     return ["| | |", "|---|---|"] + [f"| {k} | {_cell(v) if k != 'Requirement files read' else v} |" for k, v in rows] + [""]
 
 
+# ---------------------------------------------------------------- Modernization (2.19)
+
+NON_SCAFFOLD_AREAS = [("rule files", "logic/logic_discovery/"), ("other logic code", "logic/"), ("API", "api/"), ("integration", "integration/"),
+                      ("models", "database/customize_models.py"), ("test data", "database/test_data/"),
+                      ("security", "security/declare_security.py"), ("tests", "test/api_logic_server_behave/features/")]
+""" where a project's own code lives, narrower areas first; scaffold lines are not counted (non_scaffold_code) """
+
+
+def _scaffold_dir():
+    """ the installed scaffold (prototypes/base), to tell a project's own code from the generated files; None if not found """
+    try:
+        import api_logic_server_cli
+        base = Path(api_logic_server_cli.__file__).parent / "prototypes" / "base"
+        return base if base.is_dir() else None
+    except Exception:
+        return None
+
+
+def _pkg_version(*names) -> str:
+    import importlib.metadata as metadata
+    for name in names:
+        try:
+            return metadata.version(name)
+        except Exception:
+            continue
+    return ""
+
+
+def _file_version(path: Path) -> str:
+    """ the version line of a CE or training file (front matter 'version:' or '# Version:') """
+    m = re.search(r'^#?\s*[Vv]ersion:\s*([\d.]+)', _read(path), re.M)
+    return m.group(1) if m else ""
+
+
+def non_scaffold_code(root: Path) -> list:
+    """ [(area, files, lines)] for the project's own code, in NON_SCAFFOLD_AREAS (.py and .feature, non-blank lines):
+        a file the scaffold does not have counts whole; a scaffold file counts only the lines the project added (so a
+        scaffold that changed between versions, or line endings, are not counted as the project's code). Framework
+        folders (system/) are left out. Without the installed scaffold, only the known stub files are left out. """
+    base = _scaffold_dir()
+    lines_of = lambda p: [l.rstrip() for l in _read(p).replace("\r", "").splitlines() if l.strip()]
+    out, counted = [], set()
+    for area, prefix in NON_SCAFFOLD_AREAS:
+        target = root / prefix
+        paths = [target] if target.is_file() else sorted(target.rglob("*")) if target.is_dir() else []
+        n_files, n_lines = 0, 0
+        for path in paths:
+            if path in counted:      # an earlier, narrower area has it (rule files before other logic code)
+                continue
+            counted.add(path)
+            rel = path.relative_to(root)
+            if path.suffix not in (".py", ".feature") or "__pycache__" in path.parts or path.name in SKIP_FILES \
+                    or "system" in rel.parts or path.name in API_STUB_FILES:
+                continue
+            mine = lines_of(path)
+            twin = base / rel if base is not None else None
+            if twin is not None and twin.is_file():
+                theirs = lines_of(twin)
+                added = sum(1 for d in difflib.ndiff(theirs, mine) if d.startswith("+ "))
+            else:
+                added = len(mine)
+            if added:
+                n_files += 1
+                n_lines += added
+        if n_files:
+            out.append((area, n_files, n_lines))
+    return out
+
+
+def _legacy_read(inventory: str) -> tuple:
+    """ (files, lines) from code_inventory.md's table: rows whose first cell is a `path` and whose next cell is a number """
+    files, lines = 0, 0
+    for row in inventory.splitlines():
+        m = re.match(r'^\|\s*`[^`]+`\s*\|\s*([\d,]+)\s*\|', row)
+        if m:
+            files += 1
+            lines += int(m.group(1).replace(",", ""))
+    return files, lines
+
+
+def _decisions(text_: str) -> tuple:
+    """ (🔴, 🟡) items in an ad-libs file: list items and table rows, not headings """
+    items = [line for line in text_.splitlines() if line.lstrip().startswith(("- ", "| ", "* "))]
+    return sum("🔴" in line for line in items), sum("🟡" in line for line in items)
+
+
+def _metric_rows(text_: str, wanted=("started", "active", "token", "model", "wall")) -> list:
+    """ 'label: value' from the rows of a metrics table, for the rows whose label mentions one of the wanted words """
+    out = []
+    for row in text_.splitlines():
+        cells = [c.strip() for c in row.strip().strip("|").split("|")] if row.strip().startswith("|") else []
+        if len(cells) >= 2 and any(w in cells[0].lower() for w in wanted) and not set(cells[1]) <= set("-: "):
+            out.append(f"{cells[0]}: {cells[1]}")
+    return out
+
+
+def sec_modernization(root: Path, rules: list) -> list:
+    """ a modernized project's result, per process: what was read, what was built, and what it cost. Empty when the
+        project was not built from a modernization package (no docs/requirements/<process>/code_inventory.md). """
+    req_root = root / "docs" / "requirements"
+    inventories = sorted(req_root.glob("*/code_inventory.md")) if req_root.is_dir() else []
+    if not inventories:
+        return []
+    lines = [f"## {title('modernization')}", ""]
+    lines += text("modernization")
+    if not TEXT.get("modernization"):
+        lines += ["This project was built from a modernization package: requirements extracted from legacy code, then built "
+                  "as rules. This report shows what was read, what was built, and the share of it that is declarative rules. "
+                  "The counts come from the package files copied into `docs/requirements/<process>/` and from the project "
+                  "itself.", ""]
+    versions = [("genai-logic", _pkg_version("ApiLogicServer", "apilogicserver", "genai-logic")),
+                ("LogicBank", _pkg_version("logicbank", "LogicBank")),
+                ("project CE", _file_version(root / ".github" / "copilot-instructions.md")),
+                ("logic_bank_api.md", _file_version(root / "docs" / "training" / "logic_bank_api.md"))]
+    project_adlibs = _read(req_root / "ad-libs.md")
+    for inventory_path in inventories:
+        process = inventory_path.parent.name
+        requirements = _read(inventory_path.parent / "requirements.md")
+        inventory = _read(inventory_path)
+        adlibs = _read(inventory_path.parent / "ad-libs.md") or project_adlibs
+        files, n_lines = _legacy_read(inventory)
+        share = re.search(r'\*\*([\d.]+)\s*%', requirements + inventory) or re.search(r'([\d.]+)\s*%\s+of', requirements + inventory)
+        n_reqs = len(re.findall(r'^\*\*R\d+[.:]', requirements, re.M)) or len(re.findall(r'^##+\s+\d+\.', requirements, re.M))
+        n_patterns = len(re.findall(r'\*\*Pattern:\*\*', requirements))
+        extracted = re.search(r'\*\*Date:\*\*\s*([\d-]+)', requirements)
+        extracted_with = re.search(r'\*\*Extracted with:\*\*\s*(.+)', requirements)
+        built = re.search(r'\*\*Created:\*\*\s*(.+)', _read(req_root / "project_creation_report.md"))
+        red, yellow = _decisions(adlibs)
+        mine = [r for r in rules if process in Path(r["file"]).parts or Path(r["file"]).stem == process] or rules
+        n_decl = sum(1 for r in mine if r["how"].startswith("declarative"))
+        n_fn = sum(1 for r in mine if r["how"] == "Python function")
+        n_ev = sum(1 for r in mine if r["how"].startswith("event"))
+        total = n_decl + n_fn + n_ev
+        rows = [("Dates", f"extracted {extracted.group(1) if extracted else '(not recorded)'}; "
+                          f"project created {built.group(1).strip() if built else '(not recorded)'}"),
+                ("Versions", ("extracted with " + extracted_with.group(1).strip() if extracted_with else "extraction: not recorded")
+                             + "; project: " + "; ".join(f"{k} {v}" for k, v in versions[2:] if v)
+                             + "; installed when this report ran: " + "; ".join(f"{k} {v}" for k, v in versions[:2] if v)),
+                ("Legacy code read", f"{files} files, {n_lines:,} lines" + (f" ({share.group(1)}% of the system, as the extraction states)" if share else "")
+                                     + " (from `code_inventory.md`)"),
+                ("Requirements", f"{n_reqs}" + (f"; legacy patterns named: {n_patterns}" if n_patterns else "")),
+                ("Decisions (ad-libs)", f"{red} 🔴 to review, {yellow} 🟡 FYI"),
+                ("Built", f"{n_decl} declarative rules, {n_fn} Python functions, {n_ev} events"
+                          + (f": **{round(100 * n_decl / total)}% declarative**" if total else ""))]
+        code = non_scaffold_code(root)
+        if code:
+            rows.append(("Code written (not scaffold)", f"{sum(c[2] for c in code):,} lines in {sum(c[1] for c in code)} files: "
+                         + ", ".join(f"{area} {n:,}" for area, _, n in code)))
+        f = FACTS
+        if f and f.get("passed") is not None:
+            rows.append(("Tests", f"{f['passed'] + f['failed'] + f['skipped']} scenarios: {f['passed']} passed, {f['failed']} failed"))
+        cost = _metric_rows(requirements[requirements.find("Metrics"):]) if "Metrics" in requirements else []
+        build_cost = _metric_rows(adlibs[adlibs.find("Metrics"):]) if "Metrics" in adlibs else []
+        if cost or build_cost:
+            rows.append(("Time and tokens", ("extraction: " + "; ".join(cost) if cost else "extraction: not recorded")
+                         + "<br>" + ("build: " + "; ".join(build_cost) if build_cost else "build: not recorded")))
+        lines += [f"## {_humanize(process)}", "", "| | |", "|---|---|"] + [f"| {k} | {_cell(v)} |" for k, v in rows] + [""]
+    records = FACTS.get("records") or []
+    if records:
+        lines += ["## What each requirement became", "", "| Requirement | Declarative rules | Python functions | Events | Files |",
+                  "|---|---|---|---|---|"]
+        for rec in records:
+            theirs = [r for r in rules if r["file"] in rec["matched"]]
+            lines.append(f"| {_cell(rec['label'])} | {sum(1 for r in theirs if r['how'].startswith('declarative'))} | "
+                         f"{sum(1 for r in theirs if r['how'] == 'Python function')} | "
+                         f"{sum(1 for r in theirs if r['how'].startswith('event'))} | "
+                         f"{_cell(', '.join(f'`{m}`' for m in rec['matched'])) or '-'} |")
+        lines.append("")
+    lines += ["_Declarative rules (sum, count, formula, copy, constraint, Allocate) are enforced by the engine on every path. "
+              "Python functions and events are code: review them as code. Code written counts the project's own files "
+              "(rules, services, APIs, integration, tests), not the generated scaffold._", ""]
+    FACTS["modernization"] = True
+    return lines
+
+
+def write_modernization_report(root: Path, report_dir: Path, rules: list, trace_report_name: str = "") -> bool:
+    """ write docs/requirements/Modernization Report.md (a modernized project only); sec_requirements must have run
+        (it works out FACTS). True if written. """
+    lines_modernization = sec_modernization(root, rules)
+    if not lines_modernization:
+        return False
+    path = report_dir / MODERNIZATION_REPORT
+    trace = report_dir / (trace_report_name or "Requirements Traceability Report.md")
+    footer = ([f"See [{DEFAULT_TITLES['report']}]({quote(trace.name)}) for each requirement's rules, tests and logic logs.", ""]
+              if trace.is_file() or trace_report_name else
+              ["_No Requirements Traceability Report yet: run `python requirements_traceability_report.py run` "
+               "(from `test/api_logic_server_behave`) for each requirement's rules, tests and logic logs._", ""])
+    path.write_text("\n".join(add_spacing(
+        [f"# {title('modernization')} Report", "",
+         f"**Project:** {root.name} &nbsp;|&nbsp; **Generated:** {datetime.datetime.now().strftime('%B %d, %Y %H:%M')}"
+         f" &nbsp;|&nbsp; **Generator:** requirements_traceability_report.py {__version__}", ""]
+        + lines_modernization[1:] + footer)), encoding='utf-8')
+    print(f'Modernization Report: {path}')
+    return True
+
+
+def modernization_only(behave_log: str, scenario_logs: str, project_dir: str, report_dir: str):
+    """ the Modernization Report alone: the record of a modernization, whether or not the traceability report is run.
+        Uses the last test run if there is one; needs none. """
+    root = Path(project_dir).resolve()
+    out_dir = Path(report_dir).absolute()
+    out_dir.mkdir(parents=True, exist_ok=True)
+    load_template("reports/Requirements Traceability Report Template.md")   # the same text (and titles) as the full report
+    rules = collect_rules(root)
+    msg_rows = collect_messages(root, rules, out_dir)
+    sec_requirements(root, out_dir, rules, msg_rows, behave_log, scenario_logs)   # works out FACTS (requirements, tests)
+    if not write_modernization_report(root, out_dir, rules):
+        print("Not a modernized project (no docs/requirements/<process>/code_inventory.md): no Modernization Report written")
+
+
 def scorecard(root: Path, msg_rows: list, behave_log: str) -> list:
     """ the verdict and a short table, from facts the report already worked out (nothing is judged here
         beyond coverage: this says what was traced and tested, not that the system is correct) """
@@ -2842,6 +3062,9 @@ def scorecard(root: Path, msg_rows: list, behave_log: str) -> list:
                      + (f" ({info[0].strftime('%B %d, %Y %H:%M')}, {info[1]} ago)" if info else "")
                      + (f"; took {_secs(run_seconds(behave_log))}" if run_seconds(behave_log) is not None else "") + " |")
     lines.append(f"| Rules | {f['n_rules']} ({f['n_declarative']} declarative, {f['n_python']} Python functions, {f['n_events']} Python events) |")
+    if f.get("modernization"):
+        lines.append(f"| Modernization | built from legacy code: see [{MODERNIZATION_REPORT}]({quote(MODERNIZATION_REPORT)}) "
+                     f"for what was read, what was built, and the declarative share |")
     if f["seen"]:
         lines.append(f"| Rules shown running in a test log | {f['seen'][0]} of {f['seen'][1]} |")
     parsed = _parse_security(root)
@@ -2877,6 +3100,7 @@ def main(behave_log: str, scenario_logs: str, wiki: str, prepend_wiki: str, proj
     msg_rows = collect_messages(root, rules, report_dir)
     lines_requirements, req_by_file, features = sec_requirements(root, report_dir, rules, msg_rows,
                                                                  behave_log, scenario_logs)
+    write_modernization_report(root, report_dir, rules, wiki_path.name)      # a separate report, beside this one (2.19)
     sections = [(title("requirements"), lines_requirements),
                 (title("data-model"), sec_data_model(root, rules, report_dir)),
                 (title("security"), sec_security(root)),
@@ -3017,6 +3241,18 @@ def run(ctx, behave_log: str, scenario_logs: str, wiki: str, prepend_wiki: str, 
     ensure_working_directory()
     main(behave_log=behave_log, scenario_logs=scenario_logs, wiki=wiki,
          prepend_wiki=prepend_wiki, project_dir=project_dir)
+
+
+@cli.command("modernization")
+@click.pass_context
+@click.option('--behave_log', default=f'logs/behave.log', help="Log from the behave run (optional)")
+@click.option('--scenario_logs', default=f'logs/scenario_logic_logs', help="Per-scenario logic logs (optional)")
+@click.option('--report_dir', default=f'../../docs/requirements', help="Folder to write the Modernization Report to")
+@click.option('--project_dir', default=f'../..', help="Project root (default: two levels up from test/api_logic_server_behave)")
+def modernization(ctx, behave_log: str, scenario_logs: str, report_dir: str, project_dir: str):
+    """ Write the Modernization Report only: what was read, what was built, the declarative share (no test run needed). """
+    ensure_working_directory()
+    modernization_only(behave_log=behave_log, scenario_logs=scenario_logs, project_dir=project_dir, report_dir=report_dir)
 
 
 if __name__ == '__main__':  # debugger & python command line start here

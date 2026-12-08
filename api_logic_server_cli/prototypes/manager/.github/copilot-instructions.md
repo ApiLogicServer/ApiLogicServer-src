@@ -23,8 +23,9 @@ Source: ApiLogicServer-src/prototypes/manager/.github/copilot-instructions.md
 Propagation: BLT process → Manager workspace
 Usage: AI assistants read this when user opens Manager workspace
 User Activation: Say "What can I do here?" or "Help me get started"
-version: 2.48
+version: 2.49
 changelog:
+  - 2.49 (Dec 8 2026) - "add <package> to project" always ends by writing the Modernization Report (requirements_traceability_report.py modernization, generator 2.19): dates, versions, legacy code read, what was built and the declarative share. The record of every modernization run, whether or not the traceability report is run; extraction.md 1.5's create_script.txt template ends with the same line.
   - 2.48 (Dec 6 2026) - tldr answer: "spreadsheet-like rules", and the known enterprise architecture is one you "evaluate once, and know what you're getting" (it is evaluated, not approved). Same wording as the Architecture Brief and the project CE (3.81).
   - 2.47 (Dec 5 2026) - Level 2 STEP 5: also scan the whole tutor.md for every file path it names and check each exists. Two runs that checked only the paths on the steps they walked passed, while a run on another machine found 6 wrong references elsewhere in the text.
   - 2.46 (Dec 5 2026) - Level 2 diagnostic: "run a level 2 diagnostic" runs the basic_demo guided tour (tutor.md) end to end, with the AI as both guide and student. It creates basic_demo_tour (the name must start with basic_demo, so create overlays the tutor), does every step the tutor gives (UI clicks as API calls, F5 as a terminal start, the breakpoint as a check of the line and the discounted amount), checks each "you'll see" claim, and reports per section. Replaces a ~20 minute manual walk-through for each tutor change; the debugger itself (F5, Locals, stepping) still needs a person.
@@ -383,7 +384,9 @@ elsewhere (a logic folder in a project, samples/): if the package folder has no 
 project exists and the package has been extracted. Run the package's `create_script.txt` as a script (one instruction per line, in order): add the process's
 tables to the project's database, apply its schema additions and rebuild the models, implement its requirements, create
 its diagrams and tests, run ALL the project's tests (earlier processes' tests are the regression check: a later process
-adds rules to tables they use), and run the report. If `<system>/` does not exist yet, this is the first process: run the
+adds rules to tables they use), and run the report. ALWAYS end by writing the Modernization Report, even if a step was
+skipped or failed: `cd <system>/test/api_logic_server_behave && python requirements_traceability_report.py modernization`
+(the record of the run: what was read, what was built, the declarative share; extraction.md section 5). If `<system>/` does not exist yet, this is the first process: run the
 script, which creates the project. See extraction.md section 5.
 
 **`<name>_modernization/` folders are extraction packages, never projects.** Do not run project commands (create, rebuild,

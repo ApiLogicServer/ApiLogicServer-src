@@ -1,6 +1,15 @@
 ---
 title: Requirements Extraction from a Legacy System (modernization, stage 1)
-version: 1.4 (Dec 1 2026) - create_script.txt template: a Docker/Podman check first, `add security` when the process has
+version: 1.5 (Dec 8 2026) - Action procedures: a procedure per user action (or an ordered rule program, however
+  rule-like) that ends in a status is a state machine written as steps. Extract what each step is (transition,
+  transition check, derivation, availability, event, integration, genuinely procedural), not the order; new pattern
+  row, decomposition table, a "Where logic hides" row, and a STEP 4 check. From a customs declaration service extracted as
+  "ordered transaction workflow", which built as a 427-line procedure with no declarative rules.
+  requirements.md carries a provenance line, "**Extracted with:** genai-logic, extraction.md, assistant and model",
+  for the new Modernization Report (generator 2.19). create_script.txt always ends with "write the modernization report"
+  (requirements_traceability_report.py modernization): the record of every run, whether or not the traceability
+  report is run.
+  1.4 (Dec 1 2026) - create_script.txt template: a Docker/Podman check first, `add security` when the process has
   a security requirement, and `verify message subscriptions (all topics)` when it has message_formats/. The demo_eai run
   (its first process with Kafka topics) generated a script without the verify step, so the Kafka paths went unchecked live. The inbound and outbound message patterns are now verified (that run).
   1.3 (Nov 30 2026) - no process named: STEP 1a surveys the legacy source and proposes candidate processes in the
@@ -101,6 +110,10 @@ STEP 1a: No process named (the user does not know the names yet): SURVEY, then s
 STEP 2: Find where the logic lives (section 3). List every place, not only the triggers.
 STEP 3: Read the process's code: the files from STEP 2 that touch its tables. Note file and line for everything.
 STEP 4: Pattern scan (section 4): for each piece of logic, find its pattern. Name it in the requirement.
+        An action procedure or ordered rule program (one entry point per action, ending in a status) is decomposed
+        step by step (section 4, "Action procedures"). Check before STEP 5: no requirement may read "runs, in order"
+        or carry the pattern "ordered transaction workflow" unless each step is named as a derivation, a transition
+        check, an action event or a genuinely procedural step.
 STEP 5: Write <process>/requirements.md (section 5).
 STEP 6: Write <process>/code_inventory.md: the legacy files behind each requirement, with line counts, the outside writers,
         the system totals, and the scope appendix.
@@ -137,6 +150,7 @@ Read all of these for the process's tables. Extractions that read only triggers 
 | Generic framework features | an audit-trail table, Created/Updated columns | Audit and stamping done once for all tables |
 | Configuration data | preference tables (`AD_PREFERENCE`), type tables (`C_DocType`), rate tables | Behavior keyed by data, not code |
 | Column definitions | defaults, `onCreateDefault`, NOT NULL, unique keys | Defaults and required fields |
+| Rule programs and action services | an ordered rule file (`*.rules`, a rules XML, BPM step lists); a service with one method per button or action code (`doAction(code)`, `SaveForm`, `SUBMIT`) | They look like a specification, and are a procedure: read them for WHAT each step does, not for their order (section 4, "Action procedure") |
 
 ---
 
@@ -170,8 +184,36 @@ but not yet in an extraction: check the reading against the code, and say so in 
 | **Two relationships to one parent** | two FKs to the same table (`c_bpartner_id`, `billto_id`) | name which relationship each requirement follows | `child_role_name`: the child's relationship name or the parent's collection name (LogicBank >= 1.34.10; earlier, sum and count took only the collection name and silently ignored the other) | verified (ERP payment schedule details: one relationship to the invoice's schedule, one to the order's) |
 | **Defaults / stamping** (incl. tenant) | column defaults, `onCreateDefault`; Created/Updated columns everywhere, filled by a framework hook (eg an ORM save interceptor: created/createdby/updated/updatedby and tenant ad_client_id/ad_org_id, from the session, only if empty) | list defaults per table; write ONE system-level stamping requirement in the first process, citing the hook, naming each column and where its value comes from | configure `logic/logic_discovery/system/all_classes_stamping.py` (turn on, map the names, add tenant columns; when no user is logged in, the values come from `sys_config`); never stamp in a use case's logic file | verified (an ERP's ORM interceptor; built in its order-to-credit project) |
 
+| **Action procedure** (a state machine written as steps) | one entry point per user action or action code (Save, Submit, Cancel, Delete), each an ordered list of steps that ends by setting a status (`SET status = 'Submitted'`); often an "ordered rule program" that reads like rules (`RULESET Submit ... RULE 1 ... RULE 2`) | Not as the steps. Name the states and each action's transition ("Submit: Started → Submitted"), then write each step as what it is (table below) | the status column plus transition constraints and events (`when_condition` = entering the state), derivations that do not depend on the action, and a derived block reason for each action's availability: logic_bank_api.md, "Work in Progress, then Actions" | provisional (a customs declaration service, Dec 2026: extracted as ordered steps, so the build was a procedure per button) |
+
 Write the pattern's name in the requirement when it is not obvious from the wording, for example
 "**Pattern:** group-by totals created on demand". Stage 2 reads it.
+
+**Action procedures: extract what each step is, not the order.** A procedure per action (or an ordered rule program,
+however rule-like its syntax) states the logic as a sequence, and a requirement that copies the sequence ("Save runs,
+in order: lock, save header, save parties, ...; **Pattern:** ordered transaction workflow") is built as the same
+procedure, step by step. A rule program that calls itself "the single place the order of the business logic is
+written" reads as authoritative: it is still a procedure. For each step, ask what it is:
+
+| A step that ... | Is | Write it as |
+|---|---|---|
+| sets the status (`SET status = 'X'`, `SaveStatusCds`) | the transition itself | "Submit: the status becomes Submitted" (the action sets the status; rules react) |
+| validates before the status changes (`REQUIRE ...`, a validate step, a reject) | a transition check | a requirement per check, "When a declaration is submitted, ..." (transition constraint) |
+| computes a value (a flag, a total, a default, a copy from a parent) | a derivation | the usual sum / formula / copy requirement, with no mention of the action unless the value is frozen at it |
+| decides which actions are allowed, with a reason (button enabled, tooltip) | a derived availability | "Submit is not available while ...: <reason>" (a derived reason column) |
+| writes a log, history or activity row | an event on the transition | "Submitting records an activity ..." |
+| sends a message, calls a service | an integration action | "When submitted, the declaration is sent to ..." (message format sample); say if it must run after commit |
+| locks in its own transaction, replaces child rows the client sent, deletes | genuinely procedural | keep as a step, and say why it is not a rule |
+
+Order matters only when one step reads what an earlier one wrote. Rules get that order from their dependencies, so
+write the dependency ("the total includes the new lines"), not the sequence. Keep the legacy order in
+code_inventory.md (it is how to read the source), not in the requirement. If the legacy really needs an order that no
+dependency explains, that is a finding.
+
+Real case (Dec 2026): a customs declaration service, read from a Spring Boot rewrite whose `.rules` program had one rule set
+per action code (Save, Delete, Submit, Cancel), was extracted as "ordered transaction workflow" requirements. The build
+was a 427-line service and six events, with no declarative rules, although its steps included a status transition, a
+flag, stamping, an activity log, copies from the shipment and button availability.
 
 ---
 
@@ -199,7 +241,10 @@ Write the pattern's name in the requirement when it is not obvious from the word
 **requirements.md**, in this order:
 
 1. Title, date, source version (release, commit), and the citation base path. Legend: **[inferred]** = my reading,
-   not stated in the code; **[simplified]** = a deliberate reduction.
+   not stated in the code; **[simplified]** = a deliberate reduction. Then one provenance line, exactly in this form
+   (the Modernization Report reads it):
+   `- **Extracted with:** genai-logic <version> (pip show ApiLogicServer); extraction.md <version>; <assistant and model>`
+   and the line `- **Date:** <YYYY-MM-DD>`.
 2. **Inputs read** (files) and **Not read** (and why, e.g. too large; say what was used instead).
 3. `## 1. Data`: the tables and the columns that matter. No `Feature:` line (it is a note, not a requirement).
 4. One numbered section per requirement group, each with a `Feature:` line (the traceability report and "implement reqs"
@@ -241,7 +286,15 @@ create logic diagram for each requirement
 create tests from rules, using default names
 run the tests                                                   run the tests (ALL processes: the regression check)
 run the requirements traceability report
+write the modernization report                                  (ALWAYS, last, even if a step above was skipped or failed)
+   (cd <system>/test/api_logic_server_behave && python requirements_traceability_report.py modernization)
 ```
+
+The **Modernization Report** (`<system>/docs/requirements/Modernization Report.md`) is the record of the run: dates,
+versions, the legacy code read, the requirements, the 🔴 decisions, what was built (declarative rules, functions,
+events, and the declarative share), the code written outside the scaffold, tests, and time and tokens. The traceability
+report also writes it, but a user may skip that report, so the script always ends with this line; it needs no test
+run. A script edited by hand keeps the line.
 
 **Rules for the files:**
 - Write only into `<system>_modernization/`. Never into the legacy source, never into the project (stage 2 does that).

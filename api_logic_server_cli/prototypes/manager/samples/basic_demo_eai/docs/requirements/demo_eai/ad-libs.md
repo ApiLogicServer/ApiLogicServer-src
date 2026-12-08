@@ -1,5 +1,5 @@
 ## Ad-Libs Report
-**10 items need your review. 12 FYIs — standard patterns, no action needed.**
+**9 items need your review. 13 FYIs — standard patterns, no action needed.**
 
 ---
 
@@ -99,7 +99,6 @@ Anti-patterns confirmed clear:
 | `logic/logic_discovery/check_credit.py:31` | "unpaid order totals" is not defined; implemented as orders with `date_shipped` null (the basic_demo convention: shipping settles the order). | Confirm "unpaid" = "not shipped", or name the column that records payment. |
 | `logic/logic_discovery/check_credit.py:32` | "exceeds the credit limit" implemented as reject when balance > limit (an order exactly at the limit is accepted). | Confirm the boundary. |
 | `logic/logic_discovery/check_credit.py` | Not added: `quantity > 0` on Item, `unit_price > 0` on Product (domain-floor constraints the spec does not state). A zero or negative quantity is accepted today. | Say so if you want them. |
-| `logic/logic_discovery/shipping_notification.py:26` | "When date_shipped is set" read as the transition: publish on insert with a value, or when the value changes (a different ship date re-publishes); other edits of a shipped order do not. | Confirm; say if a changed ship date should not re-publish. |
 | `integration/kafka/kafka_publish_discovery/order_shipping.py:27` | Message field `order_date` mapped to `Order.CreatedOn` (the order's arrival date; there is no other order date). | Confirm. |
 | `integration/kafka/kafka_subscribe_discovery/order_b2b.py:68` | Duplicate policy: insert-only, but the message carries no partner order id, so a replayed message creates a second order. Offsets are committed, so a restart does not replay. | Add a partner order key if duplicates must be rejected. |
 | `api/api_discovery/dashboard_services.py:24` | "the last 30 days" charted as today plus the 30 days before it (31 bars), so the seeded history and today both show. | Confirm the window. |
@@ -111,6 +110,7 @@ Anti-patterns confirmed clear:
 
 ### 🟡 FYI
 - `logic/logic_discovery/check_credit.py:28` — `Rule.copy` for the item price (snapshot at entry, the requirement says "copy").
+- `logic/logic_discovery/shipping_notification.py:25` — "When date_shipped is set" is the transition: `when_condition` publishes once, when the order is shipped (an insert with a ship date counts). Later edits of a shipped order, including a changed ship date, do not publish again; re-publishing on a changed date would be a separate requirement.
 - `api/api_discovery/order_b2b_service.py:59` — request log per the CE opt-in pattern: request committed first (Tx 1), then the order; a rejection is rolled back and `error_text` written on the governed session; the partner gets HTTP 400.
 - `integration/kafka/kafka_subscribe_discovery/order_b2b.py` — 2-message EAI design; all 9 artifacts present (blob table, handlers, bridge `logic/logic_discovery/order_b2b_consume.py`, mapper `integration/OrderB2bKafkaMapper.py`, sample `message_formats/order_b2b.json`, debug `api/api_discovery/order_b2b_kafka_consume_debug.py`, admin entry in `ui/admin/admin-merge.yaml`, `integration/kafka/order_b2b_reset.sh`, `test/send_order_b2b.py`).
 - `database/models.py` — the blob's arrival time is `CreatedOn` (stamped), used instead of the template's `received_at`, so one column serves both the EAI audit and the day key.
