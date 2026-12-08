@@ -1,9 +1,16 @@
 ---
 # LogicBank API Reference
-# Version: 1.0.33
-# Last Updated: December 1, 2026
+# Version: 1.0.35
+# Last Updated: December 8, 2026
 # Description: The Logic Rosetta Stone: simplified API for creating declarative business logic rules
 # Changelog:
+#   1.0.35 (Dec 8 2026) - Parent references (cascade): from LogicBank 1.34.11 the parent's rules on the sum or count the
+#            cascade adjusts run too (issue #40: they kept stale values, and a constraint on the sum was not checked).
+#   1.0.34 (Dec 7 2026) - New section "Work in Progress, then Actions (Ready Flag → Status)": the ready flag and the
+#            transition constraint are one pattern. Level gating (where= / "not ready or ...") for what holds in a
+#            state, edge gating (when_condition) for an action's checks and side effects, and a derived block-reason
+#            column for the button's availability. From a modernization trial whose screen had one procedure per
+#            button and a status column that only recorded the result.
 #   1.0.33 (Dec 1 2026) - "A parent must exist" is built in: LogicBank rejects a non-null FK to a missing parent
 #            (Missing Parent: <relationship>) before any rule runs, so never write a constraint for it. A modernization
 #            build wrote two such constraints for R5 ("customer / product must exist"); they could never fire.
@@ -276,6 +283,9 @@ CRITICAL - DEPENDENCY TRACKING: LogicBank scans the expression body for `row.<at
      reference inside a call is right only for a snapshot (eg an allocation amount fixed when it is made).
      REAL CASE (an ERP modernization, Nov 2026): `taxbaseamt = D(row.c_orderline.line_total)` did not follow line
      changes; the bare reference did.
+     The parent's own rules on what the cascade adjusts (a formula or constraint reading the parent's sum, the
+     grandparent's sums and counts) run too, from LogicBank 1.34.11. Before it, they kept stale values with no error
+     (LogicBank issue #40): require LogicBank >= 1.34.11 rather than working around it.
   4. `old_row.<attr>` references are NEVER tracked as dependencies, even when they appear directly
      in the scanned body (unlike `row.<attr>`, which is tracked whether it's in a lambda or a
      calling= function). If a rule's *only* reference to an attribute is via `old_row.X` — no
@@ -1565,6 +1575,50 @@ already exist (order lines shipped, invoice lines completed) when they are the o
 table to the DDL and log the choice in ad-libs. REAL CASE (an ERP modernization, Nov 2026): customer credit used,
 moved incrementally by invoice completion, reactivation and payments in the legacy, was rebuilt as a sum over the
 customers' completed invoices' outstanding amounts, and every scenario passed.
+
+=============================================================================
+🚦 Work in Progress, then Actions (Ready Flag → Status)
+=============================================================================
+
+DETECTION: a document is edited over several transactions, then an action makes it count: "when the order is
+ready", checkout, submit, complete, approve, post, cancel. Often there are buttons whose availability depends on the
+document's status ("Submit is disabled until the agency data is entered").
+
+ONE COLUMN HOLDS THE STATE: a boolean ready flag (two states: in progress, ready) or a status column (several:
+started, submitted, accepted, rejected). The ready flag is the simple case of the same pattern. Rules are gated on
+the state in two ways, and most documents need both:
+
+| | Level: what holds IN a state | Edge: what happens on ENTERING a state |
+|---|---|---|
+| Form | `where=lambda row: row.ready` on a sum or count; `as_condition=lambda row: not row.ready or row.item_count > 0` | `when_condition=lambda row: row.status == 'submitted'` on a constraint or event |
+| Checked | on every change while the row is in the state | once, on the change into the state |
+| Use for | what counts in the state (only ready orders in the balance); what must stay true in it | the checks and the side effects of the action (send it, lock it, log it) |
+
+Make the action's availability a derived value, not code in the screen: a reason column lists why the action is not
+allowed yet (blank when it is), the "DETAIL VALUE + DERIVED FLAG" shape, so the screen enables the button when the
+reason is blank and shows the reason as its tooltip. The transition constraint checks the same column:
+
+    on_submit = lambda row: row.status == 'submitted'
+    Rule.formula(derive=models.Declaration.submit_block_reason, calling=_submit_block_reason)   # "agency data required", ...
+    Rule.constraint(validate=models.Declaration, when_condition=on_submit, as_condition=lambda row: row.submit_block_reason == "",
+                    error_msg="Cannot submit: {row.submit_block_reason}", name="submit_check")
+    Rule.after_flush_row_event(on_class=models.Declaration, when_condition=on_submit, calling=_send_declaration, name="send_on_submit")
+
+A button then becomes "set the status, commit", and every path that sets it (the screen, an admin tool, a timeout
+job, a message) gets the same checks and side effects. Legacy code usually has one procedure per button instead
+(an action code passed to a service); rebuilding it this way is a design change, so log it as an ad-lib.
+
+Keep procedural only what is not a change of state: replacing a document's lines (the client sends the rows),
+deleting the document, a lock committed in its own transaction. An action that does not change the status (save
+again, re-send) needs a requested-action column beside the status; log that design as a 🔴 ad-lib.
+
+Derivations that do not depend on the action (totals, flags, the block reason itself) are NOT gated on the
+status: they stay current while the document is in progress, so the screen can show them before the user acts.
+
+⚠️ A level constraint on a CHILD that reads the parent's state (`row.declaration.status != 'submitted'`) is
+re-checked on every child when the status changes, and so rejects the very change that submits the document. Put
+"no changes once submitted" on the parent, or gate the child's check on the child's own change (see "Insert-Only
+Constraints (Grandfather Clauses)" above for the mechanism).
 
 =============================================================================
 🔁 Running Streaks (Consecutive Counts) — NOT Rule.count
