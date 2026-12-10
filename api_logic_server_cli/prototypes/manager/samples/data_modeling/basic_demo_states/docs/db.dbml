@@ -1,0 +1,110 @@
+// Copy this text, paste to https://dbdiagram.io/d
+// Or, https://databasediagram.com/app
+// Or, view in VSCode with extension: "DBML Live Preview"
+
+Table Customer {
+    id INTEGER [primary key]
+    name VARCHAR 
+    balance DECIMAL 
+    credit_limit DECIMAL 
+    email VARCHAR 
+    email_opt_out BOOLEAN 
+    }
+
+Table FulfillmentState {
+    name TEXT [primary key]
+    }
+
+Table FulfillmentTransition {
+    id INTEGER [primary key]
+    from_state TEXT 
+    action TEXT 
+    to_state TEXT 
+    condition TEXT 
+    }
+
+Table Item {
+    id INTEGER [primary key]
+    order_id INTEGER 
+    product_id INTEGER 
+    quantity INTEGER 
+    amount DECIMAL 
+    unit_price DECIMAL 
+    green TEXT 
+    discount_percent NUMERIC(7, 4) 
+    }
+
+Table Order {
+    id INTEGER [primary key]
+    notes VARCHAR 
+    customer_id INTEGER 
+    CreatedOn DATE 
+    date_shipped DATE 
+    amount_total DECIMAL 
+    fulfillment_status TEXT 
+    payment_status TEXT 
+    submitted_on DATETIME 
+    approved_by TEXT 
+    approved_on DATETIME 
+    green_discount_percent NUMERIC(7, 4) 
+    item_count INTEGER 
+    green_quantity INTEGER 
+    }
+
+Table Product {
+    id INTEGER [primary key]
+    name VARCHAR 
+    count_suppliers INTEGER 
+    unit_price DECIMAL 
+    green TEXT 
+    }
+
+Table PaymentState {
+    name TEXT [primary key]
+    }
+
+Table PaymentTransition {
+    id INTEGER [primary key]
+    from_state TEXT 
+    action TEXT 
+    to_state TEXT 
+    condition TEXT 
+    }
+
+Table ProductSupplier {
+    id INTEGER [primary key]
+    product_id INTEGER 
+    supplier_id INTEGER 
+    supplier_part_number VARCHAR 
+    unit_cost DECIMAL 
+    lead_time_days INTEGER 
+    }
+
+Table Supplier {
+    id INTEGER [primary key]
+    name VARCHAR 
+    contact_name VARCHAR 
+    phone VARCHAR 
+    email VARCHAR 
+    region VARCHAR 
+    }
+
+Table SysConfig {
+    id INTEGER [primary key]
+    name TEXT 
+    discount_review_quantity INTEGER 
+    green_discount_percent NUMERIC(7, 4) 
+    }
+
+
+
+// Relationships
+    Ref: FulfillmentTransition.(from_state) > FulfillmentState.(name)
+    Ref: FulfillmentTransition.(to_state) > FulfillmentState.(name)
+    Ref: Item.(order_id) > Order.(id)
+    Ref: Item.(product_id) > Product.(id)
+    Ref: Order.(customer_id) > Customer.(id)
+    Ref: PaymentTransition.(from_state) > PaymentState.(name)
+    Ref: PaymentTransition.(to_state) > PaymentState.(name)
+    Ref: ProductSupplier.(product_id) > Product.(id)
+    Ref: ProductSupplier.(supplier_id) > Supplier.(id)

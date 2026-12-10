@@ -529,49 +529,43 @@ class AdminCreator(object):
           yaml_file_name = os.path.join(Path(self.mod_gen.project_directory), 
                                         Path(f'ui/admin/{self.mod_gen.project.bind_key}_admin.yaml'))
         write_file = "Write"  # alert - not just message, drives processing
+        yaml_hash_file_name = yaml_file_name + '.generated'  # hash of the admin.yaml we last wrote
         if self.mod_gen.project.command.startswith("rebuild"):
-            ''' 
-                creation_time different mac - always appears unaltered (== modified_time)
-                https://stackoverflow.com/questions/946967/get-file-creation-time-with-python-on-mac
-                https://thispointer.com/python-get-last-modification-date-time-of-a-file-os-stat-os-path-getmtime/
-
-                windows:    has proper time_created/modified
-                mac:        mac created_time always = modified_time, but can use birthtime
-                linux:      same as mac, but not birthtime -- disable for linux
             '''
-            enable_rebuild_unaltered = True
+                Overwrite admin.yaml only if nobody edited it since we wrote it; otherwise write admin-merge.yaml.
+                "Unaltered" = its content still matches the hash recorded in admin.yaml.generated when written.
+                Content, not file times: times differ by platform (linux has no creation time) and change on any
+                copy, including the swap itself, so fresh projects were often judged "altered" and kept a stale
+                admin.yaml (real case: basic_demo_states, Dec 2026).
+                No hash file (projects created before this): treated as altered, as before - customizations are kept.
+            '''
             yaml_file_path =  Path(yaml_file_name)
             if not yaml_file_path.exists():
                 write_file = "Write"  #  (missing admin.yaml)"
+            elif self.admin_yaml_unaltered(yaml_file_path, Path(yaml_hash_file_name)):
+                write_file = "Rebuild - overwrite unaltered admin.yaml"
             else:
-                yaml_file_stats = Path(yaml_file_name).stat()
-                if sys.platform == 'win32':
-                    time_diff = abs(yaml_file_stats.st_mtime - yaml_file_stats.st_ctime)  # these are seconds
-                elif sys.platform == 'darwin':
-                    time_diff = abs(yaml_file_stats.st_mtime - yaml_file_stats.st_birthtime)
-                else:
-                    time_diff = 1000  # linux never captures ctime (!), so we must preserve possible chgs
+                write_file = "Rebuild - preserve altered admin.yaml"
 
-                if time_diff >= 5:
-                    write_file = "Rebuild - preserve altered admin.yaml"
-                else:
-                    write_file = "Rebuild - preserve unaltered admin.yaml (cp admin-merge.yaml admin.yaml)"
-    
-
-        if write_file.startswith("Rebuild"):
+        if write_file == "Rebuild - overwrite unaltered admin.yaml":
+            shutil.copyfile(yaml_file_name, yaml_file_name + '.bak')
+            log.debug(f'.. .. ..{write_file} {yaml_file_name} (backup: admin.yaml.bak)')
+            write_file = "Write"
+        elif write_file.startswith("Rebuild"):
             yaml_merge_file_name = os.path.join(Path(self.mod_gen.project_directory), Path(f'ui/admin/admin-merge.yaml'))
             log.debug(f'.. .. ..{write_file} {yaml_file_name} - creating merge at {yaml_merge_file_name}')
             merge_yaml = self.create_yaml_merge()
             admin_merge_yaml_dump = yaml.dump(merge_yaml)
             with open(yaml_merge_file_name, 'w') as yaml_merge_file:
                 yaml_merge_file.write(admin_merge_yaml_dump)
-            if write_file.startswith("Rebuild - overwrite"):
-                log.debug(f'.. .. ..{write_file} {yaml_file_name} - creating merge at {yaml_merge_file_name}')
-            
-        if write_file == "Write":  #  or write_file.startswith("Rebuild - overwrite"):  # more drastic approach
+
+        if write_file == "Write":
             log.debug(f'.. .. ..{write_file} {yaml_file_name}')
             with open(yaml_file_name, 'w') as yaml_file:
                 yaml_file.write(admin_yaml_dump)
+            if self.mod_gen.project.command != "add_db":  # add_db writes <bind_key>_admin.yaml, not tracked
+                with open(yaml_hash_file_name, 'w') as yaml_hash_file:
+                    yaml_hash_file.write(self.admin_yaml_hash(admin_yaml_dump) + '\n')
 
         yaml_created_file_name = \
             os.path.join(Path(self.mod_gen.project_directory), Path(f'ui/admin/admin-created.yaml'))
@@ -585,6 +579,18 @@ class AdminCreator(object):
                 src = os.path.join(self.mod_gen.project.api_logic_server_dir_path, Path(f'prototypes/nw/ui/admin/admin.yaml'))
                 dest = os.path.join(Path(self.mod_gen.project_directory), Path(f'ui/admin/admin.yaml'))
                 shutil.copyfile(src, dest)
+
+    @staticmethod
+    def admin_yaml_hash(content: str) -> str:
+        """ sha256 of admin.yaml content, recorded in admin.yaml.generated when the file is written """
+        import hashlib
+        return hashlib.sha256(content.encode('utf-8')).hexdigest()
+
+    def admin_yaml_unaltered(self, yaml_file_path: Path, yaml_hash_file_path: Path) -> bool:
+        """ True if admin.yaml still matches the hash recorded when it was written (no user edits since) """
+        if not yaml_hash_file_path.exists():
+            return False
+        return yaml_hash_file_path.read_text().strip() == self.admin_yaml_hash(yaml_file_path.read_text())
 
     def create_yaml_merge(self) -> dict:
         """

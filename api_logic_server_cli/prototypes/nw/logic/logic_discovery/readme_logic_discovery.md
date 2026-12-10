@@ -9,6 +9,9 @@ named after the use case (e.g., `check_credit.py`).
 For complex scenarios with multiple related use cases, you can organize them hierarchically:
 
 - **Flat structure** (simple cases): `check_credit.py`, `validate_order.py`
+- **Process structure** (the requirements name a process, e.g. "Process: Order to Cash", "HR module"): the process
+  is the top directory, its use cases beneath it: `order_to_cash/place_order/check_credit.py`
+  (process > use case > requirement; see `docs/training/logic_bank_api.md`, "Directory Structure")
 - **Hierarchical structure** (complex workflows): 
   - `place_order/check_credit.py` - Credit validation for order placement
   - `place_order/app_integration.py` - External integrations for order placement

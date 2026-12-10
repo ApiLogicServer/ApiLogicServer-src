@@ -3,13 +3,14 @@ title: EAI Consume Pattern — Kafka + XML/JSON → DB
 description: Two-message Kafka consume pattern with generic by-name XML/JSON mapper. Covers blob-row bridge, 3-tier mapping contract, local debug mode, and generated test data.
 source: Generic training for ApiLogicServer projects with GenAI integration
 usage: AI assistants read this when detecting Kafka consume, EAI, or XML/JSON-to-DB patterns in a user prompt
-version: 1.9
-date: November 21, 2026
+version: 1.10
+date: December 9, 2026
 related:
   - implement_requirements.md (Kafka outbound, row_event patterns)
   - logic_bank_patterns.md (row_event, commit_row_event)
   - logic_bank_api.md (full rule API)
 changelog:
+  - 1.10 (Dec 9 2026) - Row-event bridge: the "new blob with a payload" test moves to the rule's if_condition, which takes (row, logic_row) from LogicBank 1.34.13; the rule is named (order_b2b_publish style). The is_processed guard stays in the function, so its skip is still logged (1.3).
   - 1.9 (Nov 21 2026) - Mapper templates (XML, JSON) start with the requirement's Feature: docstring, so the traceability report links the mapper (two demo_eai builds in a row listed it as not traced).
   - 1.8 (Nov 19, 2026): (1) `record_error_text` now rolls back the failed Tx 2 and writes `error_text` through the GOVERNED
     session (`safrs.DB.session`), not a fresh `Session(engine)`: the fresh session was invisible to the rules, so a rule
@@ -235,8 +236,6 @@ def register(bus):
 def _publish_xyz(row: models.XyzMessage, old_row, logic_row: LogicRow):
     """XyzMessage event: publishes the raw blob to xyz_processed after Tx 1 commits, so
     Consumer 2 can parse it in a clean Tx 2 (2-message pattern)."""
-    if not logic_row.is_inserted() or not row.payload:
-        return
     if row.is_processed:
         # debug path: process_xyz_payload() already ran Tx 2 inline (blob created with is_processed=True)
         # do NOT re-publish — Consumer 2 would attempt a duplicate insert and crash on UNIQUE constraint
@@ -251,7 +250,8 @@ def _publish_xyz(row: models.XyzMessage, old_row, logic_row: LogicRow):
     kafka_producer.producer.flush(timeout=10)
 
 def declare_logic():
-    Rule.after_flush_row_event(on_class=models.XyzMessage, calling=_publish_xyz)
+    Rule.after_flush_row_event(on_class=models.XyzMessage, calling=_publish_xyz, if_condition=lambda row, logic_row: logic_row.is_inserted() and bool(row.payload), name="xyz_publish")
+    # if_condition (row, logic_row) needs LogicBank >= 1.34.13; on older versions test logic_row.is_inserted() in the function
 ```
 
 > 🚨 **`is_processed` guard is mandatory in the row-event bridge.**

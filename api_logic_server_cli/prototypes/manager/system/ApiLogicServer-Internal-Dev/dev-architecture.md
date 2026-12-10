@@ -4,8 +4,14 @@ Description: Enables AI assistants to be co-designers for GenAI-Logic features
 Source: ApiLogicServer-src/prototypes/manager/system/ApiLogicServer-Internal-Dev/dev-architecture.md
 Propagation: BLT process → Manager workspace
 Usage: AI assistants read this to understand project structure, development workflow, and recent additions
-version: 2.48
+version: 2.50
 changelog:
+  - 2.50 (Dec 9 2026) - New "How to test an SRA build": build outside the repo, serve from a scratch project with
+    APILOGICPROJECT_SRA, clear the browser's site storage first (the stale-config trap), walk the nw tour, compare
+    with the installed build before blaming the change. Checklist in the new sra-test-plan.md.
+  - 2.49 (Dec 9 2026) - New "How the Admin App (SRA) gets into GenAI-Logic": build by hand in org_git/safrs-react-admin,
+    gold's gitignored safrs-react-admin-npm-build/, seeded on a new dev setup by install-ApiLogicServer-dev.sh (line ~120)
+    from the installed venv, shipped via MANIFEST.in. Written when the March 2025 build was replaced (Dec 2026).
   - 2.48 (Nov 25 2026) - BLT section: the AI never starts BLT (a "do a BLT?" request is a question). BLT rebuilds
     `build_and_test/genai-logic`, where an AI session here is rooted, so starting it ends that session.
   - 2.47 (Nov 15 2026) - **Retired GenAI (prompt engineering) content archived.** Cut the "GenAI Prompt Engineering
@@ -1208,6 +1214,52 @@ load_dotenv(path.join(basedir, "default.env"))
 ```
 
 This is where `SECURITY_ENABLED`, `SECRET_KEY`, `SQLALCHEMY_DATABASE_URI`, etc. live. The root `.env` is irrelevant to the server.
+
+### How the Admin App (SRA) gets into GenAI-Logic: build, gold, package
+
+SRA is a separate React project (`org_git/safrs-react-admin`, remote thomaxxl/safrs-react-admin; Val has push
+access). GenAI-Logic ships its *minified build*, never its source:
+
+1. **Build (by hand, rarely).** In `org_git/safrs-react-admin`: `npm ci`, then `npm run build` (react-scripts; writes
+   `build/` plus a `build-MMDD.txt` stamp). It still builds on Node 22 (checked Dec 2026), with only lint warnings.
+2. **Gold.** The build lives in `ApiLogicServer-src/api_logic_server_cli/create_from_model/safrs-react-admin-npm-build/`.
+   It is **gitignored** (`.gitignore`: `safrs-react-admin-npm-build*`), so it is not in GitHub. Copy the build there
+   without the `static/js/*.map` files and `_redirects` (the CSS maps stay).
+3. **Dev environment setup.** A new dev environment gets the folder from `install-ApiLogicServer-dev.sh` (line ~120:
+   `cp -r ../../../$sra .../create_from_model/safrs-react-admin-npm-build`), which copies it out of the venv of the
+   GenAI-Logic it has just pip-installed. So without a rebuild, each release carries the previous release's build
+   forward: the March 2025 build (`build-0317.txt`) shipped this way until Dec 2026.
+4. **Package.** `MANIFEST.in` has `recursive-include api_logic_server_cli/create_from_model *.*`, so BLT and the PyPI
+   release ship the folder inside the package. Keep backups of an old build **outside** `create_from_model/`, or they
+   ship too (the Dec 2026 backup is `ApiLogicServer-dev/safrs-react-admin-npm-build_Z_0317`).
+5. **Install and run.** `pip install genai-logic` puts it in `site-packages/.../create_from_model/`; projects do not
+   copy it, they serve it from there (next section).
+
+**To ship an SRA change:** edit `src/`, build, test it ([sra-test-plan.md](sra-test-plan.md)), copy `build/` into
+gold (step 2), BLT, release. **To try a build without
+installing it:** start a project with `APILOGICPROJECT_SRA=<path to build>` (next section, step 1).
+
+### How to test an SRA build (before it goes into gold)
+
+The checklist and expected results are in [sra-test-plan.md](sra-test-plan.md). The method:
+
+1. **Build outside the repo.** Copy `package.json`, `package-lock.json`, `tsconfig.json`, `public/` and `src/` to a
+   scratch folder, then `npm ci` and `npm run build` there. The repo stays clean, and `build-MMDD.txt` names the
+   version ("SRA 0.2.0 ...").
+2. **Serve it from a scratch project, not the venv.** Copy the sample to a scratch folder (`samples/` is read-only
+   reference content), and start it with `APILOGICPROJECT_SRA=<scratch>/build`. Nothing installed changes. Confirm
+   with `curl -s localhost:5656/admin-app/index.html | grep -o 'main\.[a-f0-9]*\.js'`.
+3. **Clear the browser's site storage first** (`localStorage.clear(); sessionStorage.clear()` in the console, then
+   open `http://localhost:5656/`). SRA caches each project's `admin.yaml`, login settings included, by address; a
+   stale copy gives "Missing Authorization Header" after an apparently good login. Stay on port 5656: nw names it
+   in `admin.yaml` (HomeJS), its home page and its data.
+4. **Walk the tour in a browser.** nw's home page, then each page's info text, is the script (Part 1); a project
+   with action methods on Keycloak covers the rest (Part 2). An AI can do the walk with Claude in Chrome: clicks,
+   screenshots, and checks of the page text (row counts, which fields show) and of the database behind it.
+5. **When something looks wrong, run the installed build the same way** (no `APILOGICPROJECT_SRA`, storage cleared)
+   before blaming the change. In the Dec 2026 run, every oddity ("Invalid Date", a stale parent total, a generic
+   home page) was either in the March 2025 build too, or caused by the test setup.
+6. **Add a row to the plan's "Record of runs"**, then copy the build into gold (previous section, step 2).
 
 ### How the Admin App (SRA) is located
 

@@ -1,6 +1,18 @@
 ---
 title: Requirements Extraction from a Legacy System (modernization, stage 1)
-version: 1.5 (Dec 8 2026) - Action procedures: a procedure per user action (or an ordered rule program, however
+version: 1.7 (Dec 10 2026) - An action procedure's status moves become Rule.state with a transition table (LogicBank
+  1.35.00): each action code's from, to and routing condition is a row (the pattern table, "Action procedure").
+  1.6 (Dec 9 2026) - Relationships and derived columns are added by default, without asking: STEP 4b lists every
+  relationship the code relies on (ORM mappings such as JPA first, then SQL joins, then code lookups), cited, and
+  build_dev_db.py declares them as real foreign keys, so rebuild-from-database generates standard relationships (rules,
+  API includes, Admin App and diagrams all read those). Only when the user says the schema is frozen do relationships go in
+  customize_models.py and new derived values in a companion table. requirements.md's Data section carries a
+  relationships table and says where each derived value is stored; STEP 8 checks every one is declared. From a trial on a
+  legacy schema with no foreign keys: the extractor read the DDL literally and added none, nobody had said the schema was
+  frozen, and the build declared relationships by improvisation and missed one. A parent natural key that the code
+  treats as unique (a lookup that expects exactly one row) gets a unique constraint and a real foreign key, as a 🔴
+  decision stating the implications (existing duplicates, other writers, scope of uniqueness).
+  1.5 (Dec 8 2026) - Action procedures: a procedure per user action (or an ordered rule program, however
   rule-like) that ends in a status is a state machine written as steps. Extract what each step is (transition,
   transition check, derivation, availability, event, integration, genuinely procedural), not the order; new pattern
   row, decomposition table, a "Where logic hides" row, and a STEP 4 check. From a customs declaration service extracted as
@@ -71,9 +83,19 @@ organized as **process > use case > requirement > rule**:
 - **Plain maintenance tables need no process**: they come with the API and admin app.
 
 **The database is the legacy database, plus additions.** The modernized project keeps the legacy tables, keys, column
-names and types. A process may add only what rules need: columns for derived values, foreign keys the legacy code assumed
-but did not declare, and indexes. Anything else (a new key, a dropped or retyped column) is a 🔴 decision in
+names and types. A process adds what rules need: columns for derived values, foreign keys the legacy code assumed but did
+not declare, and indexes. **Add them by default, without asking:** rules depend on them. A copy, a parent reference, a sum
+and a count each need a relationship, and a stored derivation needs a column; without them the build falls back to
+queries in events, which is code, not rules. Many legacy databases declare no foreign keys at all (the application
+enforced them), so expect to add many. Anything else (a new key, a dropped or retyped column) is a 🔴 decision in
 requirements.md, made by a person.
+
+**Frozen schema: only when the user says so** ("frozen schema", "no schema changes", "the tables are shared, do not change
+them"). Then nothing is added to the legacy tables: the relationships are declared in the project's
+`database/customize_models.py` (model only), and a derived value the legacy does not store goes in a new companion table,
+one-to-one with its legacy table (a new table changes no legacy table). Prefer real foreign keys otherwise: everything
+generated from the schema (models, API `include=`, Admin App, diagrams, ontology) reads them, and a relationship declared
+only in `customize_models.py` is invisible to the database and to `rebuild-from-database`.
 
 **Develop and test on SQLite; migration is a separate project.** The dev database is a SQLite subset of the legacy schema
 (section 6). Putting a process into production (turning off the legacy logic it replaces, moving every program that writes
@@ -114,13 +136,28 @@ STEP 4: Pattern scan (section 4): for each piece of logic, find its pattern. Nam
         step by step (section 4, "Action procedures"). Check before STEP 5: no requirement may read "runs, in order"
         or carry the pattern "ordered transaction workflow" unless each step is named as a derivation, a transition
         check, an action event or a genuinely procedural step.
+STEP 4b: Relationship and storage scan. List every relationship the process's code relies on, declared or not, in
+        this order of reliability: ORM mappings (JPA `@ManyToOne` / `@JoinColumn` / `@OneToMany`, Hibernate mapping
+        files, Entity Framework, Django or Rails models), then joins in SQL, views and stored procedures, then lookups in
+        code (a SELECT by a parent's key). Cite each one. Then check: every requirement that copies from a parent, reads a
+        parent, or sums or counts children names a relationship on this list. For each derived value, note whether the
+        legacy already stores it (a column it computes into) or it needs a column. Undeclared relationships become
+        foreign keys in the dev database (section 6) unless the user said the schema is frozen (section 1).
+        A relationship to a parent natural key (a code, not the primary key): if the code treats the key as unique (a
+        lookup that expects exactly one row and fails otherwise, eg `SELECT ... INTO`, `getSingleResult()`), add a
+        unique constraint on it and a real foreign key, and record a 🔴 decision with the implications (existing
+        duplicates, other writers, scope of uniqueness: implement_requirements.md, "Relationships: a Foreign Key for
+        Every Rule Path"). Without that evidence (`.first()`, `LIMIT 1`, a loop), declare it in customize_models.py
+        (logic_bank_api.md, "Application-generated keys", item 2).
 STEP 5: Write <process>/requirements.md (section 5).
 STEP 6: Write <process>/code_inventory.md: the legacy files behind each requirement, with line counts, the outside writers,
         the system totals, and the scope appendix.
 STEP 7: Write the stage-2 files: tables.yml, schema_changes.sql, sample_data/ (and message_formats/ if the process has
         messages), cutover.md, create_script.txt (section 5). Write or extend build_dev_db.py and run it (section 6).
 STEP 8: Check: the dev database builds; PRAGMA foreign_key_check is empty; every table in tables.yml exists in it;
-        schema_changes.sql applies to a copy of it without error.
+        schema_changes.sql applies to a copy of it without error; every relationship in requirements.md's relationships
+        table is a foreign key in the dev database (PRAGMA foreign_key_list <table>), or, with a frozen schema or a
+        non-unique parent key, is listed for customize_models.py.
 STEP 9: Hand-off: tell the user where the package is, the scope percentage, the findings (section 7), every 🔴 decision
         left for the build, and the command for stage 2:
             first process:  run <system>_modernization/<process>/create_script.txt
@@ -184,7 +221,7 @@ but not yet in an extraction: check the reading against the code, and say so in 
 | **Two relationships to one parent** | two FKs to the same table (`c_bpartner_id`, `billto_id`) | name which relationship each requirement follows | `child_role_name`: the child's relationship name or the parent's collection name (LogicBank >= 1.34.10; earlier, sum and count took only the collection name and silently ignored the other) | verified (ERP payment schedule details: one relationship to the invoice's schedule, one to the order's) |
 | **Defaults / stamping** (incl. tenant) | column defaults, `onCreateDefault`; Created/Updated columns everywhere, filled by a framework hook (eg an ORM save interceptor: created/createdby/updated/updatedby and tenant ad_client_id/ad_org_id, from the session, only if empty) | list defaults per table; write ONE system-level stamping requirement in the first process, citing the hook, naming each column and where its value comes from | configure `logic/logic_discovery/system/all_classes_stamping.py` (turn on, map the names, add tenant columns; when no user is logged in, the values come from `sys_config`); never stamp in a use case's logic file | verified (an ERP's ORM interceptor; built in its order-to-credit project) |
 
-| **Action procedure** (a state machine written as steps) | one entry point per user action or action code (Save, Submit, Cancel, Delete), each an ordered list of steps that ends by setting a status (`SET status = 'Submitted'`); often an "ordered rule program" that reads like rules (`RULESET Submit ... RULE 1 ... RULE 2`) | Not as the steps. Name the states and each action's transition ("Submit: Started → Submitted"), then write each step as what it is (table below) | the status column plus transition constraints and events (`when_condition` = entering the state), derivations that do not depend on the action, and a derived block reason for each action's availability: logic_bank_api.md, "Work in Progress, then Actions" | provisional (a customs declaration service, Dec 2026: extracted as ordered steps, so the build was a procedure per button) |
+| **Action procedure** (a state machine written as steps) | one entry point per user action or action code (Save, Submit, Cancel, Delete), each an ordered list of steps that ends by setting a status (`SET status = 'Submitted'`); often an "ordered rule program" that reads like rules (`RULESET Submit ... RULE 1 ... RULE 2`) | Not as the steps. Name the states and each action's transition ("Submit: Started → Submitted"), then write each step as what it is (table below) | `Rule.state` with a transition table (each action code's from, to and routing condition becomes a row), constraints and events on entering a state or on the action, derivations that do not depend on the action, and a derived block reason for each action's availability: logic_bank_api.md, "Work in Progress, then Actions" | provisional (a customs declaration service, Dec 2026: extracted as ordered steps, so the build was a procedure per button) |
 
 Write the pattern's name in the requirement when it is not obvious from the wording, for example
 "**Pattern:** group-by totals created on demand". Stage 2 reads it.
@@ -246,7 +283,12 @@ flag, stamping, an activity log, copies from the shipment and button availabilit
    `- **Extracted with:** genai-logic <version> (pip show ApiLogicServer); extraction.md <version>; <assistant and model>`
    and the line `- **Date:** <YYYY-MM-DD>`.
 2. **Inputs read** (files) and **Not read** (and why, e.g. too large; say what was used instead).
-3. `## 1. Data`: the tables and the columns that matter. No `Feature:` line (it is a note, not a requirement).
+3. `## 1. Data`: the tables and the columns that matter. No `Feature:` line (it is a note, not a requirement). It
+   includes two short tables from STEP 4b:
+   - **Relationships:** child, parent, columns, declared in the legacy schema (yes / no), how it is added (foreign key;
+     unique constraint and foreign key, for a natural key; or `customize_models.py`), and the evidence (eg `IidShipment.java` line 40, `@ManyToOne @JoinColumn(...)`).
+   - **Derived values:** table and column, the requirement, and where it is stored (an existing legacy column, a new
+     column in schema_changes.sql, or, frozen, a companion table).
 4. One numbered section per requirement group, each with a `Feature:` line (the traceability report and "implement reqs"
    read these; stage 2 must not have to restructure the file). Name the use case in the heading when there is one:
    ```
@@ -318,15 +360,24 @@ so stage 2 generates them the same way (logic_bank_api.md, "Application-generate
 - Reads the legacy schema definition where one exists (eg database-neutral XML, as in
   `src-db/database/model/tables/`), else a copy of the live database, for the tables in `<process>/tables.yml`.
 - Creates those tables if absent (later processes add tables to the existing database), with their foreign keys to tables
-  already present, and **an index on every foreign key column** (SQLite does not create them).
+  already present, and **an index on every foreign key column** (SQLite does not create them). The foreign keys include
+  the undeclared relationships from requirements.md's relationships table (STEP 4b), declared in `CREATE TABLE`: SQLite
+  cannot add a foreign key to an existing column with `ALTER TABLE`. When a later process finds a relationship on a table
+  already in the database, the builder recreates that table with the foreign key (the table-copy recipe in
+  implement_requirements.md, "Relationships: a Foreign Key for Every Rule Path").
 - Loads `<process>/sample_data/*.csv`. Derived columns hold values consistent with the requirements, as the legacy code
   would have left them, so the first update adjusts from correct values.
 - Is idempotent: running it again for the same process changes nothing.
 - Ends with `PRAGMA foreign_key_check` (must be empty).
 
-`schema_changes.sql`: `ALTER TABLE ... ADD COLUMN` for derived columns, foreign keys, `CREATE INDEX`, each followed by the
-`UPDATE` that backfills existing rows. Portable SQL (it runs on SQLite now and on the production database later). Anything
-that is not an addition is a 🔴 decision, not a line in this file.
+`schema_changes.sql`: `ALTER TABLE ... ADD COLUMN` for derived columns and new foreign key columns (`REFERENCES` on the
+new column), `CREATE INDEX`, each followed by the `UPDATE` that backfills existing rows. Portable SQL (it runs on SQLite
+now and on the production database later). Anything that is not an addition is a 🔴 decision, not a line in this file.
+
+**Foreign keys on existing legacy columns, in production:** list them in `cutover.md` as `ALTER TABLE ... ADD CONSTRAINT
+... FOREIGN KEY`, each with the query that finds orphan rows first. In a production database still written by legacy
+programs, a new constraint can reject their inserts or fail on old orphan rows, so it is applied at cutover, after that
+check; the dev database has it from the start.
 
 **`sys_config`, always.** The first process's `schema_changes.sql` creates a `sys_config` table (one row: `id`, `name`,
 `notes`, plus columns), whether or not a requirement needs it yet; later processes add columns. Its columns: each legacy

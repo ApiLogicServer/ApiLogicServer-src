@@ -29,4 +29,4 @@ def declare_logic():
     Rule.formula(derive=models.Item.amount, as_expression=lambda row: row.quantity * row.unit_price)
     Rule.sum(derive=models.Order.amount_total, as_sum_of=models.Item.amount)
     Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None)
-    Rule.constraint(validate=models.Customer, as_condition=lambda row: row.balance <= row.credit_limit, error_msg="Customer balance ({row.balance}) exceeds credit limit ({row.credit_limit})")
+    Rule.constraint(validate=models.Customer, as_condition=lambda row: row.balance <= row.credit_limit, error_msg="Customer balance ({row.balance}) exceeds credit limit ({row.credit_limit})", name="credit_limit_check")

@@ -21,8 +21,6 @@ from database import models
 def _publish_order_b2b(row: models.OrderB2bMessage, old_row: models.OrderB2bMessage, logic_row: LogicRow):
     """OrderB2bMessage event: publishes the raw blob to order_b2b_processed after Tx 1 commits, so consumer 2
     can parse it in a clean Tx 2 (2-message pattern)."""
-    if not logic_row.is_inserted() or not row.payload:
-        return
     if row.is_processed:
         # debug path: process_order_b2b_payload() already ran Tx 2 inline - do NOT re-publish (duplicate insert)
         logic_row.log(f"_publish_order_b2b: skipping re-publish - blob.id={row.id} already is_processed=True (debug path)")
@@ -37,4 +35,4 @@ def _publish_order_b2b(row: models.OrderB2bMessage, old_row: models.OrderB2bMess
 
 def declare_logic():
     """Kafka subscribe order_b2b: the row-event bridge between consumer 1 and consumer 2."""
-    Rule.after_flush_row_event(on_class=models.OrderB2bMessage, calling=_publish_order_b2b)
+    Rule.after_flush_row_event(on_class=models.OrderB2bMessage, calling=_publish_order_b2b, if_condition=lambda row, logic_row: logic_row.is_inserted() and bool(row.payload), name="order_b2b_publish")

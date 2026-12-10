@@ -1,5 +1,5 @@
 from pathlib import Path
-from collections import OrderedDict, defaultdict
+from collections import Counter, OrderedDict, defaultdict
 from urllib.parse import quote
 import datetime
 import html
@@ -42,6 +42,15 @@ Tips
 * for tab: & emsp;
 
 Changelog:
+  2.25 - State diagrams read Rule.state (LogicBank >= 1.35.00): the column, and the transitions - a list in the rule, or
+         the rows of its transitions table, read from the project's database (database/db.sqlite). Edges are labeled
+         with the action and its routing condition; a transition with no action is a direct move. The dict convention
+         of 2.24 is still read for builds without Rule.state.
+  2.24 - State diagrams: a Mermaid state diagram for each state column (eg Order.fulfillment_status), under the requirement
+         whose logic file defines its states. States and moves are read from the logic (a dict of state -> next states,
+         and of action -> (from states, to state)); actions and their cross-state conditions from the form definitions
+         (ui/admin/admin.yaml actions: show_when). A state that no requirement covers (only on a form, or in an untraced
+         file) becomes an honorary requirement, named for its column.
   2.23 - Modernization Report: note that lines compare code, not capability (generated parts cost no lines and
          usually do more than the legacy code they replace)
   2.22 - Modernization Report: code written counts code lines (no blank lines, comments or docstrings), and the
@@ -148,7 +157,7 @@ Changelog:
 
 """
 
-__version__ = "2.23"
+__version__ = "2.25"
 
 tab = "&emsp;"
 behave_debug_info = " # "
@@ -1090,6 +1099,293 @@ def _imported_logic_files(src: str, root: Path) -> list:
     return found
 
 
+# ======================================================================================
+#  States (a status column moved by actions)
+# ======================================================================================
+
+def _str_tuple(node):
+    """ a string constant, or a tuple/list of them, as a tuple of strings; else None """
+    if isinstance(node, ast.Constant) and isinstance(node.value, str):
+        return (node.value,)
+    if isinstance(node, (ast.Tuple, ast.List)) and all(isinstance(e, ast.Constant) and isinstance(e.value, str)
+                                                       for e in node.elts):
+        return tuple(e.value for e in node.elts)
+    return None
+
+
+def _form_actions(root: Path) -> dict:
+    """ the form definitions: {table: [(action label, {column: (states...)})]} from admin.yaml actions: show_when """
+    path = root / "ui" / "admin" / "admin.yaml"
+    out = {}
+    if not path.is_file():
+        return out
+    table, action = None, None
+    for line in _read(path).splitlines():
+        m = re.match(r'^  ([A-Za-z_]\w*):\s*$', line)
+        if m:
+            table, action = m.group(1), None
+            continue
+        m = re.match(r'^\s*- name:\s*(\S+)\s*$', line)
+        m_label = re.match(r'^\s+label:\s*(.+?)\s*$', line)
+        m_when = re.match(r'^\s+show_when:\s*(.+?)\s*$', line)
+        if re.match(r'^    actions:\s*$', line):
+            action = []
+            out.setdefault(table, [])
+            continue
+        if action is not None and re.match(r'^    [a-z_]+:', line):
+            action = None                      # the next section of this table (attributes, tab_groups ...)
+            continue
+        if action is None:
+            continue
+        if m:
+            out[table].append({"name": m.group(1), "label": m.group(1), "when": {}})
+        elif m_label and out[table]:
+            out[table][-1]["label"] = m_label.group(1).strip("'\"")
+        elif m_when and out[table]:
+            expr = m_when.group(1).strip("'")
+            when = out[table][-1]["when"]
+            for col, value in re.findall(r'record\["(\w+)"\]\s*==\s*"([^"]+)"', expr):
+                when[col] = when.get(col, ()) + (value,)
+            for values, col in re.findall(r'\[([^\]]*)\]\.includes\(record\["(\w+)"\]\)', expr):
+                when[col] = when.get(col, ()) + tuple(re.findall(r'"([^"]+)"', values))
+    return out
+
+
+def _model_tables(root: Path) -> dict:
+    """ {class name: (table name, {attribute: (column name, foreign key target or None)})} from database/models.py """
+    out = {}
+    try:
+        tree = ast.parse(_read(root / "database" / "models.py"))
+    except (SyntaxError, OSError):
+        return out
+    for node in tree.body:
+        if not isinstance(node, ast.ClassDef):
+            continue
+        table, cols = None, {}
+        for stmt in node.body:
+            if isinstance(stmt, ast.Assign) and len(stmt.targets) == 1 and isinstance(stmt.targets[0], ast.Name):
+                name = stmt.targets[0].id
+                if name == "__tablename__" and isinstance(stmt.value, ast.Constant):
+                    table = stmt.value.value
+                elif isinstance(stmt.value, ast.Call) and getattr(stmt.value.func, "id", "") == "Column":
+                    fk = None
+                    for arg in stmt.value.args:
+                        if isinstance(arg, ast.Call) and getattr(arg.func, "id", "") == "ForeignKey" and arg.args \
+                                and isinstance(arg.args[0], ast.Constant):
+                            fk = arg.args[0].value
+                    column = stmt.value.args[0].value if stmt.value.args and isinstance(stmt.value.args[0], ast.Constant) \
+                        and isinstance(stmt.value.args[0].value, str) else name
+                    cols[name] = (column, fk)
+        if table:
+            out[node.name] = (table, cols)
+    return out
+
+
+def _transition_rows(root: Path, cls: str, tables: dict, given: dict) -> list:
+    """ the rows of a Rule.state transitions table, as (from, action, to, condition), state ids shown as names """
+    import sqlite3
+    db = root / "database" / "db.sqlite"
+    if cls not in tables or not db.is_file():
+        return []
+    table, cols = tables[cls]
+    pick = lambda key, names: given.get(key) or next((n for n in names if n in cols), None)
+    keys = {"from": pick("from", ("from_state_id", "from_state", "from_status")),
+            "action": pick("action", ("action", "action_name")),
+            "to": pick("to", ("to_state_id", "to_state", "to_status")),
+            "condition": pick("condition", ("condition", "condition_name"))}
+    if not (keys["from"] and keys["to"] and keys["action"]):
+        return []
+    try:
+        con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+        select = ", ".join(f'"{cols[keys[k]][0]}"' if keys[k] else "NULL" for k in ("from", "action", "to", "condition"))
+        rows = con.execute(f'SELECT {select} FROM "{table}" ORDER BY rowid').fetchall()
+        names = {}
+        fk = cols[keys["to"]][1]                                   # a state table keyed by id: show its names
+        if fk and fk.endswith(".id"):
+            state_table = fk.split(".")[0]
+            label = next((c for c in ("name", "description", "code") if c in
+                          [r[1] for r in con.execute(f'PRAGMA table_info("{state_table}")')]), None)
+            if label:
+                names = dict(con.execute(f'SELECT id, "{label}" FROM "{state_table}"').fetchall())
+        con.close()
+    except sqlite3.Error:
+        return []
+    return [(names.get(f, f), a, names.get(t, t), c) for f, a, t, c in rows]
+
+
+def _rule_states(root: Path) -> OrderedDict:
+    """ Rule.state calls in the logic: {(table, column): machine}, the transitions from the rule's list or table rows """
+    found = OrderedDict()
+    tables = None
+    for path in logic_files(root):
+        try:
+            tree = ast.parse(_read(path))
+        except SyntaxError:
+            continue
+        for node in ast.walk(tree):
+            if not (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == "state"
+                    and isinstance(node.func.value, ast.Name) and node.func.value.id == "Rule"):
+                continue
+            kw = {k.arg: k.value for k in node.keywords}
+            column = kw.get("column")
+            if not isinstance(column, ast.Attribute) or not isinstance(column.value, ast.Attribute):
+                continue
+            table, col = column.value.attr, column.attr
+            trans = kw.get("transitions")
+            rows = []
+            if isinstance(trans, (ast.List, ast.Tuple)):
+                try:
+                    rows = [tuple(t) + (None,) * (4 - len(t)) for t in ast.literal_eval(trans)]
+                except ValueError:
+                    rows = []
+            elif isinstance(trans, ast.Attribute):
+                tables = tables if tables is not None else _model_tables(root)
+                given = {}
+                if isinstance(kw.get("transition_columns"), ast.Dict):
+                    try:
+                        given = ast.literal_eval(kw["transition_columns"])
+                    except ValueError:
+                        given = {}
+                rows = _transition_rows(root, trans.attr, tables, given)
+            states, edges, outgoing = [], [], set()
+            for f, a, t, c in rows:
+                for st in (f, t):
+                    if st is not None and st not in states:
+                        states.append(st)
+                if f is None:
+                    if a is None:                                  # the initial state: first
+                        states.remove(t)
+                        states.insert(0, t)
+                    continue
+                outgoing.add(f)
+                label = (a or "(set directly)") + (f" [{c}]" if c else "")
+                edges.append((f, t, label))
+            found[(table, col)] = {"table": table, "column": col, "states": states, "edges": edges,
+                                   "final": [st for st in states if st not in outgoing], "file": _rel(path, root),
+                                   "routed": sorted({a for f, a, t, c in rows if c and a}),
+                                   "rule": True, "n_transitions": len(rows)}
+    return found
+
+
+def collect_states(root: Path) -> list:
+    """ state machines: one per state column, from the logic (moves and actions dicts) and the form actions.
+        [{table, column, states, edges: [(from, to, label)], final, file, actions_on_form}] """
+    found = _rule_states(root)
+    for path in logic_files(root):
+        src = _read(path)
+        try:
+            tree = ast.parse(src)
+        except SyntaxError:
+            continue
+        rel = _rel(path, root)
+        moves, actions = {}, {}
+        for node in tree.body:
+            if not (isinstance(node, ast.Assign) and len(node.targets) == 1
+                    and isinstance(node.targets[0], ast.Name) and isinstance(node.value, ast.Dict)):
+                continue
+            name, d = node.targets[0].id, node.value
+            if not d.keys or not all(isinstance(k, ast.Constant) and isinstance(k.value, str) for k in d.keys):
+                continue
+            keys = [k.value for k in d.keys]
+            vals = [_str_tuple(v) for v in d.values]
+            if all(v is not None for v in vals) and set().union(*map(set, vals)) <= set(keys):
+                moves[name] = OrderedDict(zip(keys, vals))         # state -> the states it may move to
+                continue
+            pairs = []
+            for v in d.values:                                     # action -> (from state(s), to state or None)
+                if isinstance(v, ast.Tuple) and len(v.elts) == 2 and _str_tuple(v.elts[0]) is not None \
+                        and (_str_tuple(v.elts[1]) is not None
+                             or (isinstance(v.elts[1], ast.Constant) and v.elts[1].value is None)):
+                    to = _str_tuple(v.elts[1])
+                    pairs.append((_str_tuple(v.elts[0]), to[0] if to else None))
+                else:
+                    break
+            if len(pairs) == len(keys):
+                actions[name] = OrderedDict(zip(keys, pairs))
+        for name, move in moves.items():
+            column, table = None, None
+            for line in src.splitlines():                          # the line that checks a move names the column
+                if re.search(rf'\b{name}\b', line) and not re.match(rf'\s*{name}\s*=', line):
+                    cols = re.findall(r'\brow\.(\w+)', line)
+                    if cols:
+                        column = Counter(cols).most_common(1)[0][0]
+                        t = re.search(r'(?:validate|on_class)=models\.(\w+)', line)
+                        table = t.group(1) if t else None
+                        break
+            if column is None or any(k[1] == column for k in found):
+                continue                                           # no column, or Rule.state already declares it
+            states = list(move)
+            act = next((a for a in actions.values() if set(s for f, _ in a.values() for s in f) <= set(states)), {})
+            edges = []
+            for label, (froms, to) in act.items():
+                for f in froms:
+                    if to:
+                        edges.append((f, to, label))
+            covered = {(f, t) for f, t, _ in edges}
+            for f, nexts in move.items():                          # a routed action (to = None): its possible targets
+                routed = [label for label, (froms, to) in act.items() if to is None and f in froms]
+                for t in nexts:
+                    if (f, t) not in covered:
+                        edges.append((f, t, routed[0] if len(routed) == 1 else ""))
+            found[(table, column)] = {"table": table, "column": column, "states": states, "edges": edges,
+                                      "final": [s for s, n in move.items() if not n], "file": rel,
+                                      "routed": [label for label, (_, to) in act.items() if to is None]}
+    # the form definitions: conditions on other state columns (Invoice needs fulfillment Submitted), and states seen
+    # only on a form (no moves in the logic) - an honorary state, with its actions shown per state
+    for table, acts in _form_actions(root).items():
+        for a in acts:
+            own = [(t, c) for (t, c) in found if t in (table, None) and c in a["when"]
+                   and any(_norm(a["label"]) == _norm(l.split(" [")[0]) or _norm(a["name"]) == _norm(l.split(" [")[0])
+                           for _, _, l in found[(t, c)]["edges"])]
+            for key in own:
+                others = {c: v for c, v in a["when"].items() if c != key[1]}
+                if others:
+                    cond = "; ".join(f"{c} {' or '.join(v)}" for c, v in others.items())
+                    found[key]["edges"] = [(f, t, f"{l} [{cond}]" if _norm(l.split(" [")[0]) in (_norm(a["label"]), _norm(a["name"]))
+                                            else l) for f, t, l in found[key]["edges"]]
+            if own:
+                continue
+            for col, values in a["when"].items():
+                key = (table, col)
+                if any(k[1] == col for k in found if found[k].get("file")):
+                    continue                                       # that column's moves are in the logic
+                sm = found.setdefault(key, {"table": table, "column": col, "states": [], "edges": [], "final": [],
+                                            "file": None, "routed": [], "form_actions": OrderedDict()})
+                for v in values:
+                    if v not in sm["states"]:
+                        sm["states"].append(v)
+                    sm["form_actions"].setdefault(v, []).append(a["label"])
+    return list(found.values())
+
+
+def state_diagram(sm: dict) -> list:
+    """ a Mermaid stateDiagram-v2 for one state column """
+    ids = {s: f"s{i}" for i, s in enumerate(sm["states"])}
+    out = ["```mermaid", "stateDiagram-v2"]
+    out += [f'    state "{s}" as {ids[s]}' for s in sm["states"]]
+    if sm["states"] and sm.get("file"):          # the initial state is known only from the logic
+        out.append(f"    [*] --> {ids[sm['states'][0]]}")
+    for f, t, label in sm["edges"]:
+        if f in ids and t in ids:
+            out.append(f"    {ids[f]} --> {ids[t]}" + (f" : {label.replace(':', ' ')}" if label else ""))
+    for s in sm["final"]:
+        out.append(f"    {ids[s]} --> [*]")
+    for s, labels in sm.get("form_actions", {}).items():
+        out.append(f"    note right of {ids[s]} : actions - {', '.join(labels)}")
+    out.append("```")
+    return out
+
+
+def state_block(sm: dict, root: Path, report_dir: Path) -> list:
+    """ heading line, source and diagram for one state column """
+    where = f"[{sm['file']}]({_link(root / sm['file'], report_dir)})" if sm.get("file") \
+        else "the form definitions (`ui/admin/admin.yaml` actions); the moves between states are not in the logic"
+    note = (f" {', '.join(sm['routed'])} is routed: the rules choose its target." if sm.get("routed") else "")
+    if sm.get("rule"):
+        note = f" Declared by `Rule.state`, {sm['n_transitions']} transitions." + note
+    return ["", f"**States: {sm['table'] or '?'}.{sm['column']}** (from {where}).{note}", ""] + state_diagram(sm)
+
+
 def sec_requirements(root: Path, report_dir: Path, rules: list, msg_rows: list,
                      behave_log: str = "logs/behave.log", scenario_logs: str = "logs/scenario_logic_logs") -> tuple:
     """ requirements traceability: coverage summary, matrix, rule coverage by tests, detail per requirement.
@@ -1172,6 +1468,28 @@ def sec_requirements(root: Path, report_dir: Path, rules: list, msg_rows: list,
             else:
                 rec["unresolved"].append(ref)
         rec["n_rules"] += len(rec["used"])
+
+    # states: each attaches to the requirement whose logic file defines it; a state no requirement covers is an
+    # honorary requirement, named for its column (gleaned from the logic, or from the form definitions)
+    machines = collect_states(root)
+    for sm in machines:
+        owner = next((rec for rec in records if sm.get("file") and sm["file"] in rec["matched"]), None)
+        if owner:
+            owner.setdefault("states", []).append(sm)
+            continue
+        label = f"{sm['table'] or '?'}.{sm['column']} states (honorary)"
+        matched = [sm["file"]] if sm.get("file") else []
+        for rel in matched:
+            traced.add(rel)
+            req_by_file.setdefault(rel, []).append(label)
+        how = "its moves are in the logic" if matched else "its actions are on the form; the moves are not in the logic"
+        records.append({"item": {"num": None, "title": label, "features": set(), "sources": [],
+                                 "text": [f"{sm['table']}.{sm['column']} moves through the states "
+                                          f"{', '.join(sm['states'])}: no requirement names them ({how})."]},
+                        "label": label, "matched": matched, "wanted": {_norm(label)},
+                        "use_case": None, "process": _process_of(matched), "scenarios": 0,
+                        "n_rules": sum(1 for r in rules if r["file"] in matched), "own_rules": 0,
+                        "used": [], "unresolved": [], "states": [sm], "honorary": True})
 
     # use cases are optional: with none specified nothing below changes. Requirements are grouped by use case, in order of appearance.
     use_cases = list(dict.fromkeys(r["use_case"] for r in records if r["use_case"]))
@@ -1341,6 +1659,8 @@ def sec_requirements(root: Path, report_dir: Path, rules: list, msg_rows: list,
             close = difflib.get_close_matches(ref, list(by_name), n=3, cutoff=0.6)
             block.append(f"⚠ unresolved reference `{ref}`: no rule has that name"
                          + (f" (did you mean {', '.join(f'`{c}`' for c in close)}?)" if close else "") + "  ")
+        for sm in rec.get("states", []):
+            block += state_block(sm, root, report_dir)
         stems = [Path(m).stem for m in matched if any(r["file"] == m for r in rules)]
         diagrams = _diagram_blocks(stems, root, report_dir)
         missing_diagram = missing_diagram or len(diagrams) < len([st for st in stems if st])

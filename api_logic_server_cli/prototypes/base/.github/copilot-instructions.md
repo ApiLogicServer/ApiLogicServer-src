@@ -1,4 +1,5 @@
 ---
+version: 3.82 - 12/9/26 - Executable Requirements Phase 1 (schema impact) checks that every copy, parent reference, sum and count goes over a relationship in models.py; a missing one becomes a real foreign key on the DDL list, added without asking (customize_models.py only for a frozen schema or a non-unique parent key), each a 🟡 FYI. implement_requirements.md gains "Relationships: a Foreign Key for Every Rule Path", with the SQLite table-copy recipe (SQLite cannot add a foreign key to an existing column). From a modernization trial on a legacy schema with no foreign keys: relationships were improvised in customize_models.py and one was missed. A natural key the legacy code treats as unique gets a unique constraint and a real foreign key, as a 🔴 ad-lib with its implications. Same rule in extraction.md 1.6.
 version: 3.81 - 12/6/26 - tldr answer: "spreadsheet-like rules", and the known enterprise architecture is one you "evaluate once, and know what you're getting" (not "approve once"). Same wording as the Architecture Brief and the Manager CE (2.48).
 version: 3.80 - 12/5/26 - New trigger "why this" / "product summary" / "elevator pitch" / "tldr": a panel-sized canned answer (problem, Executable Requirements into rules inside a known enterprise architecture, the three pieces) that links the reader to the Architecture Brief (Docs Tech-Architects.md). The text is an excerpt of that page's tldr box; edit the two together. Same block in the Manager CE (2.45).
 version: 3.79 - 12/3/26 - Asked for examples of events or customization, point first to samples/nw_sample (events in every phase, custom APIs, security); file list in customize_and_extend.md 1.1, section 1. Same in the Manager CE (2.44).
@@ -1059,6 +1060,17 @@ STEP 5: Read docs/training/implement_requirements.md COMPLETELY (silently)
                REAL CASE (demo_ai_rules_supplier, Nov 2026): the table was created only because the build script said
                to; this checklist did not ask for it.
            [ ] Any requirement references a column that does not exist in models.py? → add it now
+           [ ] Every copy, parent reference, sum and count goes over a relationship in models.py? If one is missing
+               (a legacy database often declares no foreign keys): add a real foreign key to the DDL list now, without
+               asking, so rebuild-from-database generates the relationship. A parent natural key (a code, not the primary
+               key) that the legacy code treats as unique (a lookup that expects exactly one row and fails otherwise)
+               gets a unique constraint and a real foreign key too, as a 🔴 ad-lib stating the implications
+               (duplicates, other writers, scope of uniqueness: implement_requirements.md). Only if the user said the
+               schema is frozen, or there is no evidence the natural key is unique: declare it in
+               database/customize_models.py instead.
+               SQLite cannot add a foreign key to an existing column: recreate the table (the recipe in
+               implement_requirements.md, "Relationships: a Foreign Key for Every Rule Path"). Each added relationship
+               is a 🟡 FYI in ad-libs.md, with its evidence. Without this, rules fall back to queries in events.
            Produce a complete list of ALL DDL changes needed across ALL steps.
            Run DDL + rebuild-from-database ONCE before writing any logic or mapper files.
            Do NOT discover missing columns step-by-step while coding — that causes loops.

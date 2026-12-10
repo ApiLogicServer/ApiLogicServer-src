@@ -1,0 +1,284 @@
+{
+    "tool_type": "json-api",
+    "schema_version": "1.0",
+    "base_url": "http://localhost:5656/api",
+    "description": "API Logic Project: basic_demo_states",
+    "resources": [
+        {
+            "name": "Customer",
+            "path": "/Customer",
+            "methods": [
+                "GET",
+                "PATCH",
+                "POST",
+                "DELETE"
+            ],
+            "fields": [
+                "id",
+                "name",
+                "balance",
+                "credit_limit",
+                "email",
+                "email_opt_out"
+            ],
+            "filterable": [
+                "id",
+                "name",
+                "balance",
+                "credit_limit",
+                "email",
+                "email_opt_out"
+            ]
+        },
+        {
+            "name": "FulfillmentState",
+            "path": "/FulfillmentState",
+            "methods": [
+                "GET",
+                "PATCH",
+                "POST",
+                "DELETE"
+            ],
+            "fields": [
+                "name"
+            ],
+            "filterable": [
+                "name"
+            ]
+        },
+        {
+            "name": "FulfillmentTransition",
+            "path": "/FulfillmentTransition",
+            "methods": [
+                "GET",
+                "PATCH",
+                "POST",
+                "DELETE"
+            ],
+            "fields": [
+                "id",
+                "from_state",
+                "action",
+                "to_state",
+                "condition"
+            ],
+            "filterable": [
+                "id",
+                "from_state",
+                "action",
+                "to_state",
+                "condition"
+            ]
+        },
+        {
+            "name": "Item",
+            "path": "/Item",
+            "methods": [
+                "GET",
+                "PATCH",
+                "POST",
+                "DELETE"
+            ],
+            "fields": [
+                "id",
+                "order_id",
+                "product_id",
+                "quantity",
+                "amount",
+                "unit_price",
+                "green",
+                "discount_percent"
+            ],
+            "filterable": [
+                "id",
+                "order_id",
+                "product_id",
+                "quantity",
+                "amount",
+                "unit_price",
+                "green",
+                "discount_percent"
+            ]
+        },
+        {
+            "name": "Order",
+            "path": "/Order",
+            "methods": [
+                "GET",
+                "PATCH",
+                "POST",
+                "DELETE"
+            ],
+            "fields": [
+                "id",
+                "notes",
+                "customer_id",
+                "CreatedOn",
+                "date_shipped",
+                "amount_total",
+                "fulfillment_status",
+                "payment_status",
+                "submitted_on",
+                "approved_by",
+                "approved_on",
+                "green_discount_percent",
+                "item_count",
+                "green_quantity"
+            ],
+            "filterable": [
+                "id",
+                "notes",
+                "customer_id",
+                "CreatedOn",
+                "date_shipped",
+                "amount_total",
+                "fulfillment_status",
+                "payment_status",
+                "submitted_on",
+                "approved_by",
+                "approved_on",
+                "green_discount_percent",
+                "item_count",
+                "green_quantity"
+            ]
+        },
+        {
+            "name": "Product",
+            "path": "/Product",
+            "methods": [
+                "GET",
+                "PATCH",
+                "POST",
+                "DELETE"
+            ],
+            "fields": [
+                "id",
+                "name",
+                "count_suppliers",
+                "unit_price",
+                "green"
+            ],
+            "filterable": [
+                "id",
+                "name",
+                "count_suppliers",
+                "unit_price",
+                "green"
+            ]
+        },
+        {
+            "name": "PaymentState",
+            "path": "/PaymentState",
+            "methods": [
+                "GET",
+                "PATCH",
+                "POST",
+                "DELETE"
+            ],
+            "fields": [
+                "name"
+            ],
+            "filterable": [
+                "name"
+            ]
+        },
+        {
+            "name": "PaymentTransition",
+            "path": "/PaymentTransition",
+            "methods": [
+                "GET",
+                "PATCH",
+                "POST",
+                "DELETE"
+            ],
+            "fields": [
+                "id",
+                "from_state",
+                "action",
+                "to_state",
+                "condition"
+            ],
+            "filterable": [
+                "id",
+                "from_state",
+                "action",
+                "to_state",
+                "condition"
+            ]
+        },
+        {
+            "name": "ProductSupplier",
+            "path": "/ProductSupplier",
+            "methods": [
+                "GET",
+                "PATCH",
+                "POST",
+                "DELETE"
+            ],
+            "fields": [
+                "id",
+                "product_id",
+                "supplier_id",
+                "supplier_part_number",
+                "unit_cost",
+                "lead_time_days"
+            ],
+            "filterable": [
+                "id",
+                "product_id",
+                "supplier_id",
+                "supplier_part_number",
+                "unit_cost",
+                "lead_time_days"
+            ]
+        },
+        {
+            "name": "Supplier",
+            "path": "/Supplier",
+            "methods": [
+                "GET",
+                "PATCH",
+                "POST",
+                "DELETE"
+            ],
+            "fields": [
+                "id",
+                "name",
+                "contact_name",
+                "phone",
+                "email",
+                "region"
+            ],
+            "filterable": [
+                "id",
+                "name",
+                "contact_name",
+                "phone",
+                "email",
+                "region"
+            ]
+        },
+        {
+            "name": "SysConfig",
+            "path": "/SysConfig",
+            "methods": [
+                "GET",
+                "PATCH",
+                "POST",
+                "DELETE"
+            ],
+            "fields": [
+                "id",
+                "name",
+                "discount_review_quantity",
+                "green_discount_percent"
+            ],
+            "filterable": [
+                "id",
+                "name",
+                "discount_review_quantity",
+                "green_discount_percent"
+            ]
+        }
+    ]
+}
