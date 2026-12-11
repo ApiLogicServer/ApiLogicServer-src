@@ -3350,7 +3350,7 @@ Read docs/training/security.md FIRST — it contains the full DSL reference:
   - NL → declaration mapping table
   - Complete example (basic_demo pattern)
   - Executable Requirements integration
-  - Roles inside business rules (a role may exceed a limit or skip a check): Security.current_user_has_role(...)
+  - Roles inside business rules (a role may exceed a limit or skip a check): Security.current_user_has_role(...) (False with no user); who did it: Security.current_user_name(); call both directly, no per-project helper
 THEN implement security/declare_security.py
 ```
 

@@ -1,4 +1,5 @@
 ---
+version: 3.84 - 12/11/26 - Security.current_user_has_role() returns False when there is no user (it raised), and Security.current_user_name() is new; security.md, logic_bank_api.md and logic_bank_patterns.md call them directly instead of teaching a per-project _current_user_is_manager() / _current_user_id() helper (every generated project had copies of it).
 version: 3.83 - 12/10/26 - Logic patterns, named or not: new docs/training/logic_patterns.md (the starter kit: pattern, how a requirement says it, what else sounds like it, the construct, where it is explained). "implement reqs" Phase 1 compares every requirement with it by meaning, puts each pattern's schema on the DDL list, and records each unnamed pattern in ad-libs (Patterns recognized, with the phrase that matched). Organizations add rows with logic_patterns_<name>.md in system/project_context_engineering/. Before this, a pattern was found only when named (a requirement describing states without the word got dicts and events).
 version: 3.82 - 12/9/26 - Executable Requirements Phase 1 (schema impact) checks that every copy, parent reference, sum and count goes over a relationship in models.py; a missing one becomes a real foreign key on the DDL list, added without asking (customize_models.py only for a frozen schema or a non-unique parent key), each a 🟡 FYI. implement_requirements.md gains "Relationships: a Foreign Key for Every Rule Path", with the SQLite table-copy recipe (SQLite cannot add a foreign key to an existing column). From a modernization trial on a legacy schema with no foreign keys: relationships were improvised in customize_models.py and one was missed. A natural key the legacy code treats as unique gets a unique constraint and a real foreign key, as a 🔴 ad-lib with its implications. Same rule in extraction.md 1.6.
 version: 3.81 - 12/6/26 - tldr answer: "spreadsheet-like rules", and the known enterprise architecture is one you "evaluate once, and know what you're getting" (not "approve once"). Same wording as the Architecture Brief and the Manager CE (2.48).
@@ -3357,7 +3358,7 @@ Read docs/training/security.md FIRST — it contains the full DSL reference:
   - NL → declaration mapping table
   - Complete example (basic_demo pattern)
   - Executable Requirements integration
-  - Roles inside business rules (a role may exceed a limit or skip a check): Security.current_user_has_role(...)
+  - Roles inside business rules (a role may exceed a limit or skip a check): Security.current_user_has_role(...) (False with no user); who did it: Security.current_user_name(); call both directly, no per-project helper
 THEN implement security/declare_security.py
 ```
 

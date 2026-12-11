@@ -3,12 +3,13 @@ title: LogicBank Patterns - The Hitchhiker's Guide
 description: General patterns for working with LogicBank rules (deterministic and probabilistic)
 source: Generic training for ApiLogicServer projects with GenAI integration
 usage: AI assistants read this for general LogicBank patterns across ALL rule types
-version: 1.3
-date: Oct 29, 2026
+version: 1.4
+date: Dec 11, 2026
 related: 
   - logic_bank_api.md (deterministic rule API)
   - probabilistic_logic.md (AI/probabilistic rule API)
 changelog:
+  - 1.4 (Dec 11, 2026): PATTERN 3c records who with Security.current_user_name() (a shipped method) instead of a per-project _current_user_id() helper.
   - 1.3 (Oct 29, 2026): New PATTERN 3c, "Recording Changes (Auditing)": routes a requirement that says audit / auditing / history / track changes / who changed to the right mechanism (RuleExtension.copy_row for attribute changes; a hand-written event when old and new values, who or why are needed; the Request Pattern only when a caller reads a result back). The CE had audit only under the Request Pattern (SysAuditReq), while the simpler one-rule form (nw_sample employee_audit.py) was filed as a copy technique. Also states what the engine does not do: copy_row copies the new values only, its `initialize_target` argument is accepted but never called, and the stamping handler is off by default. Verified by a blind run (Oct 29, 2026, demo_emp_types copy, Keycloak): the routing worked and Recipe B recorded old/new value, who and when. The run also showed the first draft was wrong in three places, fixed here: `.id` under Keycloak, "append-only via Grants" (impossible), and recording a decision inside a constraint.
   - 1.0 (Nov 14, 2025): Extracted general patterns from probabilistic prompt for reuse
   - 1.1 (Feb 16, 2026): Request Object Pattern
@@ -376,21 +377,7 @@ import datetime
 from logic_bank.exec_row_logic.logic_row import LogicRow
 from logic_bank.logic_bank import Rule
 from database import models
-
-def _current_user_id() -> str:
-    """The signed-in user's login, or 'system' when there is none (seed script, message consumer, security off).
-    SQL-provider users carry the login in `id`; Keycloak users (a DotMap built from the token) carry it in `name`
-    and have NO `id` - reading `.id` there returns an empty DotMap, not an error, and would be stored as 'DotMapX()'."""
-    try:
-        from security.system.authorization import Security
-        user = Security.current_user()
-        for attr in ('id', 'name'):
-            value = user.get(attr) if hasattr(user, 'get') else getattr(user, attr, None)
-            if value not in (None, '') and not hasattr(value, 'keys'):
-                return str(value)
-        return 'system'
-    except Exception:
-        return 'system'
+from security.system.authorization import Security
 
 def audit_credit_limit(row: models.CustomerCompany, old_row: models.CustomerCompany, logic_row: LogicRow):
     """CustomerCompany event: when credit_limit changes, records the old and new value, who and when."""
@@ -399,7 +386,7 @@ def audit_credit_limit(row: models.CustomerCompany, old_row: models.CustomerComp
         audit.link(to_parent=logic_row)                                  # sets the foreign key
         audit.row.old_limit = old_row.credit_limit
         audit.row.new_limit = row.credit_limit
-        audit.row.changed_by = _current_user_id()
+        audit.row.changed_by = Security.current_user_name()   # 'public' when security is off or there is no user
         audit.row.changed_on = datetime.datetime.now()
         audit.insert(reason="credit limit change")                      # triggers rules on the audit row
 
@@ -415,7 +402,7 @@ row, so a rename of a row that is already over the limit would record a decision
 `CreatedOn` / `CreatedBy` on any row that has those columns, but it is **off by default** (`enable_stamping := False`).
 Do not assume it ran. Set `changed_by` / `changed_on` explicitly in the event, as above, or switch stamping on.
 (Known problem: the handler reads `Security.current_user().id`, which under Keycloak is an empty DotMap, so stamped
-`CreatedBy` / `UpdatedBy` come out as `DotMapX()`. Use `_current_user_id()` above.)
+`CreatedBy` / `UpdatedBy` come out as `DotMapX()`. Use `Security.current_user_name()` above.)
 No signed-in user is a real case (seed script, message consumer): decide what to record and list it in ad-libs.
 
 **Record the choice in ad-libs.** Which mechanism, which attributes trigger it, and (🔴) anything the requirement did

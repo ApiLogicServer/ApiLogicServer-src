@@ -1698,7 +1698,7 @@ When two actions share from and to (approve and reject both go Discount Review â
 the row's rules can read in the same transaction:
 
     Rule.constraint(validate=models.Order, when_condition=lambda row: row.fulfillment_action in ('approve_discount', 'reject_discount'),
-                    as_condition=lambda row: _current_user_is_manager(), error_msg="Only a manager may approve or reject a discount", name="discount_decision_by_manager")
+                    as_condition=lambda row: Security.current_user_has_role('manager'), error_msg="Only a manager may approve or reject a discount", name="discount_decision_by_manager")
     Rule.early_row_event(on_class=models.Order, calling=_approve_discount, when_condition=lambda row: row.fulfillment_action == 'approve_discount', name="approve_discount")
 
 Declare these AFTER Rule.state (it is an early event; the others read the state it sets). An action's values feed the

@@ -1,6 +1,6 @@
 ---
 title: Logic Patterns - recognize them, named or not
-version: 1.0 (Dec 10 2026)
+version: 1.1 (Dec 11 2026)
 used_by: .github/copilot-instructions.md ("implement reqs", Phase 1) and implement_requirements.md (ad-libs template)
 human_version: https://apilogicserver.github.io/Docs/Logic/#logic-patterns-name-them-in-your-requirements
 ---
@@ -41,9 +41,14 @@ add tables or columns, so they belong on the one DDL list.
 | **Constants** | "Orders over 10 green units need review (10 is policy)" | a rate, threshold, limit or date fixed by policy, not by each row | a `sys_config` column, read with `SysConfig.current()` | implement_requirements.md, "SysConfig: Runtime-Configurable System Constants" |
 | **Lookup** | "Tax depends on the customer's region" | a classification, rate or schedule by category | a lookup table, an integer foreign key, a copy | implement_requirements.md, "Create Lookup Tables for Rates, Classifications, and Schedules" |
 | **Snapshot vs. live** | "The Item price is the Product price when ordered" | "the price must not change if the catalog changes later" (snapshot); "always the current price" (live) | `Rule.copy` (snapshot) or a formula reading the parent (live) | logic_bank_api.md, `Rule.copy` |
-| **Existence check** | "An Order must have at least one Item" | "can't submit an empty order"; "only if it has any" | a `Rule.count` and a constraint, never a query | logic_bank_api.md, `Rule.count` |
+| **Existence check** | "An Order must have at least one Item" | "can't submit an empty order"; "only if it has any" | a `Rule.count` and a constraint, never a query; `Rule.commit_constraint` for "at least one" checked at insert | logic_bank_api.md, `Rule.count`, `Rule.commit_constraint` |
 | **Integration** | "When an Order is Shipped, publish it to Kafka" | "tell the warehouse system"; "send a message when ..." | `after_flush_row_event` with a `when_condition` | logic_bank_api.md, `after_flush_row_event`; eai_subscribe.md (incoming) |
-| **Judgment calls** | "Choose the best supplier for each Item" | "pick", "decide", "recommend", "the cheapest that can deliver by ..." | the Request Pattern: AI decides, rules check | RequestObjectPattern.md |
+| **Request pattern** (judgment calls) | "Choose the best supplier for each Item" | "pick", "decide", "recommend", "the cheapest that can deliver by ..."; "find overdue orders, and send an email offering a discount" | a row is created to run a service (AI, email, MCP): the service decides, rules check | RequestObjectPattern.md |
+| **Grandfather clause** | "Customers with unresolved past-due letters cannot place new orders" | "block new X while Y is open"; "don't retroactively invalidate existing X"; a gate on new inserts by a count of related rows | `Rule.constraint(calling=)` on the PARENT comparing a child count with its old value (`row.order_count > old_row.order_count`); never a constraint on the child | logic_bank_api.md, "Insert-Only Constraints (Grandfather Clauses)" |
+| **Buckets** | "Total sales per rep per month" | a rollup row "per <key>" that does not exist until the first child arrives; "shows up", "accumulates" | `insert_parent=True` on the `Rule.sum` / `Rule.count`; the key components set at construction | logic_bank_api.md, "EXTENDED RULE: insert_parent" |
+| **Streaks** | "Alert after 3 consecutive missed classes" | `consecutive_*`, `streak_*`, "in a row", even when the requirement says "count" | not `Rule.count` (it never resets): two parent columns and an early event on the child | logic_bank_api.md, "Running Streaks (Consecutive Counts)" |
+| **Absence of an event** | "A patient who doesn't show up is a no-show" | "no-show"; "did not respond within 5 days"; "missed the deadline"; "did not renew" | no rule fires on a row that never arrives: do not implement the clause; write a 🔴 ad-lib listing who could write the row (a job, an external system) and a FIXME | logic_bank_api.md, "Absence of an Event" |
+| **Generated keys** | "Primary keys are 32-character UUIDs the application generates" | a `VARCHAR(32)` or UUID primary key in a legacy schema; "group totals per order and tax" keyed by a generated id | a key default in `database/customize_models.py`, in the legacy format, for every insert path; a relationship on the natural key for group-by summaries | logic_bank_api.md, "APPLICATION-GENERATED KEYS" |
 
 ## Extending this table (your organization's patterns)
 

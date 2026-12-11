@@ -1,9 +1,11 @@
 ---
 # LogicBank API Reference
-# Version: 1.0.39
-# Last Updated: December 10, 2026
+# Version: 1.0.40
+# Last Updated: December 11, 2026
 # Description: The Logic Rosetta Stone: simplified API for creating declarative business logic rules
 # Changelog:
+#   1.0.40 (Dec 11 2026) - States example: the manager check is Security.current_user_has_role('manager') (it returns False with no
+#            user), not a per-project _current_user_is_manager() helper; Security.current_user_name() records who approved.
 #   1.0.39 (Dec 10 2026) - Admin App 0.3.0 actions can also set columns (`set: {Ready: true}`, a PATCH of just those
 #            values, no server method): the button form of a ready flag or any one-column change. Rule.state actions
 #            still use the method or the action attribute.
@@ -1701,7 +1703,7 @@ When two actions share from and to (approve and reject both go Discount Review â
 the row's rules can read in the same transaction:
 
     Rule.constraint(validate=models.Order, when_condition=lambda row: row.fulfillment_action in ('approve_discount', 'reject_discount'),
-                    as_condition=lambda row: _current_user_is_manager(), error_msg="Only a manager may approve or reject a discount", name="discount_decision_by_manager")
+                    as_condition=lambda row: Security.current_user_has_role('manager'), error_msg="Only a manager may approve or reject a discount", name="discount_decision_by_manager")
     Rule.early_row_event(on_class=models.Order, calling=_approve_discount, when_condition=lambda row: row.fulfillment_action == 'approve_discount', name="approve_discount")
 
 Declare these AFTER Rule.state (it is an early event; the others read the state it sets). An action's values feed the

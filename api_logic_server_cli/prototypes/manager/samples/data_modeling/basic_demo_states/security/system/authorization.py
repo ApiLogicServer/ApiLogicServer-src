@@ -62,7 +62,11 @@ class Security:
 
     @classmethod
     def current_user_has_role(cls, role_name: str) -> bool: 
-        """_summary_
+        """
+        True if the signed-in user holds role_name.
+
+        No request, security disabled, or no signed-in user: False (safe to call from a rule,
+        a test or a script).
 
         Args:
             role_name (str): name of role to search for
@@ -72,11 +76,36 @@ class Security:
         Returns:
             bool: True if role_name in Security.current_user().UserRoleList
         """
-        roles = Security.current_user().UserRoleList
+        try:
+            roles = Security.current_user().UserRoleList
+        except Exception:               # no request context / no user (eg, security disabled)
+            return False
         for each_role in roles:
             if each_role.role_name == role_name:
                 return True
         return False
+
+    @classmethod
+    def current_user_name(cls) -> str:
+        """
+        The signed-in user's name, for rules that record who did something (eg, approved_by).
+
+        Security disabled, no request, or no signed-in user: 'public'.
+        Keycloak: the preferred_username; SQL provider: the User row's name; else the user id.
+        """
+        try:
+            from config.config import Config
+            if not Config.SECURITY_ENABLED:
+                return 'public'
+            user = Security.current_user()
+            for attr in ('name', 'id'):      # Keycloak users (a DotMap) have no id: a missing attr is an empty DotMap
+                value = user.get(attr) if hasattr(user, 'get') else getattr(user, attr, None)
+                if value not in (None, '') and not hasattr(value, 'keys'):
+                    return str(value)
+            return 'public'
+        except Exception:
+            return 'public'
+
     @classmethod
     def set_access_token(cls, token):
         from flask import g
