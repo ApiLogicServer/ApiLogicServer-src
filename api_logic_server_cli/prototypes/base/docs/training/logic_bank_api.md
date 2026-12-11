@@ -1,9 +1,12 @@
 ---
 # LogicBank API Reference
-# Version: 1.0.38
+# Version: 1.0.39
 # Last Updated: December 10, 2026
 # Description: The Logic Rosetta Stone: simplified API for creating declarative business logic rules
 # Changelog:
+#   1.0.39 (Dec 10 2026) - Admin App 0.3.0 actions can also set columns (`set: {Ready: true}`, a PATCH of just those
+#            values, no server method): the button form of a ready flag or any one-column change. Rule.state actions
+#            still use the method or the action attribute.
 #   1.0.38 (Dec 10 2026) - States: the document's state column is a foreign key to its state table (DDL shown), so the
 #            Admin App shows it as a lookup and a bad state cannot be stored. The action attribute is exposed to the API
 #            (@jsonapi_attr in customize_models.py), so PATCH {"fulfillment_action": "submit"} works alongside the POST
@@ -1775,6 +1778,19 @@ the parent's state is re-checked on every child when the state changes, and so r
 
   A check across states can hide a button too (Invoice: `... && record["fulfillment_status"] == "Submitted"`), but the
   rule is what enforces it.
+
+- **Simpler: a button that sets a column** (Admin App 0.3.0), for a ready flag or any one-column change, with no
+  server method. The Admin App sends a PATCH of just these values, and the rules run as on any update:
+
+      Order:
+        actions:
+        - name: make_ready
+          label: Make Ready
+          set: {Ready: true}
+          show_when: 'record["Ready"] != true'
+
+  For Rule.state, set the action attribute this way (`set: {fulfillment_action: submit}`, with the attribute
+  exposed as above), or use the method.
 
 A rejected action, on either path, is a 400 with the rule's reason (LogicBank >= 1.35.01).
 

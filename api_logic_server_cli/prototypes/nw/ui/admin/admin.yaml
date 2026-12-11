@@ -418,6 +418,11 @@ resources:
           - EmployeeId
         name: Employee
         resource: Employee
+    actions:  # SRA 0.3.0: a button that sets a column (PATCH); the rules run as on any update
+    - name: make_ready
+      label: Make Ready
+      set: {Ready: true}
+      show_when: 'record["Ready"] != true'
     type: Order
     user_key: Id
   OrderDetail:

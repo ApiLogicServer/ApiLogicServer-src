@@ -54,3 +54,18 @@ Keep it, and treat it as something we maintain rather than a black box.
   or version before reusing it. That removes the trap for good.
 - **Soon:** automate the nw smoke test (`sra-test-plan.md`, Part 1), run by hand after each SRA build.
 - **Later, only if CRA breaks:** move to Vite, pruning the dead code at the same time.
+
+## Update - Dec 10 2026: SRA 0.3.0
+
+The "Now" items are done, tested (`sra-test-plan.md`, all three parts) and in gold's `safrs-react-admin-npm-build`:
+
+- **Stale-config trap:** `src/index.tsx` fingerprints the served `admin.yaml` and clears the cached settings when it
+  changes (the theme is kept). Switching Keycloak → nw → Keycloak on 5656 needed no storage clearing.
+- **Stale parent:** `DynReferenceCreate.tsx` refreshed before the save finished (Save) or not at all (Save and add
+  another); both now refresh after it. Save and Show no longer goes to `#/Order/<id>` for every child.
+- **"Invalid Date":** the client sends `-` for empty values; `SafeDateField` (`DynFields.tsx`) shows it as `-`.
+- **show_when quoting:** a parse error in `admin.yaml` now shows a red banner with the reason and line, and the hint
+  to quote the expression (`Config.ts`; the Configuration page has its own message).
+- Also: themes Forest (default) and Violet (`src/themes.ts`), the Slack button removed, parent links follow the theme.
+
+Still open: "Soon" and "Later" above.
