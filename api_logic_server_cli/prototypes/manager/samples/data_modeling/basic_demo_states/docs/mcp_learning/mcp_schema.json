@@ -86,7 +86,7 @@
                 "quantity",
                 "amount",
                 "unit_price",
-                "green",
+                "is_green",
                 "discount_percent"
             ],
             "filterable": [
@@ -96,7 +96,7 @@
                 "quantity",
                 "amount",
                 "unit_price",
-                "green",
+                "is_green",
                 "discount_percent"
             ]
         },
@@ -119,9 +119,9 @@
                 "fulfillment_status",
                 "payment_status",
                 "submitted_on",
+                "discount_approved",
                 "approved_by",
                 "approved_on",
-                "green_discount_percent",
                 "item_count",
                 "green_quantity"
             ],
@@ -135,9 +135,9 @@
                 "fulfillment_status",
                 "payment_status",
                 "submitted_on",
+                "discount_approved",
                 "approved_by",
                 "approved_on",
-                "green_discount_percent",
                 "item_count",
                 "green_quantity"
             ]
@@ -156,14 +156,14 @@
                 "name",
                 "count_suppliers",
                 "unit_price",
-                "green"
+                "is_green"
             ],
             "filterable": [
                 "id",
                 "name",
                 "count_suppliers",
                 "unit_price",
-                "green"
+                "is_green"
             ]
         },
         {

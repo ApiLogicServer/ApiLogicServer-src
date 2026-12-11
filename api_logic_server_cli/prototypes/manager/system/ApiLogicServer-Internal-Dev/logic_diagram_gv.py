@@ -26,6 +26,12 @@ Output:
 Requires: graphviz dot binary (brew install graphviz)
 
 Changelog:
+  1.7 - Rule.state is drawn: the state column is derived from its action attribute and the columns its
+        routing conditions read (e.g. fulfillment_status from fulfillment_action and green_quantity).
+        It was silently dropped before. Legend: status = state(action, Transitions) [condition names].
+        Row attributes no longer match inside logic_row.x / old_row.x (a 'session' column appeared).
+        Sum and count columns get the same short note as formulas (= sum(Item.quantity), = count(Item)),
+        truncated at 30 characters; the where= stays in the legend.
   1.6 - Parents above children, always (top-to-bottom; the left-to-right layout for 7+ tables made diagrams far too
         wide). A table's foreign key to itself (eg a payment reversing a payment) no longer blocks the ranking (it
         put every table in one row). Plain row_event is drawn (it was missed), and an event that inserts rows
@@ -101,8 +107,9 @@ _RE_EVENT   = re.compile(   # 1.6: row_event too; stays within one Rule call (a 
     r'(?:(?!Rule\.)[\s\S])*?on_class\s*=\s*([^\s,)]+)(?:(?!Rule\.)[\s\S])*?calling\s*=\s*([^\s,)]+)')
 _RE_ALLOCATE = re.compile(   # 1.6: Allocate(provider=X, recipients=f, creating_allocation=Y, while_calling_allocator=g)
     r'\bAllocate\s*\((?:(?!Rule\.)[\s\S])*?\)\s*(?:#[^\n]*)?$', re.MULTILINE)
+_RE_STATE = re.compile(r'Rule\.state\s*\(')   # 1.7: Rule.state(column=, action=, transitions=, conditions={...})
 _RE_NEW_ROW = re.compile(r'new_logic_row\(\s*(?:models\.)?(\w+)')
-_RE_ROW_ATTR = re.compile(r'row\.([A-Za-z_][A-Za-z0-9_]*)')
+_RE_ROW_ATTR = re.compile(r'(?<![\w.])row\.([A-Za-z_][A-Za-z0-9_]*)')   # 1.7: not logic_row.session, old_row.x
 
 # DBML: Ref: Child.(fk_col) > Parent.(id)
 _RE_DBML_REF = re.compile(r'Ref:\s*(\w+)\.\((\w+)\)\s*>\s*(\w+)\.\((\w+)\)')
@@ -428,6 +435,27 @@ def parse_rules(files):
             inserts = [_strip(creating)] + (_inserted_tables(src, allocator.split('.')[-1]) if allocator else [])
             rules.append({"type":"event", "kind":"allocate", "on":_strip(provider), "calling":label, "file":rel,
                           "inserts": list(dict.fromkeys(inserts))})
+        for m in _RE_STATE.finditer(src):   # 1.7
+            depth, i = 0, m.end()                               # the call's arguments, to its closing paren
+            while i < len(src) and not (src[i] == ')' and depth == 0):
+                depth += 1 if src[i] in '([{' else -1 if src[i] in ')]}' else 0
+                i += 1
+            text = src[m.end():i]
+            col = re.search(r'column\s*=\s*([^\s,)]+)', text)
+            if not col:
+                continue
+            derive = _strip(col.group(1))
+            act = re.search(r'action\s*=\s*["\']([A-Za-z_]\w*)', text)
+            trans = re.search(r'transitions\s*=\s*([^\s,)]+)', text)
+            conds = re.findall(r'["\']([A-Za-z_]\w*)["\']\s*:\s*lambda', text)
+            deps = ([f"{_cls(derive)}.{act.group(1)}"] if act else []) + \
+                   [f"{_cls(derive)}.{a}" for a in _RE_ROW_ATTR.findall(text.split('conditions', 1)[1] if 'conditions' in text else '')
+                    if a.lower() not in _SKIP_ATTRS]
+            deps = [d for d in dict.fromkeys(deps) if d != derive] or [_cls(derive)]
+            expr = f"state({act.group(1) if act else ''}, {_cls(_strip(trans.group(1))) if trans else ''})"
+            if conds:
+                expr += f" [{', '.join(conds)}]"
+            rules.append({"type":"formula", "derive":derive, "deps":deps, "expr":expr, "state":True, "file":rel})
     return rules
 
 
@@ -673,6 +701,14 @@ def build_dot(rules, project_name, fk_edges, fk_parents, req_label=None, subtype
             elif formula_rule and formula_rule.get("expr"):
                 expr = formula_rule["expr"]
                 # cap length for readability
+                if len(expr) > 30:
+                    expr = expr[:27] + "..."
+                ann = (f' <FONT COLOR="{C_FORMULA_ANN}" POINT-SIZE="9">'
+                       f'= {expr}</FONT>')
+            elif (agg_rule := next((r for r in rules if r["type"] in ("sum", "count")
+                                    and r["derive"] == full_col), None)):     # 1.7: sum / count reminder
+                src_name = agg_rule["source"]
+                expr = (f'sum({src_name})' if agg_rule["type"] == "sum" else f'count({src_name})')
                 if len(expr) > 30:
                     expr = expr[:27] + "..."
                 ann = (f' <FONT COLOR="{C_FORMULA_ANN}" POINT-SIZE="9">'

@@ -39,9 +39,14 @@ See readme files under api, logic and security.
 
 # 📋 Project Summary
 
-This is the basic_demo order system with an Order that moves through two sets of states: fulfillment (Started, Discount Review, Submitted, Shipped, Cancelled) and payment (Unpaid, Invoiced, Paid). A button sets `Order.action` (Submit, Approve Discount, Reject Discount, Ship, Cancel, Invoice, Pay); the rules move the state, record when it was submitted and who approved it, and check each move: an Order needs an Item to be submitted, more than 10 green units send it to Discount Review, only a manager may approve or reject the discount, it must be Paid to ship, and once submitted it cannot be edited. The Check Credit rules keep the Customer's balance (unshipped, not cancelled Orders) within the credit limit, with approved green Items at 10% off; shipping publishes the Order to Kafka.
+This is the basic_demo order system (customers, orders, items, products) with orders that move through states by
+actions. An Order's fulfillment goes Started → (Discount Review) → Submitted → Shipped, or Cancelled, and its payment
+Unpaid → Invoiced → Paid; the moves are rows of transition tables, enforced by `Rule.state`, and each action is a
+button on the Order form (`POST /api/Order/<id>/<action>`). Rules route large green orders to a manager's discount
+review, apply the approved 10% discount through the Item amounts to the customer's balance, check the credit limit,
+lock submitted orders, require payment before shipping, and publish shipped orders to Kafka.
 
-See [project_creation_report.md](docs/requirements/project_creation_report.md) and [project_creation_prompt.md](docs/requirements/project_creation_prompt.md) for how this was built.
+See [project_creation_report.md](docs/requirements/project_creation_report.md) for how this was built.
 
 ---
 

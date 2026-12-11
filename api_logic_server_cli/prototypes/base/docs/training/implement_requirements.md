@@ -18,6 +18,9 @@ Before generating any database schema or DDL, you MUST create a structured plan 
 1. Which lookup tables are missing but implied by the domain?
 2. Which derived columns (sums, formulas) need to be added to support downstream LogicBank rules?
 If you skip this planning step, you will be forced into procedural workarounds later.
+3. Which **logic patterns** does each requirement describe, named or not (states, audit, stamping, types, disbursal,
+   constants...)? Read `docs/training/logic_patterns.md` (and any `logic_patterns_*.md`); each pattern's schema goes on
+   the DDL list.
 
 **This is the most important principle in this guide.**
 
@@ -1352,6 +1355,14 @@ Create a fully functional application and database
    | [sys_x_req] | CREATE TABLE [name] | Step N — Request Pattern audit table |
 
    *If no DDL needed: "None — all required columns already present in models.py"*
+
+   Patterns recognized *(from `logic_patterns.md`; only patterns the requirement did NOT name)*:
+
+   | Step | Phrase that matched | Pattern → construct | |
+   |---|---|---|---|
+   | Step N — [title] | "[the requirement's words]" | [States → Rule.state + state/transition tables] | 🟡 clear / 🔴 judgment call: [alternative rejected] |
+
+   *If none: "None — every pattern used was named in the requirements"*
 
    **Phase 2 — CE / Pattern Assessment**
    Files read: `eai_subscribe.md` *(if EAI)*, `logic_bank_api.md`, `logic_bank_patterns.md`

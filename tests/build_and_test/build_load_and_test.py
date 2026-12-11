@@ -606,9 +606,25 @@ def rebuild_tests():
     if admin_merge_yaml_path.is_file():
         raise ValueError('System Error - admin-merge.yaml exists on create')
 
+    # rebuild overwrites an UNALTERED admin.yaml (hash in admin.yaml.generated matches), with a .bak, and no merge file
+    admin_yaml_path = admin_merge_yaml_path.parent.joinpath('admin.yaml')
+    admin_yaml_bak_path = admin_merge_yaml_path.parent.joinpath('admin.yaml.bak')
     result_create = run_command(f'{set_venv} && ApiLogicServer rebuild-from-database --{project_name}=tests/Rebuild --{db_url}=',
         cwd=install_api_logic_server_path,
-        msg=f'\nCreate project Rebuild at: {str(install_api_logic_server_path)}')
+        msg=f'\nRebuild (unaltered admin.yaml) at: {str(install_api_logic_server_path)}')
+    if admin_merge_yaml_path.is_file():
+        raise ValueError('System Error - admin-merge.yaml created on rebuild of unaltered admin.yaml')
+    if not admin_yaml_bak_path.is_file():
+        raise ValueError('System Error - admin.yaml.bak not created on rebuild of unaltered admin.yaml')
+
+    # rebuild preserves an ALTERED admin.yaml, and writes admin-merge.yaml
+    with open(admin_yaml_path, 'a') as admin_yaml_file:
+        admin_yaml_file.write('\n# BLT: simulated user edit\n')
+    result_create = run_command(f'{set_venv} && ApiLogicServer rebuild-from-database --{project_name}=tests/Rebuild --{db_url}=',
+        cwd=install_api_logic_server_path,
+        msg=f'\nRebuild (altered admin.yaml) at: {str(install_api_logic_server_path)}')
+    if not does_file_contain(in_file=admin_yaml_path, search_for="BLT: simulated user edit"):
+        raise ValueError('System Error - altered admin.yaml overwritten on rebuild-from-database')
     if not admin_merge_yaml_path.is_file():
         raise ValueError('System Error - admin-merge.yaml does not exist on rebuild-from-database')
     if does_file_contain(in_file=admin_merge_yaml_path, search_for="new_resources:"):

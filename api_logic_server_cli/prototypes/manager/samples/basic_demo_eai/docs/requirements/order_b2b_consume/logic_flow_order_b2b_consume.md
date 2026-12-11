@@ -1,4 +1,4 @@
-# Logic Flow — demo_eai [order_b2b_consume]
+# Logic Flow — basic_demo_eai [order_b2b_consume]
 
 > Scoped to requirement: **order_b2b_consume**
 
@@ -37,4 +37,4 @@ created_by: claude-opus-5-5 (valjhuber@gmail.com)
 ```
 
 ---
-_Generated 2026-11-19 18:57_
+_Generated 2026-12-10 13:07_

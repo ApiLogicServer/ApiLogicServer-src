@@ -9,9 +9,10 @@ A governable system is one you can **read**, **trust**, and **maintain**: each r
 It is generated from the project's own files, nothing written by hand, so it is as current as the last run and covers the whole project, not a sample. Open **Background** (below the summary) for what the terms mean, how to read the report, and what it can and can't tell you.
 
 
-**Project:** basic_demo_eai &nbsp;|&nbsp; **Generated:** November 22, 2026 17:17 &nbsp;|&nbsp; **Rules:** 18 &nbsp;|&nbsp; **Test scenarios:** 35 &nbsp;|&nbsp; **Generator:** requirements_traceability_report.py 2.17
+**Project:** basic_demo_eai &nbsp;|&nbsp; **Generated:** December 10, 2026 13:08 &nbsp;|&nbsp; **Rules:** 18 &nbsp;|&nbsp; **Test scenarios:** 35 &nbsp;|&nbsp; **Generator:** requirements_traceability_report.py 2.25
 
-**Last test run:** November 21, 2026 19:19, took 7.4 s (21h 58m before this report; test results and logic logs below are from that run)
+**Last test run:** November 21, 2026 19:19, took 7.4 s (449h 49m before this report; test results and logic logs below are from that run)  
+⚠ **6 file(s) changed after that run** (e.g. `api/system/opt_locking/opt_locking.py`): re-run the tests before relying on the results.
 
 
 &nbsp;
@@ -19,15 +20,15 @@ It is generated from the project's own files, nothing written by hand, so it is 
 
 ## At a Glance
 
-**✅ 6 requirement(s), all implemented; 6 tested; 35 of 35 scenarios passed; last run 21h 58m ago.**
+**⚠ 6 requirement(s), all implemented; 6 tested; 35 of 35 scenarios passed; last run 449h 49m ago, files changed since.**
 
 | | |
 |---|---|
 | Requirements | 6 (6 implemented) |
 | Tested | 6 of 6 |
-| Last test run | ✅ 35 passed, 0 failed (November 21, 2026 19:19, 21h 58m ago); took 7.4 s |
+| Last test run | ✅ 35 passed, 0 failed (November 21, 2026 19:19, 449h 49m ago); took 7.4 s |
 | Rules | 18 (15 declarative, 0 Python functions, 3 Python events) |
-| Rules shown running in a test log | 17 of 18 |
+| Rules shown running in a test log | 16 of 18 |
 | Security | enabled (Keycloak provider); 11 role(s), 2 row-level grant(s) |
 | Messages and APIs | 2 Kafka topic(s) in, 2 out; 5 HTTP endpoint(s) |
 | Kafka | live (localhost:9092): subscribe tested through the broker; outbound messages checked in the log |
@@ -225,7 +226,7 @@ Every requirement should have rules that implement it, and tests that prove it. 
 | Tests not traced to a requirement | none |
 | Test results (last run) | ✅ 35 passed, 0 failed; took 7.4 s |
 | Scenarios with a logic log | 33 of 35 |
-| Rules seen in at least one scenario's log | 17 of 18 (1 not counted: the engine's log does not name `all classes.early_row_event → handle_all()`, so it cannot be matched) |
+| Rules seen in at least one scenario's log | 16 of 18 (2 not counted: the engine's log does not name `Order.after_flush_row_event → kafka_producer.send_row_to_kafka()`, `all classes.early_row_event → handle_all()`, so it cannot be matched) |
 
 _Test results are as current as the last run (see the header). A gap is any requirement with no implementation or no test._
 
@@ -263,7 +264,7 @@ Test results are read from `logs/behave.log`, so they are only as current as tha
 | `Order.amount_total = sum(Item.amount)` | §1 Business Logic — Check Credit | 25: Partner order is mapped and the request recorded as processed; Good order is priced and added to the balance; Changing an item quantity re-derives amount, total and balance; +22 more |
 | `Customer.balance = sum(Order.amount_total) where date_shipped is None` | §1 Business Logic — Check Credit | 25: Partner order is mapped and the request recorded as processed; Good order is priced and added to the balance; Changing an item quantity re-derives amount, total and balance; +22 more |
 | `Customer: balance <= credit_limit` | §1 Business Logic — Check Credit | 2: Order over the credit limit is rejected; Raising a quantity over the credit limit is rejected |
-| `OrderB2bMessage.after_flush_row_event → _publish_order_b2b()` | §3 Kafka Subscribe — Inbound orders from sales channel | 6: Order message for a known customer creates the order; Order message with an unknown product is rejected; Rejected message stays on the blob with its error (live Kafka only); +3 more |
+| `OrderB2bMessage.after_flush_row_event → _publish_order_b2b() [if logic_row.is_inserted() and bool(payload)]` | §3 Kafka Subscribe — Inbound orders from sales channel | 6: Order message for a known customer creates the order; Order message with an unknown product is rejected; Rejected message stays on the blob with its error (live Kafka only); +3 more |
 | `DailyFlow.order_count = count(Order)` | §6 Operations Dashboard — Order flow | 25: Partner order is mapped and the request recorded as processed; Good order is priced and added to the balance; Changing an item quantity re-derives amount, total and balance; +22 more |
 | `DailyFlow.order_amount = sum(Order.amount_total)` | §6 Operations Dashboard — Order flow | 25: Partner order is mapped and the request recorded as processed; Good order is priced and added to the balance; Changing an item quantity re-derives amount, total and balance; +22 more |
 | `DailyFlow.message_received = count(OrderB2bMessage)` | §6 Operations Dashboard — Order flow | 6: Order message for a known customer creates the order; Order message with an unknown product is rejected; Rejected message stays on the blob with its error (live Kafka only); +3 more |
@@ -274,7 +275,7 @@ Test results are read from `logs/behave.log`, so they are only as current as tha
 | `DailyFlow.request_processed = count(OrderB2bRequest) where is_processed == True` | §6 Operations Dashboard — Order flow | 24: Partner order is mapped and the request recorded as processed; Partner order with an unknown product is rejected and the request recorded with its error; Partner order for an unknown account is rejected; +21 more |
 | `DailyFlow.request_rejected = count(OrderB2bRequest) where error_text is not None` | §6 Operations Dashboard — Order flow | 24: Partner order is mapped and the request recorded as processed; Partner order with an unknown product is rejected and the request recorded with its error; Partner order for an unknown account is rejected; +21 more |
 | `DailyFlow.request_pending = (request_received or 0) - (request_processed or 0) - (request_rejected or 0)` | §6 Operations Dashboard — Order flow | 24: Partner order is mapped and the request recorded as processed; Partner order with an unknown product is rejected and the request recorded with its error; Partner order for an unknown account is rejected; +21 more |
-| `Order.after_flush_row_event → _send_order_to_shipping()` | §4 Kafka Publish — Notify shipping on dispatch | 24: Partner order is mapped and the request recorded as processed; Good order is priced and added to the balance; Changing an item quantity re-derives amount, total and balance; +21 more |
+| `Order.after_flush_row_event → kafka_producer.send_row_to_kafka()` | §4 Kafka Publish — Notify shipping on dispatch | n/a - cannot be matched to the engine's log |
 | `all classes.early_row_event → handle_all()` | (none) | n/a - cannot be matched to the engine's log |
 
 _"Seen" means the engine's log shows the rule ran, not proof that it took effect._
@@ -406,7 +407,7 @@ Feature: Kafka Subscribe Order Integration
 
 | Rule / item | Type | Logic | Description | Where |
 |---|---|---|---|---|
-| `OrderB2bMessage.after_flush_row_event → _publish_order_b2b()` | after_flush_row_event | event (Python) | OrderB2bMessage event: publishes the raw blob to order_b2b_processed after Tx 1 commits, so consumer 2 can parse it in a clean Tx 2 (2-message pattern). | [order_b2b_consume.py](../../logic/logic_discovery/order_b2b_consume.py) |
+| `OrderB2bMessage.after_flush_row_event → _publish_order_b2b() [if logic_row.is_inserted() and bool(payload)]` | after_flush_row_event | event (Python) | OrderB2bMessage event: publishes the raw blob to order_b2b_processed after Tx 1 commits, so consumer 2 can parse it in a clean Tx 2 (2-message pattern). | [order_b2b_consume.py](../../logic/logic_discovery/order_b2b_consume.py) |
 | `Kafka in: order_b2b` | kafka | handler (Python) | Kafka subscribe order_b2b: consumer 1 saves the raw message as an OrderB2bMessage blob (Tx 1). | [order_b2b.py](../../integration/kafka/kafka_subscribe_discovery/order_b2b.py) |
 | `Kafka in: order_b2b_processed` | kafka | handler (Python) | Kafka subscribe order_b2b_processed: consumer 2 parses the blob into Order + Items (Tx 2). | [order_b2b.py](../../integration/kafka/kafka_subscribe_discovery/order_b2b.py) |
 | `OrderB2bKafkaMapper.py` | module |  | Feature: Kafka Subscribe Order Integration | [OrderB2bKafkaMapper.py](../../integration/OrderB2bKafkaMapper.py) |
@@ -450,7 +451,7 @@ Feature: Kafka Publish Shipping Notification
 
 | Rule / item | Type | Logic | Description | Where |
 |---|---|---|---|---|
-| `Order.after_flush_row_event → _send_order_to_shipping()` | after_flush_row_event | event (Python) | Order publish: sends the Order to Kafka topic order_shipping when date_shipped is set (insert with a value, or an update that changes it), shaped by example from message_formats/order_shipping.json. | [shipping_notification.py](../../logic/logic_discovery/shipping_notification.py) |
+| `Order.after_flush_row_event → kafka_producer.send_row_to_kafka()` | after_flush_row_event | event (Python) | (no docstring) | [shipping_notification.py](../../logic/logic_discovery/shipping_notification.py) |
 | `order_shipping.py` | module |  | Feature: Kafka Publish Shipping Notification | [order_shipping.py](../../integration/kafka/kafka_publish_discovery/order_shipping.py) |
 
 <details markdown>
@@ -466,7 +467,7 @@ Feature: Kafka Publish Shipping Notification
 
 **Rules**
 
-1. `Order` → `_send_order_to_shipping` (after_flush) — Order publish: sends the Order to Kafka topic order_shipping when date_shipped is set (insert with a value,
+1. `Order` → `send_row_to_kafka` (after_flush)
 
 </td>
 </tr></table>
@@ -639,8 +640,8 @@ How data enters and leaves beyond the standard API: Kafka topics in and out, cus
 |---|---|---|---|---|---|---|---|
 | ➡ in | Kafka | `order_b2b` | ✅ live | `order_b2b()` - Kafka subscribe order_b2b: consumer 1 saves the raw message as an OrderB2bMessage blob (Tx 1). | OrderB2bMessage | [order_b2b.json](../../integration/kafka/message_formats/order_b2b.json) | §3 Kafka Subscribe — Inbound orders from sales channel |
 | ➡ in | Kafka | `order_b2b_processed` | ✅ live | `order_b2b_processed()` - Kafka subscribe order_b2b_processed: consumer 2 parses the blob into Order + Items (Tx 2). | Item, Order, OrderB2bMessage |  | §3 Kafka Subscribe — Inbound orders from sales channel |
-| ⬅ out | Kafka | `order_b2b_processed` | ✅ live | OrderB2bMessage.after_flush_row_event → _publish_order_b2b() - OrderB2bMessage event: publishes the raw blob to order_b2b_processed after Tx 1 commits, so consumer 2 can parse it in a clean Tx 2 (2-message pattern). |  |  | §3 Kafka Subscribe — Inbound orders from sales channel |
-| ⬅ out | Kafka | `order_shipping` | ⚠ message checked in the log, not on the topic | Order.after_flush_row_event → _send_order_to_shipping() - Order publish: sends the Order to Kafka topic order_shipping when date_shipped is set (insert with a value, or an update that changes it), shaped by example from message_formats/order_shipping.json. |  | [order_shipping.json](../../integration/kafka/message_formats/order_shipping.json) | §4 Kafka Publish — Notify shipping on dispatch |
+| ⬅ out | Kafka | `order_b2b_processed` | ✅ live | OrderB2bMessage.after_flush_row_event → _publish_order_b2b() [if logic_row.is_inserted() and bool(payload)] - OrderB2bMessage event: publishes the raw blob to order_b2b_processed after Tx 1 commits, so consumer 2 can parse it in a clean Tx 2 (2-message pattern). |  |  | §3 Kafka Subscribe — Inbound orders from sales channel |
+| ⬅ out | Kafka | `order_shipping` | ⚠ message checked in the log, not on the topic | Order.after_flush_row_event → kafka_producer.send_row_to_kafka() - (no docstring) |  | [order_shipping.json](../../integration/kafka/message_formats/order_shipping.json) | §4 Kafka Publish — Notify shipping on dispatch |
 | ➡ in | HTTP | `GET /dashboard` | ⚠ no test mentions it | `dashboard()` - API service dashboard: two order-flow charts side by side, each in its own iframe. |  |  | §6 Operations Dashboard — Order flow |
 | ➡ in | HTTP | `GET /chart_graphics/<path:path>` | ⚠ no test mentions it | `chart_graphics()` - API service dashboard: renders one chart as HTML - on EVERY request (never cached), so data is current. |  |  | §6 Operations Dashboard — Order flow |
 | ➡ in | HTTP | `GET /consume_debug/order_b2b` | ✅ | `register_consume_debug()` - EAI debug (development only, no authentication): sends the message in ?file= to the topic, live through Kafka or simulated |  |  | §3 Kafka Subscribe — Inbound orders from sales channel |
@@ -3405,12 +3406,12 @@ Behave run time: 7.443 s
 
 | | |
 |---|---|
-| Generated | November 22, 2026 17:17 |
-| Generator | `requirements_traceability_report.py` 2.17 |
+| Generated | December 10, 2026 13:08 |
+| Generator | `requirements_traceability_report.py` 2.25 |
 | Report text from | reports/Requirements Traceability Report Template.md (sha256 a19673a13fa0) |
-| Tests last ran | November 21, 2026 19:19 |
+| Tests last ran | November 21, 2026 19:19; 6 file(s) changed since |
 | Project | basic_demo_eai |
-| Source commit | b02aa153 (uncommitted changes) |
+| Source commit | 12e98b9e (uncommitted changes) |
 | Project created | November 19, 2026 18:49:15 |
 | Requirement files read | `docs/requirements/check_credit/requirements.md` (sha256 3ed113d5)<br>`docs/requirements/demo_eai/requirements.md` (sha256 5f955924)<br>`docs/requirements/order_b2b_consume/requirements.md` (sha256 8aa5249b)<br>`docs/requirements/order_flow_dashboard/requirements.md` (sha256 e5d1d5fa)<br>`docs/requirements/shipping_notification/requirements.md` (sha256 ebe2f99c) |
 | Regenerate | `python requirements_traceability_report.py run`, from `test/api_logic_server_behave` |

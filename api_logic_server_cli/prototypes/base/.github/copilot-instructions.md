@@ -1,4 +1,5 @@
 ---
+version: 3.83 - 12/10/26 - Logic patterns, named or not: new docs/training/logic_patterns.md (the starter kit: pattern, how a requirement says it, what else sounds like it, the construct, where it is explained). "implement reqs" Phase 1 compares every requirement with it by meaning, puts each pattern's schema on the DDL list, and records each unnamed pattern in ad-libs (Patterns recognized, with the phrase that matched). Organizations add rows with logic_patterns_<name>.md in system/project_context_engineering/. Before this, a pattern was found only when named (a requirement describing states without the word got dicts and events).
 version: 3.82 - 12/9/26 - Executable Requirements Phase 1 (schema impact) checks that every copy, parent reference, sum and count goes over a relationship in models.py; a missing one becomes a real foreign key on the DDL list, added without asking (customize_models.py only for a frozen schema or a non-unique parent key), each a 🟡 FYI. implement_requirements.md gains "Relationships: a Foreign Key for Every Rule Path", with the SQLite table-copy recipe (SQLite cannot add a foreign key to an existing column). From a modernization trial on a legacy schema with no foreign keys: relationships were improvised in customize_models.py and one was missed. A natural key the legacy code treats as unique gets a unique constraint and a real foreign key, as a 🔴 ad-lib with its implications. Same rule in extraction.md 1.6.
 version: 3.81 - 12/6/26 - tldr answer: "spreadsheet-like rules", and the known enterprise architecture is one you "evaluate once, and know what you're getting" (not "approve once"). Same wording as the Architecture Brief and the Manager CE (2.48).
 version: 3.80 - 12/5/26 - New trigger "why this" / "product summary" / "elevator pitch" / "tldr": a panel-sized canned answer (problem, Executable Requirements into rules inside a known enterprise architecture, the three pieces) that links the reader to the Architecture Brief (Docs Tech-Architects.md). The text is an excerpt of that page's tldr box; edit the two together. Same block in the Manager CE (2.45).
@@ -1059,6 +1060,12 @@ STEP 5: Read docs/training/implement_requirements.md COMPLETELY (silently)
                Services" step 4c. Create it with SQL DDL + rebuild-from-database, never by editing models.py by hand.
                REAL CASE (demo_ai_rules_supplier, Nov 2026): the table was created only because the build script said
                to; this checklist did not ask for it.
+           [ ] LOGIC PATTERNS, named or not: read docs/training/logic_patterns.md, then any logic_patterns_*.md (their
+               rows add to it; same Pattern name replaces). Compare EVERY requirement with it, by meaning: "once the
+               manager signs off, it goes to the warehouse" is States; "we need to see what it used to be" is Audit.
+               Put each pattern's schema on the DDL list now (state and transition tables, audit table, sys_config
+               columns, type column, ledger). Record each one the requirement did not name under "Patterns recognized"
+               in ad-libs.md (🟡 clear, 🔴 a judgment call), with the phrase that matched.
            [ ] Any requirement references a column that does not exist in models.py? → add it now
            [ ] Every copy, parent reference, sum and count goes over a relationship in models.py? If one is missing
                (a legacy database often declares no foreign keys): add a real foreign key to the DDL list now, without

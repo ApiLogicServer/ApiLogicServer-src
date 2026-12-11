@@ -1,4 +1,4 @@
-# Logic Flow — demo_eai [order_flow_dashboard]
+# Logic Flow — basic_demo_eai [order_flow_dashboard]
 
 > Scoped to requirement: **order_flow_dashboard**
 
@@ -48,4 +48,4 @@ created_by: claude-opus-5-5 (valjhuber@gmail.com)
 ```
 
 ---
-_Generated 2026-11-19 18:57_
+_Generated 2026-12-10 13:07_

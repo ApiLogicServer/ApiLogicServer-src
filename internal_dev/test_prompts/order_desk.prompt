@@ -1,0 +1,27 @@
+// Paste into the Manager: Create order_desk from /Users/val/dev/genai-logic/ApiLogicServer-dev/org_git/ApiLogicServer-src/internal_dev/test_prompts/order_desk.prompt
+
+Create order_desk from samples/dbs/basic_demo.sqlite.
+
+Taking Orders
+    1. The Customer's balance is the sum of the Order amount_total for Orders not yet paid, and must not exceed the credit limit.
+    2. A clerk puts an Order together over time. When the customer is happy with it, the clerk hands it in.
+       An Order can't be handed in without at least one Item.
+    3. Big Orders (over 5,000) need a manager to sign off before they go to the warehouse; others go straight there.
+       The manager can also send it back to the clerk.
+    4. After it is handed in, nobody can change the Order or its Items, except by these steps.
+
+Credit Limit
+    1. We need to see what a Customer's credit limit used to be, who changed it and when.
+
+Everyone
+    1. We need to know who entered every row and when, and who last changed it.
+
+Customers
+    1. Some Customers buy wholesale and some retail.
+    2. Wholesale Customers get 5% off every Item.
+
+Payments
+    1. When a Customer pays, the money goes to their unpaid Orders, oldest first, until it is used up.
+
+Warehouse
+    1. When the warehouse receives an Order, let the shipping system know.

@@ -26,9 +26,9 @@ Use case: App Integration
     1. Publish the Order to Kafka topic 'order_shipping' when it is Shipped.
 
 version: 1.0
-created: 2026-12-09T12:00:00
+created: 2026-12-10
 created_by: claude-opus-5-5
 ```
 
 ---
-_Generated 2026-12-10 10:41_
+_Generated 2026-12-10 16:32_

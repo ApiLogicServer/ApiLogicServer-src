@@ -1,125 +1,129 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="486pt" height="396pt" viewBox="18.80 18.80 485.82 396.40">
-<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(28.8 404.8)">
+<svg xmlns="http://www.w3.org/2000/svg" width="473pt" height="352pt" viewBox="18.80 18.80 472.66 352.40">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(28.8 360.8)">
 <title>logic</title>
-<polygon fill="white" stroke="none" points="-28.8,28.8 -28.8,-404.8 480.62,-404.8 480.62,28.8 -28.8,28.8" />
-<text xml:space="preserve" text-anchor="start" x="89.03" y="-360.65" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="13.00">Logic Diagram — demo_eai  [check_credit]</text>
+<polygon fill="white" stroke="none" points="-28.8,28.8 -28.8,-360.8 467.46,-360.8 467.46,28.8 -28.8,28.8" />
+<text xml:space="preserve" text-anchor="start" x="61.45" y="-316.65" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="13.00">Logic Diagram — basic_demo_eai  [check_credit]</text>
 
 <g id="node1" class="node">
 <title>TRIGGER</title>
-<polygon fill="#e8f5e9" stroke="none" points="41.82,-23.5 41.82,-56.5 142.32,-56.5 142.32,-23.5 41.82,-23.5" />
-<text xml:space="preserve" text-anchor="start" x="50.82" y="-38.05" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#27ae60">⚡ Item inserted</text>
-<polygon fill="none" stroke="#27ae60" stroke-width="2" points="42.82,-24.5 42.82,-55.5 141.32,-55.5 141.32,-24.5 42.82,-24.5" />
+<polygon fill="#e8f5e9" stroke="none" points="86.66,-23.5 86.66,-56.5 187.16,-56.5 187.16,-23.5 86.66,-23.5" />
+<text xml:space="preserve" text-anchor="start" x="95.66" y="-38.05" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#27ae60">⚡ Item inserted</text>
+<polygon fill="none" stroke="#27ae60" stroke-width="2" points="87.66,-24.5 87.66,-55.5 186.16,-55.5 186.16,-24.5 87.66,-24.5" />
 </g>
 
 <g id="node3" class="node">
 <title>Item</title>
-<polygon fill="#4a6fa5" stroke="none" points="289.32,-59 289.32,-75 442.82,-75 442.82,-59 289.32,-59" />
-<text xml:space="preserve" text-anchor="start" x="351.82" y="-63.55" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="white"> Item </text>
-<polygon fill="#b8cce8" stroke="none" points="289.32,-41 289.32,-59 296.32,-59 296.32,-41 289.32,-41" />
-<text xml:space="preserve" text-anchor="start" x="291.32" y="-47" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
-<polygon fill="#dbe4f0" stroke="none" points="296.32,-41 296.32,-59 435.82,-59 435.82,-41 296.32,-41" />
-<text xml:space="preserve" text-anchor="start" x="299.32" y="-46.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> amount </text>
-<text xml:space="preserve" text-anchor="start" x="341.32" y="-46.55" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
-<text xml:space="preserve" text-anchor="start" x="344.32" y="-46.55" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#e67e22">= quantity * unit_price</text>
-<polygon fill="#b8cce8" stroke="none" points="435.82,-41 435.82,-59 442.82,-59 442.82,-41 435.82,-41" />
-<text xml:space="preserve" text-anchor="start" x="437.82" y="-47" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
-<polygon fill="#b8cce8" stroke="none" points="289.32,-23 289.32,-41 296.32,-41 296.32,-23 289.32,-23" />
-<text xml:space="preserve" text-anchor="start" x="291.32" y="-29" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
-<polygon fill="#dbe4f0" stroke="none" points="296.32,-23 296.32,-41 435.82,-41 435.82,-23 296.32,-23" />
-<text xml:space="preserve" text-anchor="start" x="299.32" y="-29" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> quantity </text>
-<polygon fill="#b8cce8" stroke="none" points="435.82,-23 435.82,-41 442.82,-41 442.82,-23 435.82,-23" />
-<text xml:space="preserve" text-anchor="start" x="437.82" y="-29" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
-<polygon fill="#b8cce8" stroke="none" points="289.32,-5 289.32,-23 296.32,-23 296.32,-5 289.32,-5" />
-<text xml:space="preserve" text-anchor="start" x="291.32" y="-11" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
-<polygon fill="#dbe4f0" stroke="none" points="296.32,-5 296.32,-23 435.82,-23 435.82,-5 296.32,-5" />
-<text xml:space="preserve" text-anchor="start" x="299.32" y="-11" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> unit_price </text>
-<polygon fill="#b8cce8" stroke="none" points="435.82,-5 435.82,-23 442.82,-23 442.82,-5 435.82,-5" />
-<text xml:space="preserve" text-anchor="start" x="437.82" y="-11" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
-<polygon fill="none" stroke="#4a6fa5" points="288.32,-4 288.32,-76 443.82,-76 443.82,-4 288.32,-4" />
+<polygon fill="#4a6fa5" stroke="none" points="276.16,-59 276.16,-75 429.66,-75 429.66,-59 276.16,-59" />
+<text xml:space="preserve" text-anchor="start" x="338.66" y="-63.55" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="white"> Item </text>
+<polygon fill="#b8cce8" stroke="none" points="276.16,-41 276.16,-59 283.16,-59 283.16,-41 276.16,-41" />
+<text xml:space="preserve" text-anchor="start" x="278.16" y="-47" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#dbe4f0" stroke="none" points="283.16,-41 283.16,-59 422.66,-59 422.66,-41 283.16,-41" />
+<text xml:space="preserve" text-anchor="start" x="286.16" y="-46.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> amount </text>
+<text xml:space="preserve" text-anchor="start" x="328.16" y="-46.55" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<text xml:space="preserve" text-anchor="start" x="331.16" y="-46.55" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#e67e22">= quantity * unit_price</text>
+<polygon fill="#b8cce8" stroke="none" points="422.66,-41 422.66,-59 429.66,-59 429.66,-41 422.66,-41" />
+<text xml:space="preserve" text-anchor="start" x="424.66" y="-47" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#b8cce8" stroke="none" points="276.16,-23 276.16,-41 283.16,-41 283.16,-23 276.16,-23" />
+<text xml:space="preserve" text-anchor="start" x="278.16" y="-29" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#dbe4f0" stroke="none" points="283.16,-23 283.16,-41 422.66,-41 422.66,-23 283.16,-23" />
+<text xml:space="preserve" text-anchor="start" x="286.16" y="-29" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> quantity </text>
+<polygon fill="#b8cce8" stroke="none" points="422.66,-23 422.66,-41 429.66,-41 429.66,-23 422.66,-23" />
+<text xml:space="preserve" text-anchor="start" x="424.66" y="-29" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#b8cce8" stroke="none" points="276.16,-5 276.16,-23 283.16,-23 283.16,-5 276.16,-5" />
+<text xml:space="preserve" text-anchor="start" x="278.16" y="-11" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#dbe4f0" stroke="none" points="283.16,-5 283.16,-23 422.66,-23 422.66,-5 283.16,-5" />
+<text xml:space="preserve" text-anchor="start" x="286.16" y="-11" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> unit_price </text>
+<polygon fill="#b8cce8" stroke="none" points="422.66,-5 422.66,-23 429.66,-23 429.66,-5 422.66,-5" />
+<text xml:space="preserve" text-anchor="start" x="424.66" y="-11" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="none" stroke="#4a6fa5" points="275.16,-4 275.16,-76 430.66,-76 430.66,-4 275.16,-4" />
 </g>
 
 <g id="edge4" class="edge">
 <title>TRIGGER-&gt;Item</title>
-<path fill="none" stroke="#27ae60" stroke-width="2" d="M150.13,-40C189.5,-40 228.87,-40 268.24,-40" />
-<polygon fill="#27ae60" stroke="#27ae60" stroke-width="2" points="278.02,-40 268.02,-44.5 275.45,-40.5 268.02,-40.5 268.02,-40 268.02,-39.5 275.45,-39.5 268.02,-35.5 278.02,-40" />
+<path fill="none" stroke="#27ae60" stroke-width="2" d="M195.12,-40C215.03,-40 234.94,-40 254.84,-40" />
+<polygon fill="#27ae60" stroke="#27ae60" stroke-width="2" points="264.8,-40 254.8,-44.5 262.24,-40.5 254.8,-40.5 254.8,-40 254.8,-39.5 262.24,-39.5 254.8,-35.5 264.8,-40" />
 </g>
 
 <g id="node2" class="node">
 <title>Customer</title>
-<polygon fill="#4a6fa5" stroke="none" points="66.32,-331.5 66.32,-347.5 129.82,-347.5 129.82,-331.5 66.32,-331.5" />
-<text xml:space="preserve" text-anchor="start" x="69.19" y="-336.05" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="white"> Customer </text>
-<polygon fill="#b8cce8" stroke="none" points="66.32,-313.5 66.32,-331.5 73.32,-331.5 73.32,-313.5 66.32,-313.5" />
-<text xml:space="preserve" text-anchor="start" x="68.32" y="-319.5" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
-<polygon fill="#dbe4f0" stroke="none" points="73.32,-313.5 73.32,-331.5 122.82,-331.5 122.82,-313.5 73.32,-313.5" />
-<text xml:space="preserve" text-anchor="start" x="76.32" y="-319.5" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> balance </text>
-<polygon fill="#b8cce8" stroke="none" points="122.82,-313.5 122.82,-331.5 129.82,-331.5 129.82,-313.5 122.82,-313.5" />
-<text xml:space="preserve" text-anchor="start" x="124.82" y="-319.5" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
-<polygon fill="none" stroke="#c0392b" stroke-width="3" points="64.82,-312 64.82,-349 131.32,-349 131.32,-312 64.82,-312" />
+<polygon fill="#4a6fa5" stroke="none" points="37.91,-287.5 37.91,-303.5 213.91,-303.5 213.91,-287.5 37.91,-287.5" />
+<text xml:space="preserve" text-anchor="start" x="97.03" y="-292.05" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="white"> Customer </text>
+<polygon fill="#b8cce8" stroke="none" points="37.91,-269.5 37.91,-287.5 44.91,-287.5 44.91,-269.5 37.91,-269.5" />
+<text xml:space="preserve" text-anchor="start" x="39.91" y="-275.5" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#dbe4f0" stroke="none" points="44.91,-269.5 44.91,-287.5 206.91,-287.5 206.91,-269.5 44.91,-269.5" />
+<text xml:space="preserve" text-anchor="start" x="47.91" y="-275.05" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> balance </text>
+<text xml:space="preserve" text-anchor="start" x="91.41" y="-275.05" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<text xml:space="preserve" text-anchor="start" x="94.41" y="-275.05" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#e67e22">= sum(Order.amount_total)</text>
+<polygon fill="#b8cce8" stroke="none" points="206.91,-269.5 206.91,-287.5 213.91,-287.5 213.91,-269.5 206.91,-269.5" />
+<text xml:space="preserve" text-anchor="start" x="208.91" y="-275.5" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="none" stroke="#c0392b" stroke-width="3" points="36.41,-268 36.41,-305 215.41,-305 215.41,-268 36.41,-268" />
 </g>
 
 <g id="node4" class="node">
 <title>Order</title>
-<polygon fill="#4a6fa5" stroke="none" points="65.94,-194.25 65.94,-210.25 154.19,-210.25 154.19,-194.25 65.94,-194.25" />
-<text xml:space="preserve" text-anchor="start" x="92.07" y="-198.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="white"> Order </text>
-<polygon fill="#b8cce8" stroke="none" points="65.94,-176.25 65.94,-194.25 72.94,-194.25 72.94,-176.25 65.94,-176.25" />
-<text xml:space="preserve" text-anchor="start" x="67.94" y="-182.25" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
-<polygon fill="#dbe4f0" stroke="none" points="72.94,-176.25 72.94,-194.25 147.19,-194.25 147.19,-176.25 72.94,-176.25" />
-<text xml:space="preserve" text-anchor="start" x="75.94" y="-182.25" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> amount_total </text>
-<polygon fill="#b8cce8" stroke="none" points="147.19,-176.25 147.19,-194.25 154.19,-194.25 154.19,-176.25 147.19,-176.25" />
-<text xml:space="preserve" text-anchor="start" x="149.19" y="-182.25" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
-<polygon fill="none" stroke="#4a6fa5" points="64.94,-175.25 64.94,-211.25 155.19,-211.25 155.19,-175.25 64.94,-175.25" />
+<polygon fill="#4a6fa5" stroke="none" points="37.78,-172.25 37.78,-188.25 210.03,-188.25 210.03,-172.25 37.78,-172.25" />
+<text xml:space="preserve" text-anchor="start" x="105.91" y="-176.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="white"> Order </text>
+<polygon fill="#b8cce8" stroke="none" points="37.78,-154.25 37.78,-172.25 44.78,-172.25 44.78,-154.25 37.78,-154.25" />
+<text xml:space="preserve" text-anchor="start" x="39.78" y="-160.25" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#dbe4f0" stroke="none" points="44.78,-154.25 44.78,-172.25 203.03,-172.25 203.03,-154.25 44.78,-154.25" />
+<text xml:space="preserve" text-anchor="start" x="47.78" y="-159.8" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> amount_total </text>
+<text xml:space="preserve" text-anchor="start" x="116.03" y="-159.8" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<text xml:space="preserve" text-anchor="start" x="119.03" y="-159.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#e67e22">= sum(Item.amount)</text>
+<polygon fill="#b8cce8" stroke="none" points="203.03,-154.25 203.03,-172.25 210.03,-172.25 210.03,-154.25 203.03,-154.25" />
+<text xml:space="preserve" text-anchor="start" x="205.03" y="-160.25" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="none" stroke="#4a6fa5" points="36.78,-153.25 36.78,-189.25 211.03,-189.25 211.03,-153.25 36.78,-153.25" />
 </g>
 
 <g id="edge1" class="edge">
 <title>Item-&gt;Order</title>
-<path fill="none" stroke="#e0e0e0" stroke-width="0.7" d="M271.12,-64.27C233.88,-76.6 192.42,-94.59 160.07,-120 142.56,-133.76 128.76,-155.32 120.13,-171.31" />
-<polygon fill="#e0e0e0" stroke="#e0e0e0" stroke-width="0.7" points="270.74,-64.39 281.64,-65.61 275.73,-62.79 280.04,-61.4 280.04,-61.4 280.04,-61.4 275.73,-62.79 278.89,-57.04 270.74,-64.39" />
+<path fill="none" stroke="#e0e0e0" stroke-width="0.7" d="M257.52,-68.44C242.63,-72.47 227.38,-76.46 212.91,-80 152.45,-94.8 115.09,-60.65 75.91,-109 65.1,-122.33 76.83,-137.51 91.4,-149.42" />
+<polygon fill="#e0e0e0" stroke="#e0e0e0" stroke-width="0.7" points="257.37,-68.48 268.2,-70.19 262.42,-67.1 266.79,-65.91 266.79,-65.91 266.79,-65.91 262.42,-67.1 265.84,-61.5 257.37,-68.48" />
 </g>
 
 <g id="edge6" class="edge">
 <title>Item:Item_amount_w-&gt;Order:Order_amount_total_w</title>
-<path fill="none" stroke="#444444" stroke-width="2" stroke-dasharray="5,2" d="M288.32,-50C225.28,-50 227.16,-100.61 172.07,-131.25 132.76,-153.11 80.42,-130.73 70.94,-163.28" />
-<polygon fill="#444444" stroke="#444444" stroke-width="2" points="69.75,-172.83 66.53,-162.35 69.57,-170.23 70.49,-162.85 70.99,-162.91 71.49,-162.97 70.56,-170.35 75.46,-163.47 69.75,-172.83" />
-<text xml:space="preserve" text-anchor="middle" x="189.63" y="-121.75" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#444444">3</text>
+<path fill="none" stroke="#444444" stroke-width="2" stroke-dasharray="5,2" d="M275.16,-50C244.44,-50 240.87,-67.3 212.91,-80 178.84,-95.47 66.51,-108.9 44.9,-141.84" />
+<polygon fill="#444444" stroke="#444444" stroke-width="2" points="42.02,-150.93 40.75,-140.03 42.31,-148.33 44.56,-141.24 45.04,-141.39 45.52,-141.55 43.27,-148.63 49.33,-142.75 42.02,-150.93" />
+<text xml:space="preserve" text-anchor="middle" x="106.5" y="-110.75" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#444444">3</text>
 </g>
 
 <g id="node5" class="node">
 <title>Product</title>
-<polygon fill="#4a6fa5" stroke="none" points="288.82,-331.5 288.82,-347.5 361.32,-347.5 361.32,-331.5 288.82,-331.5" />
-<text xml:space="preserve" text-anchor="start" x="301.07" y="-336.05" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="white"> Product </text>
-<polygon fill="#b8cce8" stroke="none" points="288.82,-313.5 288.82,-331.5 295.82,-331.5 295.82,-313.5 288.82,-313.5" />
-<text xml:space="preserve" text-anchor="start" x="290.82" y="-319.5" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
-<polygon fill="#dbe4f0" stroke="none" points="295.82,-313.5 295.82,-331.5 354.32,-331.5 354.32,-313.5 295.82,-313.5" />
-<text xml:space="preserve" text-anchor="start" x="298.82" y="-319.5" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> unit_price </text>
-<polygon fill="#b8cce8" stroke="none" points="354.32,-313.5 354.32,-331.5 361.32,-331.5 361.32,-313.5 354.32,-313.5" />
-<text xml:space="preserve" text-anchor="start" x="356.32" y="-319.5" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
-<polygon fill="none" stroke="#4a6fa5" points="287.82,-312.5 287.82,-348.5 362.32,-348.5 362.32,-312.5 287.82,-312.5" />
+<polygon fill="#4a6fa5" stroke="none" points="286.66,-287.5 286.66,-303.5 359.16,-303.5 359.16,-287.5 286.66,-287.5" />
+<text xml:space="preserve" text-anchor="start" x="298.91" y="-292.05" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="white"> Product </text>
+<polygon fill="#b8cce8" stroke="none" points="286.66,-269.5 286.66,-287.5 293.66,-287.5 293.66,-269.5 286.66,-269.5" />
+<text xml:space="preserve" text-anchor="start" x="288.66" y="-275.5" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#dbe4f0" stroke="none" points="293.66,-269.5 293.66,-287.5 352.16,-287.5 352.16,-269.5 293.66,-269.5" />
+<text xml:space="preserve" text-anchor="start" x="296.66" y="-275.5" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> unit_price </text>
+<polygon fill="#b8cce8" stroke="none" points="352.16,-269.5 352.16,-287.5 359.16,-287.5 359.16,-269.5 352.16,-269.5" />
+<text xml:space="preserve" text-anchor="start" x="354.16" y="-275.5" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="none" stroke="#4a6fa5" points="285.66,-268.5 285.66,-304.5 360.16,-304.5 360.16,-268.5 285.66,-268.5" />
 </g>
 
 <g id="edge2" class="edge">
 <title>Item-&gt;Product</title>
-<path fill="none" stroke="#e0e0e0" stroke-width="0.7" d="M363.07,-90.24C359.75,-136.14 353.31,-206.36 342.07,-266.5 339.41,-280.75 335.16,-296.5 331.57,-308.69" />
-<polygon fill="#e0e0e0" stroke="#e0e0e0" stroke-width="0.7" points="363.08,-90.18 368.26,-80.52 363.44,-84.96 363.76,-80.44 363.76,-80.44 363.76,-80.44 363.44,-84.96 359.29,-79.89 363.08,-90.18" />
+<path fill="none" stroke="#e0e0e0" stroke-width="0.7" d="M346.95,-89.55C340.4,-142.91 330.19,-226.14 325.46,-264.65" />
+<polygon fill="#e0e0e0" stroke="#e0e0e0" stroke-width="0.7" points="346.92,-89.79 352.6,-80.41 347.56,-84.59 348.11,-80.09 348.11,-80.09 348.11,-80.09 347.56,-84.59 343.67,-79.31 346.92,-89.79" />
 </g>
 
 <g id="edge3" class="edge">
 <title>Order-&gt;Customer</title>
-<path fill="none" stroke="#e0e0e0" stroke-width="0.7" d="M48.03,-216.08C30.74,-225.36 13.98,-238.11 4.07,-255.25 -11.6,-282.34 23.64,-303.24 55.35,-315.87" />
-<polygon fill="#e0e0e0" stroke="#e0e0e0" stroke-width="0.7" points="47.94,-216.13 58.9,-215.67 52.62,-213.78 56.68,-211.75 56.68,-211.75 56.68,-211.75 52.62,-213.78 54.87,-207.62 47.94,-216.13" />
+<path fill="none" stroke="#e0e0e0" stroke-width="0.7" d="M20,-196.18C3.15,-205.19 -5.75,-217.32 4.91,-233.5 13.08,-245.91 24.91,-255.37 38,-262.58" />
+<polygon fill="#e0e0e0" stroke="#e0e0e0" stroke-width="0.7" points="19.61,-196.36 30.57,-196.17 24.34,-194.13 28.44,-192.2 28.44,-192.2 28.44,-192.2 24.34,-194.13 26.73,-188.03 19.61,-196.36" />
 </g>
 
 <g id="edge7" class="edge">
 <title>Order:Order_amount_total_w-&gt;Customer:Customer_balance_w</title>
-<path fill="none" stroke="#444444" stroke-width="2" stroke-dasharray="5,2" d="M64.94,-185.25C12.33,-185.25 61.76,-246.32 68.97,-300.38" />
-<polygon fill="#444444" stroke="#444444" stroke-width="2" points="69.65,-310.07 64.46,-300.41 68.97,-307.55 68.45,-300.13 68.95,-300.09 69.45,-300.06 69.97,-307.48 73.44,-299.78 69.65,-310.07" />
-<text xml:space="preserve" text-anchor="middle" x="61.93" y="-257" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#444444">4</text>
+<path fill="none" stroke="#444444" stroke-width="2" stroke-dasharray="5,2" d="M36.78,-163.25C-6.02,-163.25 33.29,-212.07 40.36,-256.22" />
+<polygon fill="#444444" stroke="#444444" stroke-width="2" points="41.2,-266.07 35.87,-256.49 40.48,-263.56 39.85,-256.15 40.35,-256.11 40.85,-256.07 41.48,-263.48 44.84,-255.73 41.2,-266.07" />
+<text xml:space="preserve" text-anchor="middle" x="36.23" y="-224" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#444444">4</text>
 </g>
 
 <g id="edge5" class="edge">
 <title>Product:Product_unit_price_w-&gt;Item:Item_unit_price_w</title>
-<path fill="none" stroke="#444444" stroke-width="1.8" d="M292.32,-312.5C292.32,-184.1 164.31,-24.65 276.32,-14.51" />
-<polygon fill="#444444" stroke="#444444" stroke-width="1.8" points="286.13,-14.09 276.33,-19.01 283.34,-14.61 276.15,-14.92 276.14,-14.52 276.12,-14.12 283.31,-13.81 275.95,-10.02 286.13,-14.09" />
-<text xml:space="preserve" text-anchor="middle" x="276.37" y="-189.38" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#444444">1</text>
+<path fill="none" stroke="#444444" stroke-width="1.8" d="M290.16,-268.5C290.16,-159.51 171.44,-24.71 263.24,-14.61" />
+<polygon fill="#444444" stroke="#444444" stroke-width="1.8" points="272.97,-14.11 263.21,-19.11 270.18,-14.65 263,-15.02 262.98,-14.62 262.96,-14.22 270.14,-13.85 262.75,-10.12 272.97,-14.11" />
+<text xml:space="preserve" text-anchor="middle" x="277.83" y="-167.38" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#444444">1</text>
 </g>
-<path d="M443.82,-11.0 C465.82,-11.0 465.82,-46.55 443.82,-46.55" stroke="#445544" stroke-width="1.2" fill="none" /><polygon points="443.82,-46.55 447.82,-50.55 447.82,-42.55" stroke="#445544" fill="#445544" /><text x="468.8" y="-24.8" font-family="Helvetica,sans-Serif" font-size="10" fill="#445544">2</text></g>
+<path d="M430.66,-11.0 C452.66,-11.0 452.66,-46.55 430.66,-46.55" stroke="#445544" stroke-width="1.2" fill="none" /><polygon points="430.66,-46.55 434.66,-50.55 434.66,-42.55" stroke="#445544" fill="#445544" /><text x="455.7" y="-24.8" font-family="Helvetica,sans-Serif" font-size="10" fill="#445544">2</text></g>
 </svg>

@@ -10,7 +10,7 @@
 Many documents are edited for a while, then an **action** makes them count: submit, approve, ship.
 This work makes that a first-class pattern:
 
-- **LogicBank `Rule.state`** (1.35.0): one rule per state column. The moves are rows of a transition
+- **LogicBank `Rule.state`** (1.35.0): one rule per state column. The transitions are rows of a
   table (from, action, to, condition), so they are data, not code.
 - **Action buttons** in the Admin App (SRA 0.2.0), each calling an API operation on the row.
 - **Context engineering** that teaches the AI to recognize states in a prompt and build them this way.
@@ -23,7 +23,7 @@ This work makes that a first-class pattern:
 1. Read the Docs page: `Docs/docs/Sample-Basic-States.md` (prompt, transition rows, `Rule.state`, diagrams).
 2. Open the sample: `prototypes/manager/samples/data_modeling/basic_demo_states`. Start with
    `logic/logic_discovery/order_to_cash/order_fulfillment.py` (95 lines; the same build hand-coded it in about 250).
-3. Run it (Keycloak; user `u2` is a manager, `s1` is not), open Order 17 (in Discount Review) and press the buttons.
+3. Run it (Keycloak; user `u2` is a manager, `s1` is not), open Order 6 (in Discount Review) and press the buttons.
    Clear the browser's site storage first (see `sra-test-plan.md`: the stale-config trap).
 
 &nbsp;
@@ -43,7 +43,7 @@ How `Rule.state` works, in brief:
 - **The action is a transient attribute** (`fulfillment_action`), installed by the rule. Its setter calls
   `flag_modified` on the state column, so an action alone is an UPDATE and the rules run.
 - **Routing:** several rows for one (from, action) are tried conditioned-first. A condition is a name; the rule's
-  `conditions=` maps it to a lambda. A condition chooses a route; it never moves the state by itself.
+  `conditions=` maps it to a lambda. A condition chooses a route; it never changes the state by itself.
 - **Enforced on every path:** a new row starts in the initial state; an action needs a transition; setting the state
   directly needs a transition with no action.
 - **Cleanup:** the action is cleared after flush, and on rollback (a rejected action must not repeat on the next commit).
@@ -94,12 +94,11 @@ How `Rule.state` works, in brief:
 
 ## Known gaps
 
-- **A rejected action returns HTTP 500**, not 4xx (the message is right). GenAI-Logic's `@jsonapi_rpc` error handling.
-- **`Order.fulfillment_status` has no foreign key** to its state table (SQLite needs a table recreate).
-- **No Behave tests** for the states. Behavior was checked by API scripts only.
 - **Not yet verified:** a blind rebuild from the prompt with the new CE (after the next BLT); opt-locking on a bare
   `POST .../submit`; the report's id-to-name lookup on a project with numeric state ids.
-- **The sample's data includes test Orders** (6-17). Order 17 is the Docs screenshot.
-- **The prompt still counts Cancelled Orders in the balance** (a real gap the first blind build found).
+- **Fixed Dec 10**, in the build at the Manager root (`basic_demo_states`), not yet in the reference sample:
+  the state columns are foreign keys to their state tables; an action can also be sent by PATCH (the action
+  attribute is exposed to the API); a rejected action is a 400 with the reason (LogicBank 1.35.01; it was 500);
+  the balance excludes Cancelled Orders; 34 Behave scenarios pass; the test data is removed.
 - **SRA, older issues:** the stale-config trap, "Invalid Date" on empty dates, the parent total not refreshing after
   adding a child.

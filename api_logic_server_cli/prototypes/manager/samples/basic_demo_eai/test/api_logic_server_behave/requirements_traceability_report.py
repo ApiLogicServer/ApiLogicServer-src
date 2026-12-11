@@ -1,5 +1,5 @@
 from pathlib import Path
-from collections import OrderedDict, defaultdict
+from collections import Counter, OrderedDict, defaultdict
 from urllib.parse import quote
 import datetime
 import html
@@ -42,6 +42,35 @@ Tips
 * for tab: & emsp;
 
 Changelog:
+  2.25 - State diagrams read Rule.state (LogicBank >= 1.35.00): the column, and the transitions - a list in the rule, or
+         the rows of its transitions table, read from the project's database (database/db.sqlite). Edges are labeled
+         with the action and its routing condition; a transition with no action is a direct move. The dict convention
+         of 2.24 is still read for builds without Rule.state.
+  2.24 - State diagrams: a Mermaid state diagram for each state column (eg Order.fulfillment_status), under the requirement
+         whose logic file defines its states. States and moves are read from the logic (a dict of state -> next states,
+         and of action -> (from states, to state)); actions and their cross-state conditions from the form definitions
+         (ui/admin/admin.yaml actions: show_when). A state that no requirement covers (only on a form, or in an untraced
+         file) becomes an honorary requirement, named for its column.
+  2.23 - Modernization Report: note that lines compare code, not capability (generated parts cost no lines and
+         usually do more than the legacy code they replace)
+  2.22 - Modernization Report: code written counts code lines (no blank lines, comments or docstrings), and the
+         legacy read adds its code lines when the legacy source is found from the inventory's citation base
+  2.21 - Modernization Report: code written leaves out files from the prototype overlays too (eg logic/procedural/,
+         the A/B example a demo_eai or basic_demo project gets), not only prototypes/base
+  2.20 - Modernization Report: extraction time and tokens also read from a metrics table laid out across (labels in
+         the header row, values below), as the extraction writes it (showed only the labels before)
+  2.19 - Modernization Report, a separate file beside this one, also written alone by the command `modernization`
+         (a record of every modernization, with or without this report) (projects built from a modernization package: a docs/requirements/<process>/
+         code_inventory.md). Per process: dates, versions, the legacy code read (files, lines, the share of the system
+         the extraction states), requirements and the patterns named, the ad-lib decisions, what was built (rules by
+         kind, the rules share), the non-scaffold code by area (files that differ from the installed scaffold), tests,
+         and time and tokens. Plus a per-requirement table of rules and events. A modernization trial came out as a
+         procedure with no declarative rules, and the numbers that show it were spread over six files.
+  2.18 - Processes: logic folders may have three levels, logic_discovery/<process>/<use case>/<requirement>.py (project CE
+        3.77, the Versata method: process > use case > requirement > rule). The first folder is the process and the second the
+        use case; with two levels (logic_discovery/place_order/check_credit.py) the folder is the use case, as before. A
+        Process column, a Processes line in the coverage summary and "Process:" in each requirement's detail appear only
+        when some logic file is three levels deep.
   2.17 - Uses: a requirement can rely on a rule another requirement defines, by its name (LogicBank 1.34.06: a derivation
         is <Table>.<column>; a constraint or event <Table>.<name=>). 'Uses: Customer.credit_limit_check' lists that rule with
         the requirement (marked "used from §1 ...") and counts it as implemented. A name no rule has is reported, with the
@@ -128,7 +157,7 @@ Changelog:
 
 """
 
-__version__ = "2.17"
+__version__ = "2.25"
 
 tab = "&emsp;"
 behave_debug_info = " # "
@@ -711,16 +740,32 @@ def _humanize(folder: str) -> str:
     return folder.replace("_", " ").strip().title()
 
 
-def _use_case_of(files: list):
-    """ the use case is the logic folder that holds the implementing file: logic_discovery/place_order/check_credit.py is
-        use case 'Place Order'. A file straight in logic_discovery (or in system/) has none: the level is optional. """
+def _levels_of(files: list):
+    """ (process, use case) from the logic folders that hold the implementing file; both levels are optional:
+            logic_discovery/order_to_cash/place_order/check_credit.py   -> ('Order To Cash', 'Place Order')
+            logic_discovery/place_order/check_credit.py                 -> (None, 'Place Order')
+            logic_discovery/check_credit.py, or anything under system/  -> (None, None) """
     for rel in files:
         parts = Path(rel).parts
         if "logic_discovery" in parts:
             i = parts.index("logic_discovery")
-            if len(parts) > i + 2 and parts[i + 1] != "system":
-                return _humanize(parts[i + 1])
-    return None
+            folders = parts[i + 1:-1]
+            if not folders or folders[0] == "system":
+                continue
+            if len(folders) >= 2:
+                return _humanize(folders[0]), _humanize(folders[1])
+            return None, _humanize(folders[0])
+    return None, None
+
+
+def _use_case_of(files: list):
+    """ the use case: the folder that holds the implementing file (see _levels_of) """
+    return _levels_of(files)[1]
+
+
+def _process_of(files: list):
+    """ the process: the folder above the use case, when the logic is three levels deep (see _levels_of) """
+    return _levels_of(files)[0]
 
 
 USES_RE = re.compile(r'^\s*Uses:\s*(.+)$', re.M)
@@ -1054,6 +1099,293 @@ def _imported_logic_files(src: str, root: Path) -> list:
     return found
 
 
+# ======================================================================================
+#  States (a status column moved by actions)
+# ======================================================================================
+
+def _str_tuple(node):
+    """ a string constant, or a tuple/list of them, as a tuple of strings; else None """
+    if isinstance(node, ast.Constant) and isinstance(node.value, str):
+        return (node.value,)
+    if isinstance(node, (ast.Tuple, ast.List)) and all(isinstance(e, ast.Constant) and isinstance(e.value, str)
+                                                       for e in node.elts):
+        return tuple(e.value for e in node.elts)
+    return None
+
+
+def _form_actions(root: Path) -> dict:
+    """ the form definitions: {table: [(action label, {column: (states...)})]} from admin.yaml actions: show_when """
+    path = root / "ui" / "admin" / "admin.yaml"
+    out = {}
+    if not path.is_file():
+        return out
+    table, action = None, None
+    for line in _read(path).splitlines():
+        m = re.match(r'^  ([A-Za-z_]\w*):\s*$', line)
+        if m:
+            table, action = m.group(1), None
+            continue
+        m = re.match(r'^\s*- name:\s*(\S+)\s*$', line)
+        m_label = re.match(r'^\s+label:\s*(.+?)\s*$', line)
+        m_when = re.match(r'^\s+show_when:\s*(.+?)\s*$', line)
+        if re.match(r'^    actions:\s*$', line):
+            action = []
+            out.setdefault(table, [])
+            continue
+        if action is not None and re.match(r'^    [a-z_]+:', line):
+            action = None                      # the next section of this table (attributes, tab_groups ...)
+            continue
+        if action is None:
+            continue
+        if m:
+            out[table].append({"name": m.group(1), "label": m.group(1), "when": {}})
+        elif m_label and out[table]:
+            out[table][-1]["label"] = m_label.group(1).strip("'\"")
+        elif m_when and out[table]:
+            expr = m_when.group(1).strip("'")
+            when = out[table][-1]["when"]
+            for col, value in re.findall(r'record\["(\w+)"\]\s*==\s*"([^"]+)"', expr):
+                when[col] = when.get(col, ()) + (value,)
+            for values, col in re.findall(r'\[([^\]]*)\]\.includes\(record\["(\w+)"\]\)', expr):
+                when[col] = when.get(col, ()) + tuple(re.findall(r'"([^"]+)"', values))
+    return out
+
+
+def _model_tables(root: Path) -> dict:
+    """ {class name: (table name, {attribute: (column name, foreign key target or None)})} from database/models.py """
+    out = {}
+    try:
+        tree = ast.parse(_read(root / "database" / "models.py"))
+    except (SyntaxError, OSError):
+        return out
+    for node in tree.body:
+        if not isinstance(node, ast.ClassDef):
+            continue
+        table, cols = None, {}
+        for stmt in node.body:
+            if isinstance(stmt, ast.Assign) and len(stmt.targets) == 1 and isinstance(stmt.targets[0], ast.Name):
+                name = stmt.targets[0].id
+                if name == "__tablename__" and isinstance(stmt.value, ast.Constant):
+                    table = stmt.value.value
+                elif isinstance(stmt.value, ast.Call) and getattr(stmt.value.func, "id", "") == "Column":
+                    fk = None
+                    for arg in stmt.value.args:
+                        if isinstance(arg, ast.Call) and getattr(arg.func, "id", "") == "ForeignKey" and arg.args \
+                                and isinstance(arg.args[0], ast.Constant):
+                            fk = arg.args[0].value
+                    column = stmt.value.args[0].value if stmt.value.args and isinstance(stmt.value.args[0], ast.Constant) \
+                        and isinstance(stmt.value.args[0].value, str) else name
+                    cols[name] = (column, fk)
+        if table:
+            out[node.name] = (table, cols)
+    return out
+
+
+def _transition_rows(root: Path, cls: str, tables: dict, given: dict) -> list:
+    """ the rows of a Rule.state transitions table, as (from, action, to, condition), state ids shown as names """
+    import sqlite3
+    db = root / "database" / "db.sqlite"
+    if cls not in tables or not db.is_file():
+        return []
+    table, cols = tables[cls]
+    pick = lambda key, names: given.get(key) or next((n for n in names if n in cols), None)
+    keys = {"from": pick("from", ("from_state_id", "from_state", "from_status")),
+            "action": pick("action", ("action", "action_name")),
+            "to": pick("to", ("to_state_id", "to_state", "to_status")),
+            "condition": pick("condition", ("condition", "condition_name"))}
+    if not (keys["from"] and keys["to"] and keys["action"]):
+        return []
+    try:
+        con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+        select = ", ".join(f'"{cols[keys[k]][0]}"' if keys[k] else "NULL" for k in ("from", "action", "to", "condition"))
+        rows = con.execute(f'SELECT {select} FROM "{table}" ORDER BY rowid').fetchall()
+        names = {}
+        fk = cols[keys["to"]][1]                                   # a state table keyed by id: show its names
+        if fk and fk.endswith(".id"):
+            state_table = fk.split(".")[0]
+            label = next((c for c in ("name", "description", "code") if c in
+                          [r[1] for r in con.execute(f'PRAGMA table_info("{state_table}")')]), None)
+            if label:
+                names = dict(con.execute(f'SELECT id, "{label}" FROM "{state_table}"').fetchall())
+        con.close()
+    except sqlite3.Error:
+        return []
+    return [(names.get(f, f), a, names.get(t, t), c) for f, a, t, c in rows]
+
+
+def _rule_states(root: Path) -> OrderedDict:
+    """ Rule.state calls in the logic: {(table, column): machine}, the transitions from the rule's list or table rows """
+    found = OrderedDict()
+    tables = None
+    for path in logic_files(root):
+        try:
+            tree = ast.parse(_read(path))
+        except SyntaxError:
+            continue
+        for node in ast.walk(tree):
+            if not (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == "state"
+                    and isinstance(node.func.value, ast.Name) and node.func.value.id == "Rule"):
+                continue
+            kw = {k.arg: k.value for k in node.keywords}
+            column = kw.get("column")
+            if not isinstance(column, ast.Attribute) or not isinstance(column.value, ast.Attribute):
+                continue
+            table, col = column.value.attr, column.attr
+            trans = kw.get("transitions")
+            rows = []
+            if isinstance(trans, (ast.List, ast.Tuple)):
+                try:
+                    rows = [tuple(t) + (None,) * (4 - len(t)) for t in ast.literal_eval(trans)]
+                except ValueError:
+                    rows = []
+            elif isinstance(trans, ast.Attribute):
+                tables = tables if tables is not None else _model_tables(root)
+                given = {}
+                if isinstance(kw.get("transition_columns"), ast.Dict):
+                    try:
+                        given = ast.literal_eval(kw["transition_columns"])
+                    except ValueError:
+                        given = {}
+                rows = _transition_rows(root, trans.attr, tables, given)
+            states, edges, outgoing = [], [], set()
+            for f, a, t, c in rows:
+                for st in (f, t):
+                    if st is not None and st not in states:
+                        states.append(st)
+                if f is None:
+                    if a is None:                                  # the initial state: first
+                        states.remove(t)
+                        states.insert(0, t)
+                    continue
+                outgoing.add(f)
+                label = (a or "(set directly)") + (f" [{c}]" if c else "")
+                edges.append((f, t, label))
+            found[(table, col)] = {"table": table, "column": col, "states": states, "edges": edges,
+                                   "final": [st for st in states if st not in outgoing], "file": _rel(path, root),
+                                   "routed": sorted({a for f, a, t, c in rows if c and a}),
+                                   "rule": True, "n_transitions": len(rows)}
+    return found
+
+
+def collect_states(root: Path) -> list:
+    """ state machines: one per state column, from the logic (moves and actions dicts) and the form actions.
+        [{table, column, states, edges: [(from, to, label)], final, file, actions_on_form}] """
+    found = _rule_states(root)
+    for path in logic_files(root):
+        src = _read(path)
+        try:
+            tree = ast.parse(src)
+        except SyntaxError:
+            continue
+        rel = _rel(path, root)
+        moves, actions = {}, {}
+        for node in tree.body:
+            if not (isinstance(node, ast.Assign) and len(node.targets) == 1
+                    and isinstance(node.targets[0], ast.Name) and isinstance(node.value, ast.Dict)):
+                continue
+            name, d = node.targets[0].id, node.value
+            if not d.keys or not all(isinstance(k, ast.Constant) and isinstance(k.value, str) for k in d.keys):
+                continue
+            keys = [k.value for k in d.keys]
+            vals = [_str_tuple(v) for v in d.values]
+            if all(v is not None for v in vals) and set().union(*map(set, vals)) <= set(keys):
+                moves[name] = OrderedDict(zip(keys, vals))         # state -> the states it may move to
+                continue
+            pairs = []
+            for v in d.values:                                     # action -> (from state(s), to state or None)
+                if isinstance(v, ast.Tuple) and len(v.elts) == 2 and _str_tuple(v.elts[0]) is not None \
+                        and (_str_tuple(v.elts[1]) is not None
+                             or (isinstance(v.elts[1], ast.Constant) and v.elts[1].value is None)):
+                    to = _str_tuple(v.elts[1])
+                    pairs.append((_str_tuple(v.elts[0]), to[0] if to else None))
+                else:
+                    break
+            if len(pairs) == len(keys):
+                actions[name] = OrderedDict(zip(keys, pairs))
+        for name, move in moves.items():
+            column, table = None, None
+            for line in src.splitlines():                          # the line that checks a move names the column
+                if re.search(rf'\b{name}\b', line) and not re.match(rf'\s*{name}\s*=', line):
+                    cols = re.findall(r'\brow\.(\w+)', line)
+                    if cols:
+                        column = Counter(cols).most_common(1)[0][0]
+                        t = re.search(r'(?:validate|on_class)=models\.(\w+)', line)
+                        table = t.group(1) if t else None
+                        break
+            if column is None or any(k[1] == column for k in found):
+                continue                                           # no column, or Rule.state already declares it
+            states = list(move)
+            act = next((a for a in actions.values() if set(s for f, _ in a.values() for s in f) <= set(states)), {})
+            edges = []
+            for label, (froms, to) in act.items():
+                for f in froms:
+                    if to:
+                        edges.append((f, to, label))
+            covered = {(f, t) for f, t, _ in edges}
+            for f, nexts in move.items():                          # a routed action (to = None): its possible targets
+                routed = [label for label, (froms, to) in act.items() if to is None and f in froms]
+                for t in nexts:
+                    if (f, t) not in covered:
+                        edges.append((f, t, routed[0] if len(routed) == 1 else ""))
+            found[(table, column)] = {"table": table, "column": column, "states": states, "edges": edges,
+                                      "final": [s for s, n in move.items() if not n], "file": rel,
+                                      "routed": [label for label, (_, to) in act.items() if to is None]}
+    # the form definitions: conditions on other state columns (Invoice needs fulfillment Submitted), and states seen
+    # only on a form (no moves in the logic) - an honorary state, with its actions shown per state
+    for table, acts in _form_actions(root).items():
+        for a in acts:
+            own = [(t, c) for (t, c) in found if t in (table, None) and c in a["when"]
+                   and any(_norm(a["label"]) == _norm(l.split(" [")[0]) or _norm(a["name"]) == _norm(l.split(" [")[0])
+                           for _, _, l in found[(t, c)]["edges"])]
+            for key in own:
+                others = {c: v for c, v in a["when"].items() if c != key[1]}
+                if others:
+                    cond = "; ".join(f"{c} {' or '.join(v)}" for c, v in others.items())
+                    found[key]["edges"] = [(f, t, f"{l} [{cond}]" if _norm(l.split(" [")[0]) in (_norm(a["label"]), _norm(a["name"]))
+                                            else l) for f, t, l in found[key]["edges"]]
+            if own:
+                continue
+            for col, values in a["when"].items():
+                key = (table, col)
+                if any(k[1] == col for k in found if found[k].get("file")):
+                    continue                                       # that column's moves are in the logic
+                sm = found.setdefault(key, {"table": table, "column": col, "states": [], "edges": [], "final": [],
+                                            "file": None, "routed": [], "form_actions": OrderedDict()})
+                for v in values:
+                    if v not in sm["states"]:
+                        sm["states"].append(v)
+                    sm["form_actions"].setdefault(v, []).append(a["label"])
+    return list(found.values())
+
+
+def state_diagram(sm: dict) -> list:
+    """ a Mermaid stateDiagram-v2 for one state column """
+    ids = {s: f"s{i}" for i, s in enumerate(sm["states"])}
+    out = ["```mermaid", "stateDiagram-v2"]
+    out += [f'    state "{s}" as {ids[s]}' for s in sm["states"]]
+    if sm["states"] and sm.get("file"):          # the initial state is known only from the logic
+        out.append(f"    [*] --> {ids[sm['states'][0]]}")
+    for f, t, label in sm["edges"]:
+        if f in ids and t in ids:
+            out.append(f"    {ids[f]} --> {ids[t]}" + (f" : {label.replace(':', ' ')}" if label else ""))
+    for s in sm["final"]:
+        out.append(f"    {ids[s]} --> [*]")
+    for s, labels in sm.get("form_actions", {}).items():
+        out.append(f"    note right of {ids[s]} : actions - {', '.join(labels)}")
+    out.append("```")
+    return out
+
+
+def state_block(sm: dict, root: Path, report_dir: Path) -> list:
+    """ heading line, source and diagram for one state column """
+    where = f"[{sm['file']}]({_link(root / sm['file'], report_dir)})" if sm.get("file") \
+        else "the form definitions (`ui/admin/admin.yaml` actions); the moves between states are not in the logic"
+    note = (f" {', '.join(sm['routed'])} is routed: the rules choose its target." if sm.get("routed") else "")
+    if sm.get("rule"):
+        note = f" Declared by `Rule.state`, {sm['n_transitions']} transitions." + note
+    return ["", f"**States: {sm['table'] or '?'}.{sm['column']}** (from {where}).{note}", ""] + state_diagram(sm)
+
+
 def sec_requirements(root: Path, report_dir: Path, rules: list, msg_rows: list,
                      behave_log: str = "logs/behave.log", scenario_logs: str = "logs/scenario_logic_logs") -> tuple:
     """ requirements traceability: coverage summary, matrix, rule coverage by tests, detail per requirement.
@@ -1115,6 +1447,7 @@ def sec_requirements(root: Path, report_dir: Path, rules: list, msg_rows: list,
         scenarios = sum(n for name, n in features.items() if _norm(name) in wanted)
         records.append({"item": item, "label": label, "matched": matched, "wanted": wanted,
                         "use_case": _use_case_of(matched) or item.get("use_case"),
+                        "process": _process_of(matched),
                         "scenarios": scenarios,
                         "n_rules": sum(1 for r in rules if r["file"] in matched)})
 
@@ -1136,11 +1469,36 @@ def sec_requirements(root: Path, report_dir: Path, rules: list, msg_rows: list,
                 rec["unresolved"].append(ref)
         rec["n_rules"] += len(rec["used"])
 
+    # states: each attaches to the requirement whose logic file defines it; a state no requirement covers is an
+    # honorary requirement, named for its column (gleaned from the logic, or from the form definitions)
+    machines = collect_states(root)
+    for sm in machines:
+        owner = next((rec for rec in records if sm.get("file") and sm["file"] in rec["matched"]), None)
+        if owner:
+            owner.setdefault("states", []).append(sm)
+            continue
+        label = f"{sm['table'] or '?'}.{sm['column']} states (honorary)"
+        matched = [sm["file"]] if sm.get("file") else []
+        for rel in matched:
+            traced.add(rel)
+            req_by_file.setdefault(rel, []).append(label)
+        how = "its moves are in the logic" if matched else "its actions are on the form; the moves are not in the logic"
+        records.append({"item": {"num": None, "title": label, "features": set(), "sources": [],
+                                 "text": [f"{sm['table']}.{sm['column']} moves through the states "
+                                          f"{', '.join(sm['states'])}: no requirement names them ({how})."]},
+                        "label": label, "matched": matched, "wanted": {_norm(label)},
+                        "use_case": None, "process": _process_of(matched), "scenarios": 0,
+                        "n_rules": sum(1 for r in rules if r["file"] in matched), "own_rules": 0,
+                        "used": [], "unresolved": [], "states": [sm], "honorary": True})
+
     # use cases are optional: with none specified nothing below changes. Requirements are grouped by use case, in order of appearance.
     use_cases = list(dict.fromkeys(r["use_case"] for r in records if r["use_case"]))
+    processes = list(dict.fromkeys(r["process"] for r in records if r.get("process")))
     has_uc = bool(use_cases)
+    has_proc = bool(processes)
     if has_uc:
-        records.sort(key=lambda r: use_cases.index(r["use_case"]) if r["use_case"] else len(use_cases))
+        records.sort(key=lambda r: ((processes.index(r["process"]) if r.get("process") else len(processes)),
+                                    (use_cases.index(r["use_case"]) if r["use_case"] else len(use_cases))))
 
     # ---- coverage summary
     all_wanted = set().union(*[r["wanted"] for r in records]) if records else set()
@@ -1166,11 +1524,13 @@ def sec_requirements(root: Path, report_dir: Path, rules: list, msg_rows: list,
                  + (f" - gap: {_gap_list(no_impl)}" if no_impl else "") + " |")
     lines.append(f"| Tested (at least one scenario) | {n - len(no_tests)} of {n}"
                  + (f" - gap: {_gap_list(no_tests)}" if no_tests else "") + " |")
+    if has_proc:
+        lines.append(f"| Processes | {len(processes)}: {_cell(', '.join(processes))} |")
     if has_uc:
         lines.append(f"| Use cases | {len(use_cases)}: {_cell(', '.join(use_cases))} |")
     FACTS.clear()
     FACTS.update(n_req=n, no_impl=list(no_impl), no_tests=list(no_tests), n_rules=len(rules),
-                 n_declarative=declarative, n_python=python_fn, n_events=events, seen=None,
+                 n_declarative=declarative, n_python=python_fn, n_events=events, seen=None, records=records,
                  passed=_count(results, "passed"), failed=_count(results, "failed"),
                  skipped=_count(results, "skipped") or 0,
                  skipped_reqs=[r["label"] for r in records if r["skipped"] and not r["passed"] and not r["failed"]])
@@ -1218,8 +1578,9 @@ def sec_requirements(root: Path, report_dir: Path, rules: list, msg_rows: list,
                      "`implement reqs <name>` to turn them into rules, and name the same `Feature:` in the "
                      "logic file and the tests so this report can link them.")
     else:
-        lines += (["| Use case | Requirement | Implemented by | Rules | Tests |", "|---|---|---|---|---|"] if has_uc
-                  else ["| Requirement | Implemented by | Rules | Tests |", "|---|---|---|---|"])
+        heads = (["Process"] if has_proc else []) + (["Use case"] if has_uc else []) \
+            + ["Requirement", "Implemented by", "Rules", "Tests"]
+        lines += ["| " + " | ".join(heads) + " |", "|" + "---|" * len(heads)]
     for rec in records:
         impl_parts = [f"[{m}]({_link(root / m, report_dir)})" for m in rec["matched"]]
         impl_parts += [f"uses `{r['name']}` ({_cell('; '.join(req_by_file.get(r['file'], [])) or r['file'])})"
@@ -1231,7 +1592,8 @@ def sec_requirements(root: Path, report_dir: Path, rules: list, msg_rows: list,
                          [f"(placeholder: {f})" for f in files]
         impl = "<br>".join(impl_parts) if impl_parts else "⚠ none found"
         tests = _tests_text(rec, results, defined=True)
-        uc_cell = f"{_cell(rec['use_case'] or '-')} | " if has_uc else ""
+        uc_cell = (f"{_cell(rec.get('process') or '-')} | " if has_proc else "") \
+            + (f"{_cell(rec['use_case'] or '-')} | " if has_uc else "")
         lines.append(f"| {uc_cell}{_cell(rec['label'])} | {impl} | {rec['n_rules']} | {tests} |")
 
     # ---- rule coverage by tests
@@ -1268,7 +1630,8 @@ def sec_requirements(root: Path, report_dir: Path, rules: list, msg_rows: list,
     for rec in records:
         item, matched = rec["item"], rec["matched"]
         tests = _tests_text(rec, results, defined=False)
-        block = ["", f"#### {rec['label']}", ""] + ([f"Use case: {rec['use_case']}", ""] if rec["use_case"] else []) \
+        block = ["", f"#### {rec['label']}", ""] + ([f"Process: {rec['process']}", ""] if rec.get("process") else []) \
+            + ([f"Use case: {rec['use_case']}", ""] if rec["use_case"] else []) \
             + [f"Tests: {tests}", "", "```"]
         block += item.get("text") or ["(no requirement text found)"]
         block += ["```", ""]
@@ -1296,6 +1659,8 @@ def sec_requirements(root: Path, report_dir: Path, rules: list, msg_rows: list,
             close = difflib.get_close_matches(ref, list(by_name), n=3, cutoff=0.6)
             block.append(f"⚠ unresolved reference `{ref}`: no rule has that name"
                          + (f" (did you mean {', '.join(f'`{c}`' for c in close)}?)" if close else "") + "  ")
+        for sm in rec.get("states", []):
+            block += state_block(sm, root, report_dir)
         stems = [Path(m).stem for m in matched if any(r["file"] == m for r in rules)]
         diagrams = _diagram_blocks(stems, root, report_dir)
         missing_diagram = missing_diagram or len(diagrams) < len([st for st in stems if st])
@@ -2263,6 +2628,7 @@ A **requirement** is a statement of business behavior, written in plain language
 
 | Term | Meaning |
 |---|---|
+| Process | An optional business area grouping use cases (for example Order to Cash, HR); read from the top logic folder when the logic is three levels deep. |
 | Use case | An optional group of related requirements (for example Place Order); read from the logic folder, or the prompt's context phrase. |
 | Requirement | A statement of business behavior, as a prompt block or a Gherkin feature; the unit this report traces. |
 | Rule | A declaration about data (sum, count, formula, copy, constraint) that the engine enforces at every commit. |
@@ -2508,6 +2874,9 @@ DEFAULT_TITLES = {"report": "Requirements Traceability Report", "cover": "Cover"
 DEFAULT_TITLES["contents"] = "Contents"
 DEFAULT_TITLES["glance"] = "At a Glance"
 DEFAULT_TITLES["provenance"] = "Provenance"
+DEFAULT_TITLES["modernization"] = "Modernization"
+MODERNIZATION_REPORT = "Modernization Report.md"
+""" written beside this report, for a project built from a modernization package """
 SUB_TITLES = {"coverage-summary": "Coverage summary", "traceability-matrix": "Traceability matrix",
               "rule-coverage": "Rule coverage by tests", "requirements-detail": "Requirements in detail",
               "not-traced": "Rules not traced to a requirement", "derived-columns": "Derived columns",
@@ -2771,6 +3140,278 @@ def provenance(root: Path, behave_log: str) -> list:
     return ["| | |", "|---|---|"] + [f"| {k} | {_cell(v) if k != 'Requirement files read' else v} |" for k, v in rows] + [""]
 
 
+# ---------------------------------------------------------------- Modernization (2.19)
+
+NON_SCAFFOLD_AREAS = [("rule files", "logic/logic_discovery/"), ("other logic code", "logic/"), ("API", "api/"), ("integration", "integration/"),
+                      ("models", "database/customize_models.py"), ("test data", "database/test_data/"),
+                      ("security", "security/declare_security.py"), ("tests", "test/api_logic_server_behave/features/")]
+""" where a project's own code lives, narrower areas first; scaffold lines are not counted (non_scaffold_code) """
+
+
+def _scaffold_dir():
+    """ the installed scaffold (prototypes/base), to tell a project's own code from the generated files; None if not found """
+    try:
+        import api_logic_server_cli
+        base = Path(api_logic_server_cli.__file__).parent / "prototypes" / "base"
+        return base if base.is_dir() else None
+    except Exception:
+        return None
+
+
+def _pkg_version(*names) -> str:
+    import importlib.metadata as metadata
+    for name in names:
+        try:
+            return metadata.version(name)
+        except Exception:
+            continue
+    return ""
+
+
+def _file_version(path: Path) -> str:
+    """ the version line of a CE or training file (front matter 'version:' or '# Version:') """
+    m = re.search(r'^#?\s*[Vv]ersion:\s*([\d.]+)', _read(path), re.M)
+    return m.group(1) if m else ""
+
+
+def _code_lines(path: Path) -> list:
+    """ the code lines of a source file, stripped: not blank, not comment lines, and for Python not docstrings. Other
+        languages: lines starting with a comment marker (//, /*, *, #, --) are left out. Both sides of a modernization
+        are counted this way, so comments (which the generated code has many of) do not tilt the comparison. """
+    text_ = _read(path).replace("\r", "")
+    skip = set()
+    if path.suffix == ".py":
+        try:
+            for node in ast.walk(ast.parse(text_)):
+                body = getattr(node, "body", None)
+                if isinstance(node, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)) and body \
+                        and isinstance(body[0], ast.Expr) and isinstance(getattr(body[0], "value", None), ast.Constant) \
+                        and isinstance(body[0].value.value, str):
+                    skip.update(range(body[0].lineno, body[0].end_lineno + 1))
+        except SyntaxError:
+            pass
+    markers = ("#",) if path.suffix in (".py", ".feature") else ("//", "/*", "*", "#", "--")
+    return [line.strip() for i, line in enumerate(text_.splitlines(), 1)
+            if line.strip() and i not in skip and not line.strip().startswith(markers)]
+
+
+def non_scaffold_code(root: Path) -> list:
+    """ [(area, files, lines)] for the project's own code, in NON_SCAFFOLD_AREAS (.py and .feature, code lines: see _code_lines):
+        a file the scaffold does not have counts whole; a scaffold file counts only the lines the project added (so a
+        scaffold that changed between versions, or line endings, are not counted as the project's code). The scaffold
+        is prototypes/base, plus the prototype overlays create applies by project name (eg demo_eai, basic_demo: their
+        logic/procedural/ A/B example is not the project's code). Framework folders (system/) are left out. Without
+        the installed scaffold, only the known stub files are left out. """
+    base = _scaffold_dir()
+    lines_of = _code_lines
+    out, counted = [], set()
+    for area, prefix in NON_SCAFFOLD_AREAS:
+        target = root / prefix
+        paths = [target] if target.is_file() else sorted(target.rglob("*")) if target.is_dir() else []
+        n_files, n_lines = 0, 0
+        for path in paths:
+            if path in counted:      # an earlier, narrower area has it (rule files before other logic code)
+                continue
+            counted.add(path)
+            rel = path.relative_to(root)
+            if path.suffix not in (".py", ".feature") or "__pycache__" in path.parts or path.name in SKIP_FILES \
+                    or "system" in rel.parts or path.name in API_STUB_FILES:
+                continue
+            mine = lines_of(path)
+            twins = []
+            if base is not None:     # base first, then the overlay prototypes (prototypes/<name>/<same path>)
+                twins = [t for t in [base / rel] + sorted(base.parent.glob(f"*/{rel.as_posix()}")) if t.is_file()]
+            added = len(mine)
+            for twin in twins:
+                added = min(added, sum(1 for d in difflib.ndiff(lines_of(twin), mine) if d.startswith("+ ")))
+                if not added:
+                    break
+            if added:
+                n_files += 1
+                n_lines += added
+        if n_files:
+            out.append((area, n_files, n_lines))
+    return out
+
+
+def _legacy_read(inventory: str) -> tuple:
+    """ (files, lines) from code_inventory.md's table: rows whose first cell is a `path` and whose next cell is a number """
+    files, lines = 0, 0
+    for row in inventory.splitlines():
+        m = re.match(r'^\|\s*`[^`]+`\s*\|\s*([\d,]+)\s*\|', row)
+        if m:
+            files += 1
+            lines += int(m.group(1).replace(",", ""))
+    return files, lines
+
+
+def _legacy_code_lines(inventory: str, root: Path):
+    """ code lines (see _code_lines) of the legacy files code_inventory.md lists, when the legacy source can be found
+        from its 'Citation base:' path (relative to the Manager root, a folder above the project); None otherwise """
+    base = re.search(r'Citation base:\s*`([^`]+)`', inventory)
+    paths = re.findall(r'^\|\s*`([^`]+)`\s*\|\s*[\d,]+\s*\|', inventory, re.M)
+    if not base or not paths:
+        return None
+    for up in [root] + list(root.parents)[:5]:
+        legacy = up / base.group(1)
+        if legacy.is_dir() and all((legacy / p).is_file() for p in paths):
+            return sum(len(_code_lines(legacy / p)) for p in paths)
+    return None
+
+
+def _decisions(text_: str) -> tuple:
+    """ (🔴, 🟡) items in an ad-libs file: list items and table rows, not headings """
+    items = [line for line in text_.splitlines() if line.lstrip().startswith(("- ", "| ", "* "))]
+    return sum("🔴" in line for line in items), sum("🟡" in line for line in items)
+
+
+def _metric_rows(text_: str, wanted=("started", "active", "token", "model", "wall")) -> list:
+    """ 'label: value' from a metrics table, for the labels that mention one of the wanted words. Reads both layouts:
+        a label per row (| Started | 2026-12-01 |), and labels across the header row with the values in the row below
+        (| Started | Active Time | Tokens |, then the separator, then the values) """
+    def cells_of(row: str) -> list:
+        return [c.strip() for c in row.strip().strip("|").split("|")] if row.strip().startswith("|") else []
+
+    def is_separator(cells: list) -> bool:
+        return bool(cells) and all(set(c) <= set("-: ") for c in cells)
+
+    out = []
+    rows = [cells_of(row) for row in text_.splitlines()]
+    skip = set()
+    for i, header in enumerate(rows):
+        if (len(header) > 2 and i + 2 < len(rows) and is_separator(rows[i + 1]) and len(rows[i + 2]) == len(header)
+                and any(w in header[0].lower() for w in wanted)):
+            out += [f"{label}: {value}" for label, value in zip(header, rows[i + 2])
+                    if any(w in label.lower() for w in wanted) and value]
+            skip.update({i, i + 2})
+    for i, cells in enumerate(rows):
+        if (i not in skip and len(cells) >= 2 and any(w in cells[0].lower() for w in wanted)
+                and not is_separator(cells[1:2])):
+            out.append(f"{cells[0]}: {cells[1]}")
+    return out
+
+
+def sec_modernization(root: Path, rules: list) -> list:
+    """ a modernized project's result, per process: what was read, what was built, and what it cost. Empty when the
+        project was not built from a modernization package (no docs/requirements/<process>/code_inventory.md). """
+    req_root = root / "docs" / "requirements"
+    inventories = sorted(req_root.glob("*/code_inventory.md")) if req_root.is_dir() else []
+    if not inventories:
+        return []
+    lines = [f"## {title('modernization')}", ""]
+    lines += text("modernization")
+    if not TEXT.get("modernization"):
+        lines += ["This project was built from a modernization package: requirements extracted from legacy code, then built "
+                  "as rules. This report shows what was read, what was built, and the share of it that is declarative rules. "
+                  "The counts come from the package files copied into `docs/requirements/<process>/` and from the project "
+                  "itself.", ""]
+    versions = [("genai-logic", _pkg_version("ApiLogicServer", "apilogicserver", "genai-logic")),
+                ("LogicBank", _pkg_version("logicbank", "LogicBank")),
+                ("project CE", _file_version(root / ".github" / "copilot-instructions.md")),
+                ("logic_bank_api.md", _file_version(root / "docs" / "training" / "logic_bank_api.md"))]
+    project_adlibs = _read(req_root / "ad-libs.md")
+    for inventory_path in inventories:
+        process = inventory_path.parent.name
+        requirements = _read(inventory_path.parent / "requirements.md")
+        inventory = _read(inventory_path)
+        adlibs = _read(inventory_path.parent / "ad-libs.md") or project_adlibs
+        files, n_lines = _legacy_read(inventory)
+        legacy_code = _legacy_code_lines(inventory, root)
+        share = re.search(r'\*\*([\d.]+)\s*%', requirements + inventory) or re.search(r'([\d.]+)\s*%\s+of', requirements + inventory)
+        n_reqs = len(re.findall(r'^\*\*R\d+[.:]', requirements, re.M)) or len(re.findall(r'^##+\s+\d+\.', requirements, re.M))
+        n_patterns = len(re.findall(r'\*\*Pattern:\*\*', requirements))
+        extracted = re.search(r'\*\*Date:\*\*\s*([\d-]+)', requirements)
+        extracted_with = re.search(r'\*\*Extracted with:\*\*\s*(.+)', requirements)
+        built = re.search(r'\*\*Created:\*\*\s*(.+)', _read(req_root / "project_creation_report.md"))
+        red, yellow = _decisions(adlibs)
+        mine = [r for r in rules if process in Path(r["file"]).parts or Path(r["file"]).stem == process] or rules
+        n_decl = sum(1 for r in mine if r["how"].startswith("declarative"))
+        n_fn = sum(1 for r in mine if r["how"] == "Python function")
+        n_ev = sum(1 for r in mine if r["how"].startswith("event"))
+        total = n_decl + n_fn + n_ev
+        rows = [("Dates", f"extracted {extracted.group(1) if extracted else '(not recorded)'}; "
+                          f"project created {built.group(1).strip() if built else '(not recorded)'}"),
+                ("Versions", ("extracted with " + extracted_with.group(1).strip() if extracted_with else "extraction: not recorded")
+                             + "; project: " + "; ".join(f"{k} {v}" for k, v in versions[2:] if v)
+                             + "; installed when this report ran: " + "; ".join(f"{k} {v}" for k, v in versions[:2] if v)),
+                ("Legacy code read", f"{files} files, {n_lines:,} lines"
+                                     + (f", {legacy_code:,} of them code" if legacy_code is not None else "")
+                                     + (f" ({share.group(1)}% of the system, as the extraction states)" if share else "")
+                                     + " (from `code_inventory.md`)"),
+                ("Requirements", f"{n_reqs}" + (f"; legacy patterns named: {n_patterns}" if n_patterns else "")),
+                ("Decisions (ad-libs)", f"{red} 🔴 to review, {yellow} 🟡 FYI"),
+                ("Built", f"{n_decl} declarative rules, {n_fn} Python functions, {n_ev} events"
+                          + (f": **{round(100 * n_decl / total)}% declarative**" if total else ""))]
+        code = non_scaffold_code(root)
+        if code:
+            rows.append(("Code written (not scaffold)", f"{sum(c[2] for c in code):,} code lines in {sum(c[1] for c in code)} files: "
+                         + ", ".join(f"{area} {n:,}" for area, _, n in code)))
+        f = FACTS
+        if f and f.get("passed") is not None:
+            rows.append(("Tests", f"{f['passed'] + f['failed'] + f['skipped']} scenarios: {f['passed']} passed, {f['failed']} failed"))
+        cost = _metric_rows(requirements[requirements.find("Metrics"):]) if "Metrics" in requirements else []
+        build_cost = _metric_rows(adlibs[adlibs.find("Metrics"):]) if "Metrics" in adlibs else []
+        if cost or build_cost:
+            rows.append(("Time and tokens", ("extraction: " + "; ".join(cost) if cost else "extraction: not recorded")
+                         + "<br>" + ("build: " + "; ".join(build_cost) if build_cost else "build: not recorded")))
+        lines += [f"## {_humanize(process)}", "", "| | |", "|---|---|"] + [f"| {k} | {_cell(v)} |" for k, v in rows] + [""]
+    records = FACTS.get("records") or []
+    if records:
+        lines += ["## What each requirement became", "", "| Requirement | Declarative rules | Python functions | Events | Files |",
+                  "|---|---|---|---|---|"]
+        for rec in records:
+            theirs = [r for r in rules if r["file"] in rec["matched"]]
+            lines.append(f"| {_cell(rec['label'])} | {sum(1 for r in theirs if r['how'].startswith('declarative'))} | "
+                         f"{sum(1 for r in theirs if r['how'] == 'Python function')} | "
+                         f"{sum(1 for r in theirs if r['how'].startswith('event'))} | "
+                         f"{_cell(', '.join(f'`{m}`' for m in rec['matched'])) or '-'} |")
+        lines.append("")
+    lines += ["_Declarative rules (sum, count, formula, copy, constraint, Allocate) are enforced by the engine on every path. "
+              "Python functions and events are code: review them as code. Code written counts the project's own files "
+              "(rules, services, APIs, integration, tests), not the generated scaffold. Code lines leave out blank lines, comments "
+              "and docstrings, on both sides; the legacy total from the inventory counts every line._", "",
+              "_Lines compare code, not capability. The generated parts (API, Admin App, optimistic locking, OpenAPI, MCP) "
+              "cost no lines here, and usually do more than the legacy code they replace: a hand-written API often omits "
+              "sorting, filter operators, related rows or locking. So a line count understates the difference._", ""]
+    FACTS["modernization"] = True
+    return lines
+
+
+def write_modernization_report(root: Path, report_dir: Path, rules: list, trace_report_name: str = "") -> bool:
+    """ write docs/requirements/Modernization Report.md (a modernized project only); sec_requirements must have run
+        (it works out FACTS). True if written. """
+    lines_modernization = sec_modernization(root, rules)
+    if not lines_modernization:
+        return False
+    path = report_dir / MODERNIZATION_REPORT
+    trace = report_dir / (trace_report_name or "Requirements Traceability Report.md")
+    footer = ([f"See [{DEFAULT_TITLES['report']}]({quote(trace.name)}) for each requirement's rules, tests and logic logs.", ""]
+              if trace.is_file() or trace_report_name else
+              ["_No Requirements Traceability Report yet: run `python requirements_traceability_report.py run` "
+               "(from `test/api_logic_server_behave`) for each requirement's rules, tests and logic logs._", ""])
+    path.write_text("\n".join(add_spacing(
+        [f"# {title('modernization')} Report", "",
+         f"**Project:** {root.name} &nbsp;|&nbsp; **Generated:** {datetime.datetime.now().strftime('%B %d, %Y %H:%M')}"
+         f" &nbsp;|&nbsp; **Generator:** requirements_traceability_report.py {__version__}", ""]
+        + lines_modernization[1:] + footer)), encoding='utf-8')
+    print(f'Modernization Report: {path}')
+    return True
+
+
+def modernization_only(behave_log: str, scenario_logs: str, project_dir: str, report_dir: str):
+    """ the Modernization Report alone: the record of a modernization, whether or not the traceability report is run.
+        Uses the last test run if there is one; needs none. """
+    root = Path(project_dir).resolve()
+    out_dir = Path(report_dir).absolute()
+    out_dir.mkdir(parents=True, exist_ok=True)
+    load_template("reports/Requirements Traceability Report Template.md")   # the same text (and titles) as the full report
+    rules = collect_rules(root)
+    msg_rows = collect_messages(root, rules, out_dir)
+    sec_requirements(root, out_dir, rules, msg_rows, behave_log, scenario_logs)   # works out FACTS (requirements, tests)
+    if not write_modernization_report(root, out_dir, rules):
+        print("Not a modernized project (no docs/requirements/<process>/code_inventory.md): no Modernization Report written")
+
+
 def scorecard(root: Path, msg_rows: list, behave_log: str) -> list:
     """ the verdict and a short table, from facts the report already worked out (nothing is judged here
         beyond coverage: this says what was traced and tested, not that the system is correct) """
@@ -2811,6 +3452,9 @@ def scorecard(root: Path, msg_rows: list, behave_log: str) -> list:
                      + (f" ({info[0].strftime('%B %d, %Y %H:%M')}, {info[1]} ago)" if info else "")
                      + (f"; took {_secs(run_seconds(behave_log))}" if run_seconds(behave_log) is not None else "") + " |")
     lines.append(f"| Rules | {f['n_rules']} ({f['n_declarative']} declarative, {f['n_python']} Python functions, {f['n_events']} Python events) |")
+    if f.get("modernization"):
+        lines.append(f"| Modernization | built from legacy code: see [{MODERNIZATION_REPORT}]({quote(MODERNIZATION_REPORT)}) "
+                     f"for what was read, what was built, and the declarative share |")
     if f["seen"]:
         lines.append(f"| Rules shown running in a test log | {f['seen'][0]} of {f['seen'][1]} |")
     parsed = _parse_security(root)
@@ -2846,6 +3490,7 @@ def main(behave_log: str, scenario_logs: str, wiki: str, prepend_wiki: str, proj
     msg_rows = collect_messages(root, rules, report_dir)
     lines_requirements, req_by_file, features = sec_requirements(root, report_dir, rules, msg_rows,
                                                                  behave_log, scenario_logs)
+    write_modernization_report(root, report_dir, rules, wiki_path.name)      # a separate report, beside this one (2.19)
     sections = [(title("requirements"), lines_requirements),
                 (title("data-model"), sec_data_model(root, rules, report_dir)),
                 (title("security"), sec_security(root)),
@@ -2986,6 +3631,18 @@ def run(ctx, behave_log: str, scenario_logs: str, wiki: str, prepend_wiki: str, 
     ensure_working_directory()
     main(behave_log=behave_log, scenario_logs=scenario_logs, wiki=wiki,
          prepend_wiki=prepend_wiki, project_dir=project_dir)
+
+
+@cli.command("modernization")
+@click.pass_context
+@click.option('--behave_log', default=f'logs/behave.log', help="Log from the behave run (optional)")
+@click.option('--scenario_logs', default=f'logs/scenario_logic_logs', help="Per-scenario logic logs (optional)")
+@click.option('--report_dir', default=f'../../docs/requirements', help="Folder to write the Modernization Report to")
+@click.option('--project_dir', default=f'../..', help="Project root (default: two levels up from test/api_logic_server_behave)")
+def modernization(ctx, behave_log: str, scenario_logs: str, report_dir: str, project_dir: str):
+    """ Write the Modernization Report only: what was read, what was built, the declarative share (no test run needed). """
+    ensure_working_directory()
+    modernization_only(behave_log=behave_log, scenario_logs=scenario_logs, project_dir=project_dir, report_dir=report_dir)
 
 
 if __name__ == '__main__':  # debugger & python command line start here

@@ -1,0 +1,32 @@
+
+The following rules have been activated
+ - 2026-12-10 16:32:02,135 - logic_logger - DEBUG
+Rule Bank[0x10b8b2660] (loaded 2026-12-10 16:31:44.385944)		##   - 2026-12-10 16:32:02,136 - logic_logger - INFO
+Mapped Class[Order] rules:		##   - 2026-12-10 16:32:02,136 - logic_logger - INFO
+  RowEvent Order.send_row_to_kafka() name: shipping_publish 		##   - 2026-12-10 16:32:02,136 - logic_logger - INFO
+  State Rule Order.payment_status (action: payment_action)		##   - 2026-12-10 16:32:02,136 - logic_logger - INFO
+  RowEvent Order._clear_action() name: payment_status_action_clear 		##   - 2026-12-10 16:32:02,136 - logic_logger - INFO
+  Constraint Order.invoice_needs_submitted 		##   - 2026-12-10 16:32:02,136 - logic_logger - INFO
+  State Rule Order.fulfillment_status (action: fulfillment_action)		##   - 2026-12-10 16:32:02,136 - logic_logger - INFO
+  RowEvent Order._clear_action() name: fulfillment_status_action_clear 		##   - 2026-12-10 16:32:02,136 - logic_logger - INFO
+  Derive <class 'database.models.Order'>.green_quantity as Sum(Item.quantity Where Rule.sum(derive=models.Order.green_quantity, as_sum_of=models.Item.quantity, where=lambda row: row.is_green == True) - <function declare_logic.<locals>.<lambda> at 0x10ba7c180>)		##   - 2026-12-10 16:32:02,136 - logic_logger - INFO
+  Derive <class 'database.models.Order'>.item_count as Count(<class 'database.models.Item'> Where  - None)		##   - 2026-12-10 16:32:02,136 - logic_logger - INFO
+  Constraint Order.submit_needs_items 		##   - 2026-12-10 16:32:02,136 - logic_logger - INFO
+  RowEvent Order._record_submit() name: record_submit 		##   - 2026-12-10 16:32:02,136 - logic_logger - INFO
+  Constraint Order.discount_decision_by_manager 		##   - 2026-12-10 16:32:02,136 - logic_logger - INFO
+  RowEvent Order._approve_discount() name: approve_discount 		##   - 2026-12-10 16:32:02,136 - logic_logger - INFO
+  Constraint Order.ship_needs_payment 		##   - 2026-12-10 16:32:02,136 - logic_logger - INFO
+  RowEvent Order._set_date_shipped() name: set_date_shipped 		##   - 2026-12-10 16:32:02,136 - logic_logger - INFO
+  Constraint Order.order_locked 		##   - 2026-12-10 16:32:02,136 - logic_logger - INFO
+  Derive <class 'database.models.Order'>.amount_total as Sum(Item.amount Where  - None)		##   - 2026-12-10 16:32:02,136 - logic_logger - INFO
+Mapped Class[Item] rules:		##   - 2026-12-10 16:32:02,136 - logic_logger - INFO
+  Derive <class 'database.models.Item'>.is_green as Copy(product.is_green)		##   - 2026-12-10 16:32:02,136 - logic_logger - INFO
+  Derive <class 'database.models.Item'>.discount_percent as Formula (1): <function>		##   - 2026-12-10 16:32:02,136 - logic_logger - INFO
+  Constraint Item.item_locked 		##   - 2026-12-10 16:32:02,136 - logic_logger - INFO
+  Derive <class 'database.models.Item'>.amount as Formula (2): Rule.formula(derive=models.Item.amount, as_expres [...]		##   - 2026-12-10 16:32:02,136 - logic_logger - INFO
+  Derive <class 'database.models.Item'>.unit_price as Copy(product.unit_price)		##   - 2026-12-10 16:32:02,136 - logic_logger - INFO
+Mapped Class[Customer] rules:		##   - 2026-12-10 16:32:02,136 - logic_logger - INFO
+  Constraint Customer.credit_limit_check 		##   - 2026-12-10 16:32:02,136 - logic_logger - INFO
+  Derive <class 'database.models.Customer'>.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None and row.fulfillment_status != 'Cancelled')  # 2 - <function declare_logic.<locals>.<lambda> at 0x10ba7d9e0>)		##   - 2026-12-10 16:32:02,136 - logic_logger - INFO
+Logic Bank - 27 rules loaded - 2026-12-10 16:32:02,136 - logic_logger - INFO
+Logic Bank - 27 rules loaded - 2026-12-10 16:32:02,136 - logic_logger - INFO

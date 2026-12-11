@@ -13,7 +13,8 @@
 
 ### Rules
 
-1. constraint: `Order`
+1. `payment_status = state(payment_action, PaymentTransition)`<br>
+2. constraint: `Order`
 
 </td>
 </tr>
@@ -27,11 +28,10 @@ Order Payment: an Order moves through payment states, by actions (buttons on the
     2. Invoice: an Unpaid Order goes to Invoiced. It must be Submitted (fulfillment) first.
     3. Pay: an Invoiced Order goes to Paid.
 
-version: 1.2
-created: 2026-12-09T12:00:00
-updated: 2026-12-10 (Rule.state: the moves are rows of payment_transition)
+version: 1.0
+created: 2026-12-10
 created_by: claude-opus-5-5
 ```
 
 ---
-_Generated 2026-12-10 10:41_
+_Generated 2026-12-10 16:32_

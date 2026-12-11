@@ -1379,7 +1379,7 @@ def state_diagram(sm: dict) -> list:
 def state_block(sm: dict, root: Path, report_dir: Path) -> list:
     """ heading line, source and diagram for one state column """
     where = f"[{sm['file']}]({_link(root / sm['file'], report_dir)})" if sm.get("file") \
-        else "the form definitions (`ui/admin/admin.yaml` actions); the moves between states are not in the logic"
+        else "the form definitions (`ui/admin/admin.yaml` actions); the transitions between states are not in the logic"
     note = (f" {', '.join(sm['routed'])} is routed: the rules choose its target." if sm.get("routed") else "")
     if sm.get("rule"):
         note = f" Declared by `Rule.state`, {sm['n_transitions']} transitions." + note
@@ -1482,7 +1482,7 @@ def sec_requirements(root: Path, report_dir: Path, rules: list, msg_rows: list,
         for rel in matched:
             traced.add(rel)
             req_by_file.setdefault(rel, []).append(label)
-        how = "its moves are in the logic" if matched else "its actions are on the form; the moves are not in the logic"
+        how = "its transitions are in the logic" if matched else "its actions are on the form; the transitions are not in the logic"
         records.append({"item": {"num": None, "title": label, "features": set(), "sources": [],
                                  "text": [f"{sm['table']}.{sm['column']} moves through the states "
                                           f"{', '.join(sm['states'])}: no requirement names them ({how})."]},

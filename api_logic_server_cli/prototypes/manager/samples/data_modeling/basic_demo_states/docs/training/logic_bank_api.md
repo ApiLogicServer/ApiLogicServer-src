@@ -1,9 +1,22 @@
 ---
 # LogicBank API Reference
-# Version: 1.0.36
-# Last Updated: December 9, 2026
+# Version: 1.0.38
+# Last Updated: December 10, 2026
 # Description: The Logic Rosetta Stone: simplified API for creating declarative business logic rules
 # Changelog:
+#   1.0.38 (Dec 10 2026) - States: the document's state column is a foreign key to its state table (DDL shown), so the
+#            Admin App shows it as a lookup and a bad state cannot be stored. The action attribute is exposed to the API
+#            (@jsonapi_attr in customize_models.py), so PATCH {"fulfillment_action": "submit"} works alongside the POST
+#            method; without it SAFRS ignored the PATCH silently (200, nothing changed). A rejected action is a 400 with the
+#            reason (LogicBank >= 1.35.01; 1.35.00 returned 500). From basic_demo_states, Dec 2026.
+#            Wording: Rule.state derives the state column; the rows are transitions, not moves (messages say
+#            'cannot change from X to Y').
+#   1.0.37 (Dec 10 2026) - "Work in Progress, then Actions" rewritten for Rule.state (LogicBank >= 1.35.00): states moved by
+#            actions are a state table and a transition table (from, action, to, condition) plus one Rule.state per state
+#            column; the action is a transient attribute, never a column; routing conditions choose between rows and never
+#            move the state themselves; checks and side effects stay ordinary rules, gated on entering a state or on the
+#            action; the lock is one constraint per table; the buttons are @jsonapi_rpc methods in customize_models.py and
+#            admin.yaml actions:. Replaces "set the status, commit" (a build wrote ~250 lines of dicts and events for it).
 #   1.0.36 (Dec 9 2026) - Condition lambdas may take (row, logic_row) (LogicBank >= 1.34.13): as_condition, if_condition and
 #            when_condition. A check on how the row changed (old_row, is_inserted(), are_attributes_changed()) is then a
 #            one-line lambda, not a calling= function; when_condition(row, logic_row) states a from-to edge itself.
@@ -816,6 +829,18 @@ class Rule:
 
 
     @staticmethod
+    def state(column: Column, action: str = None, transitions = None, conditions: dict = None, name: str = None):
+        """
+        Derives a state column from its old value and a requested action; the transitions are rows of a table (LogicBank >= 1.35.00).
+        See "Work in Progress, then Actions" below for the schema, the rows, the buttons and the rules around it.
+
+        Example
+            Rule.state(column=Order.fulfillment_status, action="fulfillment_action", transitions=FulfillmentTransition,
+                       conditions={"green": lambda row: row.green_quantity > 10})
+        """
+
+
+    @staticmethod
     def formula(derive: Column,
                 as_expression: Callable = None,
                 no_prune: bool = False):
@@ -1607,48 +1632,163 @@ moved incrementally by invoice completion, reactivation and payments in the lega
 customers' completed invoices' outstanding amounts, and every scenario passed.
 
 =============================================================================
-🚦 Work in Progress, then Actions (Ready Flag → Status)
+🚦 Work in Progress, then Actions (Ready Flag → States: Rule.state)
 =============================================================================
 
 DETECTION: a document is edited over several transactions, then an action makes it count: "when the order is
-ready", checkout, submit, complete, approve, post, cancel. Often there are buttons whose availability depends on the
-document's status ("Submit is disabled until the agency data is entered").
+ready", checkout, submit, complete, approve, post, cancel. Often buttons ("actions") move it through named states
+("Started, Submitted, Shipped"), and their availability depends on the state ("Submit is disabled until ...").
 
-ONE COLUMN HOLDS THE STATE: a boolean ready flag (two states: in progress, ready) or a status column (several:
-started, submitted, accepted, rejected). The ready flag is the simple case of the same pattern. Rules are gated on
-the state in two ways, and most documents need both:
+TWO SIZES:
+- **A ready flag** (two states, no buttons named): a boolean column, and rules gated on it (table below). No Rule.state.
+- **States changed by actions** (named states, buttons, or a next state that depends on the data): `Rule.state`
+  (LogicBank >= 1.35.00). The transitions are DATA, not code: do not write dicts of allowed transitions, an event per
+  button, or "transition allowed" constraints.
+
+**1. Schema** (DDL, then rebuild-from-database): per state column, a state table and a transition table. The
+transition rows reference the state table twice, so they read as names and cannot name a state that does not exist.
+
+    CREATE TABLE fulfillment_state (name TEXT PRIMARY KEY);
+    CREATE TABLE fulfillment_transition (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        from_state TEXT REFERENCES fulfillment_state(name),      -- NULL: the initial state of a new row
+        action TEXT,                                             -- NULL: a change made by setting the state directly
+        to_state TEXT NOT NULL REFERENCES fulfillment_state(name),
+        condition TEXT);                                         -- NULL, or the name of a routing condition
+    -- the document's state column is a FOREIGN KEY to the state table (a lookup in the Admin App; no bad states):
+    --   fulfillment_status TEXT DEFAULT 'Started' REFERENCES fulfillment_state(name)
+    -- SQLite cannot add a foreign key to an existing column: recreate the table (create new with the FK, copy, drop,
+    -- rename), then rebuild-from-database. New tables: declare it in the CREATE TABLE.
+
+**2. Transition rows** (seed them with the DDL): one row per transition. Several rows for one (from, action) ROUTE it.
+
+    from_state       action            to_state         condition
+    NULL             NULL              Started                       -- a new Order is Started
+    Started          submit            Discount Review  green        -- routed: taken when "green" holds
+    Started          submit            Submitted                     --         otherwise this one
+    Discount Review  approve_discount  Submitted
+    Discount Review  reject_discount   Submitted
+    Submitted        ship              Shipped
+    Started          cancel            Cancelled                     -- (and from Discount Review, Submitted)
+
+**3. The rule**: one per state column.
+
+    Rule.state(column=models.Order.fulfillment_status, action="fulfillment_action", transitions=models.FulfillmentTransition,
+               conditions={"green": lambda row, logic_row: row.green_quantity > models.SysConfig.current(logic_row.session).discount_review_quantity})
+
+- `action=` names a TRANSIENT attribute that Rule.state adds to the class; a button sets it. Not a column: never add
+  an action column. Two state columns get two attributes (fulfillment_action, payment_action), so action names may repeat.
+- A condition CHOOSES between the rows of a requested action; it never changes the state by itself (green_quantity
+  passing 10 with no action does nothing). The row names the condition; conditions= defines it (a lambda, row or
+  row and logic_row). Rates and thresholds come from SysConfig, as everywhere.
+- Enforced on every path: a new row starts in an initial state (set if not given); an action needs a row from the
+  current state; setting the state column directly needs a row with no action (none: always rejected, which is right
+  for most documents).
+
+**4. What an action does: your rules, gated on the state (Edge) or on the action.** Rule.state changes the state; the
+requirement's checks and side effects stay ordinary rules:
 
 | | Level: what holds IN a state | Edge: what happens on ENTERING a state |
 |---|---|---|
-| Form | `where=lambda row: row.ready` on a sum or count; `as_condition=lambda row: not row.ready or row.item_count > 0` | `when_condition=lambda row: row.status == 'submitted'` on a constraint or event |
+| Form | `where=lambda row: row.ready` on a sum or count; a lock (below) | `when_condition=lambda row: row.fulfillment_status == 'Shipped'` on a constraint or event |
 | Checked | on every change while the row is in the state | once, on the change into the state |
-| Use for | what counts in the state (only ready orders in the balance); what must stay true in it | the checks and the side effects of the action (send it, lock it, log it) |
+| Use for | what counts in the state; what must stay true in it | the checks and side effects of reaching it (must be Paid; set date_shipped; publish) |
 
-Make the action's availability a derived value, not code in the screen: a reason column lists why the action is not
-allowed yet (blank when it is), the "DETAIL VALUE + DERIVED FLAG" shape, so the screen enables the button when the
-reason is blank and shows the reason as its tooltip. The transition constraint checks the same column:
+When two actions share from and to (approve and reject both go Discount Review → Submitted), gate on the ACTION, which
+the row's rules can read in the same transaction:
 
-    on_submit = lambda row: row.status == 'submitted'
-    Rule.formula(derive=models.Declaration.submit_block_reason, calling=_submit_block_reason)   # "agency data required", ...
-    Rule.constraint(validate=models.Declaration, when_condition=on_submit, as_condition=lambda row: row.submit_block_reason == "",
-                    error_msg="Cannot submit: {row.submit_block_reason}", name="submit_check")
-    Rule.after_flush_row_event(on_class=models.Declaration, when_condition=on_submit, calling=_send_declaration, name="send_on_submit")
+    Rule.constraint(validate=models.Order, when_condition=lambda row: row.fulfillment_action in ('approve_discount', 'reject_discount'),
+                    as_condition=lambda row: _current_user_is_manager(), error_msg="Only a manager may approve or reject a discount", name="discount_decision_by_manager")
+    Rule.early_row_event(on_class=models.Order, calling=_approve_discount, when_condition=lambda row: row.fulfillment_action == 'approve_discount', name="approve_discount")
 
-A button then becomes "set the status, commit", and every path that sets it (the screen, an admin tool, a timeout
-job, a message) gets the same checks and side effects. Legacy code usually has one procedure per button instead
-(an action code passed to a service); rebuilding it this way is a design change, so log it as an ad-lib.
+Declare these AFTER Rule.state (it is an early event; the others read the state it sets). An action's values feed the
+rules: approve sets a discount percent, and the Item amounts, totals and balance re-derive; never write a derived
+column from the event.
 
-Keep procedural only what is not a change of state: replacing a document's lines (the client sends the rows),
-deleting the document, a lock committed in its own transaction. An action that does not change the status (save
-again, re-send) needs a requested-action column beside the status; log that design as a 🔴 ad-lib.
+**The lock** ("once Submitted, it cannot be changed except by these actions") is one constraint per table, naming the
+columns a user edits (the actions change other columns, so they pass):
 
-Derivations that do not depend on the action (totals, flags, the block reason itself) are NOT gated on the
-status: they stay current while the document is in progress, so the screen can show them before the user acts.
+    Rule.constraint(validate=models.Order, as_condition=lambda row, logic_row: logic_row.is_inserted() or logic_row.old_row.fulfillment_status == 'Started' or not logic_row.are_attributes_changed([models.Order.notes, models.Order.customer_id, models.Order.item_count]), error_msg="Order {row.id} is {row.fulfillment_status}: it can be changed only by its actions", name="order_locked")
 
-⚠️ A level constraint on a CHILD that reads the parent's state (`row.declaration.status != 'submitted'`) is
-re-checked on every child when the status changes, and so rejects the very change that submits the document. Put
-"no changes once submitted" on the parent, or gate the child's check on the child's own change (see "Insert-Only
-Constraints (Grandfather Clauses)" above for the mechanism).
+⚠️ A CHILD's lock must be gated on the child's own change (`not logic_row.is_inserted() and not
+logic_row.are_attributes_changed([...])`), never on the parent's state alone: a level constraint on the child that reads
+the parent's state is re-checked on every child when the state changes, and so rejects the very action.
+
+**5. The buttons and the API** (two files, not rules). An action reaches the rule two ways, both in
+`database/customize_models.py`; write both:
+- **The action attribute, exposed:** `PATCH /api/Order/<id>` with `{"fulfillment_action": "submit"}`, alone or with other
+  edits in the same transaction. Rule.state installs a plain attribute, which SAFRS does not publish (a PATCH of it is
+  silently ignored: 200, nothing changes). Define it first, as a `@jsonapi_attr`; Rule.state then uses yours. Keep its
+  contract: the value lives in `self.__dict__["_<action>"]` (LogicBank clears it after the flush), and setting it marks
+  the state column changed:
+
+      from safrs import jsonapi_attr
+      from sqlalchemy.orm.attributes import flag_modified
+
+      def _action_attribute(on_class, action: str, state_column: str):
+          """Order action attribute: what a button sets, as a writable API attribute (PATCH)."""
+          private = f"_{action}"
+
+          def getter(self):
+              return self.__dict__.get(private) if isinstance(self, on_class) else None
+
+          def setter(self, value):
+              self.__dict__[private] = value or None
+              if value:
+                  flag_modified(self, state_column)          # an action alone is an UPDATE, so the rules run
+
+          setattr(on_class, action, jsonapi_attr(getter).setter(setter))
+
+      _action_attribute(models.Order, "fulfillment_action", "fulfillment_status")
+
+- **A method per action** (the button, named in Swagger and to MCP): one `@jsonapi_rpc` method,
+  `POST /api/Order/<id>/<action>`, that sets the attribute and commits (a factory keeps it short):
+
+      import safrs
+      from safrs import jsonapi_rpc
+
+      def _order_action(method_name: str, attribute: str):
+          """Order action method factory: the button, as an API operation (POST /api/Order/<id>/<method_name>)."""
+          @jsonapi_rpc(http_methods=["POST"])
+          def order_action(self, *args, **kwargs):
+              setattr(self, attribute, method_name)
+              safrs.DB.session.commit()
+              return {"result": f"{method_name}: done"}
+          order_action.__name__ = method_name
+          order_action.__doc__ = f"Order action {method_name}: sets Order.{attribute}; Rule.state changes the state."
+          setattr(models.Order, method_name, order_action)
+
+      for _name in ("submit", "approve_discount", "reject_discount", "ship", "cancel"):
+          _order_action(_name, "fulfillment_action")
+
+- `ui/admin/admin.yaml` (Admin App 0.2.0): an `actions:` list under the resource, a button per action, shown in the
+  states its transitions start from. Quote show_when (YAML reads an unquoted `[...]` as a list):
+
+      Order:
+        actions:
+        - name: submit                 # the method name
+          label: Submit
+          show_when: 'record["fulfillment_status"] == "Started"'
+        - name: cancel
+          label: Cancel
+          show_when: '["Started", "Discount Review", "Submitted"].includes(record["fulfillment_status"])'
+
+  A check across states can hide a button too (Invoice: `... && record["fulfillment_status"] == "Submitted"`), but the
+  rule is what enforces it.
+
+A rejected action, on either path, is a 400 with the rule's reason (LogicBank >= 1.35.01).
+
+The Requirements Traceability Report draws each state column as a state diagram from the rule and its rows.
+
+Make an action's availability a derived value when the reasons matter to the user: a block-reason column ("agency
+data required"), the "DETAIL VALUE + DERIVED FLAG" shape, checked by a constraint with `when_condition` on the action.
+
+Legacy code usually has one procedure per button (an action code passed to a service). Rebuilding it as Rule.state is a
+design change: log it as an ad-lib. Keep procedural only what is not a change of state: replacing a document's lines
+(the client sends the rows), deleting the document, a lock committed in its own transaction.
+
+Derivations that do not depend on the action (totals, flags, the block reason) are NOT gated on the state: they stay
+current while the document is in progress, so the screen can show them before the user acts.
 
 =============================================================================
 🔁 Running Streaks (Consecutive Counts) — NOT Rule.count

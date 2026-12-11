@@ -1,17 +1,18 @@
 about:
-  date: December 09, 2026 11:39:29
+  date: December 10, 2026 11:41:57
   merged:
-    at: December 10, 2026 08:46:48
+    at: December 10, 2026 16:29:45
     new_attributes: ''
-    new_resources: 'FulfillmentState FulfillmentTransition PaymentState PaymentTransition '
-    new_tab_groups: ''
+    new_resources: ''
+    new_tab_groups: 'FulfillmentState.OrderList Order.fulfillment_state Order.payment_state
+      PaymentState.OrderList '
   recent_changes: works with modified safrs-react-admin
   version: 0.0.0
 api_root: '{http_type}://{swagger_host}:{port}/{api}'
 authentication: '{system-default}'
 info:
-  number_relationships: 5
-  number_tables: 6
+  number_relationships: 9
+  number_tables: 11
 info_toggle_checked: true
 resources:
   Customer:
@@ -54,6 +55,11 @@ resources:
       - to_state
       name: FulfillmentTransitionList1
       resource: FulfillmentTransition
+    - direction: tomany
+      fks:
+      - fulfillment_status
+      name: OrderList
+      resource: Order
     type: FulfillmentState
     user_key: name
   FulfillmentTransition:
@@ -95,7 +101,8 @@ resources:
       type: DECIMAL
     - name: unit_price
       type: DECIMAL
-    - name: green
+    - name: is_green
+      type: Boolean
     - name: discount_percent
     tab_groups:
     - direction: toone
@@ -130,7 +137,8 @@ resources:
       show_when: record["payment_status"] == "Invoiced"
     - label: Ship
       name: ship
-      show_when: record["fulfillment_status"] == "Submitted"
+      show_when: record["fulfillment_status"] == "Submitted" && record["payment_status"]
+        == "Paid"
     - label: Cancel
       name: cancel
       show_when: '["Started", "Discount Review", "Submitted"].includes(record["fulfillment_status"])'
@@ -146,19 +154,19 @@ resources:
       type: DATE
     - name: amount_total
       type: DECIMAL
-    - name: date_shipped
-      type: DATE
     - name: fulfillment_status
     - name: payment_status
-    - name: action
     - name: submitted_on
       type: DATETIME
     - name: approved_by
     - name: approved_on
       type: DATETIME
-    - name: green_discount_percent
     - name: item_count
     - name: green_quantity
+    - name: date_shipped
+      type: DATE
+    - name: discount_approved
+      type: Boolean
     tab_groups:
     - direction: tomany
       fks:
@@ -170,6 +178,16 @@ resources:
       - customer_id
       name: customer
       resource: Customer
+    - direction: toone
+      fks:
+      - fulfillment_status
+      name: fulfillment_state
+      resource: FulfillmentState
+    - direction: toone
+      fks:
+      - payment_status
+      name: payment_state
+      resource: PaymentState
     type: Order
     user_key: id
   PaymentState:
@@ -190,6 +208,11 @@ resources:
       - to_state
       name: PaymentTransitionList1
       resource: PaymentTransition
+    - direction: tomany
+      fks:
+      - payment_status
+      name: OrderList
+      resource: Order
     type: PaymentState
     user_key: name
   PaymentTransition:
@@ -225,8 +248,9 @@ resources:
     - name: count_suppliers
     - name: unit_price
       type: DECIMAL
+    - name: is_green
+      type: Boolean
     - name: id
-    - name: green
     tab_groups:
     - direction: tomany
       fks:

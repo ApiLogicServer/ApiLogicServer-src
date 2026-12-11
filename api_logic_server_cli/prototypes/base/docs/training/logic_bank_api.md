@@ -1,9 +1,16 @@
 ---
 # LogicBank API Reference
-# Version: 1.0.37
+# Version: 1.0.38
 # Last Updated: December 10, 2026
 # Description: The Logic Rosetta Stone: simplified API for creating declarative business logic rules
 # Changelog:
+#   1.0.38 (Dec 10 2026) - States: the document's state column is a foreign key to its state table (DDL shown), so the
+#            Admin App shows it as a lookup and a bad state cannot be stored. The action attribute is exposed to the API
+#            (@jsonapi_attr in customize_models.py), so PATCH {"fulfillment_action": "submit"} works alongside the POST
+#            method; without it SAFRS ignored the PATCH silently (200, nothing changed). A rejected action is a 400 with the
+#            reason (LogicBank >= 1.35.01; 1.35.00 returned 500). From basic_demo_states, Dec 2026.
+#            Wording: Rule.state derives the state column; the rows are transitions, not moves (messages say
+#            'cannot change from X to Y').
 #   1.0.37 (Dec 10 2026) - "Work in Progress, then Actions" rewritten for Rule.state (LogicBank >= 1.35.00): states moved by
 #            actions are a state table and a transition table (from, action, to, condition) plus one Rule.state per state
 #            column; the action is a transient attribute, never a column; routing conditions choose between rows and never
@@ -824,7 +831,7 @@ class Rule:
     @staticmethod
     def state(column: Column, action: str = None, transitions = None, conditions: dict = None, name: str = None):
         """
-        A state column moved by actions; its moves are rows of a transitions table (LogicBank >= 1.35.00).
+        Derives a state column from its old value and a requested action; the transitions are rows of a table (LogicBank >= 1.35.00).
         See "Work in Progress, then Actions" below for the schema, the rows, the buttons and the rules around it.
 
         Example
@@ -1634,9 +1641,9 @@ ready", checkout, submit, complete, approve, post, cancel. Often buttons ("actio
 
 TWO SIZES:
 - **A ready flag** (two states, no buttons named): a boolean column, and rules gated on it (table below). No Rule.state.
-- **States moved by actions** (named states, buttons, or a next state that depends on the data): `Rule.state`
-  (LogicBank >= 1.35.00). The moves are DATA, not code: do not write dicts of allowed moves, an event per button, or
-  "move allowed" constraints.
+- **States changed by actions** (named states, buttons, or a next state that depends on the data): `Rule.state`
+  (LogicBank >= 1.35.00). The transitions are DATA, not code: do not write dicts of allowed transitions, an event per
+  button, or "transition allowed" constraints.
 
 **1. Schema** (DDL, then rebuild-from-database): per state column, a state table and a transition table. The
 transition rows reference the state table twice, so they read as names and cannot name a state that does not exist.
@@ -1645,12 +1652,15 @@ transition rows reference the state table twice, so they read as names and canno
     CREATE TABLE fulfillment_transition (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         from_state TEXT REFERENCES fulfillment_state(name),      -- NULL: the initial state of a new row
-        action TEXT,                                             -- NULL: a move made by setting the state directly
+        action TEXT,                                             -- NULL: a change made by setting the state directly
         to_state TEXT NOT NULL REFERENCES fulfillment_state(name),
         condition TEXT);                                         -- NULL, or the name of a routing condition
-    -- the document keeps its state column: "order".fulfillment_status TEXT DEFAULT 'Started'
+    -- the document's state column is a FOREIGN KEY to the state table (a lookup in the Admin App; no bad states):
+    --   fulfillment_status TEXT DEFAULT 'Started' REFERENCES fulfillment_state(name)
+    -- SQLite cannot add a foreign key to an existing column: recreate the table (create new with the FK, copy, drop,
+    -- rename), then rebuild-from-database. New tables: declare it in the CREATE TABLE.
 
-**2. Transition rows** (seed them with the DDL): one row per move. Several rows for one (from, action) ROUTE it.
+**2. Transition rows** (seed them with the DDL): one row per transition. Several rows for one (from, action) ROUTE it.
 
     from_state       action            to_state         condition
     NULL             NULL              Started                       -- a new Order is Started
@@ -1668,14 +1678,14 @@ transition rows reference the state table twice, so they read as names and canno
 
 - `action=` names a TRANSIENT attribute that Rule.state adds to the class; a button sets it. Not a column: never add
   an action column. Two state columns get two attributes (fulfillment_action, payment_action), so action names may repeat.
-- A condition CHOOSES between the rows of a requested action; it never moves the state by itself (green_quantity
+- A condition CHOOSES between the rows of a requested action; it never changes the state by itself (green_quantity
   passing 10 with no action does nothing). The row names the condition; conditions= defines it (a lambda, row or
   row and logic_row). Rates and thresholds come from SysConfig, as everywhere.
 - Enforced on every path: a new row starts in an initial state (set if not given); an action needs a row from the
   current state; setting the state column directly needs a row with no action (none: always rejected, which is right
   for most documents).
 
-**4. What an action does: your rules, gated on the state (Edge) or on the action.** Rule.state moves the state; the
+**4. What an action does: your rules, gated on the state (Edge) or on the action.** Rule.state changes the state; the
 requirement's checks and side effects stay ordinary rules:
 
 | | Level: what holds IN a state | Edge: what happens on ENTERING a state |
@@ -1704,9 +1714,35 @@ columns a user edits (the actions change other columns, so they pass):
 logic_row.are_attributes_changed([...])`), never on the parent's state alone: a level constraint on the child that reads
 the parent's state is re-checked on every child when the state changes, and so rejects the very action.
 
-**5. The buttons** (two files, not rules):
-- `database/customize_models.py`: one `@jsonapi_rpc` method per action, `POST /api/Order/<id>/<action>`, that sets
-  the attribute and commits (a factory keeps it short):
+**5. The buttons and the API** (two files, not rules). An action reaches the rule two ways, both in
+`database/customize_models.py`; write both:
+- **The action attribute, exposed:** `PATCH /api/Order/<id>` with `{"fulfillment_action": "submit"}`, alone or with other
+  edits in the same transaction. Rule.state installs a plain attribute, which SAFRS does not publish (a PATCH of it is
+  silently ignored: 200, nothing changes). Define it first, as a `@jsonapi_attr`; Rule.state then uses yours. Keep its
+  contract: the value lives in `self.__dict__["_<action>"]` (LogicBank clears it after the flush), and setting it marks
+  the state column changed:
+
+      from safrs import jsonapi_attr
+      from sqlalchemy.orm.attributes import flag_modified
+
+      def _action_attribute(on_class, action: str, state_column: str):
+          """Order action attribute: what a button sets, as a writable API attribute (PATCH)."""
+          private = f"_{action}"
+
+          def getter(self):
+              return self.__dict__.get(private) if isinstance(self, on_class) else None
+
+          def setter(self, value):
+              self.__dict__[private] = value or None
+              if value:
+                  flag_modified(self, state_column)          # an action alone is an UPDATE, so the rules run
+
+          setattr(on_class, action, jsonapi_attr(getter).setter(setter))
+
+      _action_attribute(models.Order, "fulfillment_action", "fulfillment_status")
+
+- **A method per action** (the button, named in Swagger and to MCP): one `@jsonapi_rpc` method,
+  `POST /api/Order/<id>/<action>`, that sets the attribute and commits (a factory keeps it short):
 
       import safrs
       from safrs import jsonapi_rpc
@@ -1719,7 +1755,7 @@ the parent's state is re-checked on every child when the state changes, and so r
               safrs.DB.session.commit()
               return {"result": f"{method_name}: done"}
           order_action.__name__ = method_name
-          order_action.__doc__ = f"Order action {method_name}: sets Order.{attribute}; Rule.state moves the state."
+          order_action.__doc__ = f"Order action {method_name}: sets Order.{attribute}; Rule.state changes the state."
           setattr(models.Order, method_name, order_action)
 
       for _name in ("submit", "approve_discount", "reject_discount", "ship", "cancel"):
@@ -1739,6 +1775,8 @@ the parent's state is re-checked on every child when the state changes, and so r
 
   A check across states can hide a button too (Invoice: `... && record["fulfillment_status"] == "Submitted"`), but the
   rule is what enforces it.
+
+A rejected action, on either path, is a 400 with the rule's reason (LogicBank >= 1.35.01).
 
 The Requirements Traceability Report draws each state column as a state diagram from the rule and its rows.
 

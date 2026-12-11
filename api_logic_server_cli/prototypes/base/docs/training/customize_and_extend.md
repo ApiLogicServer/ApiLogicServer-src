@@ -103,7 +103,9 @@ Details: the Manager's `system/config/readme.md`. Example template: `https://git
 
 Files placed in the Manager's `system/project_context_engineering/` are copied into every new project's
 `docs/training/`, after the standard files and any `--from_git` template. No flag is needed. Use it to add or
-override what the AI is taught (your patterns, naming standards, review rules). Each project records the overlay in
+override what the AI is taught (your patterns, naming standards, review rules). To add a logic pattern the AI
+should recognize in requirements, add `logic_patterns_<name>.md` (see `logic_patterns.md`): its rows add to the starter
+kit rather than replacing it. Each project records the overlay in
 `docs/training/$readme.md` and in `project_creation_report.md`.
 
 Inside one project, `.github/*.instructions.md` files are loaded by the assistant automatically; this is the

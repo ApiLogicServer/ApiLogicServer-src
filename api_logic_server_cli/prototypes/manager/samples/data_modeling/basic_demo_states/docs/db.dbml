@@ -30,7 +30,7 @@ Table Item {
     quantity INTEGER 
     amount DECIMAL 
     unit_price DECIMAL 
-    green TEXT 
+    is_green BOOLEAN 
     discount_percent NUMERIC(7, 4) 
     }
 
@@ -44,9 +44,9 @@ Table Order {
     fulfillment_status TEXT 
     payment_status TEXT 
     submitted_on DATETIME 
+    discount_approved BOOLEAN 
     approved_by TEXT 
     approved_on DATETIME 
-    green_discount_percent NUMERIC(7, 4) 
     item_count INTEGER 
     green_quantity INTEGER 
     }
@@ -56,7 +56,7 @@ Table Product {
     name VARCHAR 
     count_suppliers INTEGER 
     unit_price DECIMAL 
-    green TEXT 
+    is_green BOOLEAN 
     }
 
 Table PaymentState {
@@ -104,6 +104,8 @@ Table SysConfig {
     Ref: Item.(order_id) > Order.(id)
     Ref: Item.(product_id) > Product.(id)
     Ref: Order.(customer_id) > Customer.(id)
+    Ref: Order.(fulfillment_status) > FulfillmentState.(name)
+    Ref: Order.(payment_status) > PaymentState.(name)
     Ref: PaymentTransition.(from_state) > PaymentState.(name)
     Ref: PaymentTransition.(to_state) > PaymentState.(name)
     Ref: ProductSupplier.(product_id) > Product.(id)

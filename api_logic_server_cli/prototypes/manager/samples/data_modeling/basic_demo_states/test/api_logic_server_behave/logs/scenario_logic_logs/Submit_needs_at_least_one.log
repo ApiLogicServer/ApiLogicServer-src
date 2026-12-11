@@ -1,0 +1,43 @@
+  Submit needs at least one item - starting  - 2026-12-10 16:32:02,536 - logic_logger - INFO
+
+Logic Phase:		ROW LOGIC		(session=0x10bf3c5a0) (sqlalchemy before_flush)			 - 2026-12-10 16:32:02,537 - logic_logger - INFO
+..Customer[None] {Insert - client} id: None, name: Test 1796949122536553000, balance: 0, credit_limit: 5000, email: None, email_opt_out: None  row: 0x10bef98d0  session: 0x10bf3c5a0  ins_upd_dlt: ins, initial: ins - 2026-12-10 16:32:02,537 - logic_logger - INFO
+..Customer[None] {server aggregate_defaults: balance } id: None, name: Test 1796949122536553000, balance: 0, credit_limit: 5000, email: None, email_opt_out: None  row: 0x10bef98d0  session: 0x10bf3c5a0  ins_upd_dlt: ins, initial: ins - 2026-12-10 16:32:02,537 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10bf3c5a0)   										 - 2026-12-10 16:32:02,537 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf3c5a0)   										 - 2026-12-10 16:32:02,538 - logic_logger - INFO
+
+These Rules Fired (see Logic Phases, above, for actual order):		## - 2026-12-10 16:32:02,538 - logic_logger - INFO
+
+Logic Phase:		COMPLETE(session=0x10bf3c5a0))       	 - 2026-12-10 16:32:02,538 - logic_logger - INFO
+
+Logic Phase:		ROW LOGIC		(session=0x10bf3d480) (sqlalchemy before_flush)			 - 2026-12-10 16:32:02,540 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: test, customer_id: 19, CreatedOn: None, date_shipped: None, amount_total: None, fulfillment_status: None, payment_status: None, submitted_on: None, discount_approved: None, approved_by: None, approved_on: None, item_count: None, green_quantity: None  row: 0x10bdaf2b0  session: 0x10bf3d480  ins_upd_dlt: ins, initial: ins - 2026-12-10 16:32:02,541 - logic_logger - INFO
+..Order[None] {server_defaults: fulfillment_status payment_status item_count green_quantity } id: None, notes: test, customer_id: 19, CreatedOn: None, date_shipped: None, amount_total: None, fulfillment_status: Started, payment_status: Unpaid, submitted_on: None, discount_approved: None, approved_by: None, approved_on: None, item_count: 0, green_quantity: 0  row: 0x10bdaf2b0  session: 0x10bf3d480  ins_upd_dlt: ins, initial: ins - 2026-12-10 16:32:02,541 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total item_count green_quantity } id: None, notes: test, customer_id: 19, CreatedOn: None, date_shipped: None, amount_total: 0, fulfillment_status: Started, payment_status: Unpaid, submitted_on: None, discount_approved: None, approved_by: None, approved_on: None, item_count: 0, green_quantity: 0  row: 0x10bdaf2b0  session: 0x10bf3d480  ins_upd_dlt: ins, initial: ins - 2026-12-10 16:32:02,541 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10bf3d480)   										 - 2026-12-10 16:32:02,542 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf3d480)   										 - 2026-12-10 16:32:02,542 - logic_logger - INFO
+..Order[21] {AfterFlush Event} id: 21, notes: test, customer_id: 19, CreatedOn: None, date_shipped: None, amount_total: 0, fulfillment_status: Started, payment_status: Unpaid, submitted_on: None, discount_approved: False, approved_by: None, approved_on: None, item_count: 0, green_quantity: 0  row: 0x10bdaf2b0  session: 0x10bf3d480  ins_upd_dlt: ins, initial: ins - 2026-12-10 16:32:02,542 - logic_logger - INFO
+..Order[21] {AfterFlush Event} id: 21, notes: test, customer_id: 19, CreatedOn: None, date_shipped: None, amount_total: 0, fulfillment_status: Started, payment_status: Unpaid, submitted_on: None, discount_approved: False, approved_by: None, approved_on: None, item_count: 0, green_quantity: 0  row: 0x10bdaf2b0  session: 0x10bf3d480  ins_upd_dlt: ins, initial: ins - 2026-12-10 16:32:02,542 - logic_logger - INFO
+..Order[21] {AfterFlush Event} id: 21, notes: test, customer_id: 19, CreatedOn: None, date_shipped: None, amount_total: 0, fulfillment_status: Started, payment_status: Unpaid, submitted_on: None, discount_approved: False, approved_by: None, approved_on: None, item_count: 0, green_quantity: 0  row: 0x10bdaf2b0  session: 0x10bf3d480  ins_upd_dlt: ins, initial: ins - 2026-12-10 16:32:02,542 - logic_logger - INFO
+
+These Rules Fired (see Logic Phases, above, for actual order):		## - 2026-12-10 16:32:02,542 - logic_logger - INFO
+  Customer		## - 2026-12-10 16:32:02,542 - logic_logger - INFO
+    1. Derive <class 'database.models.Customer'>.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None and row.fulfillment_status != 'Cancelled')  # 2 - <function declare_logic.<locals>.<lambda> at 0x10ba7d9e0>)		## - 2026-12-10 16:32:02,542 - logic_logger - INFO
+  Order		## - 2026-12-10 16:32:02,542 - logic_logger - INFO
+    2. RowEvent Order._clear_action() name: payment_status_action_clear 		## - 2026-12-10 16:32:02,542 - logic_logger - INFO
+    3. RowEvent Order._clear_action() name: fulfillment_status_action_clear 		## - 2026-12-10 16:32:02,542 - logic_logger - INFO
+    4. RowEvent Order.send_row_to_kafka() name: shipping_publish 		## - 2026-12-10 16:32:02,542 - logic_logger - INFO
+
+Logic Phase:		COMPLETE(session=0x10bf3d480))       	 - 2026-12-10 16:32:02,542 - logic_logger - INFO
+
+Logic Phase:		ROW LOGIC		(session=0x10bf3c160) (sqlalchemy before_flush)			 - 2026-12-10 16:32:02,546 - logic_logger - INFO
+..Order[21] {Update - client} id: 21, notes: test, customer_id: 19, CreatedOn: None, date_shipped: None, amount_total: 0E-10, fulfillment_status: Started, payment_status: Unpaid, submitted_on: None, discount_approved: False, approved_by: None, approved_on: None, item_count: 0, green_quantity: 0  row: 0x10bdadf30  session: 0x10bf3c160  ins_upd_dlt: upd, initial: upd - 2026-12-10 16:32:02,546 - logic_logger - INFO
+..Order[21] {State fulfillment_status: Started --submit--> Submitted} id: 21, notes: test, customer_id: 19, CreatedOn: None, date_shipped: None, amount_total: 0E-10, fulfillment_status:  [Started-->] Submitted, payment_status: Unpaid, submitted_on: None, discount_approved: False, approved_by: None, approved_on: None, item_count: 0, green_quantity: 0  row: 0x10bdadf30  session: 0x10bf3c160  ins_upd_dlt: upd, initial: upd - 2026-12-10 16:32:02,547 - logic_logger - INFO
+..Order[21] {Constraint Failure (Order.submit_needs_items): Order 21 must have at least one Item to be submitted} id: 21, notes: test, customer_id: 19, CreatedOn: None, date_shipped: None, amount_total: 0E-10, fulfillment_status:  [Started-->] Submitted, payment_status: Unpaid, submitted_on:  [None-->] 2026-12-10 16:32:02.547023, discount_approved: False, approved_by: None, approved_on: None, item_count: 0, green_quantity: 0  row: 0x10bdadf30  session: 0x10bf3c160  ins_upd_dlt: upd, initial: upd - 2026-12-10 16:32:02,547 - logic_logger - INFO
+
+These Rules Fired (see Logic Phases, above, for actual order):		## - 2026-12-10 16:32:02,547 - logic_logger - INFO
+  Customer		## - 2026-12-10 16:32:02,547 - logic_logger - INFO
+    1. Derive <class 'database.models.Customer'>.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None and row.fulfillment_status != 'Cancelled')  # 2 - <function declare_logic.<locals>.<lambda> at 0x10ba7d9e0>)		## - 2026-12-10 16:32:02,547 - logic_logger - INFO
+  Order		## - 2026-12-10 16:32:02,547 - logic_logger - INFO
+    2. Constraint Order.submit_needs_items 		## - 2026-12-10 16:32:02,547 - logic_logger - INFO
+    3. RowEvent Order._record_submit() name: record_submit 		## - 2026-12-10 16:32:02,547 - logic_logger - INFO

@@ -51,28 +51,55 @@ if hasattr(models, 'SysConfig'):
     models.SysConfig.current = staticmethod(_sys_config_current)
 
 
-# Order actions: each button is a @jsonapi_rpc instance method, POST /api/Order/<id>/<method>.
-# It sets the state column's action attribute (installed by Rule.state); the transition rows decide the next state.
+# Order action attributes, exposed to the API: PATCH /api/Order/<id> with {"fulfillment_action": "submit"}.
+# Rule.state installs a plain (unexposed) action attribute unless the class already has one; SAFRS publishes only
+# @jsonapi_attr attributes, so without this a PATCH of the action is silently ignored (200, nothing changes).
+# Defined here, before the logic loads, so Rule.state uses it. Same contract as Rule.state's own: the value is kept
+# in self.__dict__["_<action>"] (LogicBank clears it after the flush) and setting it marks the state column changed.
+from sqlalchemy.orm.attributes import flag_modified
+
+
+def _action_attribute(on_class, action: str, state_column: str):
+    """Order action attribute: what a button sets, as a writable API attribute (PATCH, with or without other edits)."""
+    private = f"_{action}"
+
+    def getter(self):
+        return self.__dict__.get(private) if isinstance(self, on_class) else None
+
+    def setter(self, value):
+        self.__dict__[private] = value or None
+        if value:
+            flag_modified(self, state_column)          # an action alone is an UPDATE, so the rules run
+
+    setattr(on_class, action, jsonapi_attr(getter).setter(setter))
+
+
+_action_attribute(models.Order, "fulfillment_action", "fulfillment_status")
+_action_attribute(models.Order, "payment_action", "payment_status")
+
+
+# Order actions (the buttons on the Order form): POST /api/Order/<id>/<action>.
+# Each sets the transient action attribute that Rule.state installs (fulfillment_action / payment_action) and commits;
+# Rule.state moves the state from the transition rows, and the rules gated on the state or action run.
+# Feature: Order Fulfillment  /  Feature: Order Payment
 import safrs
 from safrs import jsonapi_rpc
 
 
 def _order_action(method_name: str, attribute: str):
     """Order action method factory: the button, as an API operation (POST /api/Order/<id>/<method_name>)."""
-
     @jsonapi_rpc(http_methods=["POST"])
     def order_action(self, *args, **kwargs):
         setattr(self, attribute, method_name)
         safrs.DB.session.commit()
         return {"result": f"{method_name}: done", "fulfillment_status": self.fulfillment_status,
                 "payment_status": self.payment_status}
-
     order_action.__name__ = method_name
-    order_action.__doc__ = f"Order action {method_name}: sets Order.{attribute}; Rule.state moves the state by its transitions and runs its checks."
+    order_action.__doc__ = f"Order action {method_name}: sets Order.{attribute}; Rule.state moves the state."
     setattr(models.Order, method_name, order_action)
 
 
-for _method_name in ("submit", "approve_discount", "reject_discount", "ship", "cancel"):
-    _order_action(_method_name, "fulfillment_action")
-for _method_name in ("invoice", "pay"):
-    _order_action(_method_name, "payment_action")
+for _name in ("submit", "approve_discount", "reject_discount", "ship", "cancel"):
+    _order_action(_name, "fulfillment_action")
+for _name in ("invoice", "pay"):
+    _order_action(_name, "payment_action")

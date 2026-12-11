@@ -10,7 +10,7 @@ from sqlalchemy.ext.declarative import declarative_base
 # Alter this file per your database maintenance policy
 #    See https://apilogicserver.github.io/Docs/Project-Rebuild/#rebuilding
 #
-# Created:  December 10, 2026 08:46:48
+# Created:  December 10, 2026 16:29:45
 # Database: sqlite:////Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/basic_demo_states/database/db.sqlite
 # Dialect:  sqlite
 #
@@ -74,6 +74,7 @@ class FulfillmentState(Base):  # type: ignore
     # child relationships (access children)
     FulfillmentTransitionList : Mapped[List["FulfillmentTransition"]] = relationship(foreign_keys='[FulfillmentTransition.from_state]', back_populates="fulfillment_state")
     FulfillmentTransitionList1 : Mapped[List["FulfillmentTransition"]] = relationship(foreign_keys='[FulfillmentTransition.to_state]', back_populates="fulfillment_state1")
+    OrderList : Mapped[List["Order"]] = relationship(back_populates="fulfillment_state")
 
 
 
@@ -87,6 +88,7 @@ class PaymentState(Base):  # type: ignore
     # parent relationships (access parent)
 
     # child relationships (access children)
+    OrderList : Mapped[List["Order"]] = relationship(back_populates="payment_state")
     PaymentTransitionList : Mapped[List["PaymentTransition"]] = relationship(foreign_keys='[PaymentTransition.from_state]', back_populates="payment_state")
     PaymentTransitionList1 : Mapped[List["PaymentTransition"]] = relationship(foreign_keys='[PaymentTransition.to_state]', back_populates="payment_state1")
 
@@ -100,7 +102,7 @@ class Product(Base):  # type: ignore
     name = Column(String)
     count_suppliers = Column(Integer)
     unit_price : DECIMAL = Column(DECIMAL)
-    green = Column(Text, server_default=text("'no'"))
+    is_green = Column(Boolean, default=False)
 
     # parent relationships (access parent)
 
@@ -171,17 +173,19 @@ class Order(Base):  # type: ignore
     CreatedOn = Column(Date)
     date_shipped = Column(Date)
     amount_total : DECIMAL = Column(DECIMAL)
-    fulfillment_status = Column(Text, server_default=text("'Started'"))
-    payment_status = Column(Text, server_default=text("'Unpaid'"))
+    fulfillment_status = Column(ForeignKey('fulfillment_state.name'), server_default=text("'Started'"))
+    payment_status = Column(ForeignKey('payment_state.name'), server_default=text("'Unpaid'"))
     submitted_on = Column(DateTime)
+    discount_approved = Column(Boolean, default=False)
     approved_by = Column(Text)
     approved_on = Column(DateTime)
-    green_discount_percent = Column(Numeric(7, 4), server_default=text("0"))
     item_count = Column(Integer, server_default=text("0"))
     green_quantity = Column(Integer, server_default=text("0"))
 
     # parent relationships (access parent)
     customer : Mapped["Customer"] = relationship(back_populates=("OrderList"))
+    fulfillment_state : Mapped["FulfillmentState"] = relationship(back_populates=("OrderList"))
+    payment_state : Mapped["PaymentState"] = relationship(back_populates=("OrderList"))
 
     # child relationships (access children)
     ItemList : Mapped[List["Item"]] = relationship(back_populates="order")
@@ -235,7 +239,7 @@ class Item(Base):  # type: ignore
     quantity = Column(Integer, nullable=False)
     amount : DECIMAL = Column(DECIMAL)
     unit_price : DECIMAL = Column(DECIMAL)
-    green = Column(Text)
+    is_green = Column(Boolean, default=False)
     discount_percent = Column(Numeric(7, 4), server_default=text("0"))
 
     # parent relationships (access parent)
