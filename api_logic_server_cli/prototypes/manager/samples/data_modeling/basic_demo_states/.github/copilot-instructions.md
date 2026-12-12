@@ -1,4 +1,5 @@
 ---
+version: 3.85 - 12/11/26 - Before-you're-done scan: ad-libs.md must have the "Patterns recognized" table (or "None"); a blind rebuild put the patterns among the FYIs only.
 version: 3.84 - 12/11/26 - Security.current_user_has_role() returns False when there is no user (it raised), and Security.current_user_name() is new; security.md, logic_bank_api.md and logic_bank_patterns.md call them directly instead of teaching a per-project _current_user_is_manager() / _current_user_id() helper (every generated project had copies of it).
 version: 3.83 - 12/10/26 - Logic patterns, named or not: new docs/training/logic_patterns.md (the starter kit: pattern, how a requirement says it, what else sounds like it, the construct, where it is explained). "implement reqs" Phase 1 compares every requirement with it by meaning, puts each pattern's schema on the DDL list, and records each unnamed pattern in ad-libs (Patterns recognized, with the phrase that matched). Organizations add rows with logic_patterns_<name>.md in system/project_context_engineering/. Before this, a pattern was found only when named (a requirement describing states without the word got dicts and events).
 version: 3.82 - 12/9/26 - Executable Requirements Phase 1 (schema impact) checks that every copy, parent reference, sum and count goes over a relationship in models.py; a missing one becomes a real foreign key on the DDL list, added without asking (customize_models.py only for a frozen schema or a non-unique parent key), each a 🟡 FYI. implement_requirements.md gains "Relationships: a Foreign Key for Every Rule Path", with the SQLite table-copy recipe (SQLite cannot add a foreign key to an existing column). From a modernization trial on a legacy schema with no foreign keys: relationships were improvised in customize_models.py and one was missed. A natural key the legacy code treats as unique gets a unique constraint and a real foreign key, as a 🔴 ad-lib with its implications. Same rule in extraction.md 1.6.
@@ -1226,7 +1227,12 @@ STEP 7: Write completed ad-libs report to docs/requirements/<name>/ad-libs.md AN
         project_creation_report.md is the project's live index of every use case implemented;
         skipping this leaves it silently out of date after the first "impl req" run.
 
-        🚨 Before-you're-done scan — verify, do not assume: for every file just written in
+        🚨 Before-you're-done scan — verify, do not assume: ad-libs.md has a "Patterns recognized" table
+        (`grep -n "Patterns recognized" docs/requirements/**/ad-libs.md`), with one row per pattern the build applied
+        from logic_patterns.md, or the line "None". A pattern listed only among the FYIs does not count: the table is
+        what a reviewer checks. REAL CASE (basic_demo_states blind rebuild, Dec 2026): states and sys_config were
+        applied and mentioned as FYIs, but the table was missing.
+        Also: for every file just written in
         `logic/logic_discovery/` this run (excluding `system/`, `auto_discovery.py`,
         `use_case.py`), confirm a matching `docs/requirements/<use_case_name>/requirements.md`
         exists (STEP 6's per-use-case mandate above). List each logic file and its matching

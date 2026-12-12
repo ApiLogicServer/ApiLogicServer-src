@@ -17,4 +17,5 @@ Rules: logic/logic_discovery/order_to_cash/order_fulfillment.py. Feature: `Order
 | Order.date_shipped, set on entering Shipped (formula, when_condition) | set | Paid order ships |
 | Order.order_locked, Item.item_locked (constraints) | accepted while Started; rejected once Submitted (Order, Item change, Item insert) | Order notes change while Started; Submitted order cannot be changed |
 | Order.discount_by_approval: Order.discount_percent changes only on approve_discount (constraint) | PATCH it directly: rejected | The discount is set only by Approve Discount |
+| Order.date_shipped_by_ship: Order.date_shipped changes only on Ship (constraint) | PATCH it directly: rejected | The ship date is set only by Ship |
 | Item.item_discount_follows_order: Item.discount_percent always equals its derived value (constraint) | PATCH it directly: rejected | An Item's discount follows its Order |

@@ -58,6 +58,8 @@ def declare_logic():
     Rule.constraint(validate=models.Order, when_condition=lambda row: row.fulfillment_status == 'Shipped',
                     as_condition=lambda row: row.payment_status == 'Paid', error_msg="Order {row.id} must be Paid before it is Shipped (it is {row.payment_status})", name="ship_needs_paid")
     Rule.formula(derive=models.Order.date_shipped, as_expression=lambda row: date.today(), when_condition=lambda row: row.fulfillment_status == 'Shipped')
+    Rule.constraint(validate=models.Order, as_condition=lambda row, logic_row: row.fulfillment_action == 'ship' or (not row.date_shipped if logic_row.is_inserted() else not logic_row.are_attributes_changed([models.Order.date_shipped])),
+                    error_msg="Order {row.id}: date_shipped is set only by Ship", name="date_shipped_by_ship")
 
     # 7: the lock - after Started, only the actions change the Order and its Items
     Rule.constraint(validate=models.Order,

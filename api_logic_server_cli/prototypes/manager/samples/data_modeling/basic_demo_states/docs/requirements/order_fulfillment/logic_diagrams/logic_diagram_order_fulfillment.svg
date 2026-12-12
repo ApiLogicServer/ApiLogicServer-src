@@ -2,7 +2,7 @@
 <g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(28.8 395.55)">
 <title>logic</title>
 <polygon fill="white" stroke="none" points="-28.8,28.8 -28.8,-395.55 518.92,-395.55 518.92,28.8 -28.8,28.8" />
-<text xml:space="preserve" text-anchor="start" x="65.44" y="-351.4" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="13.00">Logic Diagram — basic_demo_states  [order_fulfillment]</text>
+<text xml:space="preserve" text-anchor="start" x="80.06" y="-351.4" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="13.00">Logic Diagram — basic_demo_states  [order_fulfillment]</text>
 
 <g id="node1" class="node">
 <title>TRIGGER</title>

@@ -23,8 +23,9 @@ Source: ApiLogicServer-src/prototypes/manager/.github/copilot-instructions.md
 Propagation: BLT process → Manager workspace
 Usage: AI assistants read this when user opens Manager workspace
 User Activation: Say "What can I do here?" or "Help me get started"
-version: 2.49
+version: 2.50
 changelog:
+  - 2.50 (Dec 11 2026) - STEP 5c: ad-libs.md includes the "Patterns recognized" table (or "None"). A blind basic_demo_states rebuild listed its patterns among the FYIs only.
   - 2.49 (Dec 8 2026) - "add <package> to project" always ends by writing the Modernization Report (requirements_traceability_report.py modernization, generator 2.19): dates, versions, legacy code read, what was built and the declarative share. The record of every modernization run, whether or not the traceability report is run; extraction.md 1.5's create_script.txt template ends with the same line.
   - 2.48 (Dec 6 2026) - tldr answer: "spreadsheet-like rules", and the known enterprise architecture is one you "evaluate once, and know what you're getting" (it is evaluated, not approved). Same wording as the Architecture Brief and the project CE (3.81).
   - 2.47 (Dec 5 2026) - Level 2 STEP 5: also scan the whole tutor.md for every file path it names and check each exists. Two runs that checked only the paths on the steps they walked passed, while a run on another machine found 6 wrong references elsewhere in the text.
@@ -794,7 +795,9 @@ STEP 5: ⛔ MANDATORY PROVENANCE — before telling the user the project is done
       NOTE: `genai-logic create` (STEP 2) already writes a baseline version of this
       file too; STEP 5b here enriches it with the real details listed above.
    c. Write <name>/docs/requirements/ad-libs.md (every assumption or guess made
-      beyond the prompt spec).
+      beyond the prompt spec), in the format of the project's docs/training/implement_requirements.md,
+      INCLUDING its "Patterns recognized" table (each pattern from docs/training/logic_patterns.md the build
+      applied, with the phrase that matched; or "None"). A pattern mentioned only among the FYIs is not enough.
    Do NOT skip (a) even if per-use-case docs/requirements/<use_case>/requirements.md
    excerpts already exist (STEP 4) — those are partial, per-rule-file excerpts;
    project_creation_prompt.md is the complete original text, preserved once at the

@@ -1,9 +1,11 @@
 ---
 # LogicBank API Reference
-# Version: 1.0.44
+# Version: 1.0.45
 # Last Updated: December 11, 2026
 # Description: The Logic Rosetta Stone: simplified API for creating declarative business logic rules
 # Changelog:
+#   1.0.45 (Dec 11 2026) - The per-requirement requirements.md folder is named after the logic file (check_credit), not
+#            its use-case directory (place_order); a blind build followed the old wording and wrote place_order/.
 #   1.0.44 (Dec 11 2026) - States: SysConfig.current() with no session (it uses the request's session), so a one-line
 #            formula or condition reads a setting; an action's value is guarded by a constraint ("set only by its action"),
 #            and so is a derived column a user could PATCH (a formula whose inputs did not change is not re-derived).
@@ -286,8 +288,10 @@ Result: logic/logic_discovery/order_to_cash/place_order/check_credit.py
         (an __init__.py in each directory)
 ```
 
-The per-requirement `docs/requirements/<use_case_name>/requirements.md` keeps its flat name (the use case's
-directory name), whatever the depth: the diagram and report tools find it by that name.
+The per-requirement `docs/requirements/<name>/requirements.md` is named after the LOGIC FILE, flat, whatever the depth:
+`logic/logic_discovery/order_to_cash/place_order/check_credit.py` → `docs/requirements/check_credit/requirements.md`
+(not `place_order/`: the use case's directory holds several files). The diagram and report tools find it by the logic
+file's name.
 
 =============================================================================
 

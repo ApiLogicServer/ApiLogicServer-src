@@ -142,6 +142,13 @@ Feature: Order Fulfillment
     And the order fulfillment_status is "Cancelled"
     And the customer balance is 0
 
+  Scenario: The ship date is set only by Ship
+    Given a new customer with credit limit 5000
+    And a new order for the customer
+    And the order has 1 Gadget
+    When sam sets the order date_shipped to 2026-01-01
+    Then the request is rejected with "date_shipped is set only by Ship"
+
   Scenario: Cancel is not allowed once Shipped
     Given a new customer with credit limit 5000
     And a new order for the customer

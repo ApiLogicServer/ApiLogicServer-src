@@ -271,7 +271,7 @@ What the rule does, on every path (Admin App, API, message):
 
 The rest of the requirements are ordinary rules that read the action or the state: Submit needs an Item, a manager
 approves, Ship needs Paid, the lock once Submitted. Before `Rule.state`, the same build hand-coded the state machine
-in about 250 lines of Python; with it, both files together are 95 lines, and contain no functions.
+in about 250 lines of Python; with it, both files together are 97 lines, and contain no functions.
 
 &nbsp;
 
@@ -317,6 +317,8 @@ def declare_logic():
     Rule.constraint(validate=models.Order, when_condition=lambda row: row.fulfillment_status == 'Shipped',
                     as_condition=lambda row: row.payment_status == 'Paid', error_msg="Order {row.id} must be Paid before it is Shipped (it is {row.payment_status})", name="ship_needs_paid")
     Rule.formula(derive=models.Order.date_shipped, as_expression=lambda row: date.today(), when_condition=lambda row: row.fulfillment_status == 'Shipped')
+    Rule.constraint(validate=models.Order, as_condition=lambda row, logic_row: row.fulfillment_action == 'ship' or (not row.date_shipped if logic_row.is_inserted() else not logic_row.are_attributes_changed([models.Order.date_shipped])),
+                    error_msg="Order {row.id}: date_shipped is set only by Ship", name="date_shipped_by_ship")
 
     # 7: the lock - after Started, only the actions change the Order and its Items
     Rule.constraint(validate=models.Order,
@@ -344,7 +346,7 @@ Notes:
 - **The discount is an input, not a patch.** Approve Discount sets the Order's `discount_percent` (from `sys_config`);
   each green Item's `discount_percent` follows it, and the existing amount formula, sums, balance and credit check
   re-derive from it. Two constraints guard it: the Order's discount changes only on Approve Discount
-  (`discount_by_approval`), and an Item's discount always equals its Order's (`item_discount_follows_order`; a formula
+  (`discount_by_approval`), the ship date only on Ship (`date_shipped_by_ship`), and an Item's discount always equals its Order's (`item_discount_follows_order`; a formula
   whose inputs did not change is not re-derived, so a PATCH of the Item's column alone would otherwise be kept).
 - **Settings in one line:** `SysConfig.current()` with no session uses the request's session, so a lambda reads the
   threshold and the discount percent directly.
@@ -566,8 +568,8 @@ The sample is now a blind rebuild from the prompt with the current CE, plus its 
 
 - **Not yet verified:** opt-locking on a bare
   `POST .../submit`; the report's id-to-name lookup on a project with numeric state ids.
-- **Fixed Dec 11:** the discount can no longer be PATCHed, on the Order or on an Item (two constraints, two scenarios;
-  36 scenarios pass); `SysConfig.current()` needs no session; "transitions through" replaces "moves through" in the prompt.
+- **Fixed Dec 11:** the discount can no longer be PATCHed, on the Order or on an Item, nor the ship date (three constraints, three scenarios;
+  37 scenarios pass); `SysConfig.current()` needs no session; "transitions through" replaces "moves through" in the prompt.
 - **Fixed Dec 10**, and in the rebuilt sample: the state columns are foreign keys to their state tables; an action can also be sent by PATCH (the action
   attribute is exposed to the API); a rejected action is a 400 with the reason (LogicBank 1.35.01; it was 500);
   the balance excludes Cancelled Orders; 34 Behave scenarios pass; the test data is removed (Order 6, in Discount Review, is kept for the screenshots).
