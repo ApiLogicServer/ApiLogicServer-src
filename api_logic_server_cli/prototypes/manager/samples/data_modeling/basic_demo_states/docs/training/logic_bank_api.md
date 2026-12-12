@@ -1,9 +1,11 @@
 ---
 # LogicBank API Reference
-# Version: 1.0.45
-# Last Updated: December 11, 2026
+# Version: 1.0.46
+# Last Updated: December 12, 2026
 # Description: The Logic Rosetta Stone: simplified API for creating declarative business logic rules
 # Changelog:
+#   1.0.46 (Dec 12 2026) - States 2a: transitions may be given as a Mermaid stateDiagram in the requirements; each
+#            arrow is one transition row (label: action [condition]); conditions are defined in the text, else 🔴.
 #   1.0.45 (Dec 11 2026) - The per-requirement requirements.md folder is named after the logic file (check_credit), not
 #            its use-case directory (place_order); a blind build followed the old wording and wrote place_order/.
 #   1.0.44 (Dec 11 2026) - States: SysConfig.current() with no session (it uses the request's session), so a one-line
@@ -1729,6 +1731,23 @@ business edits as data, not transactions), and the `sys_` prefix groups them at 
     Discount Review  reject_discount   Submitted
     Submitted        ship              Shipped
     Started          cancel            Cancelled                     -- (and from Discount Review, Submitted)
+
+**2a. Transitions given as a Mermaid state diagram.** Requirements may give the transitions as a Mermaid
+`stateDiagram` (or `stateDiagram-v2`), instead of or beside sentences. Then the diagram IS the transition list:
+
+    [*] --> Started                        ->  NULL, NULL, Started          (the initial state)
+    Started --> DR: submit [green]         ->  Started, submit, Discount Review, green
+    Started --> Submitted: submit          ->  Started, submit, Submitted   (no condition: the default route)
+    state "Discount Review" as DR          ->  the state's name is the quoted text, not the alias
+
+- Every arrow becomes exactly one transition row, and every state one state row. An arrow label is `action` or
+  `action [condition]`; an arrow with no label is a direct change (action NULL).
+- A condition in a diagram is only a NAME. Its meaning comes from the requirement text ("green: more than 10 units of
+  green Products"). A condition the text does not define: implement your best reading and flag it 🔴 in ad-libs.
+- Sentences and diagram both given: they must agree. A transition in one and not the other is a 🔴 in ad-libs (say
+  which you built); never drop one silently.
+- What an action DOES (record the time, check Paid, who may do it) is still in the text; a diagram carries only the
+  arrows. After the build, the traceability report draws the diagram from the rows: compare it with the one given.
 
 **3. The rule**: one per state column, with this comment above it (a reader sees row.fulfillment_action in the rules
 and cannot tell it is the button, not a column):
