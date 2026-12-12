@@ -11,18 +11,6 @@ Table Customer {
     email_opt_out BOOLEAN 
     }
 
-Table FulfillmentState {
-    name TEXT [primary key]
-    }
-
-Table FulfillmentTransition {
-    id INTEGER [primary key]
-    from_state TEXT 
-    action TEXT 
-    to_state TEXT 
-    condition TEXT 
-    }
-
 Table Item {
     id INTEGER [primary key]
     order_id INTEGER 
@@ -30,7 +18,7 @@ Table Item {
     quantity INTEGER 
     amount DECIMAL 
     unit_price DECIMAL 
-    is_green BOOLEAN 
+    green BOOLEAN 
     discount_percent NUMERIC(7, 4) 
     }
 
@@ -43,10 +31,10 @@ Table Order {
     amount_total DECIMAL 
     fulfillment_status TEXT 
     payment_status TEXT 
-    submitted_on DATETIME 
-    discount_approved BOOLEAN 
+    date_submitted DATETIME 
     approved_by TEXT 
-    approved_on DATETIME 
+    date_approved DATETIME 
+    discount_percent NUMERIC(7, 4) 
     item_count INTEGER 
     green_quantity INTEGER 
     }
@@ -56,19 +44,15 @@ Table Product {
     name VARCHAR 
     count_suppliers INTEGER 
     unit_price DECIMAL 
-    is_green BOOLEAN 
+    green BOOLEAN 
     }
 
-Table PaymentState {
+Table SysFulfillmentState {
     name TEXT [primary key]
     }
 
-Table PaymentTransition {
-    id INTEGER [primary key]
-    from_state TEXT 
-    action TEXT 
-    to_state TEXT 
-    condition TEXT 
+Table SysPaymentState {
+    name TEXT [primary key]
     }
 
 Table ProductSupplier {
@@ -96,17 +80,33 @@ Table SysConfig {
     green_discount_percent NUMERIC(7, 4) 
     }
 
+Table SysFulfillmentTransition {
+    id INTEGER [primary key]
+    from_state TEXT 
+    action TEXT 
+    to_state TEXT 
+    condition TEXT 
+    }
+
+Table SysPaymentTransition {
+    id INTEGER [primary key]
+    from_state TEXT 
+    action TEXT 
+    to_state TEXT 
+    condition TEXT 
+    }
+
 
 
 // Relationships
-    Ref: FulfillmentTransition.(from_state) > FulfillmentState.(name)
-    Ref: FulfillmentTransition.(to_state) > FulfillmentState.(name)
     Ref: Item.(order_id) > Order.(id)
     Ref: Item.(product_id) > Product.(id)
     Ref: Order.(customer_id) > Customer.(id)
-    Ref: Order.(fulfillment_status) > FulfillmentState.(name)
-    Ref: Order.(payment_status) > PaymentState.(name)
-    Ref: PaymentTransition.(from_state) > PaymentState.(name)
-    Ref: PaymentTransition.(to_state) > PaymentState.(name)
+    Ref: Order.(fulfillment_status) > SysFulfillmentState.(name)
+    Ref: Order.(payment_status) > SysPaymentState.(name)
     Ref: ProductSupplier.(product_id) > Product.(id)
     Ref: ProductSupplier.(supplier_id) > Supplier.(id)
+    Ref: SysFulfillmentTransition.(from_state) > SysFulfillmentState.(name)
+    Ref: SysFulfillmentTransition.(to_state) > SysFulfillmentState.(name)
+    Ref: SysPaymentTransition.(from_state) > SysPaymentState.(name)
+    Ref: SysPaymentTransition.(to_state) > SysPaymentState.(name)

@@ -1360,7 +1360,7 @@ Create a fully functional application and database
 
    | Step | Phrase that matched | Pattern → construct | |
    |---|---|---|---|
-   | Step N — [title] | "[the requirement's words]" | [States → Rule.state + state/transition tables] | 🟡 clear / 🔴 judgment call: [alternative rejected] |
+   | Step N — [title] | "[the requirement's words]" | [States → Rule.state + sys_<col>_state / sys_<col>_transition tables] | 🟡 clear / 🔴 judgment call: [alternative rejected] |
 
    *If none: "None — every pattern used was named in the requirements"*
 

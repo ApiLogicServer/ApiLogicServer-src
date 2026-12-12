@@ -19,9 +19,11 @@ Propagation: see api_logic_server_cli/sample_mgr/create_readme.py
 **Key Takeways - TL;DR - States: an Order Moves Through Steps, by Actions**
 &nbsp;
 
-    **What it is:** the basic demo (Customers, Orders, Items, Products), where an Order now moves through states (Started, Discount Review, Submitted, Shipped) by **actions**: buttons such as Submit, Approve Discount and Ship.
+    **What it is:** the basic demo (Customers, Orders, Items, Products), where an Order now transitions through states (Started, Discount Review, Submitted, Shipped) by **actions**: buttons such as Submit, Approve Discount and Ship.
 
     **How it's created:** from a short prompt that names the states and the actions, not the tables. The system recognizes the states and adds them to the schema.
+
+    **The basic value:** the user (or a program) *proposes* a new state; the system checks it against the old state and any conditions, and rejects what is not a valid change. Actions, buttons and computed next states build on that.
 
     **What to learn from it:** a state change is just another update, so the same rules govern it on every path: the Admin App, the API, a message.
 
@@ -35,7 +37,14 @@ pattern with an Order, in two independent states:
 - **Fulfillment:** Started → (Discount Review) → Submitted → Shipped, or Cancelled.
 - **Payment:** Unpaid → Invoiced → Paid.
 
-The user does not set a state. They press an **action** button, and the rules decide the next state.
+Every change of state is **validated**: the rules compare the proposed new state with the old one, and with any
+conditions, and reject a change that is not allowed. There are two ways to propose one:
+
+- **Set the state** (the basic form): a change from Started to Submitted is accepted only if there is such a transition.
+- **Press an action** (this sample's main form): the user names what they want to do (Submit), and the rules compute the
+  next state, which can depend on the data.
+
+Either way, the same transitions govern it.
 
 &nbsp;
 
@@ -43,6 +52,7 @@ The user does not set a state. They press an **action** button, and the rules de
 
 | Concept | In this sample |
 |---|---|
+| **Validated state changes** | A proposed new state is checked against the old state and the conditions; an invalid change is rejected, on every path |
 | **States in the model** | The states and the transitions between them become tables, so they can be read, browsed and changed like any other data |
 | **Actions** | Submit, Approve Discount, Reject Discount, Ship, Cancel, Invoice, Pay |
 | **Computed next state** | Submit goes to Discount Review when the Order has more than 10 units of green Products, otherwise to Submitted |
@@ -61,7 +71,7 @@ This is the prompt, verbatim: [`samples/prompts/basic_demo_states.prompt`](https
 
 **basic_demo_states.prompt:**
 ```text title="basic_demo_states.prompt"
-// Executable Requirements - basic_demo_states: an Order moves through states, by actions (buttons)
+// Executable Requirements - basic_demo_states: an Order transitions through states, by actions (buttons)
 
 // Paste this entire text into your Coding Assistant
 // Or, paste just this: Create basic_demo_states from samples/prompts/basic_demo_states.prompt
@@ -86,7 +96,7 @@ On Placing Orders, Check Credit
     4. The Item amount is the quantity * unit_price
     5. The Item unit_price is copied from the Product unit_price
 
-Order Fulfillment: an Order moves through fulfillment states, by actions (buttons on the Order form)
+Order Fulfillment: an Order transitions through fulfillment states, by actions (buttons on the Order form)
     1. A new Order is Started.
     2. Submit: a Started Order goes to Discount Review if it has more than 10 units of green Products, otherwise to Submitted.
        The Order must have at least one Item. Record when it was submitted.
@@ -97,7 +107,7 @@ Order Fulfillment: an Order moves through fulfillment states, by actions (button
     6. Cancel: a Started, Discount Review or Submitted Order goes to Cancelled.
     7. Once Submitted, the Order and its Items cannot be changed, except by these actions.
 
-Order Payment: an Order moves through payment states, by actions (buttons on the Order form)
+Order Payment: an Order transitions through payment states, by actions (buttons on the Order form)
     1. A new Order is Unpaid.
     2. Invoice: an Unpaid Order goes to Invoiced. It must be Submitted (fulfillment) first.
     3. Pay: an Invoiced Order goes to Paid.
@@ -110,6 +120,92 @@ The prompt has a deliberate conflict, to show that the AI asks rather than guess
 is quantity * unit_price, and Approve Discount changes it. Expect the build to ask how to resolve it. (The first
 build asked, and recommended the resolution in the `//` note: a discount percent on the Item, which the amount
 formula reads.)
+
+&nbsp;
+
+## The basic value: a proposed state is validated
+
+Start with the simplest use, shown on a variation of this sample's payment states, without actions. A user, a program or an agent **proposes** a new state, by setting the column:
+
+```
+PATCH /api/Order/6   {"payment_status": "Paid"}
+```
+
+The system checks the proposal against the Order's **old** state and the **conditions**, and either accepts it or
+rejects the whole transaction. The valid changes are rows of a table (from, to, and an optional condition), so they
+are data you can read, browse and change:
+
+| from | to | condition |
+|---|---|---|
+| (new) | Unpaid | |
+| Unpaid | Invoiced | |
+| Invoiced | Paid | |
+
+A proposal with no matching row is rejected, with the reason: `payment_status cannot change from Unpaid to Paid`. A
+new row can only start in an initial state. A condition makes a row apply only when it holds: add the name
+`submitted` to the Unpaid → Invoiced row, and the change is accepted only for an Order that is Submitted.
+
+This is the same `Rule.state`, with transition rows that have **no action**. It needs no buttons and no extra code, and
+it is enforced wherever the update comes from: the Admin App, the API, a message, an AI agent.
+
+**Actions** build on this. When the user should say *what to do* rather than *where to go*, the transition rows
+carry an action, and the next state can be computed (Submit goes to Discount Review or to Submitted, depending on the
+data). The rest of this page shows that form, since it is the richer one. In this sample every change has an action,
+so a bare state change is rejected with a hint (`fulfillment_status cannot change from Submitted to Started (use the
+action ...)`).
+
+&nbsp;
+
+## What the build creates for a state
+
+When a requirement describes states changed by actions ("Submit changes an Order from Started to Submitted"), the
+build creates the following, **per state column**. Below, `<Doc>` is the document (`Order`) and `<stem>` names the
+state (`fulfillment`, `payment`): `<stem>_status` is the state column.
+
+| # | What | Where | In this sample (fulfillment) |
+|---|---|---|---|
+| 1 | **State table:** one row per state | database, `sys_<stem>_state` (`name` is the key) | 5 rows: Started ... Cancelled |
+| 2 | **Transition table:** one row per allowed state change: from, action, to, condition | database, `sys_<stem>_transition`; from and to are foreign keys to the state table | 9 rows (below) |
+| 3 | **The state column**, a foreign key to the state table, defaulting to the initial state | database, `<Doc>.<stem>_status` | `Order.fulfillment_status` |
+| 4 | **The action attribute**, which a button or client sets; not a stored column | the model, `<stem>_action`, exposed to the API in `database/customize_models.py` | `fulfillment_action` |
+| 5 | **One method per action** (`POST /api/<Doc>/<id>/<action>`) | `database/customize_models.py` | submit, approve_discount, reject_discount, ship, cancel |
+| 6 | **One button per action**, shown by state | `ui/admin/admin.yaml`, `actions:` with `show_when` | 5 buttons |
+| 7 | **One `Rule.state`**, with its routing conditions | `logic/logic_discovery/<process>/<use case>.py` | `order_fulfillment.py` |
+| 8 | **Constants** the conditions use | database, `sys_config` | `discount_review_quantity` = 10 |
+| 9 | **The rules around it:** checks and side effects on entering a state | the same logic file | needs an Item, manager approves, Ship needs Paid, lock |
+| 10 | **A state diagram**, from the rule and its rows | `docs/requirements/Requirements Traceability Report.md` | see below |
+
+&nbsp;
+
+The `sys_` prefix marks the state and transition tables as configuration, like `sys_config`: policy that the
+business edits as data, not daily transactions. It also groups them at the end of the Admin App menu.
+
+**Sample data** (fulfillment). The state table:
+
+| name |
+|---|
+| Started |
+| Discount Review |
+| Submitted |
+| Shipped |
+| Cancelled |
+
+&nbsp;
+
+An Order, and the `sys_config` row its routing condition reads:
+
+| Order id | fulfillment_status | payment_status | green_quantity |
+|---|---|---|---|
+| 6 | Discount Review | Unpaid | 11 |
+
+| sys_config.discount_review_quantity |
+|---|
+| 10 |
+
+&nbsp;
+
+Order 6 has 11 green units, more than 10, so Submit took the "green" transition to Discount Review. The transition rows
+follow.
 
 &nbsp;
 
@@ -154,13 +250,13 @@ Each state is declared by one rule, `Rule.state` (LogicBank 1.35):
 
 **logic/logic_discovery/order_to_cash/order_fulfillment.py:**
 ```python title="logic/logic_discovery/order_to_cash/order_fulfillment.py"
-Rule.state(column=models.Order.fulfillment_status, action="fulfillment_action", transitions=models.FulfillmentTransition,
-           conditions={"green": lambda row, logic_row: row.green_quantity > models.SysConfig.current(logic_row.session).discount_review_quantity})
+Rule.state(column=models.Order.fulfillment_status, action="fulfillment_action", transitions=models.SysFulfillmentTransition,
+           conditions={"green": lambda row: row.green_quantity > models.SysConfig.current().discount_review_quantity})
 ```
 
 **logic/logic_discovery/order_to_cash/order_payment.py:**
 ```python title="logic/logic_discovery/order_to_cash/order_payment.py"
-Rule.state(column=models.Order.payment_status, action="payment_action", transitions=models.PaymentTransition)
+Rule.state(column=models.Order.payment_status, action="payment_action", transitions=models.SysPaymentTransition)
 ```
 
 &nbsp;
@@ -175,7 +271,98 @@ What the rule does, on every path (Admin App, API, message):
 
 The rest of the requirements are ordinary rules that read the action or the state: Submit needs an Item, a manager
 approves, Ship needs Paid, the lock once Submitted. Before `Rule.state`, the same build hand-coded the state machine
-in about 250 lines of Python; with it, both files together are about 120.
+in about 250 lines of Python; with it, both files together are 95 lines, and contain no functions.
+
+&nbsp;
+
+## The generated code
+
+The build wrote the rest of the requirements as ordinary rules, in `logic/logic_discovery/order_to_cash/`. Each file
+opens with its requirements, verbatim, as its docstring. Here is the fulfillment file after that (the imports are
+omitted):
+
+**logic/logic_discovery/order_to_cash/order_fulfillment.py:**
+```python title="logic/logic_discovery/order_to_cash/order_fulfillment.py"
+def declare_logic():
+    """Business logic rules for Order Fulfillment use case."""
+
+    # 1-6: Rule.state derives fulfillment_status from the transition rows of SysFulfillmentTransition.
+    # fulfillment_action is the button pressed ('submit', 'approve_discount', ...): not a column. The Order's action
+    # methods set it (or a PATCH of it), the rules below read it in the same transaction, and it is cleared after.
+    Rule.state(column=models.Order.fulfillment_status, action="fulfillment_action", transitions=models.SysFulfillmentTransition,
+               conditions={"green": lambda row: row.green_quantity > models.SysConfig.current().discount_review_quantity})
+
+    # 2: green units, and at least one Item
+    Rule.copy(derive=models.Item.green, from_parent=models.Product.green)
+    Rule.sum(derive=models.Order.green_quantity, as_sum_of=models.Item.quantity, where=lambda row: row.green == True)
+    Rule.count(derive=models.Order.item_count, as_count_of=models.Item)
+    Rule.constraint(validate=models.Order, when_condition=lambda row: row.fulfillment_action == 'submit',
+                    as_condition=lambda row: row.item_count > 0, error_msg="Order {row.id} must have at least one Item to be submitted", name="submit_needs_items")
+    Rule.formula(derive=models.Order.date_submitted, as_expression=lambda row: datetime.now(), when_condition=lambda row: row.fulfillment_action == 'submit')
+
+    # 3, 4: only a manager decides a discount; approve records who and when, and gives green Items the discount
+    Rule.constraint(validate=models.Order, when_condition=lambda row: row.fulfillment_action in ('approve_discount', 'reject_discount'),
+                    as_condition=lambda row: Security.current_user_has_role('manager'), error_msg="Only a manager may approve or reject a discount", name="discount_decision_by_manager")
+    approving = lambda row: row.fulfillment_action == 'approve_discount'
+    Rule.formula(derive=models.Order.approved_by, as_expression=lambda row: Security.current_user_name(), when_condition=approving)
+    Rule.formula(derive=models.Order.date_approved, as_expression=lambda row: datetime.now(), when_condition=approving)
+    Rule.formula(derive=models.Order.discount_percent, as_expression=lambda row: models.SysConfig.current().green_discount_percent, when_condition=approving)
+    Rule.constraint(validate=models.Order, as_condition=lambda row, logic_row: row.fulfillment_action == 'approve_discount' or (not row.discount_percent if logic_row.is_inserted() else not logic_row.are_attributes_changed([models.Order.discount_percent])),
+                    error_msg="Order {row.id}: the discount is set only by Approve Discount", name="discount_by_approval")
+    Rule.formula(derive=models.Item.discount_percent, as_expression=lambda row: row.order.discount_percent if row.green == True else Decimal(0))
+    Rule.constraint(validate=models.Item, as_condition=lambda row: row.discount_percent == (row.order.discount_percent if row.green == True else 0),
+                    error_msg="Item {row.id}: the discount follows its Order (set only by Approve Discount)", name="item_discount_follows_order")
+
+    # 5: ship needs Paid, and sets date_shipped
+    Rule.constraint(validate=models.Order, when_condition=lambda row: row.fulfillment_status == 'Shipped',
+                    as_condition=lambda row: row.payment_status == 'Paid', error_msg="Order {row.id} must be Paid before it is Shipped (it is {row.payment_status})", name="ship_needs_paid")
+    Rule.formula(derive=models.Order.date_shipped, as_expression=lambda row: date.today(), when_condition=lambda row: row.fulfillment_status == 'Shipped')
+
+    # 7: the lock - after Started, only the actions change the Order and its Items
+    Rule.constraint(validate=models.Order,
+                    as_condition=lambda row, logic_row: logic_row.is_inserted() or logic_row.old_row.fulfillment_status == 'Started' or not logic_row.are_attributes_changed([models.Order.notes, models.Order.customer_id, models.Order.CreatedOn, models.Order.item_count]),
+                    error_msg="Order {row.id} is {row.fulfillment_status}: it can be changed only by its actions", name="order_locked")
+    Rule.constraint(validate=models.Item,
+                    as_condition=lambda row, logic_row: row.order.fulfillment_status == 'Started' or (not logic_row.is_inserted() and not logic_row.are_attributes_changed([models.Item.quantity, models.Item.product_id, models.Item.order_id])),
+                    error_msg="Item {row.id}: its Order is {row.order.fulfillment_status}, so its Items can be changed only by its actions", name="item_locked")
+```
+
+Notes:
+
+- **No events, and no functions.** Each line is a rule, and each rule names the column it derives or the check it makes.
+- **The numbers in the comments** (`# 2:`, `# 3, 4:`) are the requirement numbers: each rule traces to its sentence.
+- **`when_condition` on a formula sets a column when something happens** (LogicBank 1.35.2): the column is set on the
+  change that makes the condition True, and kept after that. `date_submitted` is set on Submit, `date_shipped` on
+  entering Shipped, and the approver, date and discount on Approve Discount. The diagrams and the report show them as
+  "set on" their condition.
+- **`when_condition` on a constraint** checks only that change: the checks on Submit and on the discount decision read
+  the action (`row.fulfillment_action == 'submit'`), and the check on Ship reads the new state. Orders already in a
+  state are not re-checked.
+- **Who is asking** comes from the `Security` class that every project ships (`security/system/authorization.py`):
+  `Security.current_user_has_role('manager')` gates the discount decision, and `Security.current_user_name()` records
+  who approved. With no signed-in user the role check is False, so the rule is enforced, and the name is `public`.
+- **The discount is an input, not a patch.** Approve Discount sets the Order's `discount_percent` (from `sys_config`);
+  each green Item's `discount_percent` follows it, and the existing amount formula, sums, balance and credit check
+  re-derive from it. Two constraints guard it: the Order's discount changes only on Approve Discount
+  (`discount_by_approval`), and an Item's discount always equals its Order's (`item_discount_follows_order`; a formula
+  whose inputs did not change is not re-derived, so a PATCH of the Item's column alone would otherwise be kept).
+- **Settings in one line:** `SysConfig.current()` with no session uses the request's session, so a lambda reads the
+  threshold and the discount percent directly.
+- **Payment** is the same shape, in a few lines (`order_payment.py`):
+
+**logic/logic_discovery/order_to_cash/order_payment.py:**
+```python title="logic/logic_discovery/order_to_cash/order_payment.py"
+def declare_logic():
+    """Business logic rules for Order Payment use case."""
+
+    # 1-3: Rule.state derives payment_status from the transition rows of SysPaymentTransition. payment_action is the
+    # button pressed ('invoice', 'pay'): not a column; set by the Order's action methods (or a PATCH), then cleared.
+    Rule.state(column=models.Order.payment_status, action="payment_action", transitions=models.SysPaymentTransition)
+
+    # 2: invoice needs a Submitted Order
+    Rule.constraint(validate=models.Order, when_condition=lambda row: row.payment_status == 'Invoiced',
+                    as_condition=lambda row: row.fulfillment_status == 'Submitted', error_msg="Order {row.id} must be Submitted before it is Invoiced (it is {row.fulfillment_status})", name="invoice_needs_submitted")
+```
 
 &nbsp;
 
@@ -264,12 +451,14 @@ approves discounts), and writes the rules.
 
 ## What to look at
 
-- **The schema:** the state and transition tables the build added (`fulfillment_state`, `fulfillment_transition`,
-  `payment_state`, `payment_transition`), and the new columns (green Products, the discount, who approved it).
+- **The schema:** the state and transition tables the build added (`sys_fulfillment_state`, `sys_fulfillment_transition`,
+  `sys_payment_state`, `sys_payment_transition`), and the new columns (green Products, the discount, who approved it).
 - **The rules:** `logic/logic_discovery/order_to_cash/`. The prompt names a process (Order to Cash), so its use cases
   are grouped beneath it.
 - **The report:** the [Requirements Traceability Report](https://apilogicserver.github.io/Docs/Behave-Logic_Report-bd-transitions) for this sample: each
   requirement, its rules, its logic diagram and its state diagram.
+- **The tests:** `test/api_logic_server_behave/features/`: 34 scenarios, one Feature per requirement, with a
+  `test_plan.md` per use case in `docs/requirements/`.
 - **The judgment calls:** `docs/requirements/` holds `ad-libs.md`: every decision the AI made beyond the prompt,
   including how it implemented the actions.
 
@@ -278,8 +467,8 @@ approves discounts), and writes the rules.
 ## Appendix - Work In Progress
 
 This sample is new, and the work behind it is under review. This appendix summarizes what was built, the design
-decisions open for discussion, and the known gaps. Status (Dec 10 2026): working end to end on this sample; not yet
-through a full release build or a blind rebuild from the prompt.
+decisions open for discussion, and the known gaps. Status (Dec 11 2026): the sample is a blind rebuild from the prompt (after a release build), with its tests and
+report; all its scenarios pass.
 
 &nbsp;
 
@@ -344,8 +533,9 @@ How `Rule.state` works, in brief:
 
 ### Design decisions to push back on
 
-1. **Actions, not states, are what the user sends.** The rules choose the next state. Is "set the status, commit"
-   still needed anywhere (data loads, admin fixes)? Today that needs a transition row with no action.
+1. **A proposed state is validated; an action is the richer way to propose one.** Setting the state needs a transition
+   row with no action; an action lets the rules choose the next state. When both are possible for the same
+   change, should the sample offer one, or is it right to let the data decide?
 2. **Transitions are data, conditions are code.** The business can add or remove routes, but not change what
    `green` means. Right split?
 3. **The lock ("no edits once Submitted") is not part of `Rule.state`.** It is a one-line constraint. Should the rule
@@ -360,13 +550,26 @@ How `Rule.state` works, in brief:
 
 &nbsp;
 
+### Rebuilt Dec 11
+
+The sample is now a blind rebuild from the prompt with the current CE, plus its tests and report:
+
+- **`sys_` names:** the state and transition tables are `sys_fulfillment_state`, `sys_fulfillment_transition`,
+  `sys_payment_state` and `sys_payment_transition` (models `SysFulfillmentTransition`, ...).
+- **No events in the fulfillment logic:** what an action sets is a formula with `when_condition` (LogicBank 1.35.2),
+  so `submitted_on` and `approved_on` became `date_submitted` and `date_approved`, set on their action.
+- **The screenshots, diagrams and report page** were refreshed from the rebuilt sample.
+
+&nbsp;
+
 ### Known gaps
 
-- **Not yet verified:** a blind rebuild from the prompt with the new CE (after the next BLT); opt-locking on a bare
+- **Not yet verified:** opt-locking on a bare
   `POST .../submit`; the report's id-to-name lookup on a project with numeric state ids.
-- **Fixed Dec 10**, in the build at the Manager root (`basic_demo_states`), not yet in the reference sample:
-  the state columns are foreign keys to their state tables; an action can also be sent by PATCH (the action
+- **Fixed Dec 11:** the discount can no longer be PATCHed, on the Order or on an Item (two constraints, two scenarios;
+  36 scenarios pass); `SysConfig.current()` needs no session; "transitions through" replaces "moves through" in the prompt.
+- **Fixed Dec 10**, and in the rebuilt sample: the state columns are foreign keys to their state tables; an action can also be sent by PATCH (the action
   attribute is exposed to the API); a rejected action is a 400 with the reason (LogicBank 1.35.01; it was 500);
-  the balance excludes Cancelled Orders; 34 Behave scenarios pass; the test data is removed.
+  the balance excludes Cancelled Orders; 34 Behave scenarios pass; the test data is removed (Order 6, in Discount Review, is kept for the screenshots).
 - **SRA, older issues:** the stale-config trap, "Invalid Date" on empty dates, the parent total not refreshing after
   adding a child.

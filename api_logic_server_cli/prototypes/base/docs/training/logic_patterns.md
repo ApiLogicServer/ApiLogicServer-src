@@ -30,7 +30,7 @@ add tables or columns, so they belong on the one DDL list.
 
 | Pattern | Say it | Also sounds like | Construct | Where it is explained |
 |---|---|---|---|---|
-| **States** | "An Order moves Started → Submitted by Submit; Ship needs Paid" | "once the manager signs off, it goes to the warehouse"; "it can't ship until it's paid"; "the customer hands it in when done"; named steps, buttons, approvals | `Rule.state`: a state table, a transition table, the state column a foreign key; actions as buttons | logic_bank_api.md, "Work in Progress, then Actions" |
+| **States** | "Submit changes an Order from Started to Submitted; Ship needs Paid" | "once the manager signs off, it goes to the warehouse"; "it can't ship until it's paid"; "the customer hands it in when done"; named steps, buttons, approvals | `Rule.state`: tables sys_<col>_state and sys_<col>_transition (like sys_config), the state column a foreign key; actions as buttons | logic_bank_api.md, "Work in Progress, then Actions" |
 | **Ready flag** | "Orders are edited over time, then made ready" | "draft"; "when they're done, then check it"; one yes/no step, no buttons | a boolean column, rules gated on it (the simplest form of States) | logic_bank_api.md, "Work in Progress, then Actions" |
 | **Lock** | "Once Submitted, the Order cannot change" | "after it's sent, no edits"; "frozen once approved" | one constraint per table (`are_attributes_changed`), gated on the state | logic_bank_api.md, "Work in Progress, then Actions" (4) |
 | **Audit** | "Every change to credit limit is recorded, with the old value, who and when" | "we need to see what it used to be"; "history of changes"; "who changed it" | an audit table, filled by `copy_row` or an event | logic_bank_patterns.md, PATTERN 3c |

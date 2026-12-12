@@ -21,7 +21,7 @@ Feature: Order Fulfillment
     Then the request succeeds
     And the order green_quantity is 10
     And the order fulfillment_status is "Submitted"
-    And the order submitted_on is set
+    And the order date_submitted is set
 
   Scenario: Submitting with more than 10 green units goes to Discount Review
     Given a new customer with credit limit 5000
@@ -29,7 +29,7 @@ Feature: Order Fulfillment
     And the order has 11 Green
     When sam performs submit on the order
     Then the request succeeds
-    And the Green item is_green is true
+    And the Green item green is true
     And the order green_quantity is 11
     And the order fulfillment_status is "Discount Review"
     And the logic log contains "fulfillment_status"
@@ -50,7 +50,7 @@ Feature: Order Fulfillment
     And the order has 4 Widget
     When the Widget item product is changed to Green
     Then the request succeeds
-    And the Widget item is_green is true
+    And the Widget item green is true
     And the order green_quantity is 4
 
   Scenario: Changing a green item to a non-green product
@@ -59,7 +59,7 @@ Feature: Order Fulfillment
     And the order has 4 Green
     When the Green item product is changed to Widget
     Then the request succeeds
-    And the Green item is_green is false
+    And the Green item green is false
     And the order green_quantity is 0
 
   Scenario: Only a manager may approve the discount
@@ -70,6 +70,8 @@ Feature: Order Fulfillment
     When s1 performs approve_discount on the order
     Then the request is rejected with "Only a manager may approve or reject a discount"
     And the order fulfillment_status is "Discount Review"
+    And the order approved_by is not set
+    And the order discount_percent is 0
 
   Scenario: Approving the discount reduces green items by 10%
     Given a new customer with credit limit 5000
@@ -81,12 +83,24 @@ Feature: Order Fulfillment
     Then the request succeeds
     And the order fulfillment_status is "Submitted"
     And the order approved_by is "sam"
-    And the order approved_on is set
+    And the order date_approved is set
+    And the order discount_percent is 10
     And the Green item discount_percent is 10
     And the Green item amount is 1177.2
     And the Gadget item amount is 150
     And the order amount_total is 1327.2
     And the customer balance is 1327.2
+
+  Scenario: Approving keeps the submit time
+    Given a new customer with credit limit 5000
+    And a new order for the customer
+    And the order has 12 Green
+    And sam performs submit on the order
+    And the order date_submitted is remembered
+    When sam performs approve_discount on the order
+    Then the request succeeds
+    And the order date_submitted is unchanged
+    And the order date_approved is set
 
   Scenario: Rejecting the discount keeps full price
     Given a new customer with credit limit 5000
@@ -96,6 +110,8 @@ Feature: Order Fulfillment
     When sam performs reject_discount on the order
     Then the request succeeds
     And the order fulfillment_status is "Submitted"
+    And the order approved_by is not set
+    And the order discount_percent is 0
     And the Green item discount_percent is 0
     And the order amount_total is 1308
 
@@ -149,6 +165,22 @@ Feature: Order Fulfillment
     When sam sets the order fulfillment_action to ship
     Then the request is rejected with "action ship is not allowed"
     And the order fulfillment_status is "Started"
+
+  Scenario: The discount is set only by Approve Discount
+    Given a new customer with credit limit 5000
+    And a new order for the customer
+    And the order has 1 Gadget
+    When sam sets the order discount_percent to 10
+    Then the request is rejected with "the discount is set only by Approve Discount"
+    And the order discount_percent is 0
+
+  Scenario: An Item's discount follows its Order
+    Given a new customer with credit limit 5000
+    And a new order for the customer
+    And the order has 11 Green
+    When sam changes the Green item discount_percent to 50
+    Then the request is rejected with "the discount follows its Order"
+    And the Green item discount_percent is 0
 
   Scenario: State cannot be set directly
     Given a new customer with credit limit 5000

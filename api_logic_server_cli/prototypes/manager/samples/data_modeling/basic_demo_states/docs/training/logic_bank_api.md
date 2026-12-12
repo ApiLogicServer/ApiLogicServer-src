@@ -1,9 +1,29 @@
 ---
 # LogicBank API Reference
-# Version: 1.0.38
-# Last Updated: December 10, 2026
+# Version: 1.0.44
+# Last Updated: December 11, 2026
 # Description: The Logic Rosetta Stone: simplified API for creating declarative business logic rules
 # Changelog:
+#   1.0.44 (Dec 11 2026) - States: SysConfig.current() with no session (it uses the request's session), so a one-line
+#            formula or condition reads a setting; an action's value is guarded by a constraint ("set only by its action"),
+#            and so is a derived column a user could PATCH (a formula whose inputs did not change is not re-derived).
+#   1.0.43 (Dec 11 2026) - States, admin.yaml: label the transition table's from_state and to_state columns "from state" and
+#            "to state" (the Admin App otherwise heads both with the state table's name).
+#   1.0.42 (Dec 11 2026) - Rule.formula(when_condition=) (LogicBank >= 1.35.02): a column SET ON an event is a formula, not an
+#            event. "An event that only sets columns is a formula with when_condition"; events stay for inserting rows,
+#            publishing and calling services. The States example's approve event is now three formulas; the Edge table
+#            says so. Val: "I see event, I say oh no; formulas: you see it, you are done". A comment above each
+#            Rule.state says what the action attribute is (the button pressed, not a column, cleared after).
+#   1.0.41 (Dec 11 2026) - Wording rule for generated code and docs: "transitions" (and "the action changes the state"),
+#            never "moves" - a build wrote "the moves are rows of fulfillment_transition".
+#            State and transition tables are named sys_<column>_state / sys_<column>_transition, like
+#            sys_config: they are configuration (policy the business edits as data), and they sort together at the end
+#            of the Admin App menu. Models: SysFulfillmentState, SysFulfillmentTransition.
+#   1.0.40 (Dec 11 2026) - States example: the manager check is Security.current_user_has_role('manager') (it returns False with no
+#            user), not a per-project _current_user_is_manager() helper; Security.current_user_name() records who approved.
+#   1.0.39 (Dec 10 2026) - Admin App 0.3.0 actions can also set columns (`set: {Ready: true}`, a PATCH of just those
+#            values, no server method): the button form of a ready flag or any one-column change. Rule.state actions
+#            still use the method or the action attribute.
 #   1.0.38 (Dec 10 2026) - States: the document's state column is a foreign key to its state table (DDL shown), so the
 #            Admin App shows it as a lookup and a bad state cannot be stored. The action attribute is exposed to the API
 #            (@jsonapi_attr in customize_models.py), so PATCH {"fulfillment_action": "submit"} works alongside the POST
@@ -835,7 +855,7 @@ class Rule:
         See "Work in Progress, then Actions" below for the schema, the rows, the buttons and the rules around it.
 
         Example
-            Rule.state(column=Order.fulfillment_status, action="fulfillment_action", transitions=FulfillmentTransition,
+            Rule.state(column=Order.fulfillment_status, action="fulfillment_action", transitions=SysFulfillmentTransition,
                        conditions={"green": lambda row: row.green_quantity > 10})
         """
 
@@ -843,9 +863,17 @@ class Rule:
     @staticmethod
     def formula(derive: Column,
                 as_expression: Callable = None,
-                no_prune: bool = False):
+                no_prune: bool = False,
+                when_condition: any = None):
         """
         Formulas declare column value, based on current and parent rows
+
+        With when_condition (LogicBank >= 1.35.02) the column is SET ON an event: the formula runs only on the change
+        that makes when_condition True (it was False, or the row is new), and the column keeps its value otherwise.
+        Use it for what happened when something happened: a date stamped, an approver recorded, a value fixed:
+            Rule.formula(derive=Order.date_shipped, as_expression=lambda row: date.today(),
+                         when_condition=lambda row: row.fulfillment_status == 'Shipped')
+        Same when_condition as Rule.constraint and the events: (row), or (row, logic_row) stating the edge itself.
 
         Example
             Prompt
@@ -858,10 +886,11 @@ class Rule:
             derive: <class.attribute> being derived
             as_expression: lambda, passed row (for syntax checking).  All referenced columns must be part of the data model - create columns in the data model as required.  Expressions may not contain sum or count python functions - these must be used to declare additional columns and sum/count rules.
             no_prune: disable pruning (rarely used, default False)
+            when_condition: lambda, (row) or (row, logic_row): set the column only on the change that makes it True
         """
         return Formula(derive=derive,
                        as_expression=as_expression,
-                       no_prune=no_prune)
+                       no_prune=no_prune, when_condition=when_condition)
 
 
     @staticmethod
@@ -1586,6 +1615,28 @@ Required (must-have) related parent constraints require an update to the data mo
     Prompt: Each Item must have a valid entry in the Product table.
     Response: product_id = Column(ForeignKey('product.id'), nullable=False)
 
+CRITICAL — AN EVENT THAT ONLY SETS COLUMNS IS A FORMULA WITH when_condition (LogicBank >= 1.35.02):
+  "Record the ship date when the Order ships", "record who approved it, and when", "stamp the submit time", "fix the
+  discount on approval" all set a column at a moment. Write one formula per column, not an event:
+
+    ❌ WRONG — an event whose body only assigns columns (the reader must open it to learn what it derives):
+        def _approve_discount(row, old_row, logic_row):
+            row.approved_by = Security.current_user_name()
+            row.date_approved = datetime.now()
+        Rule.early_row_event(on_class=models.Order, calling=_approve_discount, when_condition=lambda row: row.fulfillment_action == 'approve_discount')
+
+    ✅ CORRECT — the column is named on the rule, and it reads like the requirement:
+        approving = lambda row: row.fulfillment_action == 'approve_discount'
+        Rule.formula(derive=models.Order.approved_by, as_expression=lambda row: Security.current_user_name(), when_condition=approving)
+        Rule.formula(derive=models.Order.date_approved, as_expression=lambda row: datetime.now(), when_condition=approving)
+
+  Why: derive= names the column (the diagram, the report and the lineage show it as derived, "set on" its condition),
+  a second rule deriving it stops the server (Duplicate Derivation; two events setting it are not detected), and
+  there is no function or docstring to read. The value is kept until the condition becomes True again (a snapshot,
+  like Rule.copy): it is not re-derived when its inputs change later.
+  Events stay for what a formula cannot do: insert or delete rows, publish a message, call a service or an AI,
+  set a foreign key before a count reads it (early_row_event).
+
 CRITICAL: For event handling (Kafka integration, etc.), do NOT create custom event functions.
 Use Rule.after_flush_row_event with the when_condition (once, on the transition) or if_condition (every commit) parameter instead.
 
@@ -1636,27 +1687,31 @@ customers' completed invoices' outstanding amounts, and every scenario passed.
 =============================================================================
 
 DETECTION: a document is edited over several transactions, then an action makes it count: "when the order is
-ready", checkout, submit, complete, approve, post, cancel. Often buttons ("actions") move it through named states
+ready", checkout, submit, complete, approve, post, cancel. Often buttons ("actions") change it through named states
 ("Started, Submitted, Shipped"), and their availability depends on the state ("Submit is disabled until ...").
 
 TWO SIZES:
 - **A ready flag** (two states, no buttons named): a boolean column, and rules gated on it (table below). No Rule.state.
 - **States changed by actions** (named states, buttons, or a next state that depends on the data): `Rule.state`
-  (LogicBank >= 1.35.00). The transitions are DATA, not code: do not write dicts of allowed transitions, an event per
+  (LogicBank >= 1.35.00). WORDING, in comments, docstrings and docs: say "transitions" (a row) and "the action changes
+  the state"; never "moves" (Rule.state derives the state column; the rows are its transitions).
+  The transitions are DATA, not code: do not write dicts of allowed transitions, an event per
   button, or "transition allowed" constraints.
 
 **1. Schema** (DDL, then rebuild-from-database): per state column, a state table and a transition table. The
 transition rows reference the state table twice, so they read as names and cannot name a state that does not exist.
+Name them `sys_<column>_state` and `sys_<column>_transition`, like `sys_config`: they are configuration (policy the
+business edits as data, not transactions), and the `sys_` prefix groups them at the end of the Admin App menu.
 
-    CREATE TABLE fulfillment_state (name TEXT PRIMARY KEY);
-    CREATE TABLE fulfillment_transition (
+    CREATE TABLE sys_fulfillment_state (name TEXT PRIMARY KEY);
+    CREATE TABLE sys_fulfillment_transition (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
-        from_state TEXT REFERENCES fulfillment_state(name),      -- NULL: the initial state of a new row
+        from_state TEXT REFERENCES sys_fulfillment_state(name),  -- NULL: the initial state of a new row
         action TEXT,                                             -- NULL: a change made by setting the state directly
-        to_state TEXT NOT NULL REFERENCES fulfillment_state(name),
+        to_state TEXT NOT NULL REFERENCES sys_fulfillment_state(name),
         condition TEXT);                                         -- NULL, or the name of a routing condition
     -- the document's state column is a FOREIGN KEY to the state table (a lookup in the Admin App; no bad states):
-    --   fulfillment_status TEXT DEFAULT 'Started' REFERENCES fulfillment_state(name)
+    --   fulfillment_status TEXT DEFAULT 'Started' REFERENCES sys_fulfillment_state(name)
     -- SQLite cannot add a foreign key to an existing column: recreate the table (create new with the FK, copy, drop,
     -- rename), then rebuild-from-database. New tables: declare it in the CREATE TABLE.
 
@@ -1671,10 +1726,14 @@ transition rows reference the state table twice, so they read as names and canno
     Submitted        ship              Shipped
     Started          cancel            Cancelled                     -- (and from Discount Review, Submitted)
 
-**3. The rule**: one per state column.
+**3. The rule**: one per state column, with this comment above it (a reader sees row.fulfillment_action in the rules
+and cannot tell it is the button, not a column):
 
-    Rule.state(column=models.Order.fulfillment_status, action="fulfillment_action", transitions=models.FulfillmentTransition,
-               conditions={"green": lambda row, logic_row: row.green_quantity > models.SysConfig.current(logic_row.session).discount_review_quantity})
+    # Rule.state derives fulfillment_status from the transition rows of SysFulfillmentTransition.
+    # fulfillment_action is the button pressed ('submit', 'approve_discount', ...): not a column. The Order's action
+    # methods set it (or a PATCH of it), the rules below read it in the same transaction, and it is cleared after.
+    Rule.state(column=models.Order.fulfillment_status, action="fulfillment_action", transitions=models.SysFulfillmentTransition,
+               conditions={"green": lambda row: row.green_quantity > models.SysConfig.current().discount_review_quantity})
 
 - `action=` names a TRANSIENT attribute that Rule.state adds to the class; a button sets it. Not a column: never add
   an action column. Two state columns get two attributes (fulfillment_action, payment_action), so action names may repeat.
@@ -1690,20 +1749,39 @@ requirement's checks and side effects stay ordinary rules:
 
 | | Level: what holds IN a state | Edge: what happens on ENTERING a state |
 |---|---|---|
-| Form | `where=lambda row: row.ready` on a sum or count; a lock (below) | `when_condition=lambda row: row.fulfillment_status == 'Shipped'` on a constraint or event |
+| Form | `where=lambda row: row.ready` on a sum or count; a lock (below) | `when_condition=lambda row: row.fulfillment_status == 'Shipped'` on a constraint, a formula (sets a column) or an event (publish) |
 | Checked | on every change while the row is in the state | once, on the change into the state |
-| Use for | what counts in the state; what must stay true in it | the checks and side effects of reaching it (must be Paid; set date_shipped; publish) |
+| Use for | what counts in the state; what must stay true in it | the checks of reaching it (constraint: must be Paid), the columns it sets (formula: date_shipped), messages (event: publish) |
 
 When two actions share from and to (approve and reject both go Discount Review → Submitted), gate on the ACTION, which
 the row's rules can read in the same transaction:
 
     Rule.constraint(validate=models.Order, when_condition=lambda row: row.fulfillment_action in ('approve_discount', 'reject_discount'),
                     as_condition=lambda row: Security.current_user_has_role('manager'), error_msg="Only a manager may approve or reject a discount", name="discount_decision_by_manager")
-    Rule.early_row_event(on_class=models.Order, calling=_approve_discount, when_condition=lambda row: row.fulfillment_action == 'approve_discount', name="approve_discount")
+    approving = lambda row: row.fulfillment_action == 'approve_discount'
+    Rule.formula(derive=models.Order.approved_by, as_expression=lambda row: Security.current_user_name(), when_condition=approving)
+    Rule.formula(derive=models.Order.date_approved, as_expression=lambda row: datetime.now(), when_condition=approving)
+    Rule.formula(derive=models.Order.discount_percent, as_expression=lambda row: models.SysConfig.current().green_discount_percent, when_condition=approving)
+    # SysConfig.current() with no session uses the request's session (customize_models.py), so a lambda can read a setting
 
-Declare these AFTER Rule.state (it is an early event; the others read the state it sets). An action's values feed the
-rules: approve sets a discount percent, and the Item amounts, totals and balance re-derive; never write a derived
-column from the event.
+What an action SETS is a formula with when_condition (one per column), never an event that assigns columns (see "AN
+EVENT THAT ONLY SETS COLUMNS"). An action's values feed the rules: approve sets a discount percent, and the Item
+amounts, totals and balance re-derive.
+
+**Guard what an action sets.** A formula with when_condition keeps its value between actions, so a user can PATCH the
+column directly (a discount with no approval). One constraint per such column: it changes only on its action.
+
+    Rule.constraint(validate=models.Order, as_condition=lambda row, logic_row: row.fulfillment_action == 'approve_discount' or (not row.discount_percent if logic_row.is_inserted() else not logic_row.are_attributes_changed([models.Order.discount_percent])),
+                    error_msg="Order {row.id}: the discount is set only by Approve Discount", name="discount_by_approval")
+
+The same hole exists for ANY derived column a user can write: a formula is re-derived only when its inputs change, so a
+PATCH of the column alone is kept. When the column carries money or policy, check it equals its derivation:
+
+    Rule.formula(derive=models.Item.discount_percent, as_expression=lambda row: row.order.discount_percent if row.green == True else Decimal(0))
+    Rule.constraint(validate=models.Item, as_condition=lambda row: row.discount_percent == (row.order.discount_percent if row.green == True else 0),
+                    error_msg="Item {row.id}: the discount follows its Order (set only by Approve Discount)", name="item_discount_follows_order")
+
+Test both with a scenario that PATCHes the column and expects a rejection.
 
 **The lock** ("once Submitted, it cannot be changed except by these actions") is one constraint per table, naming the
 columns a user edits (the actions change other columns, so they pass):
@@ -1773,8 +1851,25 @@ the parent's state is re-checked on every child when the state changes, and so r
           label: Cancel
           show_when: '["Started", "Discount Review", "Submitted"].includes(record["fulfillment_status"])'
 
+  Also label the transition table's two state columns, which the Admin App otherwise heads with the state table's
+  name twice ("SysFulfillmentState", "SysFulfillmentState"): under `SysFulfillmentTransition:` (and each other transition
+  table), `- name: from_state` gets `label: from state`, and `- name: to_state` gets `label: to state`.
+
   A check across states can hide a button too (Invoice: `... && record["fulfillment_status"] == "Submitted"`), but the
   rule is what enforces it.
+
+- **Simpler: a button that sets a column** (Admin App 0.3.0), for a ready flag or any one-column change, with no
+  server method. The Admin App sends a PATCH of just these values, and the rules run as on any update:
+
+      Order:
+        actions:
+        - name: make_ready
+          label: Make Ready
+          set: {Ready: true}
+          show_when: 'record["Ready"] != true'
+
+  For Rule.state, set the action attribute this way (`set: {fulfillment_action: submit}`, with the attribute
+  exposed as above), or use the method.
 
 A rejected action, on either path, is a 400 with the rule's reason (LogicBank >= 1.35.01).
 

@@ -18,7 +18,7 @@ Called from models.py (classes describing schema, per introspection).
 Your Code Goes Here
 """
 
-# SysConfig.current(session) - convenience accessor for the single-row runtime-settings
+# SysConfig.current() - convenience accessor for the single-row runtime-settings
 # table (the starter.sqlite / System Creation Services pattern - see
 # docs/training/logic_bank_api.md). SysConfig has no FK from any transactional table (it's
 # a global settings row, not a per-row parent), so rule functions that need a threshold
@@ -29,16 +29,23 @@ Your Code Goes Here
 # must not raise or log at import time when it's absent - only .current() itself raises,
 # and only when actually called with no row present.
 if hasattr(models, 'SysConfig'):
-    def _sys_config_current(session):
+    def _sys_config_current(session=None):
         """Return the single SysConfig row (runtime thresholds/settings).
 
-        Use `models.SysConfig.current(logic_row.session)` instead of repeating
+        Use `models.SysConfig.current()` instead of repeating
         `logic_row.session.query(models.SysConfig).first()` in every rule function.
+        The session is optional: by default the request's session (safrs.DB.session), which is
+        the one the rules run in, so a one-line formula lambda (which receives only row) can read
+        a setting: `as_expression=lambda row: models.SysConfig.current().discount_percent`.
+        Pass a session explicitly outside a request (a script with its own session).
 
         Raises RuntimeError if the row is missing - a missing SysConfig row means every
         threshold-based rule in the system would silently use None (or a guessed
         fallback), not a recoverable condition to paper over.
         """
+        if session is None:
+            import safrs
+            session = safrs.DB.session
         config = session.query(models.SysConfig).first()
         if config is None:
             raise RuntimeError(
@@ -51,16 +58,19 @@ if hasattr(models, 'SysConfig'):
     models.SysConfig.current = staticmethod(_sys_config_current)
 
 
-# Order action attributes, exposed to the API: PATCH /api/Order/<id> with {"fulfillment_action": "submit"}.
-# Rule.state installs a plain (unexposed) action attribute unless the class already has one; SAFRS publishes only
-# @jsonapi_attr attributes, so without this a PATCH of the action is silently ignored (200, nothing changes).
-# Defined here, before the logic loads, so Rule.state uses it. Same contract as Rule.state's own: the value is kept
-# in self.__dict__["_<action>"] (LogicBank clears it after the flush) and setting it marks the state column changed.
+# ---------------------------------------------------------------------------------------------
+# Order actions (buttons): Order Fulfillment and Order Payment (logic/logic_discovery/order_to_cash/)
+# Rule.state changes the state from the action; these expose the action two ways:
+#   PATCH /api/Order/<id>  {"fulfillment_action": "submit"}   (the action attribute)
+#   POST  /api/Order/<id>/submit                               (one method per action)
+# ---------------------------------------------------------------------------------------------
+import safrs
+from safrs import jsonapi_rpc
 from sqlalchemy.orm.attributes import flag_modified
 
 
 def _action_attribute(on_class, action: str, state_column: str):
-    """Order action attribute: what a button sets, as a writable API attribute (PATCH, with or without other edits)."""
+    """Order action attribute: what a button sets, as a writable API attribute (PATCH)."""
     private = f"_{action}"
 
     def getter(self):
@@ -78,24 +88,15 @@ _action_attribute(models.Order, "fulfillment_action", "fulfillment_status")
 _action_attribute(models.Order, "payment_action", "payment_status")
 
 
-# Order actions (the buttons on the Order form): POST /api/Order/<id>/<action>.
-# Each sets the transient action attribute that Rule.state installs (fulfillment_action / payment_action) and commits;
-# Rule.state moves the state from the transition rows, and the rules gated on the state or action run.
-# Feature: Order Fulfillment  /  Feature: Order Payment
-import safrs
-from safrs import jsonapi_rpc
-
-
 def _order_action(method_name: str, attribute: str):
     """Order action method factory: the button, as an API operation (POST /api/Order/<id>/<method_name>)."""
     @jsonapi_rpc(http_methods=["POST"])
     def order_action(self, *args, **kwargs):
         setattr(self, attribute, method_name)
         safrs.DB.session.commit()
-        return {"result": f"{method_name}: done", "fulfillment_status": self.fulfillment_status,
-                "payment_status": self.payment_status}
+        return {"result": f"{method_name}: done"}
     order_action.__name__ = method_name
-    order_action.__doc__ = f"Order action {method_name}: sets Order.{attribute}; Rule.state moves the state."
+    order_action.__doc__ = f"Order action {method_name}: sets Order.{attribute}; Rule.state changes the state."
     setattr(models.Order, method_name, order_action)
 
 

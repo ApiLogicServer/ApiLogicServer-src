@@ -10,7 +10,7 @@ from sqlalchemy.ext.declarative import declarative_base
 # Alter this file per your database maintenance policy
 #    See https://apilogicserver.github.io/Docs/Project-Rebuild/#rebuilding
 #
-# Created:  December 10, 2026 16:29:45
+# Created:  December 11, 2026 15:00:03
 # Database: sqlite:////Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/basic_demo_states/database/db.sqlite
 # Dialect:  sqlite
 #
@@ -62,38 +62,6 @@ class Customer(Base):  # type: ignore
 
 
 
-class FulfillmentState(Base):  # type: ignore
-    __tablename__ = 'fulfillment_state'
-    _s_collection_name = 'FulfillmentState'  # type: ignore
-
-    name = Column(Text, primary_key=True)
-    allow_client_generated_ids = True
-
-    # parent relationships (access parent)
-
-    # child relationships (access children)
-    FulfillmentTransitionList : Mapped[List["FulfillmentTransition"]] = relationship(foreign_keys='[FulfillmentTransition.from_state]', back_populates="fulfillment_state")
-    FulfillmentTransitionList1 : Mapped[List["FulfillmentTransition"]] = relationship(foreign_keys='[FulfillmentTransition.to_state]', back_populates="fulfillment_state1")
-    OrderList : Mapped[List["Order"]] = relationship(back_populates="fulfillment_state")
-
-
-
-class PaymentState(Base):  # type: ignore
-    __tablename__ = 'payment_state'
-    _s_collection_name = 'PaymentState'  # type: ignore
-
-    name = Column(Text, primary_key=True)
-    allow_client_generated_ids = True
-
-    # parent relationships (access parent)
-
-    # child relationships (access children)
-    OrderList : Mapped[List["Order"]] = relationship(back_populates="payment_state")
-    PaymentTransitionList : Mapped[List["PaymentTransition"]] = relationship(foreign_keys='[PaymentTransition.from_state]', back_populates="payment_state")
-    PaymentTransitionList1 : Mapped[List["PaymentTransition"]] = relationship(foreign_keys='[PaymentTransition.to_state]', back_populates="payment_state1")
-
-
-
 class Product(Base):  # type: ignore
     __tablename__ = 'product'
     _s_collection_name = 'Product'  # type: ignore
@@ -102,7 +70,7 @@ class Product(Base):  # type: ignore
     name = Column(String)
     count_suppliers = Column(Integer)
     unit_price : DECIMAL = Column(DECIMAL)
-    is_green = Column(Boolean, default=False)
+    green = Column(Boolean, default=False)
 
     # parent relationships (access parent)
 
@@ -145,21 +113,35 @@ class SysConfig(Base):  # type: ignore
 
 
 
-class FulfillmentTransition(Base):  # type: ignore
-    __tablename__ = 'fulfillment_transition'
-    _s_collection_name = 'FulfillmentTransition'  # type: ignore
+class SysFulfillmentState(Base):  # type: ignore
+    __tablename__ = 'sys_fulfillment_state'
+    _s_collection_name = 'SysFulfillmentState'  # type: ignore
 
-    id = Column(Integer, primary_key=True)
-    from_state = Column(ForeignKey('fulfillment_state.name'))
-    action = Column(Text)
-    to_state = Column(ForeignKey('fulfillment_state.name'), nullable=False)
-    condition = Column(Text)
+    name = Column(Text, primary_key=True)
+    allow_client_generated_ids = True
 
     # parent relationships (access parent)
-    fulfillment_state : Mapped["FulfillmentState"] = relationship(foreign_keys='[FulfillmentTransition.from_state]', back_populates=("FulfillmentTransitionList"))
-    fulfillment_state1 : Mapped["FulfillmentState"] = relationship(foreign_keys='[FulfillmentTransition.to_state]', back_populates=("FulfillmentTransitionList1"))
 
     # child relationships (access children)
+    OrderList : Mapped[List["Order"]] = relationship(back_populates="sys_fulfillment_state")
+    SysFulfillmentTransitionList : Mapped[List["SysFulfillmentTransition"]] = relationship(foreign_keys='[SysFulfillmentTransition.from_state]', back_populates="sys_fulfillment_state")
+    SysFulfillmentTransitionList1 : Mapped[List["SysFulfillmentTransition"]] = relationship(foreign_keys='[SysFulfillmentTransition.to_state]', back_populates="sys_fulfillment_state1")
+
+
+
+class SysPaymentState(Base):  # type: ignore
+    __tablename__ = 'sys_payment_state'
+    _s_collection_name = 'SysPaymentState'  # type: ignore
+
+    name = Column(Text, primary_key=True)
+    allow_client_generated_ids = True
+
+    # parent relationships (access parent)
+
+    # child relationships (access children)
+    OrderList : Mapped[List["Order"]] = relationship(back_populates="sys_payment_state")
+    SysPaymentTransitionList : Mapped[List["SysPaymentTransition"]] = relationship(foreign_keys='[SysPaymentTransition.from_state]', back_populates="sys_payment_state")
+    SysPaymentTransitionList1 : Mapped[List["SysPaymentTransition"]] = relationship(foreign_keys='[SysPaymentTransition.to_state]', back_populates="sys_payment_state1")
 
 
 
@@ -173,40 +155,22 @@ class Order(Base):  # type: ignore
     CreatedOn = Column(Date)
     date_shipped = Column(Date)
     amount_total : DECIMAL = Column(DECIMAL)
-    fulfillment_status = Column(ForeignKey('fulfillment_state.name'), server_default=text("'Started'"))
-    payment_status = Column(ForeignKey('payment_state.name'), server_default=text("'Unpaid'"))
-    submitted_on = Column(DateTime)
-    discount_approved = Column(Boolean, default=False)
+    fulfillment_status = Column(ForeignKey('sys_fulfillment_state.name'), server_default=text("'Started'"))
+    payment_status = Column(ForeignKey('sys_payment_state.name'), server_default=text("'Unpaid'"))
+    date_submitted = Column(DateTime)
     approved_by = Column(Text)
-    approved_on = Column(DateTime)
+    date_approved = Column(DateTime)
+    discount_percent = Column(Numeric(7, 4), server_default=text("0"))
     item_count = Column(Integer, server_default=text("0"))
     green_quantity = Column(Integer, server_default=text("0"))
 
     # parent relationships (access parent)
     customer : Mapped["Customer"] = relationship(back_populates=("OrderList"))
-    fulfillment_state : Mapped["FulfillmentState"] = relationship(back_populates=("OrderList"))
-    payment_state : Mapped["PaymentState"] = relationship(back_populates=("OrderList"))
+    sys_fulfillment_state : Mapped["SysFulfillmentState"] = relationship(back_populates=("OrderList"))
+    sys_payment_state : Mapped["SysPaymentState"] = relationship(back_populates=("OrderList"))
 
     # child relationships (access children)
     ItemList : Mapped[List["Item"]] = relationship(back_populates="order")
-
-
-
-class PaymentTransition(Base):  # type: ignore
-    __tablename__ = 'payment_transition'
-    _s_collection_name = 'PaymentTransition'  # type: ignore
-
-    id = Column(Integer, primary_key=True)
-    from_state = Column(ForeignKey('payment_state.name'))
-    action = Column(Text)
-    to_state = Column(ForeignKey('payment_state.name'), nullable=False)
-    condition = Column(Text)
-
-    # parent relationships (access parent)
-    payment_state : Mapped["PaymentState"] = relationship(foreign_keys='[PaymentTransition.from_state]', back_populates=("PaymentTransitionList"))
-    payment_state1 : Mapped["PaymentState"] = relationship(foreign_keys='[PaymentTransition.to_state]', back_populates=("PaymentTransitionList1"))
-
-    # child relationships (access children)
 
 
 
@@ -229,6 +193,42 @@ class ProductSupplier(Base):  # type: ignore
 
 
 
+class SysFulfillmentTransition(Base):  # type: ignore
+    __tablename__ = 'sys_fulfillment_transition'
+    _s_collection_name = 'SysFulfillmentTransition'  # type: ignore
+
+    id = Column(Integer, primary_key=True)
+    from_state = Column(ForeignKey('sys_fulfillment_state.name'))
+    action = Column(Text)
+    to_state = Column(ForeignKey('sys_fulfillment_state.name'), nullable=False)
+    condition = Column(Text)
+
+    # parent relationships (access parent)
+    sys_fulfillment_state : Mapped["SysFulfillmentState"] = relationship(foreign_keys='[SysFulfillmentTransition.from_state]', back_populates=("SysFulfillmentTransitionList"))
+    sys_fulfillment_state1 : Mapped["SysFulfillmentState"] = relationship(foreign_keys='[SysFulfillmentTransition.to_state]', back_populates=("SysFulfillmentTransitionList1"))
+
+    # child relationships (access children)
+
+
+
+class SysPaymentTransition(Base):  # type: ignore
+    __tablename__ = 'sys_payment_transition'
+    _s_collection_name = 'SysPaymentTransition'  # type: ignore
+
+    id = Column(Integer, primary_key=True)
+    from_state = Column(ForeignKey('sys_payment_state.name'))
+    action = Column(Text)
+    to_state = Column(ForeignKey('sys_payment_state.name'), nullable=False)
+    condition = Column(Text)
+
+    # parent relationships (access parent)
+    sys_payment_state : Mapped["SysPaymentState"] = relationship(foreign_keys='[SysPaymentTransition.from_state]', back_populates=("SysPaymentTransitionList"))
+    sys_payment_state1 : Mapped["SysPaymentState"] = relationship(foreign_keys='[SysPaymentTransition.to_state]', back_populates=("SysPaymentTransitionList1"))
+
+    # child relationships (access children)
+
+
+
 class Item(Base):  # type: ignore
     __tablename__ = 'item'
     _s_collection_name = 'Item'  # type: ignore
@@ -239,7 +239,7 @@ class Item(Base):  # type: ignore
     quantity = Column(Integer, nullable=False)
     amount : DECIMAL = Column(DECIMAL)
     unit_price : DECIMAL = Column(DECIMAL)
-    is_green = Column(Boolean, default=False)
+    green = Column(Boolean, default=False)
     discount_percent = Column(Numeric(7, 4), server_default=text("0"))
 
     # parent relationships (access parent)

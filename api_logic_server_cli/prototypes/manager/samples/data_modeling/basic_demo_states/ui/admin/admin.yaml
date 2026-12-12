@@ -1,11 +1,11 @@
 about:
-  date: December 10, 2026 11:41:57
+  date: December 11, 2026 15:00:03
   recent_changes: works with modified safrs-react-admin
   version: 0.0.0
 api_root: '{http_type}://{swagger_host}:{port}/{api}'
 authentication: '{system-default}'
 info:
-  number_relationships: 9
+  number_relationships: 11
   number_tables: 11
 info_toggle_checked: true
 resources:
@@ -31,55 +31,6 @@ resources:
       resource: Order
     type: Customer
     user_key: name
-  FulfillmentState:
-    attributes:
-    - label: ' name*'
-      name: name
-      required: true
-      search: true
-      sort: true
-    tab_groups:
-    - direction: tomany
-      fks:
-      - from_state
-      name: FulfillmentTransitionList
-      resource: FulfillmentTransition
-    - direction: tomany
-      fks:
-      - to_state
-      name: FulfillmentTransitionList1
-      resource: FulfillmentTransition
-    - direction: tomany
-      fks:
-      - fulfillment_status
-      name: OrderList
-      resource: Order
-    type: FulfillmentState
-    user_key: name
-  FulfillmentTransition:
-    attributes:
-    - label: ' id*'
-      name: id
-      search: true
-      sort: true
-    - name: from_state
-    - name: to_state
-      required: true
-    - name: action
-    - name: condition
-    tab_groups:
-    - direction: toone
-      fks:
-      - from_state
-      name: fulfillment_state
-      resource: FulfillmentState
-    - direction: toone
-      fks:
-      - to_state
-      name: fulfillment_state1
-      resource: FulfillmentState
-    type: FulfillmentTransition
-    user_key: id
   Item:
     attributes:
     - label: ' id*'
@@ -95,7 +46,7 @@ resources:
       type: DECIMAL
     - name: unit_price
       type: DECIMAL
-    - name: is_green
+    - name: green
       type: Boolean
     - name: discount_percent
     tab_groups:
@@ -130,7 +81,7 @@ resources:
       show_when: 'record["payment_status"] == "Invoiced"'
     - name: ship
       label: Ship
-      show_when: 'record["fulfillment_status"] == "Submitted" && record["payment_status"] == "Paid"'
+      show_when: 'record["fulfillment_status"] == "Submitted"'
     - name: cancel
       label: Cancel
       show_when: '["Started", "Discount Review", "Submitted"].includes(record["fulfillment_status"])'
@@ -141,24 +92,23 @@ resources:
       sort: true
     - name: customer_id
       required: true
+    - name: fulfillment_status
+    - name: payment_status
     - name: notes
     - name: CreatedOn
       type: DATE
     - name: amount_total
       type: DECIMAL
-    - name: fulfillment_status
-    - name: payment_status
-    - name: submitted_on
-      type: DATETIME
     - name: approved_by
-    - name: approved_on
-      type: DATETIME
+    - name: discount_percent
     - name: item_count
     - name: green_quantity
     - name: date_shipped
       type: DATE
-    - name: discount_approved
-      type: Boolean
+    - name: date_submitted
+      type: DATETIME
+    - name: date_approved
+      type: DATETIME
     tab_groups:
     - direction: tomany
       fks:
@@ -173,63 +123,14 @@ resources:
     - direction: toone
       fks:
       - fulfillment_status
-      name: fulfillment_state
-      resource: FulfillmentState
+      name: sys_fulfillment_state
+      resource: SysFulfillmentState
     - direction: toone
       fks:
       - payment_status
-      name: payment_state
-      resource: PaymentState
+      name: sys_payment_state
+      resource: SysPaymentState
     type: Order
-    user_key: id
-  PaymentState:
-    attributes:
-    - label: ' name*'
-      name: name
-      required: true
-      search: true
-      sort: true
-    tab_groups:
-    - direction: tomany
-      fks:
-      - from_state
-      name: PaymentTransitionList
-      resource: PaymentTransition
-    - direction: tomany
-      fks:
-      - to_state
-      name: PaymentTransitionList1
-      resource: PaymentTransition
-    - direction: tomany
-      fks:
-      - payment_status
-      name: OrderList
-      resource: Order
-    type: PaymentState
-    user_key: name
-  PaymentTransition:
-    attributes:
-    - label: ' id*'
-      name: id
-      search: true
-      sort: true
-    - name: from_state
-    - name: to_state
-      required: true
-    - name: action
-    - name: condition
-    tab_groups:
-    - direction: toone
-      fks:
-      - from_state
-      name: payment_state
-      resource: PaymentState
-    - direction: toone
-      fks:
-      - to_state
-      name: payment_state1
-      resource: PaymentState
-    type: PaymentTransition
     user_key: id
   Product:
     attributes:
@@ -240,7 +141,7 @@ resources:
     - name: count_suppliers
     - name: unit_price
       type: DECIMAL
-    - name: is_green
+    - name: green
       type: Boolean
     - name: id
     tab_groups:
@@ -311,6 +212,108 @@ resources:
     - name: id
     type: SysConfig
     user_key: name
+  SysFulfillmentState:
+    attributes:
+    - label: ' name*'
+      name: name
+      required: true
+      search: true
+      sort: true
+    tab_groups:
+    - direction: tomany
+      fks:
+      - fulfillment_status
+      name: OrderList
+      resource: Order
+    - direction: tomany
+      fks:
+      - from_state
+      name: SysFulfillmentTransitionList
+      resource: SysFulfillmentTransition
+    - direction: tomany
+      fks:
+      - to_state
+      name: SysFulfillmentTransitionList1
+      resource: SysFulfillmentTransition
+    type: SysFulfillmentState
+    user_key: name
+  SysFulfillmentTransition:
+    attributes:
+    - label: ' id*'
+      name: id
+      search: true
+      sort: true
+    - name: from_state
+      label: from state
+    - name: to_state
+      label: to state
+      required: true
+    - name: action
+    - name: condition
+    tab_groups:
+    - direction: toone
+      fks:
+      - from_state
+      name: sys_fulfillment_state
+      resource: SysFulfillmentState
+    - direction: toone
+      fks:
+      - to_state
+      name: sys_fulfillment_state1
+      resource: SysFulfillmentState
+    type: SysFulfillmentTransition
+    user_key: id
+  SysPaymentState:
+    attributes:
+    - label: ' name*'
+      name: name
+      required: true
+      search: true
+      sort: true
+    tab_groups:
+    - direction: tomany
+      fks:
+      - payment_status
+      name: OrderList
+      resource: Order
+    - direction: tomany
+      fks:
+      - from_state
+      name: SysPaymentTransitionList
+      resource: SysPaymentTransition
+    - direction: tomany
+      fks:
+      - to_state
+      name: SysPaymentTransitionList1
+      resource: SysPaymentTransition
+    type: SysPaymentState
+    user_key: name
+  SysPaymentTransition:
+    attributes:
+    - label: ' id*'
+      name: id
+      search: true
+      sort: true
+    - name: from_state
+      label: from state
+    - name: to_state
+      label: to state
+      required: true
+    - name: action
+    - name: condition
+    tab_groups:
+    - direction: toone
+      fks:
+      - from_state
+      name: sys_payment_state
+      resource: SysPaymentState
+    - direction: toone
+      fks:
+      - to_state
+      name: sys_payment_state1
+      resource: SysPaymentState
+    type: SysPaymentTransition
+    user_key: id
 settings:
   HomeJS: /admin-app/home.js
   max_list_columns: 8

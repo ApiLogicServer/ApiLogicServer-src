@@ -1064,7 +1064,7 @@ STEP 5: Read docs/training/implement_requirements.md COMPLETELY (silently)
            [ ] LOGIC PATTERNS, named or not: read docs/training/logic_patterns.md, then any logic_patterns_*.md (their
                rows add to it; same Pattern name replaces). Compare EVERY requirement with it, by meaning: "once the
                manager signs off, it goes to the warehouse" is States; "we need to see what it used to be" is Audit.
-               Put each pattern's schema on the DDL list now (state and transition tables, audit table, sys_config
+               Put each pattern's schema on the DDL list now (sys_ state and transition tables, audit table, sys_config
                columns, type column, ledger). Record each one the requirement did not name under "Patterns recognized"
                in ad-libs.md (🟡 clear, 🔴 a judgment call), with the phrase that matched.
            [ ] Any requirement references a column that does not exist in models.py? → add it now
@@ -1813,7 +1813,8 @@ default>` fallback that would have used the wrong value forever with no error). 
 ```python
 threshold = models.SysConfig.current(logic_row.session).high_systolic_threshold
 ```
-over repeating the raw query, and never write a `... if config else <default>` fallback —
+(In a one-line lambda, which has no logic_row, `models.SysConfig.current()` with no session uses the request's session.)
+Prefer this over repeating the raw query, and never write a `... if config else <default>` fallback —
 let `.current()`'s `RuntimeError` surface a genuinely missing row instead of silently
 guessing. If you add a fallback anyway because a specific case needs it, say so explicitly as
 an ad-lib — do not do it silently.

@@ -31,46 +31,6 @@
             ]
         },
         {
-            "name": "FulfillmentState",
-            "path": "/FulfillmentState",
-            "methods": [
-                "GET",
-                "PATCH",
-                "POST",
-                "DELETE"
-            ],
-            "fields": [
-                "name"
-            ],
-            "filterable": [
-                "name"
-            ]
-        },
-        {
-            "name": "FulfillmentTransition",
-            "path": "/FulfillmentTransition",
-            "methods": [
-                "GET",
-                "PATCH",
-                "POST",
-                "DELETE"
-            ],
-            "fields": [
-                "id",
-                "from_state",
-                "action",
-                "to_state",
-                "condition"
-            ],
-            "filterable": [
-                "id",
-                "from_state",
-                "action",
-                "to_state",
-                "condition"
-            ]
-        },
-        {
             "name": "Item",
             "path": "/Item",
             "methods": [
@@ -86,7 +46,7 @@
                 "quantity",
                 "amount",
                 "unit_price",
-                "is_green",
+                "green",
                 "discount_percent"
             ],
             "filterable": [
@@ -96,7 +56,7 @@
                 "quantity",
                 "amount",
                 "unit_price",
-                "is_green",
+                "green",
                 "discount_percent"
             ]
         },
@@ -118,10 +78,10 @@
                 "amount_total",
                 "fulfillment_status",
                 "payment_status",
-                "submitted_on",
-                "discount_approved",
+                "date_submitted",
                 "approved_by",
-                "approved_on",
+                "date_approved",
+                "discount_percent",
                 "item_count",
                 "green_quantity"
             ],
@@ -134,10 +94,10 @@
                 "amount_total",
                 "fulfillment_status",
                 "payment_status",
-                "submitted_on",
-                "discount_approved",
+                "date_submitted",
                 "approved_by",
-                "approved_on",
+                "date_approved",
+                "discount_percent",
                 "item_count",
                 "green_quantity"
             ]
@@ -156,19 +116,19 @@
                 "name",
                 "count_suppliers",
                 "unit_price",
-                "is_green"
+                "green"
             ],
             "filterable": [
                 "id",
                 "name",
                 "count_suppliers",
                 "unit_price",
-                "is_green"
+                "green"
             ]
         },
         {
-            "name": "PaymentState",
-            "path": "/PaymentState",
+            "name": "SysFulfillmentState",
+            "path": "/SysFulfillmentState",
             "methods": [
                 "GET",
                 "PATCH",
@@ -183,8 +143,8 @@
             ]
         },
         {
-            "name": "PaymentTransition",
-            "path": "/PaymentTransition",
+            "name": "SysPaymentState",
+            "path": "/SysPaymentState",
             "methods": [
                 "GET",
                 "PATCH",
@@ -192,18 +152,10 @@
                 "DELETE"
             ],
             "fields": [
-                "id",
-                "from_state",
-                "action",
-                "to_state",
-                "condition"
+                "name"
             ],
             "filterable": [
-                "id",
-                "from_state",
-                "action",
-                "to_state",
-                "condition"
+                "name"
             ]
         },
         {
@@ -278,6 +230,54 @@
                 "name",
                 "discount_review_quantity",
                 "green_discount_percent"
+            ]
+        },
+        {
+            "name": "SysFulfillmentTransition",
+            "path": "/SysFulfillmentTransition",
+            "methods": [
+                "GET",
+                "PATCH",
+                "POST",
+                "DELETE"
+            ],
+            "fields": [
+                "id",
+                "from_state",
+                "action",
+                "to_state",
+                "condition"
+            ],
+            "filterable": [
+                "id",
+                "from_state",
+                "action",
+                "to_state",
+                "condition"
+            ]
+        },
+        {
+            "name": "SysPaymentTransition",
+            "path": "/SysPaymentTransition",
+            "methods": [
+                "GET",
+                "PATCH",
+                "POST",
+                "DELETE"
+            ],
+            "fields": [
+                "id",
+                "from_state",
+                "action",
+                "to_state",
+                "condition"
+            ],
+            "filterable": [
+                "id",
+                "from_state",
+                "action",
+                "to_state",
+                "condition"
             ]
         }
     ]

@@ -1,4 +1,4 @@
-// Executable Requirements - basic_demo_states: an Order moves through states, by actions (buttons)
+// Executable Requirements - basic_demo_states: an Order transitions through states, by actions (buttons)
 
 // Paste this entire text into your Coding Assistant
 // Or, paste just this: Create basic_demo_states from samples/prompts/basic_demo_states.prompt
@@ -23,7 +23,7 @@ On Placing Orders, Check Credit
     4. The Item amount is the quantity * unit_price
     5. The Item unit_price is copied from the Product unit_price
 
-Order Fulfillment: an Order moves through fulfillment states, by actions (buttons on the Order form)
+Order Fulfillment: an Order transitions through fulfillment states, by actions (buttons on the Order form)
     1. A new Order is Started.
     2. Submit: a Started Order goes to Discount Review if it has more than 10 units of green Products, otherwise to Submitted.
        The Order must have at least one Item. Record when it was submitted.
@@ -34,7 +34,7 @@ Order Fulfillment: an Order moves through fulfillment states, by actions (button
     6. Cancel: a Started, Discount Review or Submitted Order goes to Cancelled.
     7. Once Submitted, the Order and its Items cannot be changed, except by these actions.
 
-Order Payment: an Order moves through payment states, by actions (buttons on the Order form)
+Order Payment: an Order transitions through payment states, by actions (buttons on the Order form)
     1. A new Order is Unpaid.
     2. Invoice: an Unpaid Order goes to Invoiced. It must be Submitted (fulfillment) first.
     3. Pay: an Invoiced Order goes to Paid.

@@ -42,6 +42,11 @@ Tips
 * for tab: & emsp;
 
 Changelog:
+  2.27 - Rule coverage counts Rule.state (matched on the row's {State <column>: ...} log line, which the engine writes for
+         each change), and events whose function is in a module (kafka_producer.send_row_to_kafka).
+  2.26 - A formula with when_condition (LogicBank >= 1.35.02) reads "<col> = <expr> set on <condition>"; an event's
+         when_condition shows as [when ...] (was: only if_condition, as [if ...]). A condition named by a variable
+         (approving = lambda row: ...) is shown as its lambda.
   2.25 - State diagrams read Rule.state (LogicBank >= 1.35.00): the column, and the transitions - a list in the rule, or
          the rows of its transitions table, read from the project's database (database/db.sqlite). Edges are labeled
          with the action and its routing condition; a transition with no action is a direct move. The dict convention
@@ -157,7 +162,7 @@ Changelog:
 
 """
 
-__version__ = "2.25"
+__version__ = "2.27"
 
 tab = "&emsp;"
 behave_debug_info = " # "
@@ -568,6 +573,16 @@ def extract_rules(path: Path, root: Path) -> list:
         def cls_of(node) -> str:
             return _tidy(_seg(src, node)) if node is not None else ""
 
+        def when_text(node) -> str:
+            """ 2.26: a when_condition as text; a variable (approving) is followed to its lambda """
+            if isinstance(node, ast.Name):
+                for each in ast.walk(tree):
+                    if isinstance(each, ast.Assign) and isinstance(each.value, ast.Lambda) and \
+                            any(isinstance(t, ast.Name) and t.id == node.id for t in each.targets):
+                        node = each.value
+                        break
+            return re.sub(r'\blogic_row\.', '', _body(src, node))
+
         def calling_text(node):
             """ (name, docstring) of a calling= function """
             if node is None:
@@ -602,6 +617,8 @@ def extract_rules(path: Path, root: Path) -> list:
                 rule["desc"] = doc or "(no docstring)"
             else:
                 rule["text"] = f"{derive} = {_body(src, args.get('as_expression'))}"
+            if args.get("when_condition") is not None:                    # 2.26: set on an event
+                rule["text"] += f" set on {when_text(args['when_condition'])}"
         elif kind in ("constraint", "commit_constraint"):
             cls = cls_of(args.get("validate"))
             if "calling" in args:
@@ -620,8 +637,10 @@ def extract_rules(path: Path, root: Path) -> list:
             name, doc = calling_text(args.get("calling"))
             rule["how"] = "event (Python)"
             cond = args.get("if_condition")
+            when = args.get("when_condition")
             rule["text"] = f"{cls}.{kind} → {name}()" + \
-                           (f" [if {_body(src, cond)}]" if cond is not None else "")
+                           (f" [if {_body(src, cond)}]" if cond is not None else "") + \
+                           (f" [when {when_text(when)}]" if when is not None else "")
             rule["desc"] = doc or "(no docstring)"
             calling_node = args.get("calling")
             rule["call_src"] = _seg(src, call)   # the Rule.* call itself (may carry with_args={"topic": ...})
@@ -999,7 +1018,10 @@ def _static_key(rule: dict):
         return ("derive", rule["derive"])
     if rule["kind"] in ("constraint", "commit_constraint"):
         return ("constraint", rule["text"].split(":")[0].strip())
-    m = re.match(r'^(\w+)\.\w+ → (\w+)\(\)', rule["text"])
+    if rule["kind"] == "state":
+        m = re.search(r'column=(\w+\.\w+)', rule["text"])
+        return ("state", m.group(1)) if m else None
+    m = re.match(r'^(\w+)\.\w+ → (?:[\w.]*\.)?(\w+)\(\)', rule["text"])
     if m and rule["how"].startswith("event"):
         return ("event", m.group(1), m.group(2))
     return None
@@ -1051,7 +1073,10 @@ def rule_coverage(rules: list, behave_log: str, scenario_logs: str):
         path = Path(scenario_logs) / f"{get_truncated_scenario_name(name)}.log"
         if not path.is_file():
             continue
-        keys = _engine_keys(rules_used(log_sections(_read(path).splitlines(True))))
+        text = _read(path)
+        keys = _engine_keys(rules_used(log_sections(text.splitlines(True))))
+        for table, column in re.findall(r'\.\.(\w+)\[[^\]]*\] \{State (\w+):', text):
+            keys.add(("state", f"{table}.{column}"))   # Rule.state logs each change it makes on the row
         if placeholder:
             if keys:
                 fired[display] = keys
@@ -1484,7 +1509,7 @@ def sec_requirements(root: Path, report_dir: Path, rules: list, msg_rows: list,
             req_by_file.setdefault(rel, []).append(label)
         how = "its transitions are in the logic" if matched else "its actions are on the form; the transitions are not in the logic"
         records.append({"item": {"num": None, "title": label, "features": set(), "sources": [],
-                                 "text": [f"{sm['table']}.{sm['column']} moves through the states "
+                                 "text": [f"{sm['table']}.{sm['column']} transitions through the states "
                                           f"{', '.join(sm['states'])}: no requirement names them ({how})."]},
                         "label": label, "matched": matched, "wanted": {_norm(label)},
                         "use_case": None, "process": _process_of(matched), "scenarios": 0,

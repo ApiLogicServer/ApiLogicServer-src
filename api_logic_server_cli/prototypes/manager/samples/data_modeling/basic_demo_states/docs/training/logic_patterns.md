@@ -1,0 +1,61 @@
+---
+title: Logic Patterns - recognize them, named or not
+version: 1.1 (Dec 11 2026)
+used_by: .github/copilot-instructions.md ("implement reqs", Phase 1) and implement_requirements.md (ad-libs template)
+human_version: https://apilogicserver.github.io/Docs/Logic/#logic-patterns-name-them-in-your-requirements
+---
+
+# Logic Patterns: recognize them, named or not
+
+Plain rules come from plain sentences: "the balance is the sum of the unpaid orders" is a sum. The patterns below go
+beyond a single rule. Each one changes the schema or calls for a specific construct, and a requirement often
+describes it **without naming it**. Written literally, such a requirement becomes procedural code (dicts, events,
+queries); recognized, it becomes the construct below.
+
+**When to read this:** in Phase 1 of "implement reqs" (schema impact), before the DDL list is written. Most patterns
+add tables or columns, so they belong on the one DDL list.
+
+**What to do with each requirement:**
+
+1. Compare it with the **Say it** and **Also sounds like** columns. Match the meaning, not the words.
+2. On a match, use the construct, and add its schema to the DDL list. **Where it is explained** gives the detail; read
+   that section before writing the logic.
+3. Record it in ad-libs.md, under **Patterns recognized** (Pre-Coding Analysis):
+   - the requirement named the pattern: nothing to record;
+   - it did not, and the reading is clear: 🟡, with the phrase that matched;
+   - it did not, and the reading is a judgment call: 🔴, with the phrase and the alternative you rejected.
+4. A phrase that looks like a pattern, implemented with plain rules instead: say why, as a 🟡.
+
+## The patterns
+
+| Pattern | Say it | Also sounds like | Construct | Where it is explained |
+|---|---|---|---|---|
+| **States** | "Submit changes an Order from Started to Submitted; Ship needs Paid" | "once the manager signs off, it goes to the warehouse"; "it can't ship until it's paid"; "the customer hands it in when done"; named steps, buttons, approvals | `Rule.state`: tables sys_<col>_state and sys_<col>_transition (like sys_config), the state column a foreign key; actions as buttons | logic_bank_api.md, "Work in Progress, then Actions" |
+| **Ready flag** | "Orders are edited over time, then made ready" | "draft"; "when they're done, then check it"; one yes/no step, no buttons | a boolean column, rules gated on it (the simplest form of States) | logic_bank_api.md, "Work in Progress, then Actions" |
+| **Lock** | "Once Submitted, the Order cannot change" | "after it's sent, no edits"; "frozen once approved" | one constraint per table (`are_attributes_changed`), gated on the state | logic_bank_api.md, "Work in Progress, then Actions" (4) |
+| **Audit** | "Every change to credit limit is recorded, with the old value, who and when" | "we need to see what it used to be"; "history of changes"; "who changed it" | an audit table, filled by `copy_row` or an event | logic_bank_patterns.md, PATTERN 3c |
+| **Stamping** | "Every row records who created and last changed it, and when" | "we need to know who entered each order"; "last modified by" | configure `logic/logic_discovery/system/all_classes_stamping.py`, once; never in a use case | logic_bank_patterns.md, PATTERN 3c (stamping note) |
+| **Types** | "Employees are hourly or salaried; only salaried have a salary" | "contractors don't get benefits"; "wholesale customers get a different price"; "some X also have Y" | one table with a type column; per-type columns, rules and `show_when` | .github/copilot-instructions.md, Step 4d (type hierarchy) |
+| **Disbursal** | "A payment is applied to the open invoices, oldest first, until used up" | "spread the payment across what they owe"; "split the charge over the departments" | `Allocate` | allocate.md |
+| **Running balance** | "Units in stock go down when an order ships" | "the account balance"; "credit used"; a stored amount others add to and take from | a ledger table and a `Rule.sum` over it, never a stored value set by events | logic_bank_api.md, "Running Balances ... a LEDGER, summed" |
+| **Constants** | "Orders over 10 green units need review (10 is policy)" | a rate, threshold, limit or date fixed by policy, not by each row | a `sys_config` column, read with `SysConfig.current()` | implement_requirements.md, "SysConfig: Runtime-Configurable System Constants" |
+| **Lookup** | "Tax depends on the customer's region" | a classification, rate or schedule by category | a lookup table, an integer foreign key, a copy | implement_requirements.md, "Create Lookup Tables for Rates, Classifications, and Schedules" |
+| **Snapshot vs. live** | "The Item price is the Product price when ordered" | "the price must not change if the catalog changes later" (snapshot); "always the current price" (live) | `Rule.copy` (snapshot) or a formula reading the parent (live) | logic_bank_api.md, `Rule.copy` |
+| **Existence check** | "An Order must have at least one Item" | "can't submit an empty order"; "only if it has any" | a `Rule.count` and a constraint, never a query; `Rule.commit_constraint` for "at least one" checked at insert | logic_bank_api.md, `Rule.count`, `Rule.commit_constraint` |
+| **Integration** | "When an Order is Shipped, publish it to Kafka" | "tell the warehouse system"; "send a message when ..." | `after_flush_row_event` with a `when_condition` | logic_bank_api.md, `after_flush_row_event`; eai_subscribe.md (incoming) |
+| **Request pattern** (judgment calls) | "Choose the best supplier for each Item" | "pick", "decide", "recommend", "the cheapest that can deliver by ..."; "find overdue orders, and send an email offering a discount" | a row is created to run a service (AI, email, MCP): the service decides, rules check | RequestObjectPattern.md |
+| **Grandfather clause** | "Customers with unresolved past-due letters cannot place new orders" | "block new X while Y is open"; "don't retroactively invalidate existing X"; a gate on new inserts by a count of related rows | `Rule.constraint(calling=)` on the PARENT comparing a child count with its old value (`row.order_count > old_row.order_count`); never a constraint on the child | logic_bank_api.md, "Insert-Only Constraints (Grandfather Clauses)" |
+| **Buckets** | "Total sales per rep per month" | a rollup row "per <key>" that does not exist until the first child arrives; "shows up", "accumulates" | `insert_parent=True` on the `Rule.sum` / `Rule.count`; the key components set at construction | logic_bank_api.md, "EXTENDED RULE: insert_parent" |
+| **Streaks** | "Alert after 3 consecutive missed classes" | `consecutive_*`, `streak_*`, "in a row", even when the requirement says "count" | not `Rule.count` (it never resets): two parent columns and an early event on the child | logic_bank_api.md, "Running Streaks (Consecutive Counts)" |
+| **Absence of an event** | "A patient who doesn't show up is a no-show" | "no-show"; "did not respond within 5 days"; "missed the deadline"; "did not renew" | no rule fires on a row that never arrives: do not implement the clause; write a 🔴 ad-lib listing who could write the row (a job, an external system) and a FIXME | logic_bank_api.md, "Absence of an Event" |
+| **Generated keys** | "Primary keys are 32-character UUIDs the application generates" | a `VARCHAR(32)` or UUID primary key in a legacy schema; "group totals per order and tax" keyed by a generated id | a key default in `database/customize_models.py`, in the legacy format, for every insert path; a relationship on the natural key for group-by summaries | logic_bank_api.md, "APPLICATION-GENERATED KEYS" |
+
+## Extending this table (your organization's patterns)
+
+This file is the starter kit. Two ways to change it, both through the Manager's `system/project_context_engineering/`
+(copied into every new project's `docs/training/`):
+
+- **Add patterns** (recommended): a file named `logic_patterns_<anything>.md`, for example `logic_patterns_acme.md`,
+  with a table in the same columns. Read every such file after this one: its rows are added to these, and a row with the
+  same **Pattern** name replaces the row here. Your additions keep working as this starter kit gains rows.
+- **Replace the table:** a file named `logic_patterns.md` overrides this one entirely. You then stop receiving new rows.

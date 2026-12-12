@@ -162,6 +162,11 @@ def step_set_state(context, state):
     patch(context, "Order", context.order_id, {"fulfillment_status": state})
 
 
+@step('sam changes the {product} item {attr} to {value}')
+def step_change_item_attr(context, product, attr, value):
+    patch(context, "Item", context.items[product], {attr: float(value)})
+
+
 # ---------- checks ----------
 
 @step('the request succeeds')
@@ -201,6 +206,24 @@ def step_balance2(context, amount):
     assert close(actual, amount), f"second customer balance {actual}, expected {amount}"
 
 
+@step('the order {attr} is not set')
+def step_order_not_set(context, attr):
+    actual = get("Order", context.order_id)[attr]
+    assert not actual, f"order {attr} is {actual}, expected not set"
+
+
+@step('the order {attr} is remembered')
+def step_order_remember(context, attr):
+    context.remembered = get("Order", context.order_id)[attr]
+    assert context.remembered, f"order {attr} is not set"
+
+
+@step('the order {attr} is unchanged')
+def step_order_unchanged(context, attr):
+    actual = get("Order", context.order_id)[attr]
+    assert actual == context.remembered, f"order {attr} changed from {context.remembered} to {actual}"
+
+
 @step('the order {attr} is set')
 def step_order_set(context, attr):
     actual = get("Order", context.order_id)[attr]
@@ -225,10 +248,10 @@ def step_order2_number(context, attr, value):
     assert close(actual, value), f"second order {attr} is {actual}, expected {value}"
 
 
-@step('the {product} item is_green is {value}')
+@step('the {product} item green is {value}')
 def step_item_green(context, product, value):
-    actual = get("Item", context.items[product])["is_green"]
-    assert bool(actual) == (value == "true"), f"{product} item is_green is {actual}, expected {value}"
+    actual = get("Item", context.items[product])["green"]
+    assert bool(actual) == (value == "true"), f"{product} item green is {actual}, expected {value}"
 
 
 @step('the {product} item {attr} is {value}')

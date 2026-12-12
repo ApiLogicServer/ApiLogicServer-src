@@ -26,6 +26,11 @@ Output:
 Requires: graphviz dot binary (brew install graphviz)
 
 Changelog:
+  1.8 - Rule.formula(when_condition=) (LogicBank 1.35.02): a column SET ON an event. Its condition's columns are
+        drawn as inputs, the column note reads "set on <condition>" (not "= ..."; for column == 'value', just
+        "set on value"), and the legend reads
+        "col = <expr> set on <condition>". A when_condition named by a variable (approving = lambda row: ...) is
+        resolved from the file.
   1.7 - Rule.state is drawn: the state column is derived from its action attribute and the columns its
         routing conditions read (e.g. fulfillment_status from fulfillment_action and green_quantity).
         It was silently dropped before. Legend: status = state(action, Transitions) [condition names].
@@ -122,6 +127,51 @@ _RE_ADMIN_SHOW_WHEN = re.compile(r'show_when:\s*record\["(\w+)"\]\s*==\s*"(\w+)"
 _SKIP_ATTRS = {'order', 'customer', 'product', 'item', 'supplier',
                'order_list', 'item_list', 'product_supplier_list',
                'sys_email', 'sysemail'}
+
+
+def _html_escape(text):
+    """Text for a Graphviz HTML label (a condition may hold < > &)."""
+    import html
+    return html.escape(text, quote=False)
+
+
+def _formula_when(src, start):
+    """1.8: the when_condition of the Rule.formula call starting at `start`, as shown (row. stripped), or ""."""
+    return re.sub(r'\b(logic_row\.|row\.)', '', _when_src(src, start)).strip()
+
+
+def _when_src(src, start):
+    """1.8: the when_condition source of the Rule.formula call starting at `start` (row. kept, for dependencies), or "".
+    Follows a variable (when_condition=approving) to its `approving = lambda row: ...` line."""
+    open_paren = src.find("(", start)
+    if open_paren < 0:
+        return ""
+    depth, i = 0, open_paren
+    while i < len(src):
+        if src[i] in '([{':
+            depth += 1
+        elif src[i] in ')]}':
+            depth -= 1
+            if depth == 0:
+                break
+        i += 1
+    call = src[open_paren + 1:i]
+    m = re.search(r'when_condition\s*=\s*', call)
+    if not m:
+        return ""
+    rest = call[m.end():]
+    lam = re.match(r'lambda[^:]*:', rest)
+    if lam:
+        body = _extract_lambda_body(rest, lam.end())
+    else:
+        name = re.match(r'[A-Za-z_][A-Za-z0-9_]*', rest)
+        if not name:
+            return ""
+        var = re.search(rf'^\s*{name.group(0)}\s*=\s*lambda[^:]*:(.*)$', src, re.MULTILINE)
+        if not var:
+            return name.group(0)
+        body = var.group(1).strip()
+    return body.strip()
 
 
 def _extract_lambda_body(src, start):
@@ -390,13 +440,17 @@ def parse_rules(files):
             expr_body = _extract_lambda_body(src, m.end())
             deps = [f"{_cls(derive)}.{a}" for a in _RE_ROW_ATTR.findall(expr_body)
                     if a.lower() not in _SKIP_ATTRS]
-            deps = [d for d in deps if d != derive]
+            when = _formula_when(src, m.start())                       # 1.8: set on an event
+            if when:
+                deps += [f"{_cls(derive)}.{a}" for a in _RE_ROW_ATTR.findall(_when_src(src, m.start()))
+                         if a.lower() not in _SKIP_ATTRS]
+            deps = list(dict.fromkeys(d for d in deps if d != derive))
             if not deps:
                 deps = [_cls(derive)]
             # Store cleaned expression for annotation: strip "row." prefix
             expr_clean = re.sub(r'row\.', '', expr_body).strip()
             rules.append({"type":"formula", "derive":derive, "deps":deps,
-                          "expr": expr_clean, "file":rel})
+                          "expr": expr_clean, "when": when, "file":rel})
         for m in _RE_FORMULA_CALL.finditer(src):
             derive = _strip(m.group(1))
             calling = re.sub(r'[^A-Za-z0-9_.]', '', m.group(2).strip())
@@ -404,12 +458,16 @@ def parse_rules(files):
             body_attrs = _scan_function_body(src, calling.split('.')[-1])
             deps = [f"{_cls(derive)}.{a}" for a in body_attrs
                     if a.lower() not in _SKIP_ATTRS]
-            deps = [d for d in deps if d != derive]
+            when = _formula_when(src, m.start())                       # 1.8: set on an event
+            if when:
+                deps += [f"{_cls(derive)}.{a}" for a in _RE_ROW_ATTR.findall(_when_src(src, m.start()))
+                         if a.lower() not in _SKIP_ATTRS]
+            deps = list(dict.fromkeys(d for d in deps if d != derive))
             if not deps:
                 # fallback: show the function name as dep
                 deps = [f"{_cls(derive)}.{calling}"]
             rules.append({"type":"formula", "derive":derive, "deps":deps,
-                          "calling":calling, "file":rel})
+                          "calling":calling, "when": when, "file":rel})
         for m in _RE_COPY.finditer(src):
             rules.append({"type":"copy", "derive":_strip(m.group(1)),
                           "source":_strip(m.group(2)), "file":rel})
@@ -694,7 +752,14 @@ def build_dot(rules, project_name, fk_edges, fk_parents, req_label=None, subtype
             # find matching formula rule for this column
             formula_rule = next((r for r in rules
                                  if r["type"] == "formula" and r["derive"] == full_col), None)
-            if full_col in calling_map:
+            if formula_rule and formula_rule.get("when"):              # 1.8: set on an event
+                when = formula_rule["when"]
+                one_value = re.match(r"^[A-Za-z_][A-Za-z0-9_]*\s*==\s*['\"]([^'\"]+)['\"]$", when)
+                expr = "set on " + (one_value.group(1) if one_value else when)  # col == 'v' shows as v; legend has all
+                if len(expr) > 30:
+                    expr = expr[:27] + "..."
+                ann = (f' <FONT COLOR="{C_FORMULA_ANN}" POINT-SIZE="9">{_html_escape(expr)}</FONT>')
+            elif full_col in calling_map:
                 fn = calling_map[full_col]
                 ann = (f' <FONT COLOR="{C_FORMULA_ANN}" POINT-SIZE="9">'
                        f'= {fn}(row)</FONT>')
@@ -978,6 +1043,7 @@ def build_logic_flow_md(rules, files, project_name, svg_path, ranks,
         elif t == "formula":
             calling = r.get("calling", "")
             expr    = r.get("expr", "")
+            set_on  = f" set on {r['when']}" if r.get("when") else ""   # 1.8
             if calling:
                 fn = calling.split(".")[-1]
                 doc = _scan_function_docstring(src_by_func.get(fn, ""), fn)
@@ -985,9 +1051,9 @@ def build_logic_flow_md(rules, files, project_name, svg_path, ranks,
                     # mechanical fallback: list the key deps
                     deps = list(dict.fromkeys(short(d) for d in r["deps"]))[:4]
                     doc = f"derives {short(r['derive'])} from {', '.join(deps)}"
-                lines.append(f"{seq}. `{short(r['derive'])} = {fn}(row)` — {doc}")
+                lines.append(f"{seq}. `{short(r['derive'])} = {fn}(row){set_on}` — {doc}")
             elif expr:
-                lines.append(f"{seq}. `{short(r['derive'])} = {expr}`")
+                lines.append(f"{seq}. `{short(r['derive'])} = {expr}{set_on}`")
             else:
                 deps = list(dict.fromkeys(short(d) for d in r["deps"]))[:3]
                 lines.append(f"{seq}. `{short(r['derive'])} = f({', '.join(deps)})`")

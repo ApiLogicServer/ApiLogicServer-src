@@ -9,7 +9,7 @@ Feature: Check Credit
     And the Gadget item amount is 300
     And the order amount_total is 300
     And the customer balance is 300
-    And the logic log contains "Customer.balance"
+    And the logic log contains "Adjusting customer: balance"
 
   Scenario: Balance exactly at the credit limit is accepted
     Given a new customer with credit limit 300

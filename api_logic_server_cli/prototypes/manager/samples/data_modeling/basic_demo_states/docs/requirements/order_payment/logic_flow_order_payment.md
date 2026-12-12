@@ -13,7 +13,7 @@
 
 ### Rules
 
-1. `payment_status = state(payment_action, PaymentTransition)`<br>
+1. `payment_status = state(payment_action, SysPaymentTransition)`<br>
 2. constraint: `Order`
 
 </td>
@@ -23,15 +23,17 @@
 ## Requirements
 
 ```
-Order Payment: an Order moves through payment states, by actions (buttons on the Order form)
+Process: Order to Cash
+
+Order Payment: an Order transitions through payment states, by actions (buttons on the Order form)
     1. A new Order is Unpaid.
     2. Invoice: an Unpaid Order goes to Invoiced. It must be Submitted (fulfillment) first.
     3. Pay: an Invoiced Order goes to Paid.
 
 version: 1.0
-created: 2026-12-10
-created_by: claude-opus-5-5
+created: 2026-12-11T15:02:00
+created_by: claude-opus-5-5 (valjhuber@gmail.com)
 ```
 
 ---
-_Generated 2026-12-10 16:32_
+_Generated 2026-12-11 17:58_
