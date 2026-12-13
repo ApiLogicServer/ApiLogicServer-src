@@ -21,6 +21,9 @@ Propagation: see api_logic_server_cli/sample_mgr/create_readme.py
     <div style="float: right; width: 330px; margin: 0 0 0.5em 1.5em;" markdown>
 
     ```mermaid
+    ---
+    title: "Lifecycle: Order Fulfillment (excerpt)"
+    ---
     stateDiagram-v2
         direction LR
         state "Discount Review" as DR
@@ -37,12 +40,14 @@ Propagation: see api_logic_server_cli/sample_mgr/create_readme.py
     - A state has **transitions** (edges) to other states.
     - Transitions are triggered by an **action** (a button), and chosen by a **condition** when an action has more than one route. 
      
-    For example, a *Started* Order has the actions *Cancel* and *Submit*; Submit goes to *Discount Review* if the Order has more than 10 green units, else to *Submitted*.
+    For example, a *Started* Order has the actions *Cancel* and *Submit*; Submit goes to *Discount Review* if the Order has more than 10 green units, else to *Submitted*. In the diagram, `[green]` is the name of that test: a lambda, defined in code.
+
+    **The payoff:** the user says what to do (Submit), not where to go. The next state is computed and every action is checked, on every path: Admin App, API, message or AI agent. The same build hand-coded was about 250 lines of Python; with `Rule.state`, the two state files are 97 lines.
 
     **Your requirements state them as text, or as a Mermaid diagram like this one.** The AI turns them into:
 
     - **Tables** of the valid states and transitions: each arrow is a row, which you can edit in the Admin App, not code.
-    - **One rule, `Rule.state`,** that enforces them on every path: Admin App, API, message.
+    - **One rule, `Rule.state`,** that enforces them.
     - **An API call and a button for each action** (`POST /api/Order/<id>/submit`). The action is named by a virtual attribute (`fulfillment_action`, not a column).
 
     **At runtime,** pressing a button (or calling the API) saves the Order with its action set. In that one transaction, `Rule.state` changes the state, or rejects an action with no arrow from the current state, and the other rules react: Submit records `date_submitted`, Ship requires Paid, and Approve flows the discount into the Order total and the customer's balance.
@@ -192,7 +197,7 @@ The prompt has a deliberate conflict, to show that the AI does not silently gues
 The user says **what to do** (Submit), not where to go. One rule, `Rule.state`, does the rest:
 
 - **The action must be valid for the current state.** Ship on a Started Order is rejected, with the reason: `action ship is not allowed in fulfillment_status Started`.
-- **The next state is computed.** Submit takes a Started Order to Submitted; the user never sets the state.
+- **The next state is computed.** Submit takes a Started Order to Discount Review or Submitted; the user never sets the state.
 - **One action can branch.** Submit has two routes, chosen by a condition: Discount Review if the Order has more than 10 green units, else Submitted.
 - **It is enforced on every path:** the Admin App, the API, a message, an AI agent. It is a rule, not button code, so there is no way around it.
 - **The transitions are data.** Each arrow is a row of a table (from state, action, to state, condition): visible, and editable in the Admin App. A new route is a new row, not new code.
@@ -215,14 +220,14 @@ A change with no matching row is rejected: `payment_status cannot change from Un
 
 ## What the build creates for a state
 
-When a requirement describes states changed by actions ("Submit changes an Order from Started to Submitted"), the build creates the following, **per state column**. Below, `<Doc>` is the document (`Order`) and `<stem>` names the state (`fulfillment`, `payment`): `<stem>_status` is the state column.
+When a requirement describes states changed by actions ("Submit changes an Order from Started to Submitted"), the build creates the following, **per state column**. Below, `<Doc>` is the document (`Order`) and `<lifecycle>` names the lifecycle (`fulfillment`, `payment`): `<lifecycle>_status` is the state column.
 
 | # | What | Where | In this sample (fulfillment) |
 |---|---|---|---|
-| 1 | **State table:** one row per state | database, `sys_<stem>_state` (`name` is the key) | 5 rows: Started ... Cancelled |
-| 2 | **Transition table:** one row per allowed state change: from, action, to, condition | database, `sys_<stem>_transition`; from and to are foreign keys to the state table | 9 rows (below) |
-| 3 | **The state column**, a foreign key to the state table, defaulting to the initial state | database, `<Doc>.<stem>_status` | `Order.fulfillment_status` |
-| 4 | **The action attribute**, which a button or client sets; not a stored column | the model, `<stem>_action`, exposed to the API in `database/customize_models.py` | `fulfillment_action` |
+| 1 | **State table:** one row per state | database, `sys_<lifecycle>_state` (`name` is the key) | 5 rows: Started ... Cancelled |
+| 2 | **Transition table:** one row per allowed state change: from, action, to, condition | database, `sys_<lifecycle>_transition`; from and to are foreign keys to the state table | 9 rows (below) |
+| 3 | **The state column**, a foreign key to the state table, defaulting to the initial state | database, `<Doc>.<lifecycle>_status` | `Order.fulfillment_status` |
+| 4 | **The action attribute**, which a button or client sets; not a stored column | the model, `<lifecycle>_action`, exposed to the API in `database/customize_models.py` | `fulfillment_action` |
 | 5 | **One method per action** (`POST /api/<Doc>/<id>/<action>`) | `database/customize_models.py` | submit, approve_discount, reject_discount, ship, cancel |
 | 6 | **One button per action**, shown by state | `ui/admin/admin.yaml`, `actions:` with `show_when` | 5 buttons |
 | 7 | **One `Rule.state`**, with its routing conditions | `logic/logic_discovery/<process>/<use case>.py` | `order_fulfillment.py` |
@@ -260,7 +265,7 @@ How to read the rows:
 
 - **No "from"** marks the initial state: a new Order is Started.
 - **Two rows for (Started, submit)** route the action: the row with a condition is tried first, then the one without.
-- **A condition is a name.** The rule defines what it means: `green` is `green_quantity > sys_config.discount_review_quantity` (10). It only chooses between routes: an Order whose green units pass 10 does not change state by itself; the condition is read when someone presses Submit. Order 6 has 11 green units, so Submit took it to Discount Review.
+- **A condition is the name of a lambda.** `green` is just a label; the rule's `conditions=` maps it to a lambda (see the rule below): `green` is `lambda row: row.green_quantity > sys_config.discount_review_quantity` (10). It only chooses between routes: an Order whose green units pass 10 does not change state by itself; the condition is read when someone presses Submit. Order 6 has 11 green units, so Submit took it to Discount Review.
 
 Payment has its own three rows: (none → Unpaid), (Unpaid, invoice → Invoiced), (Invoiced, pay → Paid).
 
