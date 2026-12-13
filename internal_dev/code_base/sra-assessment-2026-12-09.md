@@ -66,6 +66,11 @@ The "Now" items are done, tested (`sra-test-plan.md`, all three parts) and in go
 - **"Invalid Date":** the client sends `-` for empty values; `SafeDateField` (`DynFields.tsx`) shows it as `-`.
 - **show_when quoting:** a parse error in `admin.yaml` now shows a red banner with the reason and line, and the hint
   to quote the expression (`Config.ts`; the Configuration page has its own message).
+- **Set-value actions:** an action can set column values instead of calling a server method: `set: {Ready: true}` in
+  `admin.yaml` (with an optional `show_when`, eg `record["Ready"] != true`). The click sends a PATCH of just those values
+  (`dataProvider.update` in `DynInstance.tsx`), so the rules run as for any update. For a ready flag or a status, no
+  `@jsonapi_rpc` method is needed. Tested in `sra-test-plan.md`, check 9 (nw's Make Ready: one PATCH, and the Customer's
+  balance rises by the Order's total).
 - Also: themes Forest (default) and Violet (`src/themes.ts`), the Slack button removed, parent links follow the theme.
 
 Still open: "Soon" and "Later" above.
