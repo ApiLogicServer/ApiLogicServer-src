@@ -12,7 +12,7 @@ ApiLogicServer CLI: given a database url, create [and run] customizable ApiLogic
 Called from api_logic_server_cli.py, by instantiating the ProjectRun object.
 '''
 
-__version__ = "17.05.64"  # last public release: 17.05.56
+__version__ = "17.05.64"  # last public release: 17.05.63
 recent_changes = \
     f'\n\nRecent Changes:\n' +\
     "\t12/12/2026 - 17.05.64  sys_transitions [from mermaid], req pattern aliases, aggressive fk enhancement  \n"\
