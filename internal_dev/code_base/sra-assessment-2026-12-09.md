@@ -7,7 +7,9 @@ It covers what was read and tested, not the whole codebase.
 > `system/ApiLogicServer-Internal-Dev/dev-architecture.md` (source: `prototypes/manager/system/ApiLogicServer-Internal-Dev/`):
 >
 > - "How the Admin App (SRA) gets into GenAI-Logic: build, gold, package": the build, gold's gitignored
->   `safrs-react-admin-npm-build/`, how a dev environment gets it (`install-ApiLogicServer-dev.sh`), packaging
+>
+> `safrs-react-admin-npm-build/`, how a dev environment gets it (`install-ApiLogicServer-dev.sh`), packaging
+>
 > - "How to test an SRA build": the method
 > - `sra-test-plan.md`, next to it: the checklist, expected results, and a record of runs
 >
@@ -33,17 +35,18 @@ It covers what was read and tested, not the whole codebase.
 
 1. **Its toolchain is end-of-life.** Create React App (react-scripts 5) is deprecated, on eslint 8 and many
    deprecated packages. It builds today on Node 22. When it stops, the fix is a move to Vite: days, not hours.
-2. **One person knows it.** No tests (the two test files are template stubs), 377 lint warnings, and dead weight:
+1. **One person knows it.** No tests (the two test files are template stubs), 377 lint warnings, and dead weight:
    two `landing` folders, a second copy of the API client (`landing2/rav4-jsonapi-client`), and WebGenAI/ApiFab
    screens in a bundle of about 7 MB.
-3. **Rough edges cost users time.**
+1. **Rough edges cost users time.**
+
    - The cached-config trap: SRA caches each project's `admin.yaml`, login settings included, in localStorage by
      address, so a second project on `localhost:5656` can run with the first one's settings ("Missing
      Authorization Header" after an apparently good login). It has cost hours.
    - After adding a child row, the parent's derived fields on the same page stay stale until a reload.
    - Empty dates show "Invalid Date".
    - The Keycloak client dropped the server's error body (fixed in 0.2.0).
-4. **`show_when` runs `eval`** over strings from `admin.yaml`. Fine for a file the developer writes, but fragile:
+1. **`show_when` runs `eval`** over strings from `admin.yaml`. Fine for a file the developer writes, but fragile:
    an unquoted value starting with `[` makes the whole `admin.yaml` fail to load.
 
 ## Recommendation
@@ -74,3 +77,11 @@ The "Now" items are done, tested (`sra-test-plan.md`, all three parts) and in go
 - Also: themes Forest (default) and Violet (`src/themes.ts`), the Slack button removed, parent links follow the theme.
 
 Still open: "Soon" and "Later" above.
+
+&nbsp;
+
+## Test With Claude
+
+`samples/nw_sample` has an admin app with on-screen text for explaining SRA features to users.
+
+Claude can use it to run through the test suite. Takes about 5 min.
