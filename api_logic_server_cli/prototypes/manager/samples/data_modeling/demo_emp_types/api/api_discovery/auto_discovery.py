@@ -13,9 +13,10 @@ def discover_services(app, api, project_dir, swagger_host: str, PORT: str):
     services = []
     services_path = Path(__file__).parent
     for root, dirs, files in os.walk(services_path):
-        for file in files:
+        dirs.sort()  # sorted: same load order on every machine (issue 118)
+        for file in sorted(files):
             if file.endswith(".py"):
-                spec = importlib.util.spec_from_file_location("module.name", services_path.joinpath(file))
+                spec = importlib.util.spec_from_file_location("module.name", Path(root) / file)
                 if file.endswith("auto_discovery.py"):
                     pass
                 else:

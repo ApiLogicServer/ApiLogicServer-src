@@ -1,0 +1,106 @@
+Feature: About Sample # features/about.feature:6
+
+  Scenario: Transaction Processing                           # features/about.feature:8
+    Given Sample Database                                    # features/steps/about.py:8
+    When Transactions are submitted                          # features/steps/about.py:12
+    Then Enforce business policies with Logic (rules + code) # features/steps/about.py:16
+
+Feature: Audit # features/audit.feature:1
+
+  Scenario: Changing the declared value is audited                                          # features/audit.feature:3
+    Given a new declaration at "YVR" with remarks "none" and declared value 100             # features/steps/declaration_steps.py:58
+    When the form is saved with entry location "YVR", remarks "none" and declared value 250 # features/steps/declaration_steps.py:85
+    Then the declaration has 1 audit row                                                    # features/steps/declaration_steps.py:161
+    And the last audit row has old_declared_value 100 and declared_value 250                # features/steps/declaration_steps.py:168
+
+  Scenario: Changing other fields is not audited                                               # features/audit.feature:9
+    Given a new declaration at "YVR" with remarks "none" and declared value 100                # features/steps/declaration_steps.py:58
+    When the form is saved with entry location "YYZ", remarks "changed" and declared value 100 # features/steps/declaration_steps.py:85
+    Then the declaration has 0 audit rows                                                      # features/steps/declaration_steps.py:161
+
+Feature: Copy a Declaration # features/copy_a_declaration.feature:1
+
+  Scenario: A copy has the lines and parties of its source, and starts as a Draft  # features/copy_a_declaration.feature:3
+    Given a new declaration at "YVR" with remarks "none" and declared value 100    # features/steps/declaration_steps.py:58
+    And the declaration has a line of 3 at 10                                      # features/steps/declaration_steps.py:71
+    And the declaration has a line of 2 at 25                                      # features/steps/declaration_steps.py:71
+    And the declaration has a Vendor party "Acme" in "Lyon", "FR"                  # features/steps/declaration_steps.py:77
+    And the declaration is submitted                                               # features/steps/declaration_steps.py:96
+    When a declaration is created as a copy of it                                  # features/steps/declaration_steps.py:125
+    Then the request succeeds                                                      # features/steps/declaration_steps.py:132
+    And the copy status is "Draft"                                                 # features/steps/declaration_steps.py:174
+    And the copy amount_total is 80                                                # features/steps/declaration_steps.py:179
+    And the copy line_count is 2                                                   # features/steps/declaration_steps.py:179
+    And the copy has 1 party                                                       # features/steps/declaration_steps.py:185
+
+Feature: Save the Form # features/save_the_form.feature:1
+
+  Scenario: Blank fields keep the stored values                                          # features/save_the_form.feature:3
+    Given a new declaration at "YVR" with remarks "fragile" and declared value 1500      # features/steps/declaration_steps.py:58
+    When the form is saved with a blank entry location and remarks, and declared value 0 # features/steps/declaration_steps.py:91
+    Then the request succeeds                                                            # features/steps/declaration_steps.py:132
+    And the declaration entry_location is "YVR"                                          # features/steps/declaration_steps.py:150
+    And the declaration remarks is "fragile"                                             # features/steps/declaration_steps.py:150
+    And the declaration declared_value is 1500                                           # features/steps/declaration_steps.py:155
+
+  Scenario: Entered fields replace the stored values                                                    # features/save_the_form.feature:11
+    Given a new declaration at "YVR" with remarks "fragile" and declared value 1500                     # features/steps/declaration_steps.py:58
+    When the form is saved with entry location "YYZ", remarks "handle with care" and declared value 900 # features/steps/declaration_steps.py:85
+    Then the request succeeds                                                                           # features/steps/declaration_steps.py:132
+    And the declaration entry_location is "YYZ"                                                         # features/steps/declaration_steps.py:150
+    And the declaration declared_value is 900                                                           # features/steps/declaration_steps.py:155
+
+Feature: Submit # features/submit.feature:1
+
+  Scenario: Submit reports every missing field at once                           # features/submit.feature:3
+    Given a new empty declaration                                                # features/steps/declaration_steps.py:65
+    When the declaration is submitted                                            # features/steps/declaration_steps.py:96
+    Then the request is rejected with "required: entry_location, declared_value" # features/steps/declaration_steps.py:138
+    And the rejection also says "at least one Line is required to Submit"        # features/steps/declaration_steps.py:145
+    And the declaration status is "Draft"                                        # features/steps/declaration_steps.py:150
+
+  Scenario: A complete declaration is submitted                                 # features/submit.feature:10
+    Given a new declaration at "YVR" with remarks "none" and declared value 100 # features/steps/declaration_steps.py:58
+    And the declaration has a line of 1 at 100                                  # features/steps/declaration_steps.py:71
+    When the declaration is submitted                                           # features/steps/declaration_steps.py:96
+    Then the request succeeds                                                   # features/steps/declaration_steps.py:132
+    And the declaration status is "Submitted"                                   # features/steps/declaration_steps.py:150
+
+  Scenario: A party reports every missing field at once                                 # features/submit.feature:17
+    Given a new declaration at "YVR" with remarks "none" and declared value 100         # features/steps/declaration_steps.py:58
+    When an Importer party "Ann" in "Austin", "US" with email "ann-at-example" is added # features/steps/declaration_steps.py:113
+    Then the request is rejected with "required: state, postal_code"                    # features/steps/declaration_steps.py:138
+    And the rejection also says "email ann-at-example is not valid"                     # features/steps/declaration_steps.py:145
+
+  Scenario: An importer needs a fax or an email                                 # features/submit.feature:23
+    Given a new declaration at "YVR" with remarks "none" and declared value 100 # features/steps/declaration_steps.py:58
+    When an Importer party "Bob" in "Lyon", "FR" with no contact is added       # features/steps/declaration_steps.py:119
+    Then the request is rejected with "required: fax or email"                  # features/steps/declaration_steps.py:138
+
+  Scenario: A complete party is accepted                                             # features/submit.feature:28
+    Given a new declaration at "YVR" with remarks "none" and declared value 100      # features/steps/declaration_steps.py:58
+    When an Importer party "Cy" in "Lyon", "FR" with email "cy@example.com" is added # features/steps/declaration_steps.py:113
+    Then the request succeeds                                                        # features/steps/declaration_steps.py:132
+
+Feature: Totals # features/totals.feature:1
+
+  Scenario: Line amounts roll up to the declaration                             # features/totals.feature:3
+    Given a new declaration at "YVR" with remarks "none" and declared value 100 # features/steps/declaration_steps.py:58
+    When the declaration has a line of 3 at 10                                  # features/steps/declaration_steps.py:71
+    And the declaration has a line of 2 at 25                                   # features/steps/declaration_steps.py:71
+    Then the declaration amount_total is 80                                     # features/steps/declaration_steps.py:155
+    And the declaration line_count is 2                                         # features/steps/declaration_steps.py:155
+
+  Scenario: Changing and deleting a line adjusts the totals                     # features/totals.feature:10
+    Given a new declaration at "YVR" with remarks "none" and declared value 100 # features/steps/declaration_steps.py:58
+    And the declaration has a line of 3 at 10                                   # features/steps/declaration_steps.py:71
+    And the declaration has a line of 2 at 25                                   # features/steps/declaration_steps.py:71
+    When the first line's quantity is changed to 5                              # features/steps/declaration_steps.py:101
+    Then the declaration amount_total is 100                                    # features/steps/declaration_steps.py:155
+    When the second line is deleted                                             # features/steps/declaration_steps.py:107
+    Then the declaration amount_total is 50                                     # features/steps/declaration_steps.py:155
+    And the declaration line_count is 1                                         # features/steps/declaration_steps.py:155
+
+&nbsp;&nbsp;
+/Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/demo_form_validation/test/api_logic_server_behave/behave_run.py completed at December 14, 2026 08:15:50
+Behave run time: 0.205 s

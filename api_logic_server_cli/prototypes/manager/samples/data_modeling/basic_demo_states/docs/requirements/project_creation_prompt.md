@@ -1,3 +1,6 @@
+Copied verbatim from samples/prompts/basic_demo_states.prompt:
+
+```text
 // Executable Requirements - basic_demo_states: an Order transitions through states, by actions (buttons)
 
 // Paste this entire text into your Coding Assistant
@@ -41,3 +44,4 @@ Order Payment: an Order transitions through payment states, by actions (buttons 
 
 Use case: App Integration
     1. Publish the Order to Kafka topic 'order_shipping' when it is Shipped.
+```

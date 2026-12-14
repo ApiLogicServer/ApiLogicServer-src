@@ -7,7 +7,7 @@ This project was created by `genai-logic create`, then implemented end-to-end fr
 - **Database:** `sqlite:///samples/dbs/basic_demo.sqlite`
 - **Created:** October 08, 2026 07:41:00
 - **Requirements implemented:** October 08, 2026
-- **Model:** claude-sonnet-5 (valjhuber@gmail.com)
+- **Model:** claude-sonnet-5
 - **Source prompt:** `samples/prompts/demo_mcp_send_email.prompt.md` — see `project_creation_prompt.md` (verbatim copy)
 
 ## Creation Steps

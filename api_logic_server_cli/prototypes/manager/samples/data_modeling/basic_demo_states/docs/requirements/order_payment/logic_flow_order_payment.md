@@ -32,7 +32,7 @@ Order Payment: an Order transitions through payment states, by actions (buttons 
 
 version: 1.0
 created: 2026-12-11T15:02:00
-created_by: claude-opus-5-5 (valjhuber@gmail.com)
+created_by: claude-opus-5-5
 ```
 
 ---

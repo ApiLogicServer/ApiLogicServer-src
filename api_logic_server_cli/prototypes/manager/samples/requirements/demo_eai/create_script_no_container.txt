@@ -11,7 +11,7 @@ add security (degrade to SQL if Keycloak is not available)
 
 implement requirements samples/requirements/demo_eai/docs/requirements/demo_eai
 
-update the Admin App to show the new tables: replace ui/admin/admin.yaml with admin-merge.yaml (keep a backup), show the message and request payloads as text areas, and drop the tab groups that link a table to its daily totals
+update the Admin App to show the new tables: if ui/admin/admin-merge.yaml exists (written only when admin.yaml had been edited), replace admin.yaml with it, keeping a backup; then show the message and request payloads as text areas, and drop the tab groups that link a table to its daily totals
 
 seed order history for the dashboard: the 30 days before today, through the rules (not SQL), with weekday and weekend volumes (orders arriving as B2B requests and as Kafka messages), one day with mostly rejected messages, and no activity 3 and 2 days ago
 

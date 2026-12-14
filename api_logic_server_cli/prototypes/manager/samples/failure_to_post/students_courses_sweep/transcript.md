@@ -254,7 +254,7 @@ concern outside this project.
 
 created: 2026-10-13
 
-created_by: claude-sonnet-5 (valjhuber@gmail.com)
+created_by: claude-sonnet-5
 
 use_case: attendance_sweep
 
@@ -588,7 +588,7 @@ version: 1.1
 
 created: 2026-09-27T00:00:00
 
-created_by: claude-sonnet-5 (valjhuber@gmail.com)
+created_by: claude-sonnet-5
 
 """
 

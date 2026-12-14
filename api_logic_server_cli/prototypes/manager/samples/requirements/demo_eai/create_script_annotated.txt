@@ -45,9 +45,9 @@ add security (degrade to SQL if Keycloak is not available)
 implement requirements samples/requirements/demo_eai/docs/requirements/demo_eai
 
 // C1 - Admin App
-// The build added tables (the daily totals, the messages, the requests); rebuild-from-database wrote them to
-// admin-merge.yaml and left admin.yaml alone, since it may hold your edits. This project has none, so replace it.
-update the Admin App to show the new tables: replace ui/admin/admin.yaml with admin-merge.yaml (keep a backup), show the message and request payloads as text areas, and drop the tab groups that link a table to its daily totals
+// The build added tables (the daily totals, the messages, the requests). rebuild-from-database adds them to admin.yaml
+// itself when nobody has edited it (keeping admin.yaml.bak); it writes admin-merge.yaml only when admin.yaml was edited.
+update the Admin App to show the new tables: if ui/admin/admin-merge.yaml exists (written only when admin.yaml had been edited), replace admin.yaml with it, keeping a backup; then show the message and request payloads as text areas, and drop the tab groups that link a table to its daily totals
 
 // C2 - Seed order history
 // The dashboard (requirement 6) needs history to show flow. The 30 days before today are seeded through the rules (a

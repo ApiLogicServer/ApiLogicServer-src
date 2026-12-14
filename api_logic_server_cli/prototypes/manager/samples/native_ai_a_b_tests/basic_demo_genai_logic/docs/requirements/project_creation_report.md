@@ -10,7 +10,7 @@ This project was created by `genai-logic create`, following the Manager CE's Met
   `customer.credit_limit`, `order.amount_total`, `item.amount`, `item.unit_price`,
   `item.quantity`, `product.unit_price`)
 - **Created:** September 21, 2026 17:36:52
-- **Model:** claude-sonnet-5 (valjhuber@gmail.com)
+- **Model:** claude-sonnet-5
 
 ## Creation Steps
 

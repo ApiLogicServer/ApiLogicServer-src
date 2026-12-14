@@ -1,0 +1,27 @@
+  A party reports every missing field at once - starting  - 2026-12-14 08:15:50,146 - logic_logger - INFO
+
+Logic Phase:		ROW LOGIC		(session=0x10daf39b0) (sqlalchemy before_flush)			 - 2026-12-14 08:15:50,147 - logic_logger - INFO
+..Declaration[None] {Insert - client} id: None, status: None, entry_location: YVR, remarks: none, declared_value: 100, amount_total: None, line_count: None, copied_from_id: None, created_on: None  row: 0x10dc59d10  session: 0x10daf39b0  ins_upd_dlt: ins, initial: ins - 2026-12-14 08:15:50,147 - logic_logger - INFO
+..Declaration[None] {server_defaults: status amount_total line_count } id: None, status: Draft, entry_location: YVR, remarks: none, declared_value: 100, amount_total: 0, line_count: 0, copied_from_id: None, created_on: None  row: 0x10dc59d10  session: 0x10daf39b0  ins_upd_dlt: ins, initial: ins - 2026-12-14 08:15:50,147 - logic_logger - INFO
+..Declaration[None] {server aggregate_defaults: amount_total line_count } id: None, status: Draft, entry_location: YVR, remarks: none, declared_value: 100, amount_total: 0, line_count: 0, copied_from_id: None, created_on: None  row: 0x10dc59d10  session: 0x10daf39b0  ins_upd_dlt: ins, initial: ins - 2026-12-14 08:15:50,147 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10daf39b0)   										 - 2026-12-14 08:15:50,147 - logic_logger - INFO
+..Declaration[None] {Commit Event} id: None, status: Draft, entry_location: YVR, remarks: none, declared_value: 100, amount_total: 0, line_count: 0, copied_from_id: None, created_on: None  row: 0x10dc59d10  session: 0x10daf39b0  ins_upd_dlt: ins, initial: ins - 2026-12-14 08:15:50,147 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10daf39b0)   										 - 2026-12-14 08:15:50,147 - logic_logger - INFO
+
+These Rules Fired (see Logic Phases, above, for actual order):		## - 2026-12-14 08:15:50,147 - logic_logger - INFO
+  Declaration		## - 2026-12-14 08:15:50,147 - logic_logger - INFO
+    1. RowEvent Declaration.keep_old_if_empty() name: keep_stored_values 		## - 2026-12-14 08:15:50,147 - logic_logger - INFO
+    2. RowEvent Declaration.audit_declaration() 		## - 2026-12-14 08:15:50,147 - logic_logger - INFO
+
+Logic Phase:		COMPLETE(session=0x10daf39b0))       	 - 2026-12-14 08:15:50,147 - logic_logger - INFO
+
+Logic Phase:		ROW LOGIC		(session=0x10dbdc9e0) (sqlalchemy before_flush)			 - 2026-12-14 08:15:50,149 - logic_logger - INFO
+..Party[None] {Insert - client} id: None, declaration_id: 64, role: Importer, name: Ann, city: Austin, country: US, state: None, postal_code: None, fax: None, email: ann-at-example  row: 0x10d9cbb70  session: 0x10dbdc9e0  ins_upd_dlt: ins, initial: ins - 2026-12-14 08:15:50,149 - logic_logger - INFO
+..Party[None] {Required Failure (collected) (Party.party_state_for_us_ca): Party: required: state, postal_code} id: None, declaration_id: 64, role: Importer, name: Ann, city: Austin, country: US, state: None, postal_code: None, fax: None, email: ann-at-example  row: 0x10d9cbb70  session: 0x10dbdc9e0  ins_upd_dlt: ins, initial: ins - 2026-12-14 08:15:50,150 - logic_logger - INFO
+..Party[None] {Constraint Failure (collected) (Party.email_format): Party Ann: email ann-at-example is not valid} id: None, declaration_id: 64, role: Importer, name: Ann, city: Austin, country: US, state: None, postal_code: None, fax: None, email: ann-at-example  row: 0x10d9cbb70  session: 0x10dbdc9e0  ins_upd_dlt: ins, initial: ins - 2026-12-14 08:15:50,150 - logic_logger - INFO
+..Party[None] {Constraint Failures (collected): 2} id: None, declaration_id: 64, role: Importer, name: Ann, city: Austin, country: US, state: None, postal_code: None, fax: None, email: ann-at-example  row: 0x10d9cbb70  session: 0x10dbdc9e0  ins_upd_dlt: ins, initial: ins - 2026-12-14 08:15:50,150 - logic_logger - INFO
+
+These Rules Fired (see Logic Phases, above, for actual order):		## - 2026-12-14 08:15:50,150 - logic_logger - INFO
+  Party		## - 2026-12-14 08:15:50,150 - logic_logger - INFO
+    1. Required Party.party_state_for_us_ca state, postal_code		## - 2026-12-14 08:15:50,150 - logic_logger - INFO
+    2. Constraint Party.email_format 		## - 2026-12-14 08:15:50,150 - logic_logger - INFO

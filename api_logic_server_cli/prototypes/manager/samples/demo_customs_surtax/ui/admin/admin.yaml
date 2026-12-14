@@ -1,5 +1,11 @@
 about:
   date: June 10, 2026 14:49:58
+  merged:
+    at: June 10, 2026 14:57:34
+    new_attributes: 'SysConfig.pc_number SysConfig.program_code SysConfig.order_title
+      SysConfig.order_date SysConfig.legal_authority SysConfig.effective_date '
+    new_resources: 'CountryOrigin CustomsEntry Province HsCodeRate SurtaxLineItem '
+    new_tab_groups: 'SysConfig.CustomsEntryList '
   recent_changes: works with modified safrs-react-admin
   version: 0.0.0
 api_root: '{http_type}://{swagger_host}:{port}/{api}'
@@ -9,6 +15,157 @@ info:
   number_tables: 1
 info_toggle_checked: true
 resources:
+  CountryOrigin:
+    attributes:
+    - label: ' country_name*'
+      name: country_name
+      required: true
+      search: true
+      sort: true
+    - name: country_code
+      required: true
+    - name: trade_agreement
+    - name: surtax_rate
+      required: true
+    - name: id
+    tab_groups:
+    - direction: tomany
+      fks:
+      - country_origin_id
+      name: CustomsEntryList
+      resource: CustomsEntry
+    type: CountryOrigin
+    user_key: country_name
+  CustomsEntry:
+    attributes:
+    - label: ' importer_name*'
+      name: importer_name
+      required: true
+      search: true
+      sort: true
+    - name: country_origin_id
+      required: true
+    - name: province_id
+      required: true
+    - name: sys_config_id
+      required: true
+    - name: entry_number
+      required: true
+    - name: ship_date
+      required: true
+      type: DATE
+    - name: effective_date
+      type: DATE
+    - name: program_code
+    - name: pc_number
+    - name: country_surtax_rate
+    - name: province_tax_rate
+    - name: surtax_applicable
+    - name: total_customs_value
+    - name: total_duty_amount
+    - name: total_surtax_amount
+    - name: duty_paid_value
+    - name: sales_tax_amount
+    - name: total_tax_due
+    - name: notes
+    - name: id
+    tab_groups:
+    - direction: tomany
+      fks:
+      - customs_entry_id
+      name: SurtaxLineItemList
+      resource: SurtaxLineItem
+    - direction: toone
+      fks:
+      - country_origin_id
+      name: country_origin
+      resource: CountryOrigin
+    - direction: toone
+      fks:
+      - province_id
+      name: province
+      resource: Province
+    - direction: toone
+      fks:
+      - sys_config_id
+      name: sys_config
+      resource: SysConfig
+    type: CustomsEntry
+    user_key: importer_name
+  HsCodeRate:
+    attributes:
+    - label: ' description*'
+      name: description
+      search: true
+      sort: true
+    - name: hs_code
+      required: true
+    - name: base_duty_rate
+      required: true
+    - name: is_steel_derivative
+      required: true
+    - name: id
+    tab_groups:
+    - direction: tomany
+      fks:
+      - hs_code_id
+      name: SurtaxLineItemList
+      resource: SurtaxLineItem
+    type: HsCodeRate
+    user_key: description
+  Province:
+    attributes:
+    - label: ' province_name*'
+      name: province_name
+      required: true
+      search: true
+      sort: true
+    - name: province_code
+      required: true
+    - name: tax_rate
+      required: true
+    - name: id
+    tab_groups:
+    - direction: tomany
+      fks:
+      - province_id
+      name: CustomsEntryList
+      resource: CustomsEntry
+    type: Province
+    user_key: province_name
+  SurtaxLineItem:
+    attributes:
+    - label: ' description*'
+      name: description
+      search: true
+      sort: true
+    - name: customs_entry_id
+      required: true
+    - name: hs_code_id
+      required: true
+    - name: line_number
+      required: true
+    - name: customs_value
+      required: true
+    - name: base_duty_rate
+    - name: is_steel_derivative
+    - name: surtax_applicable
+    - name: base_duty_amount
+    - name: surtax_amount
+    - name: id
+    tab_groups:
+    - direction: toone
+      fks:
+      - customs_entry_id
+      name: customs_entry
+      resource: CustomsEntry
+    - direction: toone
+      fks:
+      - hs_code_id
+      name: hs_code
+      resource: HsCodeRate
+    type: SurtaxLineItem
+    user_key: description
   SysConfig:
     attributes:
     - label: ' name*'
@@ -20,6 +177,20 @@ resources:
     - name: tax_rate
     - name: notes
     - name: id
+    - name: pc_number
+    - name: program_code
+    - name: order_title
+    - name: order_date
+      type: DATE
+    - name: legal_authority
+    - name: effective_date
+      type: DATE
+    tab_groups:
+    - direction: tomany
+      fks:
+      - sys_config_id
+      name: CustomsEntryList
+      resource: CustomsEntry
     type: SysConfig
     user_key: name
 settings:

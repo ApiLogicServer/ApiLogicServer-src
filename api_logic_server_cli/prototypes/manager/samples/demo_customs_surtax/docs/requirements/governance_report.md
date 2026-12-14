@@ -1,6 +1,6 @@
 ---
 generated: 2026-06-10
-generated_by: claude-sonnet-4-6 (valjhuber@gmail.com)
+generated_by: claude-sonnet-4-6
 tool: docs/training/health_check.md v1.4
 ---
 

@@ -39,7 +39,7 @@ The customer's credit-limit row for the company is read for its `bypass_credit_l
 
 version: 1.0
 created: 2026-10-29T18:25:00
-created_by: claude-opus-5-5 (valjhuber@gmail.com)
+created_by: claude-opus-5-5
 """
 
 from decimal import Decimal

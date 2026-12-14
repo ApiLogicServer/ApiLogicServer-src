@@ -1,0 +1,15 @@
+{
+  "About Sample / Transaction Processing": 0.007,
+  "Audit / Changing the declared value is audited": 0.016,
+  "Audit / Changing other fields is not audited": 0.008,
+  "Copy a Declaration / A copy has the lines and parties of its source, and starts as a Draft": 0.031,
+  "Save the Form / Blank fields keep the stored values": 0.01,
+  "Save the Form / Entered fields replace the stored values": 0.01,
+  "Submit / Submit reports every missing field at once": 0.01,
+  "Submit / A complete declaration is submitted": 0.011,
+  "Submit / A party reports every missing field at once": 0.006,
+  "Submit / An importer needs a fax or an email": 0.006,
+  "Submit / A complete party is accepted": 0.006,
+  "Totals / Line amounts roll up to the declaration": 0.013,
+  "Totals / Changing and deleting a line adjusts the totals": 0.019
+}

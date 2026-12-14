@@ -63,6 +63,29 @@ resources:
     type: Item
     user_key: id
   Order:
+    info_show: <h1>Tour - States and Actions</h1>
+          <h3>The buttons follow the state</h3>
+          <ul>
+            <li> Open a Started Order (eg, 2). The buttons (top right) are <strong>Submit</strong> and <strong>Cancel</strong>.</li>
+            <li> Click <strong>Submit</strong>. The fulfillment status is now Submitted, and the buttons change to
+              <strong>Invoice</strong>, <strong>Ship</strong> and <strong>Cancel</strong>.
+              <ul>
+                <li> Each button is declared in <span style="font-family:'Courier New'">admin.yaml</span>
+                  (<span style="font-family:'Courier New'">actions&#58;</span>), shown when its
+                  <span style="font-family:'Courier New'">show_when</span> is true, and calls a method on the Order.</li>
+                <li> The allowed transitions are rows in the SysFulfillmentTransition and SysPaymentTransition tables
+                  (see the menu), not code. One rule checks each action and computes the next state.</li>
+              </ul>
+            </li>
+          </ul>
+          <h3>Rules check every action</h3>
+          <ul>
+            <li> Click <strong>Ship</strong> before the Order is paid. The rule's own message appears
+              ("must be Paid before it is Shipped"), and nothing changes.</li>
+            <li> Click <strong>Invoice</strong>, then <strong>Pay</strong>, then <strong>Ship</strong>.
+              The Order is Shipped, its ship date is set, and no buttons are left.</li>
+            <li> An Order with enough green items goes to Discount Review on Submit, and only a manager can approve the discount.</li>
+          </ul>
     actions:
     - name: submit
       label: Submit

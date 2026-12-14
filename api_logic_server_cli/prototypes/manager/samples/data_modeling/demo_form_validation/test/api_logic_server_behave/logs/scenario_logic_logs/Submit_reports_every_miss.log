@@ -1,0 +1,28 @@
+  Submit reports every missing field at once - starting  - 2026-12-14 08:15:50,125 - logic_logger - INFO
+
+Logic Phase:		ROW LOGIC		(session=0x10daf3790) (sqlalchemy before_flush)			 - 2026-12-14 08:15:50,126 - logic_logger - INFO
+..Declaration[None] {Insert - client} id: None, status: None, entry_location: None, remarks: None, declared_value: None, amount_total: None, line_count: None, copied_from_id: None, created_on: None  row: 0x10db96530  session: 0x10daf3790  ins_upd_dlt: ins, initial: ins - 2026-12-14 08:15:50,126 - logic_logger - INFO
+..Declaration[None] {server_defaults: status amount_total line_count } id: None, status: Draft, entry_location: None, remarks: None, declared_value: None, amount_total: 0, line_count: 0, copied_from_id: None, created_on: None  row: 0x10db96530  session: 0x10daf3790  ins_upd_dlt: ins, initial: ins - 2026-12-14 08:15:50,126 - logic_logger - INFO
+..Declaration[None] {server aggregate_defaults: amount_total line_count } id: None, status: Draft, entry_location: None, remarks: None, declared_value: None, amount_total: 0, line_count: 0, copied_from_id: None, created_on: None  row: 0x10db96530  session: 0x10daf3790  ins_upd_dlt: ins, initial: ins - 2026-12-14 08:15:50,126 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10daf3790)   										 - 2026-12-14 08:15:50,126 - logic_logger - INFO
+..Declaration[None] {Commit Event} id: None, status: Draft, entry_location: None, remarks: None, declared_value: None, amount_total: 0, line_count: 0, copied_from_id: None, created_on: None  row: 0x10db96530  session: 0x10daf3790  ins_upd_dlt: ins, initial: ins - 2026-12-14 08:15:50,126 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10daf3790)   										 - 2026-12-14 08:15:50,126 - logic_logger - INFO
+
+These Rules Fired (see Logic Phases, above, for actual order):		## - 2026-12-14 08:15:50,126 - logic_logger - INFO
+  Declaration		## - 2026-12-14 08:15:50,126 - logic_logger - INFO
+    1. RowEvent Declaration.keep_old_if_empty() name: keep_stored_values 		## - 2026-12-14 08:15:50,126 - logic_logger - INFO
+    2. RowEvent Declaration.audit_declaration() 		## - 2026-12-14 08:15:50,126 - logic_logger - INFO
+
+Logic Phase:		COMPLETE(session=0x10daf3790))       	 - 2026-12-14 08:15:50,126 - logic_logger - INFO
+
+Logic Phase:		ROW LOGIC		(session=0x10daf3bd0) (sqlalchemy before_flush)			 - 2026-12-14 08:15:50,129 - logic_logger - INFO
+..Declaration[62] {Update - client} id: 62, status:  [Draft-->] Submitted, entry_location: None, remarks: None, declared_value: None, amount_total: 0.00, line_count: 0, copied_from_id: None, created_on: None  row: 0x10dbf9db0  session: 0x10daf3bd0  ins_upd_dlt: upd, initial: upd - 2026-12-14 08:15:50,129 - logic_logger - INFO
+..Declaration[62] {Required Failure (collected) (Declaration.submit_required): Declaration 62: required: entry_location, declared_value} id: 62, status:  [Draft-->] Submitted, entry_location: None, remarks: None, declared_value: None, amount_total: 0.00, line_count: 0, copied_from_id: None, created_on: None  row: 0x10dbf9db0  session: 0x10daf3bd0  ins_upd_dlt: upd, initial: upd - 2026-12-14 08:15:50,129 - logic_logger - INFO
+..Declaration[62] {Constraint Failure (collected) (Declaration.submit_has_lines): Declaration 62: at least one Line is required to Submit} id: 62, status:  [Draft-->] Submitted, entry_location: None, remarks: None, declared_value: None, amount_total: 0.00, line_count: 0, copied_from_id: None, created_on: None  row: 0x10dbf9db0  session: 0x10daf3bd0  ins_upd_dlt: upd, initial: upd - 2026-12-14 08:15:50,129 - logic_logger - INFO
+..Declaration[62] {Constraint Failures (collected): 2} id: 62, status:  [Draft-->] Submitted, entry_location: None, remarks: None, declared_value: None, amount_total: 0.00, line_count: 0, copied_from_id: None, created_on: None  row: 0x10dbf9db0  session: 0x10daf3bd0  ins_upd_dlt: upd, initial: upd - 2026-12-14 08:15:50,129 - logic_logger - INFO
+
+These Rules Fired (see Logic Phases, above, for actual order):		## - 2026-12-14 08:15:50,129 - logic_logger - INFO
+  Declaration		## - 2026-12-14 08:15:50,129 - logic_logger - INFO
+    1. RowEvent Declaration.keep_old_if_empty() name: keep_stored_values 		## - 2026-12-14 08:15:50,129 - logic_logger - INFO
+    2. Required Declaration.submit_required entry_location, declared_value		## - 2026-12-14 08:15:50,129 - logic_logger - INFO
+    3. Constraint Declaration.submit_has_lines 		## - 2026-12-14 08:15:50,129 - logic_logger - INFO

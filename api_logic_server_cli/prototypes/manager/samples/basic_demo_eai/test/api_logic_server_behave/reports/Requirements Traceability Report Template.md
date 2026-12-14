@@ -235,11 +235,10 @@ _"Seen" means the engine's log shows the rule ran, not proof that it took effect
 > ⚙ generated: rule counts for the project
 
 <!-- text: inventory-note -->
-
-_Declarative rules are read straight from their declarations. Functions and events are Python code, so for those the report shows the docstring — it does not analyze the code._
+Each requirement below is shown with the rules that implement it. **The rules are what runs:** the engine enforces them on every change to the data, from every source (Admin App, API, messages), so they cannot be skipped. Read a requirement beside its rules, and you have traced it from business policy to the running system.
 
 <!-- text: detail-intro -->
-Each requirement is followed by the rules and handlers in the files that implement it. Logic diagrams are shown (click to expand) where they exist.
+_Declarative rules are shown exactly as declared. Events are Python code: the report shows what each one says it does (its docstring), not an analysis of the code. Where a logic diagram is shown, click it to see how the rules connect._
 
 <!-- text: diagrams-howto -->
 

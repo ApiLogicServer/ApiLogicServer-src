@@ -1,6 +1,6 @@
 ---
 created: 2026-06-10T14:30:00
-created_by: claude-sonnet-4-6 (valjhuber@gmail.com)
+created_by: claude-sonnet-4-6
 use_case: cbsa_steel_surtax
 ---
 

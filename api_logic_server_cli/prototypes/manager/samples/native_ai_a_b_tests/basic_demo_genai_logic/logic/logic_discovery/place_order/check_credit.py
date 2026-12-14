@@ -8,7 +8,7 @@ over their credit limit -- if it would, reject the order.
 
 version: 1.0
 created: 2026-09-21T00:00:00
-created_by: claude-sonnet-5 (valjhuber@gmail.com)
+created_by: claude-sonnet-5
 """
 
 from logic_bank.logic_bank import Rule

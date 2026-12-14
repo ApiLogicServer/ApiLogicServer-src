@@ -1,6 +1,6 @@
 ---
 generated: 2026-06-10
-generated_by: claude-sonnet-4-6 (valjhuber@gmail.com)
+generated_by: claude-sonnet-4-6
 context: editorial commentary on docs/requirements/governance_report.md, written
          after comparing demo_customs_surtax (this project, generated 2026-06-10)
          against ../samples/demo_customs_surtax (reference implementation)

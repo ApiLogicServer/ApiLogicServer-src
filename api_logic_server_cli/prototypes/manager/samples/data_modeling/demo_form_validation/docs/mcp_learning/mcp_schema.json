@@ -1,0 +1,152 @@
+{
+    "tool_type": "json-api",
+    "schema_version": "1.0",
+    "base_url": "http://localhost:5656/api",
+    "description": "API Logic Project: demo_form_validation",
+    "resources": [
+        {
+            "name": "Declaration",
+            "path": "/Declaration",
+            "methods": [
+                "GET",
+                "PATCH",
+                "POST",
+                "DELETE"
+            ],
+            "fields": [
+                "id",
+                "status",
+                "entry_location",
+                "remarks",
+                "declared_value",
+                "amount_total",
+                "line_count",
+                "copied_from_id",
+                "created_on"
+            ],
+            "filterable": [
+                "id",
+                "status",
+                "entry_location",
+                "remarks",
+                "declared_value",
+                "amount_total",
+                "line_count",
+                "copied_from_id",
+                "created_on"
+            ]
+        },
+        {
+            "name": "DeclarationAudit",
+            "path": "/DeclarationAudit",
+            "methods": [
+                "GET",
+                "PATCH",
+                "POST",
+                "DELETE"
+            ],
+            "fields": [
+                "id",
+                "declaration_id",
+                "status",
+                "declared_value",
+                "old_status",
+                "old_declared_value",
+                "changed_on"
+            ],
+            "filterable": [
+                "id",
+                "declaration_id",
+                "status",
+                "declared_value",
+                "old_status",
+                "old_declared_value",
+                "changed_on"
+            ]
+        },
+        {
+            "name": "DeclarationLine",
+            "path": "/DeclarationLine",
+            "methods": [
+                "GET",
+                "PATCH",
+                "POST",
+                "DELETE"
+            ],
+            "fields": [
+                "id",
+                "declaration_id",
+                "description",
+                "quantity",
+                "unit_price",
+                "amount"
+            ],
+            "filterable": [
+                "id",
+                "declaration_id",
+                "description",
+                "quantity",
+                "unit_price",
+                "amount"
+            ]
+        },
+        {
+            "name": "Party",
+            "path": "/Party",
+            "methods": [
+                "GET",
+                "PATCH",
+                "POST",
+                "DELETE"
+            ],
+            "fields": [
+                "id",
+                "declaration_id",
+                "role",
+                "name",
+                "city",
+                "country",
+                "state",
+                "postal_code",
+                "fax",
+                "email"
+            ],
+            "filterable": [
+                "id",
+                "declaration_id",
+                "role",
+                "name",
+                "city",
+                "country",
+                "state",
+                "postal_code",
+                "fax",
+                "email"
+            ]
+        },
+        {
+            "name": "SysConfig",
+            "path": "/SysConfig",
+            "methods": [
+                "GET",
+                "PATCH",
+                "POST",
+                "DELETE"
+            ],
+            "fields": [
+                "id",
+                "name",
+                "discount_rate",
+                "tax_rate",
+                "notes"
+            ],
+            "filterable": [
+                "id",
+                "name",
+                "discount_rate",
+                "tax_rate",
+                "notes"
+            ]
+        }
+    ]
+}

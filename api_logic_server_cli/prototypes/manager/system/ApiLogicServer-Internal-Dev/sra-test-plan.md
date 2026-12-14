@@ -2,8 +2,12 @@
 title: Admin App (SRA) Test Plan
 Description: Manual browser test of a safrs-react-admin build, before it goes into gold
 Source: ApiLogicServer-src/prototypes/manager/system/ApiLogicServer-Internal-Dev/sra-test-plan.md
-version: 1.1
+version: 1.2
 changelog:
+  - 1.2 (Dec 14 2026) - The tours are the test script. nw's tour (prototypes/nw/ui/admin/admin.yaml) gained Themes, the
+    parent total refreshing, and Actions (Make Ready); basic_demo_states' admin.yaml gained an Order tour (buttons follow
+    the state, a rule's message on a refused action). Part 2 now runs the shipped states sample, not a hand-edited copy.
+    Rule: an SRA feature is not done until a tour explains it (do, observe, because).
   - 1.1 (Dec 10 2026) - SRA 0.3.0: the stale-config trap is guarded (Part 3 checks it); both known issues fixed
     (Invalid Date, stale parent); step 11 no longer needs a reload; Part 3 adds themes, the show_when error banner,
     and Save and Show from a child form.
@@ -16,8 +20,15 @@ changelog:
 Run this after building SRA (`npm run build` in `org_git/safrs-react-admin`), **before** copying the build into gold.
 How SRA gets into GenAI-Logic: `dev-architecture.md`, "How the Admin App (SRA) gets into GenAI-Logic".
 
-Part 1 follows the nw tour: the home page, then the info text on each page (the (?) icon). Part 2 covers what the
-tour does not: action buttons, and Keycloak login. Both run on scratch copies, never on `samples/`.
+**The tours are the test script.** The info text on each page (the (?) icon, from `info_list` / `info_show` in
+`admin.yaml`) tells a user what to do, what to observe, and why: an action, an expected result and a reason, which is a
+test. Part 1 follows the nw tour, Part 2 the basic_demo_states tour (action buttons, Keycloak). Part 3 is what no user
+would do (bad YAML, switching projects). Run them on scratch copies, never on `samples/`.
+
+**When SRA gains a feature, add a tour entry** (in the existing do / observe / because style) to the sample that has it,
+then a row here. Gold: `prototypes/nw/ui/admin/admin.yaml` and
+`prototypes/manager/samples/data_modeling/basic_demo_states/ui/admin/admin.yaml`. Plain YAML text cannot contain
+": " (write `&#58;`), or the whole file fails to load.
 
 ## ⚠️ Before every run: the stale-config trap
 
@@ -73,48 +84,37 @@ Log in as `admin` / `p`. Expected results are what the Dec 2026 run saw.
 | 16 | Department | open | 8 rows as admin |
 | 17 | Logout, log in as `u1` / `p` | Category | **1** row |
 | 18 | Logout, log in as `s1` / `p` | Customer; Department | **1** Customer; **7** Departments (the one with SecurityLevel > 0 is filtered) |
+| 19 | Category (as admin) | the tour's Themes: UI Settings, theme Violet | purple top bar, links and buttons; kept after a reload |
+| 20 | Order 11079 (or any not-Ready Order) | the tour's Actions: Make Ready | "Make Ready: done"; Ready ✓; the button hides; the server log shows one PATCH; the Customer's balance rises by the Order's total |
 
 Use the Logout menu between users. Removing the token by hand leaves the old user name in the header.
 
-## Part 2 - action buttons, on Keycloak (SRA 0.2.0)
+## Part 2 - the basic_demo_states tour: action buttons, on Keycloak
 
-Needs a project with `@jsonapi_rpc` action methods and `actions:` in `admin.yaml`, and the Keycloak container
-running (`docker ps` shows `keycloak`). The Dec 2026 run used a scratch copy of the blind-built `basic_demo_states`,
-with methods `submit`, `invoice`, `pay`, `ship`, ... added in `database/customize_models.py`, each setting
-`Order.action` and committing.
-
-```yaml
-# ui/admin/admin.yaml - quote every show_when: one that starts with [ is read as a YAML list,
-#                       and then the whole admin.yaml fails to load ("Failed to parse yaml" in the console)
-  Order:
-    actions:
-    - name: submit                       # POST /api/Order/<id>/submit
-      label: Submit
-      show_when: 'record["fulfillment_status"] == "Started"'
-```
-
-Log in through the Keycloak page as `u2` / `p` (a manager in the kcals realm).
+A scratch copy of `samples/data_modeling/basic_demo_states` (its shipped `admin.yaml` has the `actions:` and the tour;
+the methods are in `database/customize_models.py`). Needs the Keycloak container (`docker ps` shows `keycloak`).
+Log in through the Keycloak page as `u2` / `p` (a manager in the kcals realm). Open Order 2; its page shows the tour.
 
 | # | Do | Expect |
 |---|----|--------|
-| 1 | open a Started Order's record page | buttons Submit, Cancel (plus Info, Edit) |
+| 1 | open Order 2 (Started) | buttons Submit, Cancel (plus Info, Edit) |
 | 2 | Submit | "Submit: done"; status Submitted; buttons now Invoice, Ship, Cancel |
-| 3 | Ship (not paid) | red notification with the rule's own message ("An Order must be Paid before it is Shipped ..."), not "BAD REQUEST" |
+| 3 | Ship (not paid) | red notification with the rule's own message ("Order 2 must be Paid before it is Shipped ..."), not "BAD REQUEST" |
 | 4 | Invoice, then Pay, then Ship | each "done"; Shipped, date_shipped set; no action buttons left |
+| 5 | Order 6 (Discount Review) | Approve Discount and Reject Discount, as u2 (a manager) |
 
 ## Part 3 - SRA 0.3.0 additions
 
 | # | Do | Expect |
 |---|----|--------|
 | 1 | open any page, default theme | Forest: dark green top bar, green links and buttons; no Slack button in the toolbar |
-| 2 | UI Settings, theme Violet (or `localStorage.ThemeColor = "violetTheme"`, reload) | purple top bar, links and buttons |
+| 2 | (themes and Make Ready are now in the nw tour, Part 1 rows 19 and 20) | |
 | 3 | a record page with an empty date | `-`, not "Invalid Date" |
 | 4 | a parent record page: Add New (child), Save | the parent's sums and counts update at once, no reload |
 | 5 | Add New (child), Save and Show | opens the new child's own record page (before 0.3.0 it always went to `#/Order/<id>`) |
 | 6 | in a scratch project, write an unquoted `show_when: ["A", "B"].includes(...)`, reload | red banner at the bottom: "Failed to load admin.yaml: <reason> (line:col). If it is a show_when, quote the expression" |
 | 7 | restore the file, reload | the app loads normally, no storage clearing |
 | 8 | stop the project, start a different one on 5656 (Keycloak project, then nw with SQL login), open `http://localhost:5656/` | the second project's login, menu and data, with no storage clearing; the theme choice kept |
-| 9 | nw Order 11079 (or any not-Ready Order): Make Ready (`set: {Ready: true}` in nw's admin.yaml) | "Make Ready: done"; Ready ✓; the button hides; the server log shows one PATCH; the Customer's balance rises by the Order's total |
 
 ## Known issues
 

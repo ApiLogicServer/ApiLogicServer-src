@@ -122,3 +122,55 @@ def create_readme(project: Project, api_logic_server_dir_str: str):
             shutil.copytree(str(proto_dir), project.project_directory, dirs_exist_ok=True, ignore=ignore)
         else:
             log.warning(f".. ..basic_demo prototype not found at {proto_dir}")
+
+TLDR_MARKER = "TLDR_GENERATED"
+""" in the readme's TL;DR while its text is the one create wrote; "implement reqs" (or the user) removes it """
+
+
+def _database_name(db_url: str) -> str:
+    """ a name for the database, never the url itself (it can carry a user and password) """
+    import re
+    if not db_url:
+        return "the database"
+    if "://" not in db_url:                     # an abbreviation, eg basic_demo, nw
+        return db_url
+    tail = db_url.split("?")[0].rstrip("/").split("/")[-1]
+    tail = re.sub(r'\.(sqlite|sqlite3|db)$', '', tail)
+    return tail or "the database"
+
+
+def _table_list(tables: list) -> str:
+    names = sorted(tables)
+    if len(names) > 8:
+        return ", ".join(names[:7]) + f" and {len(names) - 7} more"
+    return ", ".join(names)
+
+
+def fill_tldr(project: Project, tables: list):
+    """ Fill the readme's TL;DR from the database, while it is still the generated one (TLDR_MARKER present).
+
+    Called after the models are built (create, and rebuild-from-database), so the table list is current.
+    Touches readme.md and readme_standard.md: a demo readme fetched from Docs has its own TL;DR and no marker,
+    so it is left alone; Method 4 and "implement reqs" replace "What it is" and remove the marker.
+    The same TL;DR is shown by the Admin App's home page and opens the Requirements Traceability Report.
+    """
+    import re
+    db_name = _database_name(getattr(project, "db_url", ""))
+    db_phrase = "its database" if db_name in ("db", "the database") else f"the `{db_name}` database"   # db: database/db.sqlite (rebuild)
+    what = (f"**What it is:** an API and Admin App for {db_phrase}"
+            + (f": {_table_list(tables)}." if tables else "."))
+    how = ("**How it's created:** created by `genai-logic create` from the database; see "
+           "[project_creation_report.md](docs/requirements/project_creation_report.md).")
+    for name in ("readme.md", "readme_standard.md"):
+        path = Path(project.project_directory_path) / name
+        if not path.is_file():
+            continue
+        text = path.read_text(encoding="utf-8")
+        m = re.search(r'^<blockquote>\s*$.*?^</blockquote>', text, re.S | re.M)   # own line: the header comment mentions <blockquote>
+        if not m or TLDR_MARKER not in m.group(0):
+            continue
+        block = m.group(0)
+        block = re.sub(r'^\*\*What it is:\*\*.*$', lambda _: what, block, count=1, flags=re.M)
+        block = re.sub(r"^\*\*How it's created:\*\*.*$", lambda _: how, block, count=1, flags=re.M)
+        path.write_text(text[:m.start()] + block + text[m.end():], encoding="utf-8")
+        log.debug(f".. ..Filled the TL;DR in {name}: {what}")

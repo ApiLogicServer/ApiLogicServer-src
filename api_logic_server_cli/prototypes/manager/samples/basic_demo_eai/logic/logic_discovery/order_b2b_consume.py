@@ -10,7 +10,7 @@ Feature: Kafka Subscribe Order Integration
 
 version: 1.0
 created: 2026-11-19T18:58:00
-created_by: claude-opus-5-5 (valjhuber@gmail.com)
+created_by: claude-opus-5-5
 """
 
 from logic_bank.exec_row_logic.logic_row import LogicRow

@@ -23,8 +23,12 @@ Source: ApiLogicServer-src/prototypes/manager/.github/copilot-instructions.md
 Propagation: BLT process → Manager workspace
 Usage: AI assistants read this when user opens Manager workspace
 User Activation: Say "What can I do here?" or "Help me get started"
-version: 2.50
+version: 2.54
 changelog:
+  - 2.54 (Dec 14 2026) - STEP 5a: project_creation_prompt.md holds the prompt inside a ```text fence, after a line naming its source. A verbatim .prompt copied as plain Markdown rendered as run-together paragraphs (demo_form_validation, basic_demo_states).
+  - 2.53 (Dec 14 2026) - Modernization: the extraction trigger names the package's files exactly (tables.yml, schema_changes.sql, cutover.md, extraction_log.md ...) and stops if system/modernization/extraction.md is missing; this file's one-line summary is not the guide. Running a package (first or later process) checks it first: a package without a relationships table, an "Extracted with:" line or extraction_log.md was not made by extraction.md, so say so before building; and a package or DDL with no foreign keys is not a frozen schema (only the user's words freeze it). From a trial whose package was improvised from that summary (tables.md, schema_additions.sql, "adds no foreign keys"): the build then added no relationships and wrote no rules.
+  - 2.52 (Dec 13 2026) - "add security": if Keycloak is already running (another project's container), use it: check the realm URL first; `docker compose up` would fail on the container name. From the demo_eai level 1 run.
+  - 2.51 (Dec 13 2026) - STEP 5c2: the summary is the readme's TL;DR "What it is" (base readme 3.17; the "📋 Project Summary" section and PROJECT_SUMMARY_PLACEHOLDER are gone). `genai-logic create` fills a first version from the database and marks it TLDR_GENERATED; Method 4 and every "implement reqs" replace it while the marker is there (project CE 3.86), and never touch a TL;DR without it (samples, Docs-fetched demo readmes, user edits). Feeds the Admin App landing page and the report's "About this system".
   - 2.50 (Dec 11 2026) - STEP 5c: ad-libs.md includes the "Patterns recognized" table (or "None"). A blind basic_demo_states rebuild listed its patterns among the FYIs only.
   - 2.49 (Dec 8 2026) - "add <package> to project" always ends by writing the Modernization Report (requirements_traceability_report.py modernization, generator 2.19): dates, versions, legacy code read, what was built and the declarative share. The record of every modernization run, whether or not the traceability report is run; extraction.md 1.5's create_script.txt template ends with the same line.
   - 2.48 (Dec 6 2026) - tldr answer: "spreadsheet-like rules", and the known enterprise architecture is one you "evaluate once, and know what you're getting" (it is evaluated, not approved). Same wording as the Architecture Brief and the project CE (3.81).
@@ -365,11 +369,13 @@ user's text says to. Reply in two or three lines: the counts it printed, the val
 ---
 
 **WHEN USER SAYS: "extract requirements from <legacy path> as <system>, process <process>"** (also "modernize <system>", "extract the logic of <system>", "extract the <process> process from <path>")
-**ACTION**: Read `system/modernization/extraction.md` COMPLETELY and follow its MANDATORY SEQUENCE. It is stage 1 of
-modernization, one business process at a time: read the legacy code (blind to its tests and docs) and write the package
-`<system>_modernization/<process>/` at the Manager root: requirements.md (every requirement cited to its source, the legacy
-pattern named), code inventory, tables, schema additions, sample data, message formats, and a create_script.txt for
-stage 2. Agree the system and process names and the process's scope with the user first. Never write into the legacy
+**ACTION**: Read `system/modernization/extraction.md` COMPLETELY and follow its MANDATORY SEQUENCE. If that file is not
+there, STOP and say so (refresh the Manager: `genai-logic start --clean --no-open-manager`); never extract from the summary
+below. It is stage 1 of modernization, one business process at a time: read the legacy code (blind to its tests and docs)
+and write the package `<system>_modernization/<process>/` at the Manager root, with exactly the files extraction.md section 5
+names: `requirements.md` (with its "Extracted with:" line and its relationships table), `code_inventory.md`, `tables.yml`,
+`schema_changes.sql`, `sample_data/`, `message_formats/`, `cutover.md`, `create_script.txt` and `extraction_log.md`. Other
+names (`tables.md`, `schema_additions.sql`) mean extraction.md was not followed. Agree the system and process names and the process's scope with the user first. Never write into the legacy
 source; it stays where the user keeps it.
 **No process named** ("extract requirements from <legacy path> as <system>", "what processes are in <system>?"): the user
 does not know the process names yet, and should not have to. Survey the legacy source and propose candidate processes
@@ -381,7 +387,12 @@ the package path is a folder holding a create_script.txt, usually `<system>_mode
 (same meaning: "add process <package path> to project <project>", and the short form "add process <process> to <system>",
 which means the package `<system>_modernization/<process>/` and the project `<system>/`, both at the Manager root)
 **ACTION**: Use exactly the package folder and the project folder named. Do not search for a process of that name
-elsewhere (a logic folder in a project, samples/): if the package folder has no create_script.txt, STOP and say so. The
+elsewhere (a logic folder in a project, samples/): if the package folder has no create_script.txt, STOP and say so.
+**Check the package first** (also for "run <package>/create_script.txt"): if requirements.md has no relationships table or no
+"Extracted with:" line, or there is no extraction_log.md, the package was not made by extraction.md; tell the user in one
+line and ask whether to re-extract before building. **A package or DDL with no foreign keys is not a frozen schema:** add
+the relationships the requirements need as real foreign keys (project CE, Phase 1), unless the user said the schema is
+frozen. The
 project exists and the package has been extracted. Run the package's `create_script.txt` as a script (one instruction per line, in order): add the process's
 tables to the project's database, apply its schema additions and rebuild the models, implement its requirements, create
 its diagrams and tests, run ALL the project's tests (earlier processes' tests are the regression check: a later process
@@ -518,6 +529,9 @@ These are DEFAULTS: an explicit instruction in the script or request wins (for e
 **"add security"** (no provider named): with a container runtime running and the user not having opted out of containers, Keycloak: `cd <project>/devops/keycloak && docker compose up -d`,
 then `cd <project> && genai-logic add-auth --provider-type=keycloak --db-url=localhost`. Otherwise SQL:
 `cd <project> && genai-logic add-auth --provider-type=sql` (never pass `--db-url` with `sql`). Say which one you used in one line.
+Keycloak may already be running for another project (a container named `keycloak`; `docker compose up` then fails with a
+name conflict): first check `curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/realms/kcals`. If it answers 200, use
+that Keycloak (skip `docker compose up`) and run `add-auth` as above.
 
 **Never install or download software** (graphviz, Docker, Kafka, a JDK, ...) unless the user's text says to. If a step
 needs something that is missing, skip it with a one-line note ("skip if ... is not available" in a script is that
@@ -785,6 +799,14 @@ STEP 5: ⛔ MANDATORY PROVENANCE — before telling the user the project is done
       is the durable record of what was actually requested; the source file (e.g.
       samples/prompts/<name>.prompt.md) may later be edited or deleted, so
       referencing its path alone is not sufficient provenance.
+      FORMAT: one line naming the source, then the text inside a ```text fence:
+          Copied verbatim from samples/prompts/<name>.prompt:
+
+          ```text
+          <the prompt, byte-for-byte>
+          ```
+      The fence keeps it verbatim AND readable: without it, Markdown Preview joins lines that have no blank line
+      between them, and renders indented lines as code. (If the prompt itself contains ``` lines, use a ~~~~ fence.)
       NOTE: `genai-logic create` (STEP 2) already writes this file itself — an
       inferred one-liner if no real prompt exists yet. STEP 5a here OVERWRITES it
       with the real prompt, verbatim — do not skip this step just because the file
@@ -803,27 +825,12 @@ STEP 5: ⛔ MANDATORY PROVENANCE — before telling the user the project is done
    project_creation_prompt.md is the complete original text, preserved once at the
    project root.
 
-   c2. Replace the PROJECT_SUMMARY_PLACEHOLDER block in the project's readme —
-      <name>/readme_standard.md if that file exists, otherwise <name>/readme.md (demo-named
-      projects such as basic_demo* get a Docs-fetched demo readme.md and the template
-      carrying the placeholder is renamed readme_standard.md; grep both for the marker) —
-      in its "📋 Project Summary" section (just before "🚀 Quick Start") with a real,
-      2-4 sentence, plain-English description of what THIS project's schema and
-      rules actually do — grounded in the actual tables and Rule.* calls just
-      implemented, not the prompt's wording. End it with a pointer to
-      project_creation_prompt.md/project_creation_report.md for how it was built —
-      do not re-explain provenance mechanics here, that's what those files are for.
-      Example (basic_demo_logic_gov shape):
-        "This is an order-management system for customers, products, and orders.
-        Five declarative rules enforce that a customer's balance never exceeds
-        their credit limit, computed live from unshipped order totals, line-item
-        pricing, and product costs — automatically, on every insert, update, or
-        delete, across all four tables. A sixth rule publishes shipped orders to
-        Kafka for downstream integration.
-
-        See [project_creation_report.md](docs/requirements/project_creation_report.md)
-        for how this was built."
-      Creation-time only — do not revisit this section on later "implement reqs" runs.
+   c2. Write the readme's TL;DR (the `<blockquote>` at the top): the landing page and the Requirements
+      Traceability Report both read it. Run the project CE's "README TL;DR" step (in its implement-reqs
+      STEP 7): it replaces "**What it is:**" with 2-4 plain sentences on what THIS system does (grounded
+      in the tables and Rule.* calls just built, not the prompt's wording), adds the key image, and
+      removes the `TLDR_GENERATED` marker. Only a TL;DR that still carries the marker is touched: a
+      sample's or demo's readme fetched from Docs has its own TL;DR and no marker, so leave it as is.
 
    d. Append a "CE/Training Files Read" list to project_creation_report.md — a
       lightweight self-report of which CE and training files this run actually

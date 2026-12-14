@@ -1,0 +1,21 @@
+
+The following rules have been activated
+ - 2026-12-14 08:15:50,046 - logic_logger - DEBUG
+Rule Bank[0x10d06ae40] (loaded 2026-12-14 08:15:37.434007)		##   - 2026-12-14 08:15:50,047 - logic_logger - INFO
+Mapped Class[Declaration] rules:		##   - 2026-12-14 08:15:50,047 - logic_logger - INFO
+  Required Declaration.submit_required entry_location, declared_value		##   - 2026-12-14 08:15:50,047 - logic_logger - INFO
+  Constraint Declaration.submit_has_lines 		##   - 2026-12-14 08:15:50,047 - logic_logger - INFO
+  RowEvent Declaration.audit_declaration() 		##   - 2026-12-14 08:15:50,047 - logic_logger - INFO
+  RowEvent Declaration.copy_declaration() 		##   - 2026-12-14 08:15:50,047 - logic_logger - INFO
+  Derive <class 'database.models.Declaration'>.amount_total as Sum(DeclarationLine.amount Where  - None)		##   - 2026-12-14 08:15:50,047 - logic_logger - INFO
+  Derive <class 'database.models.Declaration'>.line_count as Count(<class 'database.models.DeclarationLine'> Where  - None)		##   - 2026-12-14 08:15:50,047 - logic_logger - INFO
+  RowEvent Declaration.keep_old_if_empty() name: keep_stored_values 		##   - 2026-12-14 08:15:50,047 - logic_logger - INFO
+Mapped Class[Party] rules:		##   - 2026-12-14 08:15:50,047 - logic_logger - INFO
+  Required Party.party_required name, city, country		##   - 2026-12-14 08:15:50,047 - logic_logger - INFO
+  Required Party.party_state_for_us_ca state, postal_code		##   - 2026-12-14 08:15:50,047 - logic_logger - INFO
+  Required Party.importer_contact  any of fax, email		##   - 2026-12-14 08:15:50,047 - logic_logger - INFO
+  Constraint Party.email_format 		##   - 2026-12-14 08:15:50,047 - logic_logger - INFO
+Mapped Class[DeclarationLine] rules:		##   - 2026-12-14 08:15:50,047 - logic_logger - INFO
+  Derive <class 'database.models.DeclarationLine'>.amount as Formula (1): as_expression=lambda row: (row.quantity or 0) * ( [...]		##   - 2026-12-14 08:15:50,047 - logic_logger - INFO
+Logic Bank - 16 rules loaded - 2026-12-14 08:15:50,047 - logic_logger - INFO
+Logic Bank - 16 rules loaded - 2026-12-14 08:15:50,047 - logic_logger - INFO

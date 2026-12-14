@@ -1,0 +1,32 @@
+  Blank fields keep the stored values - starting  - 2026-12-14 08:15:50,104 - logic_logger - INFO
+
+Logic Phase:		ROW LOGIC		(session=0x10daf29c0) (sqlalchemy before_flush)			 - 2026-12-14 08:15:50,105 - logic_logger - INFO
+..Declaration[None] {Insert - client} id: None, status: None, entry_location: YVR, remarks: fragile, declared_value: 1500, amount_total: None, line_count: None, copied_from_id: None, created_on: None  row: 0x10db97890  session: 0x10daf29c0  ins_upd_dlt: ins, initial: ins - 2026-12-14 08:15:50,105 - logic_logger - INFO
+..Declaration[None] {server_defaults: status amount_total line_count } id: None, status: Draft, entry_location: YVR, remarks: fragile, declared_value: 1500, amount_total: 0, line_count: 0, copied_from_id: None, created_on: None  row: 0x10db97890  session: 0x10daf29c0  ins_upd_dlt: ins, initial: ins - 2026-12-14 08:15:50,106 - logic_logger - INFO
+..Declaration[None] {server aggregate_defaults: amount_total line_count } id: None, status: Draft, entry_location: YVR, remarks: fragile, declared_value: 1500, amount_total: 0, line_count: 0, copied_from_id: None, created_on: None  row: 0x10db97890  session: 0x10daf29c0  ins_upd_dlt: ins, initial: ins - 2026-12-14 08:15:50,106 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10daf29c0)   										 - 2026-12-14 08:15:50,106 - logic_logger - INFO
+..Declaration[None] {Commit Event} id: None, status: Draft, entry_location: YVR, remarks: fragile, declared_value: 1500, amount_total: 0, line_count: 0, copied_from_id: None, created_on: None  row: 0x10db97890  session: 0x10daf29c0  ins_upd_dlt: ins, initial: ins - 2026-12-14 08:15:50,106 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10daf29c0)   										 - 2026-12-14 08:15:50,106 - logic_logger - INFO
+
+These Rules Fired (see Logic Phases, above, for actual order):		## - 2026-12-14 08:15:50,106 - logic_logger - INFO
+  Declaration		## - 2026-12-14 08:15:50,106 - logic_logger - INFO
+    1. RowEvent Declaration.keep_old_if_empty() name: keep_stored_values 		## - 2026-12-14 08:15:50,106 - logic_logger - INFO
+    2. RowEvent Declaration.audit_declaration() 		## - 2026-12-14 08:15:50,106 - logic_logger - INFO
+
+Logic Phase:		COMPLETE(session=0x10daf29c0))       	 - 2026-12-14 08:15:50,106 - logic_logger - INFO
+
+Logic Phase:		ROW LOGIC		(session=0x10daf3130) (sqlalchemy before_flush)			 - 2026-12-14 08:15:50,108 - logic_logger - INFO
+..Declaration[60] {Update - client} id: 60, status: Draft, entry_location:  [YVR-->] , remarks:  [fragile-->] , declared_value:  [1500.00-->] 0, amount_total: 0.00, line_count: 0, copied_from_id: None, created_on: None  row: 0x10dbf9450  session: 0x10daf3130  ins_upd_dlt: upd, initial: upd - 2026-12-14 08:15:50,108 - logic_logger - INFO
+..Declaration[60] {keep_old_if_empty: entry_location kept 'YVR' (incoming '')} id: 60, status: Draft, entry_location: YVR, remarks:  [fragile-->] , declared_value:  [1500.00-->] 0, amount_total: 0.00, line_count: 0, copied_from_id: None, created_on: None  row: 0x10dbf9450  session: 0x10daf3130  ins_upd_dlt: upd, initial: upd - 2026-12-14 08:15:50,108 - logic_logger - INFO
+..Declaration[60] {keep_old_if_empty: remarks kept 'fragile' (incoming '')} id: 60, status: Draft, entry_location: YVR, remarks: fragile, declared_value:  [1500.00-->] 0, amount_total: 0.00, line_count: 0, copied_from_id: None, created_on: None  row: 0x10dbf9450  session: 0x10daf3130  ins_upd_dlt: upd, initial: upd - 2026-12-14 08:15:50,108 - logic_logger - INFO
+..Declaration[60] {keep_old_if_empty: declared_value kept Decimal('1500.00') (incoming Decimal('0'))} id: 60, status: Draft, entry_location: YVR, remarks: fragile, declared_value: 1500.00, amount_total: 0.00, line_count: 0, copied_from_id: None, created_on: None  row: 0x10dbf9450  session: 0x10daf3130  ins_upd_dlt: upd, initial: upd - 2026-12-14 08:15:50,108 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10daf3130)   										 - 2026-12-14 08:15:50,109 - logic_logger - INFO
+..Declaration[60] {Commit Event} id: 60, status: Draft, entry_location: YVR, remarks: fragile, declared_value: 1500.00, amount_total: 0.00, line_count: 0, copied_from_id: None, created_on: None  row: 0x10dbf9450  session: 0x10daf3130  ins_upd_dlt: upd, initial: upd - 2026-12-14 08:15:50,109 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10daf3130)   										 - 2026-12-14 08:15:50,109 - logic_logger - INFO
+
+These Rules Fired (see Logic Phases, above, for actual order):		## - 2026-12-14 08:15:50,109 - logic_logger - INFO
+  Declaration		## - 2026-12-14 08:15:50,109 - logic_logger - INFO
+    1. RowEvent Declaration.keep_old_if_empty() name: keep_stored_values 		## - 2026-12-14 08:15:50,109 - logic_logger - INFO
+    2. RowEvent Declaration.audit_declaration() 		## - 2026-12-14 08:15:50,109 - logic_logger - INFO
+
+Logic Phase:		COMPLETE(session=0x10daf3130))       	 - 2026-12-14 08:15:50,109 - logic_logger - INFO

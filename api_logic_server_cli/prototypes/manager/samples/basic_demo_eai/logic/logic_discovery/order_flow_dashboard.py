@@ -12,7 +12,7 @@ Feature: Order Flow Dashboard
 
 version: 1.0
 created: 2026-11-19T19:02:00
-created_by: claude-opus-5-5 (valjhuber@gmail.com)
+created_by: claude-opus-5-5
 """
 
 from logic_bank.logic_bank import Rule

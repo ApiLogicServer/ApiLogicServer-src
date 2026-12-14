@@ -1,8 +1,12 @@
 <!--
   src/prototypes/manager/samples/requirements/demo-eai/requirements.md
+  Version: 1.3 (Dec 13, 2026) - Key diagram: the first image here (docs/images/demo-eai.png) is the system's key image;
+    "implement reqs" copies it into the project and puts it in the readme's TL;DR.
   Version: 1.2 (Nov 19, 2026) - 6. Operations Dashboard: maintained daily totals (orders, messages, B2B requests); 2: record each request
   Executable Requirements spec — say "implement requirements docs/requirements/demo_eai" to run
 -->
+
+![demo_eai: orders from the Admin App, B2B partners and Kafka; rules check credit; shipped orders go out on Kafka](../../images/demo-eai.png)
 
 ## 1. Business Logic — Check Credit
 

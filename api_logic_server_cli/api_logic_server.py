@@ -12,9 +12,10 @@ ApiLogicServer CLI: given a database url, create [and run] customizable ApiLogic
 Called from api_logic_server_cli.py, by instantiating the ProjectRun object.
 '''
 
-__version__ = "17.05.64"  # last public release: 17.05.63
+__version__ = "17.05.66"  # last public release: 17.05.64
 recent_changes = \
     f'\n\nRecent Changes:\n' +\
+    "\t12/14/2026 - 17.05.65  sys_transitions [from mermaid], demo_form_validation, req pattern aliases, aggressive fk enhancement, Issue 118  \n"\
     "\t12/12/2026 - 17.05.64  sys_transitions [from mermaid], req pattern aliases, aggressive fk enhancement  \n"\
     "\t12/08/2026 - 17.05.57  multi-step modernization w/ ce-extract, customization summary, nw customizations, opt-lock fix  \n"\
     "\t11/25/2026 - 17.05.47  dev/prod quickstart (+ samples)  \n"\
@@ -1609,6 +1610,12 @@ from database import <project.bind_key>_models
         fix_database_models(self.project_directory, self.db_types, self.nw_db_status, self.is_tutorial)
 
         invoke_creators(model_creation_services)  # MAJOR: creates api, admin app
+        if self.command != "add_db":   # add_db models a second database: the TL;DR describes the project's own
+            try:   # the readme's TL;DR, while it is the generated one: what database, which tables (Dec 2026)
+                from clone_and_overlay_prototypes.create_readme import fill_tldr
+                fill_tldr(project=self, tables=list(model_creation_services.resource_list))
+            except Exception as e:     # never fail a create over the readme
+                log.debug(f'.. ..TL;DR not filled: {e}')
         if self.extended_builder is not None and self.extended_builder != "":
             log.debug(f'4. Invoke extended_builder: {self.extended_builder}, ({self.db_url}, {self.project_directory})')
             invoke_extended_builder(self.extended_builder, self.abs_db_url, self.project_directory, model_creation_services)

@@ -43,7 +43,7 @@ For a customer and company, outstanding is the sum of three parts:
 
 version: 1.0
 created: 2026-10-29T18:20:00
-created_by: claude-opus-5-5 (valjhuber@gmail.com)
+created_by: claude-opus-5-5
 ```
 
 ---

@@ -1,0 +1,56 @@
+  Line amounts roll up to the declaration - starting  - 2026-12-14 08:15:50,165 - logic_logger - INFO
+
+Logic Phase:		ROW LOGIC		(session=0x10dbdd6a0) (sqlalchemy before_flush)			 - 2026-12-14 08:15:50,166 - logic_logger - INFO
+..Declaration[None] {Insert - client} id: None, status: None, entry_location: YVR, remarks: none, declared_value: 100, amount_total: None, line_count: None, copied_from_id: None, created_on: None  row: 0x10dd21770  session: 0x10dbdd6a0  ins_upd_dlt: ins, initial: ins - 2026-12-14 08:15:50,166 - logic_logger - INFO
+..Declaration[None] {server_defaults: status amount_total line_count } id: None, status: Draft, entry_location: YVR, remarks: none, declared_value: 100, amount_total: 0, line_count: 0, copied_from_id: None, created_on: None  row: 0x10dd21770  session: 0x10dbdd6a0  ins_upd_dlt: ins, initial: ins - 2026-12-14 08:15:50,166 - logic_logger - INFO
+..Declaration[None] {server aggregate_defaults: amount_total line_count } id: None, status: Draft, entry_location: YVR, remarks: none, declared_value: 100, amount_total: 0, line_count: 0, copied_from_id: None, created_on: None  row: 0x10dd21770  session: 0x10dbdd6a0  ins_upd_dlt: ins, initial: ins - 2026-12-14 08:15:50,166 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10dbdd6a0)   										 - 2026-12-14 08:15:50,166 - logic_logger - INFO
+..Declaration[None] {Commit Event} id: None, status: Draft, entry_location: YVR, remarks: none, declared_value: 100, amount_total: 0, line_count: 0, copied_from_id: None, created_on: None  row: 0x10dd21770  session: 0x10dbdd6a0  ins_upd_dlt: ins, initial: ins - 2026-12-14 08:15:50,166 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10dbdd6a0)   										 - 2026-12-14 08:15:50,166 - logic_logger - INFO
+
+These Rules Fired (see Logic Phases, above, for actual order):		## - 2026-12-14 08:15:50,166 - logic_logger - INFO
+  Declaration		## - 2026-12-14 08:15:50,166 - logic_logger - INFO
+    1. RowEvent Declaration.keep_old_if_empty() name: keep_stored_values 		## - 2026-12-14 08:15:50,166 - logic_logger - INFO
+    2. RowEvent Declaration.audit_declaration() 		## - 2026-12-14 08:15:50,166 - logic_logger - INFO
+
+Logic Phase:		COMPLETE(session=0x10dbdd6a0))       	 - 2026-12-14 08:15:50,166 - logic_logger - INFO
+
+Logic Phase:		ROW LOGIC		(session=0x10dbddbf0) (sqlalchemy before_flush)			 - 2026-12-14 08:15:50,169 - logic_logger - INFO
+..DeclarationLine[None] {Insert - client} id: None, declaration_id: 67, description: part, quantity: 3, unit_price: 10, amount: None  row: 0x10dd06950  session: 0x10dbddbf0  ins_upd_dlt: ins, initial: ins - 2026-12-14 08:15:50,169 - logic_logger - INFO
+..DeclarationLine[None] {server_defaults: amount } id: None, declaration_id: 67, description: part, quantity: 3, unit_price: 10, amount: 0  row: 0x10dd06950  session: 0x10dbddbf0  ins_upd_dlt: ins, initial: ins - 2026-12-14 08:15:50,169 - logic_logger - INFO
+..DeclarationLine[None] {Formula amount} id: None, declaration_id: 67, description: part, quantity: 3, unit_price: 10, amount: 30  row: 0x10dd06950  session: 0x10dbddbf0  ins_upd_dlt: ins, initial: ins - 2026-12-14 08:15:50,169 - logic_logger - INFO
+....Declaration[67] {Update - Adjusting declaration: amount_total, line_count} id: 67, status: Draft, entry_location: YVR, remarks: none, declared_value: 100.00, amount_total:  [0.00-->] 30.00, line_count:  [0-->] 1, copied_from_id: None, created_on: None  row: 0x104e66f30  session: 0x10dbddbf0  ins_upd_dlt: upd, initial: upd - 2026-12-14 08:15:50,169 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10dbddbf0)   										 - 2026-12-14 08:15:50,170 - logic_logger - INFO
+....Declaration[67] {Commit Event} id: 67, status: Draft, entry_location: YVR, remarks: none, declared_value: 100.00, amount_total:  [0.00-->] 30.00, line_count:  [0-->] 1, copied_from_id: None, created_on: None  row: 0x104e66f30  session: 0x10dbddbf0  ins_upd_dlt: upd, initial: upd - 2026-12-14 08:15:50,170 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10dbddbf0)   										 - 2026-12-14 08:15:50,170 - logic_logger - INFO
+
+These Rules Fired (see Logic Phases, above, for actual order):		## - 2026-12-14 08:15:50,170 - logic_logger - INFO
+  Declaration		## - 2026-12-14 08:15:50,170 - logic_logger - INFO
+    1. Derive <class 'database.models.Declaration'>.line_count as Count(<class 'database.models.DeclarationLine'> Where  - None)		## - 2026-12-14 08:15:50,170 - logic_logger - INFO
+    2. RowEvent Declaration.audit_declaration() 		## - 2026-12-14 08:15:50,170 - logic_logger - INFO
+    3. Derive <class 'database.models.Declaration'>.amount_total as Sum(DeclarationLine.amount Where  - None)		## - 2026-12-14 08:15:50,170 - logic_logger - INFO
+    4. RowEvent Declaration.keep_old_if_empty() name: keep_stored_values 		## - 2026-12-14 08:15:50,170 - logic_logger - INFO
+  DeclarationLine		## - 2026-12-14 08:15:50,170 - logic_logger - INFO
+    5. Derive <class 'database.models.DeclarationLine'>.amount as Formula (1): as_expression=lambda row: (row.quantity or 0) * ( [...]		## - 2026-12-14 08:15:50,170 - logic_logger - INFO
+
+Logic Phase:		COMPLETE(session=0x10dbddbf0))       	 - 2026-12-14 08:15:50,170 - logic_logger - INFO
+
+Logic Phase:		ROW LOGIC		(session=0x10daf29c0) (sqlalchemy before_flush)			 - 2026-12-14 08:15:50,172 - logic_logger - INFO
+..DeclarationLine[None] {Insert - client} id: None, declaration_id: 67, description: part, quantity: 2, unit_price: 25, amount: None  row: 0x10db939d0  session: 0x10daf29c0  ins_upd_dlt: ins, initial: ins - 2026-12-14 08:15:50,172 - logic_logger - INFO
+..DeclarationLine[None] {server_defaults: amount } id: None, declaration_id: 67, description: part, quantity: 2, unit_price: 25, amount: 0  row: 0x10db939d0  session: 0x10daf29c0  ins_upd_dlt: ins, initial: ins - 2026-12-14 08:15:50,172 - logic_logger - INFO
+..DeclarationLine[None] {Formula amount} id: None, declaration_id: 67, description: part, quantity: 2, unit_price: 25, amount: 50  row: 0x10db939d0  session: 0x10daf29c0  ins_upd_dlt: ins, initial: ins - 2026-12-14 08:15:50,172 - logic_logger - INFO
+....Declaration[67] {Update - Adjusting declaration: amount_total, line_count} id: 67, status: Draft, entry_location: YVR, remarks: none, declared_value: 100.00, amount_total:  [30.00-->] 80.00, line_count:  [1-->] 2, copied_from_id: None, created_on: None  row: 0x10dc5ae90  session: 0x10daf29c0  ins_upd_dlt: upd, initial: upd - 2026-12-14 08:15:50,173 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10daf29c0)   										 - 2026-12-14 08:15:50,173 - logic_logger - INFO
+....Declaration[67] {Commit Event} id: 67, status: Draft, entry_location: YVR, remarks: none, declared_value: 100.00, amount_total:  [30.00-->] 80.00, line_count:  [1-->] 2, copied_from_id: None, created_on: None  row: 0x10dc5ae90  session: 0x10daf29c0  ins_upd_dlt: upd, initial: upd - 2026-12-14 08:15:50,173 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10daf29c0)   										 - 2026-12-14 08:15:50,173 - logic_logger - INFO
+
+These Rules Fired (see Logic Phases, above, for actual order):		## - 2026-12-14 08:15:50,173 - logic_logger - INFO
+  Declaration		## - 2026-12-14 08:15:50,173 - logic_logger - INFO
+    1. Derive <class 'database.models.Declaration'>.line_count as Count(<class 'database.models.DeclarationLine'> Where  - None)		## - 2026-12-14 08:15:50,173 - logic_logger - INFO
+    2. RowEvent Declaration.audit_declaration() 		## - 2026-12-14 08:15:50,173 - logic_logger - INFO
+    3. Derive <class 'database.models.Declaration'>.amount_total as Sum(DeclarationLine.amount Where  - None)		## - 2026-12-14 08:15:50,173 - logic_logger - INFO
+    4. RowEvent Declaration.keep_old_if_empty() name: keep_stored_values 		## - 2026-12-14 08:15:50,173 - logic_logger - INFO
+  DeclarationLine		## - 2026-12-14 08:15:50,173 - logic_logger - INFO
+    5. Derive <class 'database.models.DeclarationLine'>.amount as Formula (1): as_expression=lambda row: (row.quantity or 0) * ( [...]		## - 2026-12-14 08:15:50,173 - logic_logger - INFO
+
+Logic Phase:		COMPLETE(session=0x10daf29c0))       	 - 2026-12-14 08:15:50,173 - logic_logger - INFO

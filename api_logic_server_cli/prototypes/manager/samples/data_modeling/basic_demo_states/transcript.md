@@ -211,7 +211,7 @@
        6 
        7 version: 1.0
        8 created: 2026-12-11T15:02:00
-       9 created_by: claude-opus-5-5 (valjhuber@gmail.com)
+       9 created_by: claude-opus-5-5
      … +13 lines (ctrl+o to expand)
 
 ⏺ Now the per-use-case requirements.md files (verbatim excerpts), then the

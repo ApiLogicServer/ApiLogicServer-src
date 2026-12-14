@@ -42,6 +42,17 @@ Tips
 * for tab: & emsp;
 
 Changelog:
+  2.29 - project_summary.py (the Admin App home page's summary, from create) is a scaffold file, not untraced code.
+         A blank line after the About block.
+  2.28 - Exec-friendly (Dec 2026): the readme's TL;DR (its "What it is" and "How it's created" paragraphs and its key
+         image, from the first <blockquote> in readme.md) opens the report; At a Glance adds a Mermaid diagram of what
+         flows in and out (the Messages and APIs rows, drawn); detail for the team is folded: the traceability matrix,
+         rule coverage, derived columns, and the scenarios with their logic logs (left open if a scenario failed).
+  2.27 - Rule coverage counts Rule.state (matched on the row's {State <column>: ...} log line, which the engine writes for
+         each change), and events whose function is in a module (kafka_producer.send_row_to_kafka).
+  2.26 - A formula with when_condition (LogicBank >= 1.35.02) reads "<col> = <expr> set on <condition>"; an event's
+         when_condition shows as [when ...] (was: only if_condition, as [if ...]). A condition named by a variable
+         (approving = lambda row: ...) is shown as its lambda.
   2.25 - State diagrams read Rule.state (LogicBank >= 1.35.00): the column, and the transitions - a list in the rule, or
          the rows of its transitions table, read from the project's database (database/db.sqlite). Edges are labeled
          with the action and its routing condition; a transition with no action is a direct move. The dict convention
@@ -157,7 +168,7 @@ Changelog:
 
 """
 
-__version__ = "2.25"
+__version__ = "2.29"
 
 tab = "&emsp;"
 behave_debug_info = " # "
@@ -172,8 +183,10 @@ PLACEHOLDER_FEATURES = {"About Sample"}
 
 SKIP_FILES = {"auto_discovery.py", "__init__.py", "use_case.py"}
 API_STUB_FILES = {"auto_discovery.py", "system.py", "new_service.py", "newer_service.py",
-                  "mcp_discovery.py", "__init__.py", "authentication_expose_api_models.py"}
-""" api_discovery scaffold files - not project APIs (authentication_expose_api_models.py is written by add-auth) """
+                  "mcp_discovery.py", "__init__.py", "authentication_expose_api_models.py",
+                  "project_summary.py"}
+""" api_discovery scaffold files - not project APIs (authentication_expose_api_models.py is written by add-auth;
+    project_summary.py serves the Admin App home page) """
 
 C_HEADER = "#3f6792"
 C_ROW = "#f2f2f2"
@@ -568,6 +581,16 @@ def extract_rules(path: Path, root: Path) -> list:
         def cls_of(node) -> str:
             return _tidy(_seg(src, node)) if node is not None else ""
 
+        def when_text(node) -> str:
+            """ 2.26: a when_condition as text; a variable (approving) is followed to its lambda """
+            if isinstance(node, ast.Name):
+                for each in ast.walk(tree):
+                    if isinstance(each, ast.Assign) and isinstance(each.value, ast.Lambda) and \
+                            any(isinstance(t, ast.Name) and t.id == node.id for t in each.targets):
+                        node = each.value
+                        break
+            return re.sub(r'\blogic_row\.', '', _body(src, node))
+
         def calling_text(node):
             """ (name, docstring) of a calling= function """
             if node is None:
@@ -602,6 +625,8 @@ def extract_rules(path: Path, root: Path) -> list:
                 rule["desc"] = doc or "(no docstring)"
             else:
                 rule["text"] = f"{derive} = {_body(src, args.get('as_expression'))}"
+            if args.get("when_condition") is not None:                    # 2.26: set on an event
+                rule["text"] += f" set on {when_text(args['when_condition'])}"
         elif kind in ("constraint", "commit_constraint"):
             cls = cls_of(args.get("validate"))
             if "calling" in args:
@@ -620,8 +645,10 @@ def extract_rules(path: Path, root: Path) -> list:
             name, doc = calling_text(args.get("calling"))
             rule["how"] = "event (Python)"
             cond = args.get("if_condition")
+            when = args.get("when_condition")
             rule["text"] = f"{cls}.{kind} → {name}()" + \
-                           (f" [if {_body(src, cond)}]" if cond is not None else "")
+                           (f" [if {_body(src, cond)}]" if cond is not None else "") + \
+                           (f" [when {when_text(when)}]" if when is not None else "")
             rule["desc"] = doc or "(no docstring)"
             calling_node = args.get("calling")
             rule["call_src"] = _seg(src, call)   # the Rule.* call itself (may carry with_args={"topic": ...})
@@ -999,7 +1026,10 @@ def _static_key(rule: dict):
         return ("derive", rule["derive"])
     if rule["kind"] in ("constraint", "commit_constraint"):
         return ("constraint", rule["text"].split(":")[0].strip())
-    m = re.match(r'^(\w+)\.\w+ → (\w+)\(\)', rule["text"])
+    if rule["kind"] == "state":
+        m = re.search(r'column=(\w+\.\w+)', rule["text"])
+        return ("state", m.group(1)) if m else None
+    m = re.match(r'^(\w+)\.\w+ → (?:[\w.]*\.)?(\w+)\(\)', rule["text"])
     if m and rule["how"].startswith("event"):
         return ("event", m.group(1), m.group(2))
     return None
@@ -1051,7 +1081,10 @@ def rule_coverage(rules: list, behave_log: str, scenario_logs: str):
         path = Path(scenario_logs) / f"{get_truncated_scenario_name(name)}.log"
         if not path.is_file():
             continue
-        keys = _engine_keys(rules_used(log_sections(_read(path).splitlines(True))))
+        text = _read(path)
+        keys = _engine_keys(rules_used(log_sections(text.splitlines(True))))
+        for table, column in re.findall(r'\.\.(\w+)\[[^\]]*\] \{State (\w+):', text):
+            keys.add(("state", f"{table}.{column}"))   # Rule.state logs each change it makes on the row
         if placeholder:
             if keys:
                 fired[display] = keys
@@ -1379,7 +1412,7 @@ def state_diagram(sm: dict) -> list:
 def state_block(sm: dict, root: Path, report_dir: Path) -> list:
     """ heading line, source and diagram for one state column """
     where = f"[{sm['file']}]({_link(root / sm['file'], report_dir)})" if sm.get("file") \
-        else "the form definitions (`ui/admin/admin.yaml` actions); the moves between states are not in the logic"
+        else "the form definitions (`ui/admin/admin.yaml` actions); the transitions between states are not in the logic"
     note = (f" {', '.join(sm['routed'])} is routed: the rules choose its target." if sm.get("routed") else "")
     if sm.get("rule"):
         note = f" Declared by `Rule.state`, {sm['n_transitions']} transitions." + note
@@ -1482,9 +1515,9 @@ def sec_requirements(root: Path, report_dir: Path, rules: list, msg_rows: list,
         for rel in matched:
             traced.add(rel)
             req_by_file.setdefault(rel, []).append(label)
-        how = "its moves are in the logic" if matched else "its actions are on the form; the moves are not in the logic"
+        how = "its transitions are in the logic" if matched else "its actions are on the form; the transitions are not in the logic"
         records.append({"item": {"num": None, "title": label, "features": set(), "sources": [],
-                                 "text": [f"{sm['table']}.{sm['column']} moves through the states "
+                                 "text": [f"{sm['table']}.{sm['column']} transitions through the states "
                                           f"{', '.join(sm['states'])}: no requirement names them ({how})."]},
                         "label": label, "matched": matched, "wanted": {_norm(label)},
                         "use_case": None, "process": _process_of(matched), "scenarios": 0,
@@ -1580,6 +1613,8 @@ def sec_requirements(root: Path, report_dir: Path, rules: list, msg_rows: list,
     else:
         heads = (["Process"] if has_proc else []) + (["Use case"] if has_uc else []) \
             + ["Requirement", "Implemented by", "Rules", "Tests"]
+        lines += _fold_open(f"Show the matrix: {len(records)} requirement(s), the files that implement them, "
+                            f"and their tests")
         lines += ["| " + " | ".join(heads) + " |", "|" + "---|" * len(heads)]
     for rec in records:
         impl_parts = [f"[{m}]({_link(root / m, report_dir)})" for m in rec["matched"]]
@@ -1595,6 +1630,8 @@ def sec_requirements(root: Path, report_dir: Path, rules: list, msg_rows: list,
         uc_cell = (f"{_cell(rec.get('process') or '-')} | " if has_proc else "") \
             + (f"{_cell(rec['use_case'] or '-')} | " if has_uc else "")
         lines.append(f"| {uc_cell}{_cell(rec['label'])} | {impl} | {rec['n_rules']} | {tests} |")
+    if records:
+        lines += _fold_close()
 
     # ---- rule coverage by tests
     lines += ["", f"### {title('rule-coverage')}", ""] + text("rule-coverage")
@@ -1602,6 +1639,10 @@ def sec_requirements(root: Path, report_dir: Path, rules: list, msg_rows: list,
         lines.append("No test run found, so rule coverage cannot be shown. Run the tests (see "
                      "Tests and Results) and regenerate this report.")
     else:
+        n_seen = sum(1 for hit in coverage if hit)
+        lines.append(f"**{n_seen} of {len(rules)} rules** shown running in a test's logic log.")
+        lines.append("")
+        lines += _fold_open("Show each rule, its requirement, and the scenarios where it ran")
         lines += ["| Rule | Requirement | Seen in |", "|---|---|---|"]
         for i, rule in enumerate(rules):
             reqs = "; ".join(req_by_file.get(rule["file"], [])) or "(none)"
@@ -1613,13 +1654,14 @@ def sec_requirements(root: Path, report_dir: Path, rules: list, msg_rows: list,
             else:
                 shown = f"{len(hit)}: " + "; ".join(hit[:3]) + (f"; +{len(hit) - 3} more" if len(hit) > 3 else "")
             lines.append(f"| {_code(rule['text'])} | {_cell(reqs)} | {_cell(shown)} |")
+        lines += _fold_close()
         lines += [""] + text("rule-coverage-note")
 
     # ---- inventory line + per-requirement detail
     lines += ["", f"### {title('requirements-detail')}", ""] + text("requirements-detail")
-    lines += [f"**{len(rules)} rules** in {n_files} files: {declarative} declarative (sum, count, copy, "
-              f"formula and constraint expressions), {python_fn} backed by a Python function, "
-              f"{events} events (Python).", ""]
+    kinds = [f"{declarative} declarative"] + ([f"{python_fn} backed by a Python function"] if python_fn else []) \
+        + ([f"{events} Python event{'s' if events != 1 else ''}"] if events else [])
+    lines += [f"**{len(rules)} rules implement these requirements** ({', '.join(kinds)}).", ""]
     lines += text("inventory-note") + text("detail-intro")
     full = root / "docs" / "requirements" / "logic_diagrams" / "logic_diagram.svg"
     if full.is_file():
@@ -1992,11 +2034,13 @@ def sec_data_model(root: Path, rules: list, report_dir: Path) -> list:
     if not derived_rules:
         lines.append("None.")
         return lines
+    lines += _fold_open(f"Show the {len(derived_rules)} derived column(s) and their rules")
     lines.append("| Table | Column | Rule | Definition |")
     lines.append("|---|---|---|---|")
     for each in derived_rules:
         cls, _, attr = each["derive"].partition(".")
         lines.append(f"| {cls} | {attr} | {each['kind']} | {_code(each['text'])} |")
+    lines += _fold_close()
     return lines
 
 
@@ -2549,6 +2593,129 @@ def project_summary(root: Path, report_dir: Path) -> list:
     return []
 
 
+def _fold_open(summary: str) -> list:
+    """ start a closed fold: detail for the team, so it does not bury the summary for everyone else """
+    return ["", "<details markdown>", f"<summary>{summary}</summary>", ""]
+
+
+def _fold_close() -> list:
+    return ["", "</details>", ""]
+
+
+TLDR_IMAGE_WIDTH = 400
+""" px: the key image floats right of the TL;DR text (GitHub drops the float and shows it full width) """
+
+
+def _labeled_paragraph(lines: list, label: str) -> list:
+    """ the paragraph that starts with **<label>:** (up to the next blank line), or [] """
+    for i, line in enumerate(lines):
+        if re.match(rf"^\s*\*\*{re.escape(label)}:?\*\*", line, re.I):
+            para = []
+            for each in lines[i:]:
+                if not each.strip():
+                    break
+                para.append(each.strip())
+            return para
+    return []
+
+
+def _first_figure(lines: list) -> list:
+    """ the first image (markdown or <img>) or mermaid diagram in lines, or [] """
+    for i, line in enumerate(lines):
+        s = line.strip()
+        if s.startswith("![") or s.startswith("[![") or s.startswith("<img"):
+            return [s]
+        if s.startswith("```mermaid"):
+            fig = [s]
+            for each in lines[i + 1:]:
+                fig.append(each.rstrip())
+                if each.strip().startswith("```"):
+                    return fig
+            return []
+    return []
+
+
+def project_tldr(root: Path, report_dir: Path) -> list:
+    """ the readme's TL;DR, for the top of the report: its "What it is" and "How it's created" paragraphs and its
+        key image, floated right. Read from the first <blockquote> in readme.md (the project and sample convention,
+        Dec 2026; "What to learn from it" is for samples, and is left out). [] if the readme has none. """
+    to_root = Path(os.path.relpath(root, report_dir)).as_posix()
+    pattern = re.compile(r'\]\((?!https?:|#|mailto:|/)([^)\s]+)\)')
+    img_src = re.compile(r'(<img[^>]*\bsrc=")(?!https?:|/)([^"]+)"')
+
+    def fix_links(lines):
+        lines = [pattern.sub(lambda m: f"]({quote(to_root + '/' + m.group(1), safe='/#?=&:%')})", l) for l in lines]
+        return [img_src.sub(lambda m: f'{m.group(1)}{quote(to_root + "/" + m.group(2), safe="/#?=&:%")}"', l)
+                for l in lines]
+
+    for name in ("readme.md", "readme_standard.md"):
+        path = root / name
+        if not path.is_file():
+            continue
+        m = re.search(r'^<blockquote>\s*$(.*?)^</blockquote>', _read(path), re.S | re.M)
+        if not m:
+            continue
+        body = m.group(1).splitlines()
+        what = _labeled_paragraph(body, "What it is")
+        if not what or "TLDR_WHAT_IT_IS" in " ".join(what):     # the base readme's token, not yet filled by create
+            continue
+        how = _labeled_paragraph(body, "How it's created") or _labeled_paragraph(body, "How it was created")
+        if "TLDR_HOW_CREATED" in " ".join(how):
+            how = []
+        figure = _first_figure(body)
+        out = ["<blockquote>", "",
+               f"**About this system** _(from [{name}]({quote(to_root + '/' + name)}))_", ""]
+        if figure:
+            out += [f'<div style="float: right; width: {TLDR_IMAGE_WIDTH}px; margin: 0 0 0.5em 1.5em;" markdown>', ""]
+            out += fix_links(figure) + ["", "</div>", ""]
+        out += fix_links(what) + [""]
+        if how:
+            out += fix_links(how) + [""]
+        if figure:
+            out += ['<div style="clear: both;"></div>', ""]
+        out += ["</blockquote>", "", "&nbsp;", ""]   # space before the text that follows (a blockquote has no bottom margin)
+        return out
+    return []
+
+
+def integration_diagram(rows: list, project: str, n_rules: int) -> list:
+    """ a Mermaid diagram of what flows in and out: Kafka topics and HTTP endpoints, around the system and its rules.
+        Built from the Messages and APIs rows, so it is exactly that table, drawn. [] if there are none. """
+    if not rows:
+        return []
+
+    def q(label: str) -> str:   # a quoted Mermaid label (< > would be read as HTML)
+        return '"' + label.replace('"', '#quot;').replace('<', '#lt;').replace('>', '#gt;') + '"'
+
+    rows = [r for r in rows if "consume_debug" not in r.get("name", "")]   # test hooks, not traffic
+    ins = [r for r in rows if r.get("direction") == "in"]
+    outs = [r for r in rows if r.get("direction") == "out"]
+    lines = ["```mermaid", "flowchart LR"]
+    lines.append(f'    sys[["{project}<br/>{n_rules} rules, enforced at every commit"]]')
+    lines.append(f'    app({q("Admin App, JSON:API, agents")}) --> sys')
+    kafka_in = [r for r in ins if r.get("channel") == "Kafka"]
+    http = [r for r in ins if r.get("channel") != "Kafka"]
+    http_reads = [r for r in http if r["name"].split()[0].upper() == "GET"]    # data out, on request
+    http_in = [r for r in http if r not in http_reads]
+    for i, r in enumerate(kafka_in):
+        lines.append(f'    kin{i}[/{q("Kafka: " + r["name"])}/] --> sys')
+    if len(http_in) > 6:   # too many to draw one by one: one node, the table lists them
+        lines.append(f'    hin({q(f"{len(http_in)} custom API endpoints")}) --> sys')
+    else:
+        for i, r in enumerate(http_in):
+            lines.append(f'    hin{i}({q(r["name"])}) --> sys')
+    if len(http_reads) > 6:
+        lines.append(f'    sys -.-> hget({q(f"{len(http_reads)} read endpoints")})')
+    else:
+        for i, r in enumerate(http_reads):
+            lines.append(f'    sys -.-> hget{i}({q(r["name"])})')
+    for i, r in enumerate(outs):
+        label = ("Kafka: " if r.get("channel") == "Kafka" else "") + r["name"]
+        lines.append(f'    sys --> kout{i}[/{q(label)}/]')
+    lines.append("```")
+    return lines
+
+
 # ======================================================================================
 #  Assembly
 # ======================================================================================
@@ -2688,10 +2855,10 @@ _"Seen" means the engine's log shows the rule ran, not proof that it took effect
 > ⚙ generated: rule counts for the project
 
 <!-- text: inventory-note -->
-_Declarative rules are read directly from their declarations; functions and events are Python, so the report shows each one's docstring, not an analysis of its code._
+Each requirement below is shown with the rules that implement it. **The rules are what runs:** the engine enforces them on every change to the data, from every source (Admin App, API, messages), so they cannot be skipped. Read a requirement beside its rules, and you have traced it from business policy to the running system.
 
 <!-- text: detail-intro -->
-Each requirement is followed by the rules and handlers in the files that implement it. Logic diagrams are shown (click to expand) where they exist.
+_Declarative rules are shown exactly as declared. Events are Python code: the report shows what each one says it does (its docstring), not an analysis of the code. Where a logic diagram is shown, click it to see how the rules connect._
 
 <!-- text: diagrams-howto -->
 <details markdown>
@@ -2880,7 +3047,8 @@ MODERNIZATION_REPORT = "Modernization Report.md"
 SUB_TITLES = {"coverage-summary": "Coverage summary", "traceability-matrix": "Traceability matrix",
               "rule-coverage": "Rule coverage by tests", "requirements-detail": "Requirements in detail",
               "not-traced": "Rules not traced to a requirement", "derived-columns": "Derived columns",
-              "roles": "Roles and CRUD (DefaultRolePermission)", "grants": "Row-level grants (Grant)"}
+              "roles": "Roles and CRUD (DefaultRolePermission)", "grants": "Row-level grants (Grant)",
+              "integrations": "What flows in and out"}
 """ the ### and #### headings that are the same in every report """
 SECTION_KEYS = tuple(DEFAULT_TITLES)
 _ALIASES = {"requirements traceability to rules": "requirements"}
@@ -3524,15 +3692,22 @@ def main(behave_log: str, scenario_logs: str, wiki: str, prepend_wiki: str, proj
         evidence.append("")
         evidence.extend(text("tests"))
         evidence.extend(tests_howto(root, has_tests=True))
-        evidence.extend(build_test_evidence(behave_log=behave_log, scenario_logs=scenario_logs))
+        scenarios = build_test_evidence(behave_log=behave_log, scenario_logs=scenario_logs)
+        if failed:   # a failure is the reader's business: leave it open
+            evidence.extend(scenarios)
+        else:
+            evidence += _fold_open(f"Show the {n_scenarios} scenario(s), each with the rules it ran and its logic log")
+            evidence += scenarios + _fold_close()
     sections.append((title("tests"), evidence))
     sections.append((title("provenance"), [f"## {title('provenance')}", ""] + text("provenance")
                      + provenance(root, behave_log) + text("provenance-note")))
 
-    # assemble
+    # assemble: what the system is (the readme's TL;DR) first, then the verdict; the detail for the team, folded, below
     out = [f"# {title('report')}", ""]
     if TEXT.get("report"):
         out += TEXT["report"] + [""]
+    tldr = project_tldr(root, report_dir)
+    out += tldr
     if TEXT.get("cover"):
         out += TEXT["cover"] + [""]
     out.append("")
@@ -3558,7 +3733,13 @@ def main(behave_log: str, scenario_logs: str, wiki: str, prepend_wiki: str, proj
     out.extend(text("glance"))
     out.extend(scorecard(root, msg_rows, behave_log))
     out.extend(text("scorecard-note"))
-    summary = project_summary(root, report_dir)
+    flows = integration_diagram(msg_rows, root.name, len(rules))
+    if flows:
+        out += ["", f"### {SUB_TITLES['integrations']}", ""] + text("integrations") + flows + [""]
+        out.append(f"_Each arrow is a row of [{title('messages')}](#{_slug(title('messages'))}) (dotted: data read "
+                   f"on request). Every path in goes through the same rules._")
+        out.append("")
+    summary = [] if tldr else project_summary(root, report_dir)   # the TL;DR, when the readme has one, says it better
     if summary:
         out.extend(summary)
         out.append("")

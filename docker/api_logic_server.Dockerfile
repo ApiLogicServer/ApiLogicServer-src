@@ -48,7 +48,7 @@
 # if builds fails, check for renamed targets by breaking up Run commands
 
 # FROM python:3.12.3-slim-bullseye
-FROM python:3.12.8-slim-bullseye
+FROM python:3.12.8-slim-bookworm
 # docker scout cves apilogicserver/api_logic_server  
 # 3.12.3: 3C    16H  
 # 3.12.8: 1C     9H
@@ -56,7 +56,7 @@ FROM python:3.12.8-slim-bullseye
 ARG TARGETOS
 ARG TARGETARCH
 # LABEL ApiLogicServer-10.03.45 ${TARGETARCH}
-LABEL product="ApiLogicServer-11.00.07" targetarch=${TARGETARCH}
+LABEL product="ApiLogicServer-17.05.66" targetarch=${TARGETARCH}
 USER root
 
 RUN apt-get clean
@@ -69,16 +69,17 @@ RUN apt-get update
 RUN apt-get install -y curl gnupg
 
 # ODBC: https://learn.microsoft.com/en-us/sql/connect/odbc/linux-mac/installing-the-microsoft-odbc-driver-for-sql-server?view=sql-server-ver16&tabs=debian18-install%2Calpine17-install%2Cdebian8-install%2Credhat7-13-install%2Crhel7-offline
-RUN curl https://packages.microsoft.com/keys/microsoft.asc | apt-key add -
+# Debian 12: Microsoft's prod.list names its key file (signed-by), so the key goes there, not in apt-key
+RUN curl -fsSL https://packages.microsoft.com/keys/microsoft.asc | gpg --dearmor -o /usr/share/keyrings/microsoft-prod.gpg
 
-#Debian 11
-RUN curl https://packages.microsoft.com/config/debian/11/prod.list > /etc/apt/sources.list.d/mssql-release.list
+#Debian 12
+RUN curl https://packages.microsoft.com/config/debian/12/prod.list > /etc/apt/sources.list.d/mssql-release.list
 RUN apt-get update
 
 RUN ACCEPT_EULA=Y apt-get install -y msodbcsql18
 
 # optional: for bcp and sqlcmd
-RUN apt-get install apt-utils
+RUN apt-get install -y apt-utils
 
 
 RUN apt-get -y install unixodbc-dev \
@@ -109,7 +110,7 @@ RUN mkdir -p /home/api_logic_project \
 USER api_logic_server
 
 ENV APILOGICSERVER_RUNNING=DOCKER
-ENV APILOGICSERVER_FROM=python:3.11.4-slim-bullseye
+ENV APILOGICSERVER_FROM=python:3.12.8-slim-bookworm
 ENV PATH=/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/home/api_logic_server/bin
 ENV PYTHONPATH=/home/api_logic_server
 # EXPOSE 5656

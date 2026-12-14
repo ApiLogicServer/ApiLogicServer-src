@@ -13,7 +13,7 @@ Scenario: Shipment at or below the LVS threshold is eligible
 
 version: 1.0
 created: 2026-11-01
-created_by: claude-sonnet-5-5 (valjhuber@gmail.com)
+created_by: claude-sonnet-5-5
 """
 import re
 from logic_bank.logic_bank import Rule

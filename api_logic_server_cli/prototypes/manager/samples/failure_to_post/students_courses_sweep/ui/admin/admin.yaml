@@ -1,5 +1,10 @@
 about:
   date: September 27, 2026 20:41:47
+  merged:
+    at: October 13, 2026 16:40:49
+    new_attributes: 'Student.last_attendance_absent ClassSchedule.swept_at '
+    new_resources: 'Enrollment '
+    new_tab_groups: 'Student.EnrollmentList Course.EnrollmentList '
   recent_changes: works with modified safrs-react-admin
   version: 0.0.0
 api_root: '{http_type}://{swagger_host}:{port}/{api}'
@@ -70,6 +75,7 @@ resources:
       required: true
     - name: start_time
     - name: end_time
+    - name: swept_at
     tab_groups:
     - direction: tomany
       fks:
@@ -100,8 +106,36 @@ resources:
       - course_id
       name: ClassScheduleList
       resource: ClassSchedule
+    - direction: tomany
+      fks:
+      - course_id
+      name: EnrollmentList
+      resource: Enrollment
     type: Course
     user_key: course_name
+  Enrollment:
+    attributes:
+    - label: ' id*'
+      name: id
+      search: true
+      sort: true
+    - name: course_id
+      required: true
+    - name: student_id
+      required: true
+    tab_groups:
+    - direction: toone
+      fks:
+      - course_id
+      name: course
+      resource: Course
+    - direction: toone
+      fks:
+      - student_id
+      name: student
+      resource: Student
+    type: Enrollment
+    user_key: id
   Student:
     attributes:
     - label: ' first_name*'
@@ -117,6 +151,7 @@ resources:
     - name: created_at
     - name: id
     - name: total_sessions_completed
+    - name: last_attendance_absent
     tab_groups:
     - direction: tomany
       fks:
@@ -128,6 +163,11 @@ resources:
       - student_id
       name: AttendanceList
       resource: Attendance
+    - direction: tomany
+      fks:
+      - student_id
+      name: EnrollmentList
+      resource: Enrollment
     type: Student
     user_key: first_name
   SysConfig:

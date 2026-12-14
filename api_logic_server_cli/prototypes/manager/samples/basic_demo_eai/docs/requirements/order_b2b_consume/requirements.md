@@ -1,6 +1,6 @@
 ---
 created: 2026-11-19T19:05:00
-created_by: claude-opus-5-5 (valjhuber@gmail.com)
+created_by: claude-opus-5-5
 use_case: order_b2b_consume
 source: docs/requirements/demo_eai/requirements.md
 ---

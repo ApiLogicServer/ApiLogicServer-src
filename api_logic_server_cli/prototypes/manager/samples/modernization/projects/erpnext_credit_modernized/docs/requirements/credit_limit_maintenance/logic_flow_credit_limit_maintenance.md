@@ -35,7 +35,7 @@ Feature: Credit Limit Maintenance
 
 version: 1.0
 created: 2026-10-29T18:32:00
-created_by: claude-opus-5-5 (valjhuber@gmail.com)
+created_by: claude-opus-5-5
 ```
 
 ---

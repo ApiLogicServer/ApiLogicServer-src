@@ -10,15 +10,16 @@ The README's "study this one" sample. Work on the built project `samples/basic_d
 
 The project exposes two things: **the summary** and **the key diagram**. Both live in the tldr at the top of `readme.md` (as the samples already do); everything else (report, landing page) reads them from there.
 
-- **One rule for samples and customer projects:** the tldr's **"What it is:"** paragraph is the summary; the tldr's first image is the key diagram. Samples may add "How it's created" and "What to learn" (sample-only, never in customer projects); the tools take only "What it is" and the image.
-- **Written by** Method 4 and "implement reqs", only while still the placeholder; after that the user owns it (no overwrite, no marker needed). The user refreshes it when the rules change.
+- **One rule for samples and customer projects:** the tldr's **"What it is:"** paragraph is the summary; the tldr's first image is the key diagram. Customer projects also get a one-line **"How it's created:"** written by the build (eg "Built from the requirements in `docs/requirements/`; see `project_creation_report.md`"): provenance, for an executive or auditor. "What to learn from it" is sample-only. The report takes "What it is", "How it's created" and the image; the Admin App landing page takes only "What it is" and the image (app users don't care how it was built).
+- **Layout (decided Dec 13, model: basic_demo_eai readme):** `<blockquote>`, key image first in a right-floated `<div>` (~400px), the paragraphs beside it, `clear: both` at the end.
+- **Written by** create (a factual first version), then Method 4 or "implement reqs", only while the `TLDR_GENERATED` marker is there; they remove it, and after that the user owns it. The user refreshes it when the rules change.
 - **Readme template:** the tldr replaces today's "📋 Project Summary" section (`readme_standard.md` / Manager CE STEP 5c2).
 - **Report extractor:** `project_summary()` in `requirements_traceability_report.py` looks for the "What it is:" paragraph, not a Summary/Overview heading (creation prompt stays the fallback).
 - **Format for customer projects:** plain markdown (bold label, paragraph, image) that renders in plain VS Code preview and on GitHub. The samples' indented tldr blocks look right only in Markdown Preview Enhanced; the report goes to readers who won't have it.
 - **Which readme:** `readme.md` for every project. Demo-named projects fetch theirs from Docs, so those need the tldr too (item 6).
 - **Image link, as written:** samples keep their Docs URL (`raw.githubusercontent.com/ApiLogicServer/Docs/...`): it works in the readme, the report and the landing page, so no copy to drift. New projects use a local file (item 1). Copy locally only if an offline / air-gapped customer needs it.
 - **User's own diagram:** the requirements package is laid out like the project, so the image goes in its `docs/images/` (demo_eai already has `samples/requirements/demo_eai/docs/images/demo-eai.png`, though nothing references it yet). Convention: the first image `requirements.md` references is the key image. "implement reqs" copies `docs/images/` into the project and puts that image in the readme's Summary section. No image: the generated key image (item 1).
-- **Gap to fix:** the summary is written only at Method 4 creation (Manager CE STEP 5c2, "creation-time only"). Projects built by create + "implement reqs" (demo_eai, modernization) never get one; the report falls back to the prompt. "implement reqs" should write it when it is still the placeholder, and refresh it when the AI wrote it (not when the user edited it: needs a marker).
+- **Done Dec 13 (gold, untested by a real create):** base readme 3.17 opens with the tldr carrying a `TLDR_GENERATED` marker; `genai-logic create` fills "What it is" from the database (`create_readme.fill_tldr`, called from `api_logic_server.py` after the models are built); Method 4 (Manager CE 2.51, STEP 5c2) and "implement reqs" (project CE 3.86, STEP 7) replace "What it is", add the key image and remove the marker. No marker (samples, Docs-fetched demo readmes, user edits): never touched. Old projects keep `PROJECT_SUMMARY_PLACEHOLDER`, which the report still recognizes.
 
 ## 1. Key image per project
 
@@ -34,6 +35,7 @@ The project exposes two things: **the summary** and **the key diagram**. Both li
 ## 3. Redesign the Admin App landing page
 
 - Replace the product pitch with this project: key image, project summary, diagram, all from item 0.
+- **First cut, Dec 13 (for review):** `prototypes/base/ui/admin/home.js` frames `/project_summary` (new `prototypes/base/api/api_discovery/project_summary.py`), which renders the readme TL;DR at request time (edit the readme, refresh); Mermaid key diagrams load mermaid.js from a CDN (offline: the diagram source shows). Below it, one line of developer links (Swagger, MCP, customize, stop). Tried on BLT `samples/data_modeling/basic_demo_states`. Open: samples with their own home.js (nw dashboard, basic_demo_eai) need the summary merged into theirs; `/project_summary` is not behind security (it shows only the readme TL;DR).
 
 ## 4. Make the Requirements Traceability Report exec-friendly
 
@@ -43,6 +45,7 @@ Fit for an executive audience (eg Rick's catalog). Today it is complete but hard
 - **Management topics first**: requirements implemented and tested, declarative share, open assumptions (ad-libs), risks, and **what this system feeds and depends on** (lineage, item 5).
 - **Integration diagram** (mermaid): APIs and messages in and out (Kafka topics, custom endpoints, MCP). Generated from the project, no AI.
 - **Collapse dev-team detail** (`<details>`): rule listings, traces, per-scenario test logs, so they are there but don't overwhelm.
+- **First cut, Dec 13 (generator 2.28, for review):** TL;DR from the readme's `<blockquote>` (falls back to "About this project" when there is none); "What flows in and out" mermaid under At a Glance (consume_debug left out, GETs dotted); folded: matrix, rule coverage, derived columns, scenarios (open if one failed). Reviewed on `samples/basic_demo_eai` (BLT); gold sample reports not yet regenerated. Not yet: management topics reordered (ad-libs, risks), the cover text and Background moved below the verdict.
 
 ## 5. Export lineage as OpenLineage
 
@@ -65,7 +68,9 @@ Model: `Docs/docs/Sample-Basic-States.md` tldr (mermaid in `<div style="float: r
 
 - Docs: as on the States page. Note glightbox enlarges images; check whether it enlarges a mermaid diagram too.
 - Readme and report (VS Code, GitHub, exports): no lightbox, and GitHub strips `style`, so the float is lost there (diagram goes full width: acceptable). For an image use `<a href="img"><img src="img" align="right" width="330"></a>`: GitHub and VS Code honour `align`, and a click opens the full image. `copy_md` converts the `<div style=float>` to this when the content is an image.
-- Checked Dec 13 (`samples/data_modeling/basic_demo_states/readme_blockquote.md`): `<blockquote>` with the floated mermaid `<div>` inside renders in both plain preview and MPE, mermaid included. Still to check: GitHub (expected: mermaid renders, full width, float stripped).
+- Checked Dec 13 (`samples/data_modeling/basic_demo_states/readme_blockquote.md`): `<blockquote>` with the floated mermaid `<div>` inside renders in both plain preview and MPE, mermaid included. GitHub also checked: renders, mermaid included (full width, float stripped; GitHub adds its own pan/zoom controls). Settled.
+- Side issue seen on GitHub: the readme's mkdocs-only `<style> -typeset h1 ... </style>` block shows as text at the top. `copy_md` should drop it (it does nothing outside mkdocs).
+- **Done Dec 13:** `copy_md` converts admonitions to `<blockquote>` and drops `<style>`. Regenerated `samples/basic_demo_eai` and `samples/data_modeling/basic_demo_states` readmes. Other sample readmes pick it up at their next refresh (item 6).
 - Why the sample tldrs looked broken: MPE renders the Docs source's `!!!` admonition, but `copy_md` drops the `!!!` line and keeps the indent, so the readme's tldr is an indented code block in every viewer. into compliance (after the convention is settled)
 
 - A small checker (script) that reports, per sample: tldr / summary present, key image found, image link resolves. Run it once to get the work list, and again in BLT so new samples stay compliant.

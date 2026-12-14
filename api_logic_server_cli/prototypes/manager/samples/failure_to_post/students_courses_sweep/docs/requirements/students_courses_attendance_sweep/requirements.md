@@ -1,6 +1,6 @@
 ---
 created: 2026-10-13
-created_by: claude-sonnet-5 (valjhuber@gmail.com)
+created_by: claude-sonnet-5
 use_case: attendance_sweep
 ---
 

@@ -34,11 +34,16 @@ def _scaffold_source_lines(project, api_logic_server_dir_str: str) -> str:
     else:
         lines.append("- **Overlay:** none - this project is the unmodified base template")
     pce_source_dir = Path.cwd() / 'system' / 'project_context_engineering'
-    if pce_source_dir.is_dir() and any(pce_source_dir.iterdir()):
+    # every Manager has this folder with just its $readme.md: an overlay is there only when it holds other files
+    overlay_files = sorted(str(f.relative_to(pce_source_dir)).replace("\\", "/") for f in pce_source_dir.rglob('*')
+                           if f.is_file() and not f.name.startswith('.')
+                           and f.name.lower() not in ('readme.md', '$readme.md')) if pce_source_dir.is_dir() else []
+    if overlay_files:
         lines.append(f"- **Overlay (Project Context Engineering):** `{pce_source_dir}` "
                       f"(training file additions/overrides copied into `docs/training/` - see "
                       f"this project's `docs/training/$readme.md` for the exact overlay "
                       f"timestamp/version)")
+        lines.append("  - Overlay files: " + ", ".join(f"`{f}`" for f in overlay_files))
     return "\n".join(lines)
 
 

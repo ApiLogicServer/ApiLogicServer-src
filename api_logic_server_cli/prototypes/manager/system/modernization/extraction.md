@@ -1,6 +1,12 @@
 ---
 title: Requirements Extraction from a Legacy System (modernization, stage 1)
-version: 1.7 (Dec 10 2026) - An action procedure's status moves become Rule.state with a transition table (LogicBank
+version: 1.8 (Dec 14 2026) - Diagnostics: the extraction writes <process>/extraction_log.md (the extraction.md version
+  it read, genai-logic version, assistant and model, start and end, each STEP done or skipped with its result, the STEP 8
+  checks), and create_script.txt writes a build_log.md (each step's start, end and result). The package file names are
+  fixed (the build and the Modernization Report read them). From a trial whose package used other names (tables.md,
+  schema_additions.sql), had no relationships table and wrote "adds no foreign keys": extraction.md had not been
+  followed, and nothing in the package showed it.
+  1.7 (Dec 10 2026) - An action procedure's status moves become Rule.state with a transition table (LogicBank
   1.35.00): each action code's from, to and routing condition is a row (the pattern table, "Action procedure").
   1.6 (Dec 9 2026) - Relationships and derived columns are added by default, without asking: STEP 4b lists every
   relationship the code relies on (ORM mappings such as JPA first, then SQL joins, then code lookups), cited, and
@@ -107,7 +113,11 @@ require in `cutover.md`.
 ## 2. MANDATORY SEQUENCE
 
 ```
-STEP 0: Record the start: `date -u +%Y-%m-%dT%H:%M:%SZ` (for the metrics in STEP 9).
+STEP 0: Record the start: `date -u +%Y-%m-%dT%H:%M:%SZ` (for the metrics in STEP 9). Start <process>/extraction_log.md
+        (section 5): this file's version line, `pip show ApiLogicServer` version, the assistant and model, the start.
+        After EVERY step below, append one line to it: the step, done or skipped (and why), and its result in numbers
+        (eg "STEP 4b: done - 15 relationships, 15 to declare as foreign keys, 0 frozen"). The log is how a run is
+        diagnosed later; a step without a line is a step not done.
 STEP 1: Name things. The system (`erp`: the project and the package <system>_modernization/ take its name) and
         the process (`order_to_credit`, snake_case, NO number prefix: the folder is copied into the project under the same
         name, and paths inside requirements.md must stay valid). Agree the process's scope with the user: which business
@@ -164,7 +174,8 @@ STEP 9: Hand-off: tell the user where the package is, the scope percentage, the 
             later process:  add <system>_modernization/<process> to project <system>
         Record Started / Active Time / tokens with
         `python system/ApiLogicServer-Internal-Dev/ai_usage.py --since <STEP 0 time>` in a short metrics table at the
-        end of requirements.md, and add the process to the README's process order.
+        end of requirements.md, and add the process to the README's process order. Close extraction_log.md with the
+        end time and the STEP 8 results.
 ```
 
 **Never edit the legacy source.** It stays where the user keeps it (outside the Manager, added to the workspace if
@@ -273,6 +284,24 @@ flag, stamping, an activity log, copies from the shipment and button availabilit
       project_files/                       optional: files to copy into the project, mirroring its layout
       cutover.md                           for migration: legacy logic to disable, writers to move, Postgres checks
       create_script.txt                    stage 2 for this process
+      extraction_log.md                    the run's record: versions, model, each STEP's result (STEP 0)
+```
+
+**These names are fixed.** The build, the traceability report and the Modernization Report read them: a package with
+`tables.md` or `schema_additions.sql` instead is not this contract, and the report flags it.
+
+**extraction_log.md**, short, one line per entry:
+
+```
+# Extraction log: <process>
+- extraction.md: <version line's number and date>
+- genai-logic: <version>; assistant and model: <name>
+- Started: <UTC>
+- STEP 1: done - system <system>, process <process>, scope agreed
+- STEP 4b: done - <n> relationships (<n> declared in the legacy schema, <n> to add as foreign keys, <n> customize_models.py); <n> derived values (<n> stored in the legacy, <n> need a column)
+- ...
+- STEP 8: foreign_key_check empty: yes; tables present: <n>/<n>; schema_changes.sql applies: yes; relationships declared: <n>/<n>
+- Ended: <UTC>
 ```
 
 **requirements.md**, in this order:
@@ -315,6 +344,7 @@ flag, stamping, an activity log, copies from the shipment and button availabilit
 ```
 first process                                                   later process
 -------------                                                   -------------
+Time each step below: its start, end (date -u +%H:%M:%S) and result. Before the last step, write them, with the assistant and model, to <system>/docs/requirements/<process>/build_log.md.
 Check for Docker or Podman. If neither is running, continue in degraded mode (SQL security, simulated Kafka) and tell me so up front.
 build the dev database for <process>                            add the tables of <process> to <system>
    (python <system>_modernization/build_dev_db.py <process>)       (build_dev_db.py <process> --into <system>/database/db.sqlite)
@@ -322,7 +352,7 @@ create project <system> from <system>_modernization/<system>.sqlite
 apply <system>_modernization/<process>/schema_changes.sql to <system>, and rebuild its models
 copy <system>_modernization/<process>/project_files into <system> (if present)
 add security                                                    (first process only; if the system has a security requirement)
-implement requirements <system>_modernization/<process>
+implement requirements <system>_modernization/<process>     (each requirement not built as rules gets a "Why not rules" row: project CE, Before-you're-done scan)
 verify message subscriptions (all topics)                       (if the process has message_formats/)
 create logic diagram for each requirement
 create tests from rules, using default names

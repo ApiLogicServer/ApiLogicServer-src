@@ -1,0 +1,25 @@
+  An importer needs a fax or an email - starting  - 2026-12-14 08:15:50,152 - logic_logger - INFO
+
+Logic Phase:		ROW LOGIC		(session=0x10dbdd480) (sqlalchemy before_flush)			 - 2026-12-14 08:15:50,153 - logic_logger - INFO
+..Declaration[None] {Insert - client} id: None, status: None, entry_location: YVR, remarks: none, declared_value: 100, amount_total: None, line_count: None, copied_from_id: None, created_on: None  row: 0x10dc5a710  session: 0x10dbdd480  ins_upd_dlt: ins, initial: ins - 2026-12-14 08:15:50,153 - logic_logger - INFO
+..Declaration[None] {server_defaults: status amount_total line_count } id: None, status: Draft, entry_location: YVR, remarks: none, declared_value: 100, amount_total: 0, line_count: 0, copied_from_id: None, created_on: None  row: 0x10dc5a710  session: 0x10dbdd480  ins_upd_dlt: ins, initial: ins - 2026-12-14 08:15:50,153 - logic_logger - INFO
+..Declaration[None] {server aggregate_defaults: amount_total line_count } id: None, status: Draft, entry_location: YVR, remarks: none, declared_value: 100, amount_total: 0, line_count: 0, copied_from_id: None, created_on: None  row: 0x10dc5a710  session: 0x10dbdd480  ins_upd_dlt: ins, initial: ins - 2026-12-14 08:15:50,153 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10dbdd480)   										 - 2026-12-14 08:15:50,153 - logic_logger - INFO
+..Declaration[None] {Commit Event} id: None, status: Draft, entry_location: YVR, remarks: none, declared_value: 100, amount_total: 0, line_count: 0, copied_from_id: None, created_on: None  row: 0x10dc5a710  session: 0x10dbdd480  ins_upd_dlt: ins, initial: ins - 2026-12-14 08:15:50,153 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10dbdd480)   										 - 2026-12-14 08:15:50,154 - logic_logger - INFO
+
+These Rules Fired (see Logic Phases, above, for actual order):		## - 2026-12-14 08:15:50,154 - logic_logger - INFO
+  Declaration		## - 2026-12-14 08:15:50,154 - logic_logger - INFO
+    1. RowEvent Declaration.keep_old_if_empty() name: keep_stored_values 		## - 2026-12-14 08:15:50,154 - logic_logger - INFO
+    2. RowEvent Declaration.audit_declaration() 		## - 2026-12-14 08:15:50,154 - logic_logger - INFO
+
+Logic Phase:		COMPLETE(session=0x10dbdd480))       	 - 2026-12-14 08:15:50,154 - logic_logger - INFO
+
+Logic Phase:		ROW LOGIC		(session=0x10dbdcf30) (sqlalchemy before_flush)			 - 2026-12-14 08:15:50,156 - logic_logger - INFO
+..Party[None] {Insert - client} id: None, declaration_id: 65, role: Importer, name: Bob, city: Lyon, country: FR, state: None, postal_code: None, fax: None, email: None  row: 0x10dd0c680  session: 0x10dbdcf30  ins_upd_dlt: ins, initial: ins - 2026-12-14 08:15:50,156 - logic_logger - INFO
+..Party[None] {Required Failure (collected) (Party.importer_contact): Party: required: fax or email} id: None, declaration_id: 65, role: Importer, name: Bob, city: Lyon, country: FR, state: None, postal_code: None, fax: None, email: None  row: 0x10dd0c680  session: 0x10dbdcf30  ins_upd_dlt: ins, initial: ins - 2026-12-14 08:15:50,156 - logic_logger - INFO
+..Party[None] {Constraint Failures (collected): 1} id: None, declaration_id: 65, role: Importer, name: Bob, city: Lyon, country: FR, state: None, postal_code: None, fax: None, email: None  row: 0x10dd0c680  session: 0x10dbdcf30  ins_upd_dlt: ins, initial: ins - 2026-12-14 08:15:50,156 - logic_logger - INFO
+
+These Rules Fired (see Logic Phases, above, for actual order):		## - 2026-12-14 08:15:50,156 - logic_logger - INFO
+  Party		## - 2026-12-14 08:15:50,156 - logic_logger - INFO
+    1. Required Party.importer_contact  any of fax, email		## - 2026-12-14 08:15:50,156 - logic_logger - INFO

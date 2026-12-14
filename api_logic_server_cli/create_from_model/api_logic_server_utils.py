@@ -90,9 +90,13 @@ def copy_md(project, from_doc_file: str, to_project_file: str = "README.md"):
 
     Removing !!! -- special handling
 
-    1. Text remains indented (becomes block quote - renders like code)
+    1. An admonition (`!!! type "title"` + 4-space-indented body) becomes a <blockquote>:
+       the title in bold, the body unindented. The block ends at the first non-blank line
+       that is not indented (as in mkdocs). Renders in plain VS Code preview, Markdown
+       Preview Enhanced and GitHub, mermaid included. (Before Dec 2026 the body kept its
+       indent, so every viewer showed it as a code block.)
 
-    2. Except if 1st line has ## - then remove indents to retain sections
+    2. The mkdocs-only <style>...</style> block is dropped (GitHub shows it as text).
 
     Image references are made absolute (to github).
 
@@ -155,6 +159,7 @@ def copy_md(project, from_doc_file: str, to_project_file: str = "README.md"):
             readme_lines_mkdocs = readme_file.readlines()    
         readme_lines_md = []
         in_mkdocs_block = False
+        in_style_block = False
         do_process_code_block_titles = False
         db_line_num = 0
         for each_line in readme_lines_mkdocs:
@@ -163,27 +168,23 @@ def copy_md(project, from_doc_file: str, to_project_file: str = "README.md"):
                 debug_str = "Good Breakpoint"
             if "from docsite" in each_line:
                 each_line = each_line.replace("from docsite", "from docsite, for readme")
+            if not in_mkdocs_block and (in_style_block or each_line.strip().startswith('<style>')):
+                in_style_block = '</style>' not in each_line   # mkdocs-only CSS: drop it
+                continue
+            if in_mkdocs_block and each_line.strip() and not each_line.startswith('    '):
+                readme_lines_md.append("\n</blockquote>\n\n")   # admonition ends at first unindented line
+                in_mkdocs_block = False
             if each_line.startswith('!!'):
                 in_mkdocs_block = True
-                in_mkdocs_block_with_sections = False
-                if ':bulb:' in each_line:
-                    key_takeaway = each_line[7 + each_line.index(':bulb:'): ]
-                    key_takeaway = key_takeaway[0: len(key_takeaway)-2]
-                    readme_lines_md.append(f"\n&nbsp;\n")
-                    readme_lines_md.append(f"**Key Takeways - {key_takeaway}**")
-                    readme_lines_md.append(f"\n&nbsp;\n")
-                else:
-                    block_header = each_line[16: len(each_line)-2]
-                    readme_lines_md.append(f"\n&nbsp;\n")
-                    readme_lines_md.append(f"**{block_header}**")
-                    readme_lines_md.append(f"\n&nbsp;\n")
+                title_match = re.match(r'^!!!?\s*\S+(?:\s+"(.*)")?', each_line.strip())
+                block_header = (title_match.group(1) or '') if title_match else ''
+                block_header = block_header.replace(':bulb:', '').strip()
+                readme_lines_md.append("\n<blockquote>\n\n")
+                if block_header:
+                    readme_lines_md.append(f"**{block_header}**\n\n")
             else:
-                if each_line.startswith('&nbsp;') and in_mkdocs_block:
-                    in_mkdocs_block = in_mkdocs_block_with_sections = False
-                if in_mkdocs_block and ("##" in each_line or in_mkdocs_block_with_sections):
-                    if len(each_line) >= 4:
-                        each_line = each_line[4:]
-                    in_mkdocs_block_with_sections = True
+                if in_mkdocs_block and each_line.startswith('    '):
+                    each_line = each_line[4:]
                 each_line = each_line.replace('{:target="_blank" rel="noopener"}', '')
                 # Images are served from raw.githubusercontent.com: the github.com/.../blob/...?raw=true
                 # form intermittently returns 503 to direct fetches, which breaks images in Codespaces
@@ -240,8 +241,9 @@ def copy_md(project, from_doc_file: str, to_project_file: str = "README.md"):
                         keep_md_label = 'copilot' in each_line or 'Copilot' in each_line
                         def _md_link_sub(m):
                             target = m.group(1)
-                            if target.startswith('samples/') or target.startswith('http://') or target.startswith('https://'):
-                                return m.group(0)  # leave samples/...md and already-absolute URLs untouched
+                            if target.startswith('samples/') or target.startswith('docs/') \
+                                    or target.startswith('http://') or target.startswith('https://'):
+                                return m.group(0)  # leave samples/...md, project-relative docs/...md (eg docs/requirements/ad-libs.md), and absolute URLs untouched
                             new_target = f'https://apilogicserver.github.io/Docs/{target}'
                             return f'({new_target})'
                         each_line = re.sub(r'\(([^()\[\]]+\.md)\)', _md_link_sub, each_line)
@@ -263,7 +265,7 @@ def copy_md(project, from_doc_file: str, to_project_file: str = "README.md"):
                             # into one that names a file that doesn't exist. Confirmed real
                             # failure (Manager-readme.md, Oct 2026): "edit its `requirements.md`"
                             # came out as "edit its `requirements`" on every Manager refresh.
-                            parts = re.split(r'(`[^`]*\.md[^`]*`|samples/[^\s)]*\.md|https?://github\.com/[^\s)]*\.md)', each_line)
+                            parts = re.split(r'(`[^`]*\.md[^`]*`|samples/[^\s)]*\.md|(?<=\()docs/[^\s)]*\.md|https?://github\.com/[^\s)]*\.md)', each_line)
                             for i in range(0, len(parts), 2):  # even indices = outside protected spans
                                 parts[i] = parts[i].replace('.md', '')
                             each_line = ''.join(parts)
@@ -281,6 +283,8 @@ def copy_md(project, from_doc_file: str, to_project_file: str = "README.md"):
                         if prior_non_blank.strip() != label_line.strip():
                             readme_lines_md.append(label_line)
                 readme_lines_md.append(each_line)
+        if in_mkdocs_block:
+            readme_lines_md.append("\n</blockquote>\n")
         with open(str(to_file), "w", encoding='utf-8') as readme_file:
             readme_file.writelines(readme_lines_md)
     pass

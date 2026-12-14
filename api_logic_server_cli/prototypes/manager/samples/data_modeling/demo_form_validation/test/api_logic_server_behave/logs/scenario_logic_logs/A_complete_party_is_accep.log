@@ -1,0 +1,25 @@
+  A complete party is accepted - starting  - 2026-12-14 08:15:50,158 - logic_logger - INFO
+
+Logic Phase:		ROW LOGIC		(session=0x10dbdd9d0) (sqlalchemy before_flush)			 - 2026-12-14 08:15:50,159 - logic_logger - INFO
+..Declaration[None] {Insert - client} id: None, status: None, entry_location: YVR, remarks: none, declared_value: 100, amount_total: None, line_count: None, copied_from_id: None, created_on: None  row: 0x10dd20370  session: 0x10dbdd9d0  ins_upd_dlt: ins, initial: ins - 2026-12-14 08:15:50,160 - logic_logger - INFO
+..Declaration[None] {server_defaults: status amount_total line_count } id: None, status: Draft, entry_location: YVR, remarks: none, declared_value: 100, amount_total: 0, line_count: 0, copied_from_id: None, created_on: None  row: 0x10dd20370  session: 0x10dbdd9d0  ins_upd_dlt: ins, initial: ins - 2026-12-14 08:15:50,160 - logic_logger - INFO
+..Declaration[None] {server aggregate_defaults: amount_total line_count } id: None, status: Draft, entry_location: YVR, remarks: none, declared_value: 100, amount_total: 0, line_count: 0, copied_from_id: None, created_on: None  row: 0x10dd20370  session: 0x10dbdd9d0  ins_upd_dlt: ins, initial: ins - 2026-12-14 08:15:50,160 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10dbdd9d0)   										 - 2026-12-14 08:15:50,160 - logic_logger - INFO
+..Declaration[None] {Commit Event} id: None, status: Draft, entry_location: YVR, remarks: none, declared_value: 100, amount_total: 0, line_count: 0, copied_from_id: None, created_on: None  row: 0x10dd20370  session: 0x10dbdd9d0  ins_upd_dlt: ins, initial: ins - 2026-12-14 08:15:50,160 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10dbdd9d0)   										 - 2026-12-14 08:15:50,160 - logic_logger - INFO
+
+These Rules Fired (see Logic Phases, above, for actual order):		## - 2026-12-14 08:15:50,160 - logic_logger - INFO
+  Declaration		## - 2026-12-14 08:15:50,160 - logic_logger - INFO
+    1. RowEvent Declaration.keep_old_if_empty() name: keep_stored_values 		## - 2026-12-14 08:15:50,160 - logic_logger - INFO
+    2. RowEvent Declaration.audit_declaration() 		## - 2026-12-14 08:15:50,160 - logic_logger - INFO
+
+Logic Phase:		COMPLETE(session=0x10dbdd9d0))       	 - 2026-12-14 08:15:50,160 - logic_logger - INFO
+
+Logic Phase:		ROW LOGIC		(session=0x10dbdd590) (sqlalchemy before_flush)			 - 2026-12-14 08:15:50,162 - logic_logger - INFO
+..Party[None] {Insert - client} id: None, declaration_id: 66, role: Importer, name: Cy, city: Lyon, country: FR, state: None, postal_code: None, fax: None, email: cy@example.com  row: 0x10dd0d0d0  session: 0x10dbdd590  ins_upd_dlt: ins, initial: ins - 2026-12-14 08:15:50,162 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10dbdd590)   										 - 2026-12-14 08:15:50,162 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10dbdd590)   										 - 2026-12-14 08:15:50,163 - logic_logger - INFO
+
+These Rules Fired (see Logic Phases, above, for actual order):		## - 2026-12-14 08:15:50,163 - logic_logger - INFO
+
+Logic Phase:		COMPLETE(session=0x10dbdd590))       	 - 2026-12-14 08:15:50,163 - logic_logger - INFO

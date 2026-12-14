@@ -1,7 +1,8 @@
 ---
 title: Sample_Basic_States
 do_process_code_block_titles: True
-version: 1.04 (12/12/2026) - review: value section on actions; one section for the state data; appendix without history
+version: 1.05 (12/13/2026) - TL;DR follows the sample convention: What it is, How it's created, What to learn from it
+         1.04 (12/12/2026) - review: value section on actions; one section for the state data; appendix without history
          1.03 (12/12/2026) - TL;DR defines states and transitions; state diagrams follow the prompt; prompt lines wrapped
          1.02 (12/10/2026) - Appendix - Work In Progress
          1.01 (12/10/2026) - the prompt verbatim, the transition rows, Rule.state, state diagrams and screenshots, from the first complete build
@@ -9,50 +10,55 @@ version: 1.04 (12/12/2026) - review: value section on actions; one section for t
 source: docs/Sample-Basic-States
 Propagation: see api_logic_server_cli/sample_mgr/create_readme.py
 ---
-<style>
-  -typeset h1, -content__button { display: none; }
-</style>
 
 
-&nbsp;
-**Key Takeways - TL;DR - States, Transitions and Actions**
-&nbsp;
+<blockquote>
 
-    <div style="float: right; width: 330px; margin: 0 0 0.5em 1.5em;" markdown>
+**TL;DR - States, Transitions and Actions**
 
-    ```mermaid
-    ---
-    title: "Lifecycle: Order Fulfillment (excerpt)"
-    ---
-    stateDiagram-v2
-        direction LR
-        state "Discount Review" as DR
-        Started --> Cancelled: cancel
-        Started --> DR: submit [green]
-        Started --> Submitted: submit
-    ```
 
-    </div>
+<div style="float: right; width: 330px; margin: 0 0 0.5em 1.5em;" markdown>
 
-    Key Concepts:
-    
-    - A **state** (a node) is where a document is in its life. 
-    - A state has **transitions** (edges) to other states.
-    - Transitions are triggered by an **action** (a button), and chosen by a **condition** when an action has more than one route. 
-     
-    For example, a *Started* Order has the actions *Cancel* and *Submit*; Submit goes to *Discount Review* if the Order has more than 10 green units, else to *Submitted*. In the diagram, `[green]` is the name of that test: a lambda, defined in code.
+```mermaid
+---
+title: "Lifecycle: Order Fulfillment (excerpt)"
+---
+stateDiagram-v2
+    direction LR
+    state "Discount Review" as DR
+    Started --> Cancelled: cancel
+    Started --> DR: submit [green]
+    Started --> Submitted: submit
+```
 
-    **The payoff:** the user says what to do (Submit), not where to go. The next state is computed and every action is checked, on every path: Admin App, API, message or AI agent. The same build hand-coded was about 250 lines of Python; with `Rule.state`, the two state files are 97 lines.
+</div>
 
-    **Your requirements state them as text, or as a Mermaid diagram like this one.** The AI turns them into:
+**What it is:** an order-to-cash system. Each Order has two states: fulfillment (Started → Discount Review → Submitted → Shipped, or Cancelled) and payment (Unpaid → Invoiced → Paid). Users press actions (Submit, Approve Discount, Ship, Pay); one rule checks each action and computes the next state, the other rules react (discount, credit check, can't ship until paid), and shipped Orders are published to Kafka.
 
-    - **Tables** of the valid states and transitions: each arrow is a row, which you can edit in the Admin App, not code.
-    - **One rule, `Rule.state`,** that enforces them.
-    - **An API call and a button for each action** (`POST /api/Order/<id>/submit`). The action is named by a virtual attribute (`fulfillment_action`, not a column).
+**How it's created:** you paste one line into your AI assistant: `Create basic_demo_states from samples/prompts/basic_demo_states.prompt`. It starts from the basic demo database, adds the state and transition tables, security (a manager approves discounts) and the rules ([Creation](#creation)).
 
-    **At runtime,** pressing a button (or calling the API) saves the Order with its action set. In that one transaction, `Rule.state` changes the state, or rejects an action with no arrow from the current state, and the other rules react: Submit records `date_submitted`, Ship requires Paid, and Approve flows the discount into the Order total and the customer's balance.
+**What to learn from it** - states, transitions and actions, as rules:
 
-    <div style="clear: both;"></div>
+- A **state** (a node) is where a document is in its life. 
+- A state has **transitions** (edges) to other states.
+- Transitions are triggered by an **action** (a button), and chosen by a **condition** when an action has more than one route. 
+ 
+For example, a *Started* Order has the actions *Cancel* and *Submit*; Submit goes to *Discount Review* if the Order has more than 10 green units, else to *Submitted*. In the diagram, `[green]` is the name of that test: a lambda, defined in code.
+
+**The payoff:** the user says what to do (Submit), not where to go. The next state is computed and every action is checked, on every path: Admin App, API, message or AI agent. The same build hand-coded was about 250 lines of Python; with `Rule.state`, the two state files are 97 lines.
+
+**Your requirements state them as text, or as a Mermaid diagram like this one.** The AI turns them into:
+
+- **Tables** of the valid states and transitions: each arrow is a row, which you can edit in the Admin App, not code.
+- **One rule, `Rule.state`,** that enforces them.
+- **An API call and a button for each action** (`POST /api/Order/<id>/submit`). The action is named by a virtual attribute (`fulfillment_action`, not a column).
+
+**At runtime,** pressing a button (or calling the API) saves the Order with its action set. In that one transaction, `Rule.state` changes the state, or rejects an action with no arrow from the current state, and the other rules react: Submit records `date_submitted`, Ship requires Paid, and Approve flows the discount into the Order total and the customer's balance.
+
+<div style="clear: both;"></div>
+
+
+</blockquote>
 
 &nbsp;
 

@@ -16,7 +16,7 @@ Students enroll in courses with scheduled class sessions. Attendance at each sch
 
 version: 1.1
 created: 2026-09-27T00:00:00
-created_by: claude-sonnet-5 (valjhuber@gmail.com)
+created_by: claude-sonnet-5
 """
 
 from logic_bank.logic_bank import Rule

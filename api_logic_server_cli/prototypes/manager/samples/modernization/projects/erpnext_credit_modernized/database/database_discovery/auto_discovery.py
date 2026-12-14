@@ -12,9 +12,10 @@ def discover_models():
     models = []
     models_path = Path(__file__).parent
     for root, dirs, files in os.walk(models_path):
-        for file in files:
+        dirs.sort()  # sorted: same load order on every machine (issue 118)
+        for file in sorted(files):
             if file.endswith(".py"):
-                spec = importlib.util.spec_from_file_location("module.name", models_path.joinpath(file))
+                spec = importlib.util.spec_from_file_location("module.name", Path(root) / file)
                 if file.endswith("auto_discovery.py"):
                     pass
                 elif file.endswith('authentication_models.py'):  #tp - avoid double import??

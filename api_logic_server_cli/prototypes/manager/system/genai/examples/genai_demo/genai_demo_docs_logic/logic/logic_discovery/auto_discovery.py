@@ -12,9 +12,10 @@ def discover_logic():
     logic = []
     logic_path = Path(__file__).parent
     for root, dirs, files in os.walk(logic_path):
-        for file in files:
+        dirs.sort()  # sorted: same load order on every machine (issue 118)
+        for file in sorted(files):
             if file.endswith(".py"):
-                spec = importlib.util.spec_from_file_location("module.name", logic_path.joinpath(file))
+                spec = importlib.util.spec_from_file_location("module.name", Path(root) / file)
                 if file.endswith("auto_discovery.py"):
                     pass
                 else:
@@ -40,9 +41,10 @@ def discover_logic():
                     wg_export_logic_file.declare_logic()  # invoke create function
         else:
             for root, dirs, files in os.walk(wg_logic_path):
-                for file in files:
+                dirs.sort()  # sorted: same load order on every machine (issue 118)
+                for file in sorted(files):
                     if file.endswith(".py") and 'active_rules_export.py' != file:
-                        spec = importlib.util.spec_from_file_location("module.name", wg_logic_path.joinpath(file))
+                        spec = importlib.util.spec_from_file_location("module.name", Path(root) / file)
                         logic.append(file)
                         each_logic_file = importlib.util.module_from_spec(spec)
                         spec.loader.exec_module(each_logic_file)  # runs "bare" module code (e.g., initialization)

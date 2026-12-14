@@ -19,6 +19,9 @@ resources:
             <li>On the personalization icon (upper right), click the (?) toggle to see info on the page</li>
             <li>In the admin.yaml, set <span style="font-family:'Courier New'">info_toggle_checked</span></li>
           </ul>
+          <h2>Themes</h2>
+          On the personalization icon (upper right), choose <strong>UI Settings</strong>, and pick a theme (eg, Violet).
+          The choice is kept for your next visit.<br><br>
           Suggestion - visit the Customer, Department and Employee pages.<br><br>
           <h2>Authorization</h2>
           The table includes 8 rows (login as 'admin' with password 'p', upper right).<br><br>
@@ -358,13 +361,27 @@ resources:
               </ul>
             </li>
             <li> After save, observe the altered 
-                <span style="font-family:'Courier New'">Amount Total.</span>
+                <span style="font-family:'Courier New'">Amount Total</span> (at once, with no reload).
                 <ul>
                   <li>
                     This is not from code, but from
                     <a target="_blank" href="https://apilogicserver.github.io/Docs/Tutorial/#logic">this logic.</a>
                   </li>
                 </ul>
+            </li>
+          </ul>
+          <h3>Actions - Buttons</h3>
+          <ul>
+            <li> On an Order that is not Ready (eg, 11079), click <strong>Make Ready</strong> (top right).</li>
+            <li> Observe <span style="font-family:'Courier New'">Ready</span> is now checked, and the button is gone.
+              <ul>
+                <li> The button is declared in <span style="font-family:'Courier New'">admin.yaml</span>
+                  (<span style="font-family:'Courier New'">actions&#58;</span>, with <span style="font-family:'Courier New'">set&#58; {Ready&#58; true}</span>
+                  and a <span style="font-family:'Courier New'">show_when</span>), with no code.</li>
+                <li> It is an ordinary update, so the rules run, and the Customer's balance now includes this Order.
+                  A rule that fails shows its message here.</li>
+                <li> Buttons can also call server methods, as in the <span style="font-family:'Courier New'">basic_demo_states</span> sample.</li>
+              </ul>
             </li>
           </ul>
     attributes:
@@ -427,7 +444,7 @@ resources:
           - EmployeeId
         name: Employee
         resource: Employee
-    actions:  # SRA 0.3.0: a button that sets a column (PATCH); the rules run as on any update
+    actions:  # SRA 0.3.0: a button that sets a column (PATCH); the rules run as on any update. Explained in the Order tour (info_show)
     - name: make_ready
       label: Make Ready
       set: {Ready: true}

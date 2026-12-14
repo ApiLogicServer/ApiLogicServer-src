@@ -2,18 +2,48 @@
 title: CBSA Steel Derivative Goods Surtax
 notes: gold source is docs
 source: docs/Customs-readme-surtax
-version: 1.0 from docsite, for readme, for readme 6/13/2026
+version: 1.1 from docsite, for readme 12/13/2026 - TL;DR follows the sample convention (What it is, How it's created, What to learn from it), with a key diagram of the tax calculation; (1.0: 6/13/2026)
 ---
 
-!!! pied-piper ":bulb: TL;DR - A new business system, derived straight from a government regulation"
 
-    Created by: 💬 *create project demo_customs_surtax from samples/prompts/customs_cbsa.prompt.md*
+<blockquote>
 
-    * The prompt reads actual CBSA steel-surtax regulations off the web
-    * AI distills that regulatory text directly into declarative rules
-    * The [ad-libs report](docs/requirements/ad-libs.md) lists every low-confidence decision, so you know exactly where it guessed
+**TL;DR - A new business system, derived straight from a government regulation**
 
-    Status: Reference implementation
+
+<div style="float: right; width: 400px; margin: 0 0 0.5em 1.5em;" markdown>
+
+```mermaid
+---
+title: "Tax calculation, as rules"
+---
+flowchart LR
+    C["CountryOrigin<br/>surtax rate"] -->|copy| E
+    P["Province<br/>sales tax rate"] -->|copy| E
+    H["HsCodeRate<br/>duty rate, steel?"] -->|copy| L
+    L["SurtaxLineItem<br/>duty, surtax"] -->|sum| E["CustomsEntry<br/>total tax due"]
+```
+
+</div>
+
+**What it is:** a duty calculator for Canada's surtax on steel derivative goods (CBSA order PC 2025-0917). A customs entry lists the imported products by HS code. For goods shipped on or after December 26, 2025, rules compute each line's duty and surtax (25% for steel from China; Germany, the US and Japan are exempt under their trade agreements), then the entry's totals, its provincial sales tax or HST, and the total tax due.
+
+**How it's created:** you paste one line into your AI assistant: `create project demo_customs_surtax from samples/prompts/customs_cbsa.prompt.md`. The prompt names the actual CBSA regulation; the AI reads it, builds the database, API and Admin App, and writes the rules.
+
+**What to learn from it** - a new business system, derived straight from a government regulation:
+
+* The prompt reads actual CBSA steel-surtax regulations off the web
+* AI distills that regulatory text directly into declarative rules
+* The [ad-libs report](docs/requirements/ad-libs.md) lists every low-confidence decision, so you know exactly where it guessed
+
+<div style="clear: both;"></div>
+
+Browse the code: [demo_customs_surtax on GitHub](https://github.com/ApiLogicServer/ApiLogicServer-src/tree/main/api_logic_server_cli/prototypes/manager/samples/demo_customs_surtax)
+
+Status: Reference implementation
+
+
+</blockquote>
 
 # CBSA Steel Derivative Goods Surtax
 
@@ -54,7 +84,7 @@ Open the Claude Code terminal in the Manager.
 **C. Implement the project from the prompt**
 
 ```text title='🤖 Paste this into the Claude Code chat (Agent mode, Claude Sonnet 4.6 recommended)'
-implement project demo_customs_surtax from samples/prompts/customs_cbsa.prompt
+implement project demo_customs_surtax from samples/prompts/customs_cbsa.prompt.md
 ```
 
 This single instruction drives Method 4 (System Creation Services) end-to-end:
@@ -63,7 +93,7 @@ This single instruction drives Method 4 (System Creation Services) end-to-end:
 2. Creates the project (`genai-logic create --project_name=demo_customs_surtax ...`), generating the database, models, API, and Admin App from the prompt
 3. Translates the prompt's business rules into declarative `logic/logic_discovery` rules (not procedural FrankenCode)
 4. Generates seed test data and runs the test suite
-5. Writes `docs/requirements/readme` (provenance) and `docs/requirements/ad-libs` (every assumption made beyond the prompt spec)
+5. Writes `docs/requirements/readme.md` (provenance) and `docs/requirements/ad-libs.md` (every assumption made beyond the prompt spec)
 
 </details>
 
@@ -71,7 +101,7 @@ This single instruction drives Method 4 (System Creation Services) end-to-end:
 
 ## The Prompt
 
-```text title='Prompt: samples/prompts/customs_cbsa.prompt'
+```text title='Prompt: samples/prompts/customs_cbsa.prompt.md'
 Create a fully functional application and database
  for CBSA Steel Derivative Goods Surtax Order PC Number: 2025-0917 
  on 2025-12-11 and annexed Steel Derivative Goods Surtax Order 
@@ -132,7 +162,7 @@ Transactions are `CustomsEntry` records with one or more `SurtaxLineItem` rows (
 
 ### System: API, Database, Logic, Admin App
 
-The GenAI-Logic `create` command builds a complete, runnable project: the JSON:API server (with Swagger), a full CRUD Admin App, and 18 declarative rules in `logic/logic_discovery/cbsa_steel_surtax.py` implementing the tax calculation chain above.
+The GenAI-Logic `create` command builds a complete, runnable project: the JSON:API server (with Swagger), a full CRUD Admin App, and 18 declarative rules in [`logic/logic_discovery/cbsa_steel_surtax.py`](https://github.com/ApiLogicServer/ApiLogicServer-src/blob/main/api_logic_server_cli/prototypes/manager/samples/demo_customs_surtax/logic/logic_discovery/cbsa_steel_surtax.py) implementing the tax calculation chain above.
 
 ### Test Suite and Report
 

@@ -1,6 +1,6 @@
 ---
 created: 2026-09-19T18:10:27
-created_by: claude-sonnet-5 (valjhuber@gmail.com)
+created_by: claude-sonnet-5
 use_case: app_integration
 ---
 

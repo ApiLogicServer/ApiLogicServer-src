@@ -1,4 +1,11 @@
 ---
+version: 3.92 - 12/14/26 - New on-demand trigger "write the admin tour": the Admin App's info text, from the requirements, scenarios and seed data; recipe in docs/training/admin_tour.md (read only then).
+version: 3.91 - 12/14/26 - project_creation_prompt.md: a prompt copied there goes inside a ```text fence after a line naming its source (verbatim and readable; Manager CE 2.54).
+version: 3.90 - 12/14/26 - Before-you're-done scan: no uncalled logic. Every logic_discovery file either declares Rule.* (rules and events register when discovery loads it) or is imported by the project's own code outside test/ (an API, an event, another logic file). A file only tests import never runs in the system. From a modernization trial: a 1,100-line lifecycle service was called only by its unit tests, so the tests passed and the system did nothing. The traceability report (2.31) flags it.
+version: 3.89 - 12/14/26 - (1) Phase 1: a database, DDL or modernization package with no foreign keys is not a frozen schema; only the user's words freeze it. (2) Before-you're-done scan: ad-libs.md has a "Why not rules" table, one row per requirement built with no Rule.* (what was built, and the rule that was considered and why it cannot express it); "no relationship" or "no column" is not a reason (go back to Phase 1). (3) The ad-libs walkthrough names the assistant and model. From a modernization trial: the package said "adds no foreign keys", the build treated that as frozen, wrote a 1,100-line service and no rules, and the reason surfaced only when the user asked the AI why.
+version: 3.88 - 12/13/26 - STEP 2.6 (EAI Publish) now teaches the one-line form, as logic_bank_api.md and basic_demo_eai do: calling=send_row_to_kafka, when_condition, topic and mapper in with_args. It taught a wrapper calling publish_kafka_message with an old_row guard, which re-publishes on a changed ship date (demo_eai level 1 run).
+version: 3.87 - 12/13/26 - Keycloak bootstrap: use one already running (realm URL answers) instead of compose up, which fails on the container name. rebuild-from-database replaces an unedited admin.yaml itself (with admin.yaml.bak) and writes admin-merge.yaml only when admin.yaml was edited: offer the swap only then (logic_bank_api.md said it never overwrites admin.yaml).
+version: 3.86 - 12/13/26 - implement reqs STEP 7: write the readme TL;DR ("What it is" plus a key image) while it still carries the TLDR_GENERATED marker from create, then remove the marker; never touch a TL;DR without it. Feeds the Admin App landing page and the Requirements Traceability Report.
 version: 3.85 - 12/11/26 - Before-you're-done scan: ad-libs.md must have the "Patterns recognized" table (or "None"); a blind rebuild put the patterns among the FYIs only.
 version: 3.84 - 12/11/26 - Security.current_user_has_role() returns False when there is no user (it raised), and Security.current_user_name() is new; security.md, logic_bank_api.md and logic_bank_patterns.md call them directly instead of teaching a per-project _current_user_is_manager() / _current_user_id() helper (every generated project had copies of it).
 version: 3.83 - 12/10/26 - Logic patterns, named or not: new docs/training/logic_patterns.md (the starter kit: pattern, how a requirement says it, what else sounds like it, the construct, where it is explained). "implement reqs" Phase 1 compares every requirement with it by meaning, puts each pattern's schema on the DDL list, and records each unnamed pattern in ad-libs (Patterns recognized, with the phrase that matched). Organizations add rows with logic_patterns_<name>.md in system/project_context_engineering/. Before this, a pattern was found only when named (a requirement describing states without the word got dicts and events).
@@ -682,7 +689,8 @@ When user asks "what can I do here", "what can you help me with", "how can you h
 STEP 1: Run rebuild-from-database (see docs/training/logic_bank_api.md
         "AFTER DATABASE SCHEMA CHANGES" section for command + full details)
 STEP 2: Confirm database/models.py and docs/db.dbml were updated
-STEP 3: Check if ui/admin/admin-merge.yaml was generated
+STEP 3: Check if ui/admin/admin-merge.yaml was generated (only when admin.yaml had been edited:
+        an unedited admin.yaml is replaced by the rebuild itself, with admin.yaml.bak; then skip STEPs 4-5)
 STEP 4: ⛔ MANDATORY — present the Admin UI swap dialog (exact wording in
         logic_bank_api.md) — Replace vs Merge manually. NEVER silently
         report "rebuild complete" without this offer.
@@ -943,6 +951,14 @@ python docs/training/logic_diagrams/generate_logic_diagram.py --each       # one
 
 ---
 
+## 🗺️ Admin App Tour
+
+**ACTIVATION TRIGGERS:** "write the admin tour", "add a tour to the admin app", "explain the rules in the admin app".
+Only on request (for samples and demos). Read `docs/training/admin_tour.md` now and follow it: it writes each page's
+info text (try / you'll see / because) from the requirements, the Behave scenarios and the seed data, and checks it.
+
+---
+
 ## 🧬 Ontology and Lineage
 
 **ACTIVATION TRIGGERS:**
@@ -1038,7 +1054,8 @@ STEP 1: Record the start time FIRST: run `date -u +%Y-%m-%dT%H:%M:%SZ` and keep 
         KEEP THE AS-GIVEN TEXT: if you restructure that requirements.md (for example into numbered `## N. Title`
         sections with `Feature:` lines, which the traceability report reads), first save the text as received as
         docs/requirements/<name>/requirements_as_given.md, verbatim, and point to it from
-        docs/requirements/project_creation_prompt.md. Never modify the source outside the project: it is the
+        docs/requirements/project_creation_prompt.md (a prompt copied there goes inside a ```text fence, after a line
+        naming its source, so it stays verbatim and readable). Never modify the source outside the project: it is the
         provenance record. REAL CASE (an ERP modernization, Nov 2026): requirements written as four use-case headings were
         restructured into Feature sections mid-build, and the restructured file was also copied over the source,
         so the requirements as written existed nowhere until rebuilt by hand.
@@ -1080,6 +1097,9 @@ STEP 5: Read docs/training/implement_requirements.md COMPLETELY (silently)
                SQLite cannot add a foreign key to an existing column: recreate the table (the recipe in
                implement_requirements.md, "Relationships: a Foreign Key for Every Rule Path"). Each added relationship
                is a 🟡 FYI in ad-libs.md, with its evidence. Without this, rules fall back to queries in events.
+               A database, DDL or package that declares no foreign keys is NOT a frozen schema: only the user's words
+               ("frozen schema", "do not change the schema") freeze it. REAL CASE (Dec 2026): a modernization package
+               said "the builder adds no foreign keys"; the build read that as frozen and wrote a service, no rules.
            Produce a complete list of ALL DDL changes needed across ALL steps.
            Run DDL + rebuild-from-database ONCE before writing any logic or mapper files.
            Do NOT discover missing columns step-by-step while coding — that causes loops.
@@ -1227,11 +1247,42 @@ STEP 7: Write completed ad-libs report to docs/requirements/<name>/ad-libs.md AN
         project_creation_report.md is the project's live index of every use case implemented;
         skipping this leaves it silently out of date after the first "impl req" run.
 
+        📋 README TL;DR — the `<blockquote>` at the top of readme.md (readme_standard.md for demo-named projects; check
+        both). It is the system's summary: the Admin App landing page shows it, and the Requirements Traceability Report
+        opens with it. Touch it ONLY while it contains the comment `TLDR_GENERATED` (written by `genai-logic create`).
+        A TL;DR without that marker is a sample's, a Docs-fetched demo readme's, or the user's own text: never edit it.
+        While the marker is there:
+        - Replace the "**What it is:**" paragraph with 2-4 plain sentences on what THIS system does, for a business
+          reader: its tables and what the rules enforce, grounded in the Rule.* calls built, not the prompt's wording.
+          No product pitch, no build mechanics.
+        - Key image: if requirements.md references an image (eg `docs/images/<x>.png`), copy that image into the
+          project's docs/images/ (it may already be there) and put the first one at the start of the TL;DR; otherwise
+          write a small Mermaid flowchart of the main tables and the rules between them. Float it right:
+          `<div style="float: right; width: 400px; margin: 0 0 1em 1.5em" markdown>` ... `</div>` before "What it is",
+          and `<div style="clear: both"></div>` before `</blockquote>`. Blank lines around both, so markdown renders.
+        - Leave "**How it's created:**" as is, and remove the `<!-- TLDR_GENERATED ... -->` comment: from now on the
+          TL;DR is the user's. A later "implement reqs" does not rewrite it.
+        REAL CASE (Dec 2026): projects built with create + "implement reqs" (demo_eai, the modernization projects) never
+        got a summary, because only Method 4 wrote one; the landing page said "no summary yet".
+
         🚨 Before-you're-done scan — verify, do not assume: ad-libs.md has a "Patterns recognized" table
         (`grep -n "Patterns recognized" docs/requirements/**/ad-libs.md`), with one row per pattern the build applied
         from logic_patterns.md, or the line "None". A pattern listed only among the FYIs does not count: the table is
         what a reviewer checks. REAL CASE (basic_demo_states blind rebuild, Dec 2026): states and sys_config were
         applied and mentioned as FYIs, but the table was missing.
+        Also "Why not rules": ad-libs.md has a "Why not rules" table, one row per requirement built with no Rule.*
+        (only services, functions or events): the requirement, what was built, the rule considered (sum, count,
+        formula, copy, constraint, state) and why it cannot express it. "No relationship", "no column" or "the schema
+        has no foreign keys" is not a reason: add it (Phase 1) and write the rule. If every requirement has a rule,
+        write "None". REAL CASE (Dec 2026): a modernization build wrote 1,100 lines of service and 0 rules; the reason
+        ("no foreign keys") came out only when the user asked the AI why, and it was not a reason.
+        Also: the ad-libs walkthrough names the assistant and model that did the build.
+        🚨 Also NO UNCALLED LOGIC: every file in logic/logic_discovery/ (not system/) either declares Rule.* or is
+        imported by the project's own code outside test/ (an API in api/api_discovery/, an event, another logic file).
+        Check each file with no Rule.*: `grep -rn "<module name>" --include=*.py . | grep -v "^./test/"`. A file only
+        tests import NEVER RUNS in the system: its tests pass and the system does nothing. Make it rules, or call it
+        from where the requirement happens (an event on the row, a custom API). REAL CASE (Dec 2026): a modernization
+        build wrote a 1,100-line lifecycle service (validation, status changes) that only its unit tests called.
         Also: for every file just written in
         `logic/logic_discovery/` this run (excluding `system/`, `auto_discovery.py`,
         `use_case.py`), confirm a matching `docs/requirements/<use_case_name>/requirements.md`
@@ -2530,43 +2581,36 @@ STEP 2.6: Check for EAI Publish pattern:
    - "outbound Kafka message"
    - "Kafka publish" / "kafka outbound" / "produce to kafka"
    IF YES →
-      Use `kafka_producer.publish_kafka_message(topic=..., logic_row=logic_row)` — NOT send_kafka_message, NOT send_row_to_kafka.
-      Two patterns:
-        KEY ONLY (no mapper): publish_kafka_message(topic="order_shipping", logic_row=logic_row)
-          → sends primary key dict only: {"id": 42}
-        BY-EXAMPLE (with mapper): publish_kafka_message(topic="order_shipping", logic_row=logic_row, mapper=order_shipping)
+      ONE Rule line, no wrapper function: `calling=kafka_producer.send_row_to_kafka`, with the topic (and the mapper, for a
+      shaped message) in `with_args`. Same form as docs/training/logic_bank_api.md (after_flush_row_event) and the
+      basic_demo_eai sample.
+        WHOLE ROW (no mapper):  with_args={"topic": "order_shipping"}
+        BY-EXAMPLE (mapper):    with_args={"topic": "order_shipping", "mapper": order_shipping}
           → mapper file lives in integration/kafka/kafka_publish_discovery/<topic>.py
           → mapper imports from integration.system.EaiPublishMapper import serialize_row
-      Guard condition: `if row.date_shipped is not None and (old_row is None or row.date_shipped != old_row.date_shipped):`
-        → fires on insert-with-value OR update-where-value-changed; NOT on every save
-        ⚠️ The `old_row is None or` clause is MANDATORY, not optional style — on INSERT,
-        `old_row` is `None` (not a stub object with `None` attributes), so
-        `old_row.date_shipped` without the guard raises
-        `AttributeError: 'NoneType' object has no attribute 'date_shipped'`. This is not
-        a rare case: it fires on the FIRST insert of a row that already has the tracked
-        column set (e.g. importing an already-shipped historical Order) — exactly the
-        insert-with-value half of the guard's own stated purpose. CONFIRMED REAL FAILURE
-        (Aug 2026): this exact guard, missing the `old_row is None or` clause, crashed a
-        live API with `POST /api/Order/` setting `date_shipped` on insert — reproduced
-        across independent project builds that copied this example verbatim.
-      Rule type: Rule.after_flush_row_event (Phase 3c — DB-assigned PKs available)
-      Generated file: logic/logic_discovery/<use_case>.py (e.g., app_integration.py)
+          → with a mapper, send_row_to_kafka calls publish_kafka_message (mapped payload, broker check, log note)
+      Condition: "when X is set" / "once" / "on shipping" → `when_condition=lambda row: row.date_shipped is not None`.
+        It fires once, when the condition goes from False to True (an insert with the value set counts). No old_row
+        guard: a later edit of a shipped order does not publish again. `if_condition` would publish on EVERY commit
+        while true (a notes edit re-publishes) — use it only when the requirement says so.
+        Re-publishing when the value changes again (eg a corrected ship date) is a separate requirement: ask, don't guess.
+      Rule type: Rule.after_flush_row_event (Phase 3c — DB-assigned PKs available); always pass name=
+      Generated file: logic/logic_discovery/<use_case>.py (e.g., shipping_notification.py)
 
-      EXAMPLE (key only):
+      EXAMPLE (by-example):
         from logic_bank.logic_bank import Rule
-        from logic_bank.exec_row_logic.logic_row import LogicRow
-        from integration.kafka import kafka_producer
         from database import models
+        from integration.kafka import kafka_producer
+        from integration.kafka.kafka_publish_discovery import order_shipping
 
         def declare_logic():
-            def send_order_to_kafka(row: models.Order, old_row: models.Order, logic_row: LogicRow):
-                """Order event: publish to Kafka topic 'order_shipping' when date_shipped is set
-                and differs from its prior value (old_row is None on insert)."""
-                if row.date_shipped is not None and (old_row is None or row.date_shipped != old_row.date_shipped):
-                    kafka_producer.publish_kafka_message(
-                        topic="order_shipping",
-                        logic_row=logic_row)
-            Rule.after_flush_row_event(on_class=models.Order, calling=send_order_to_kafka)
+            """Publish the shipped Order to Kafka, shaped by message_formats/order_shipping.json."""
+            Rule.after_flush_row_event(on_class=models.Order, calling=kafka_producer.send_row_to_kafka,
+                                       when_condition=lambda row: row.date_shipped is not None,
+                                       with_args={"topic": "order_shipping", "mapper": order_shipping},
+                                       name="shipping_publish")
+      Projects created before Dec 2026: their send_row_to_kafka takes no mapper; copy kafka_producer.py from the
+      installed package first.
    IF NO  → Continue to Step 2.7
 
 STEP 2.7: Check for Insert-Only Constraint (Grandfather Clause) pattern:
@@ -3375,8 +3419,8 @@ THEN implement security/declare_security.py
 
 **Bootstrap CLI commands:**
 ```bash
-# Keycloak
-cd devops/keycloak && docker compose up
+# Keycloak (already running for another project? if http://localhost:8080/realms/kcals answers 200, skip compose up)
+cd devops/keycloak && docker compose up -d
 genai-logic add-auth --provider-type=keycloak --db-url=localhost
 
 # SQL (no Keycloak) — uses the project's own pre-built User/Role/UserRole schema; omit --db-url
@@ -3728,7 +3772,7 @@ To add tables / columns to the database (highly impactful - request permission):
    ```bash
    alembic upgrade head
    ```
-5. After rebuild, offer the admin.yaml swap: back up `admin.yaml` → `admin.yaml.bak`, copy `admin-merge.yaml` → `admin.yaml`. If user declines, they merge manually.
+5. After rebuild, if it wrote `admin-merge.yaml` (admin.yaml had been edited), offer the admin.yaml swap: back up `admin.yaml` → `admin.yaml.bak`, copy `admin-merge.yaml` → `admin.yaml`. If user declines, they merge manually.
 
 **General Migration Notes**:
 - Stop the server before running migrations to avoid database locking

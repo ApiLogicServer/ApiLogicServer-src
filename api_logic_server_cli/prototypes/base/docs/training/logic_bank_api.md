@@ -1,9 +1,17 @@
 ---
 # LogicBank API Reference
-# Version: 1.0.46
-# Last Updated: December 12, 2026
+# Version: 1.0.49
+# Last Updated: December 14, 2026
 # Description: The Logic Rosetta Stone: simplified API for creating declarative business logic rules
 # Changelog:
+#   1.0.49 (Dec 14 2026) - Form patterns (LogicBank >= 1.36.00): Rule.required (every empty field named, when= a
+#            plain condition), collect=True on constraints (report every failure at once), RuleExtension.keep_old_if_empty,
+#            and a table of LogicRow helpers (are_attributes_changed, set_same_named_attributes, new_logic_row, copy_children,
+#            missing). "Required" at a moment is Rule.required, not nullable=False. Sample: demo_form_validation.
+#   1.0.48 (Dec 13 2026) - The docstring examples no longer use a guarded Kafka publish wrapper (a publish is one Rule line:
+#            send_row_to_kafka with when_condition); they use a credit-audit event instead.
+#   1.0.47 (Dec 13 2026) - AFTER DATABASE SCHEMA CHANGES: rebuild-from-database replaces an unedited admin.yaml itself
+#            (keeping admin.yaml.bak), and writes admin-merge.yaml only when admin.yaml was edited (it said: never overwrites).
 #   1.0.46 (Dec 12 2026) - States 2a: transitions may be given as a Mermaid stateDiagram in the requirements; each
 #            arrow is one transition row (label: action [condition]); conditions are defined in the text, else 🔴.
 #   1.0.45 (Dec 11 2026) - The per-requirement requirements.md folder is named after the logic file (check_credit), not
@@ -517,9 +525,9 @@ CRITICAL — THE SAME DOCSTRING RULE COVERS EVERY OTHER "ACTION" FUNCTION, NOT J
 
   ✅ CORRECT:
   ```python
-  def _send_order_to_kafka(row, old_row, logic_row):
-      """Order publish: sends the Order to Kafka topic order_shipping when date_shipped is first
-      set, using the by-example message in message_formats/order_shipping.json."""
+  def _audit_credit_change(row, old_row, logic_row):
+      """Customer event: writes a CreditAudit row when the credit limit changes, with the old and
+      new limits and the user who changed it."""
       ...
 
   def allocate_charge_to_dept(allocation_logic_row, provider_logic_row) -> bool:
@@ -534,8 +542,8 @@ CRITICAL — THE SAME DOCSTRING RULE COVERS EVERY OTHER "ACTION" FUNCTION, NOT J
 
   ❌ WRONG — an action function with no docstring (the rule ties to it, but a reader cannot tell what it does):
   ```python
-  def _send_order_to_kafka(row, old_row, logic_row):
-      if row.date_shipped is not None and (old_row is None or row.date_shipped != old_row.date_shipped):
+  def _audit_credit_change(row, old_row, logic_row):
+      if row.credit_limit != old_row.credit_limit:
           ...
   ```
 
@@ -762,9 +770,14 @@ class Rule:
                    error_msg: str = "(error_msg not provided)",
                    error_attributes=None,
                    name: str = None,
-                   when_condition: any = None):
+                   when_condition: any = None,
+                   collect: bool = False):
         """
         Constraints declare condition that must be true for all commits
+
+        collect=True (LogicBank >= 1.36.00): record the failure and go on; the transaction then fails once, before
+        Commit Logic and after-flush events, with every collected message (ConstraintException.failures). Use it when
+        the requirement says "report every problem", "list all errors", or validates a whole form at once.
 
         Example
             Prompt
@@ -852,6 +865,32 @@ class Rule:
             error_attributes = []
         return CommitConstraint(validate=validate, calling=calling, as_condition=as_condition,
                                 error_attributes=error_attributes, error_msg=error_msg)
+
+
+    @staticmethod
+    def required(on: object, columns: list, any_of: list = None, when: any = None,
+                 error_msg: str = None, zero_is_empty: list = None, name: str = None, collect: bool = True):
+        """
+        Required fields (LogicBank >= 1.36.00): one rule names EVERY empty column, not just the first.
+        Empty is None or blank text (and 0, for the columns listed in zero_is_empty). when is a plain condition (row, or row and
+        logic_row), checked on every change while it is True, so "required to submit" and "required when the
+        country is US or CA" are each one rule. any_of: at least one of these must be filled. Deletes are skipped.
+        collect defaults to True: with several required rules, the user sees all the missing fields at once.
+
+        Example
+            Prompt
+                To submit, the Declaration needs an entry location and a declared value;
+                a Party needs a postal code when its country is US or CA.
+            Response
+                Rule.required(on=Declaration, columns=[Declaration.entry_location, Declaration.declared_value],
+                              when=lambda row: row.status == 'Submitted')
+                Rule.required(on=Party, columns=[Party.postal_code],
+                              when=lambda row: row.country in ('US', 'CA'))
+
+        Always required, from the first insert: nullable=False in the schema (below). Required at a moment
+        (submit, approve) or under a condition: Rule.required. Never a validation function that lists the gaps.
+        Example: samples/data_modeling/demo_form_validation (logic/logic_discovery/declaration/submit.py)
+        """
 
 
     @staticmethod
@@ -1621,6 +1660,23 @@ Required (must-have) related parent constraints require an update to the data mo
     Prompt: Each Item must have a valid entry in the Product table.
     Response: product_id = Column(ForeignKey('product.id'), nullable=False)
 
+Required at a moment, or under a condition, is NOT nullable=False (the row is saved before it is complete):
+    Prompt: To submit, the Declaration needs an entry location
+    Response: Rule.required(on=Declaration, columns=[Declaration.entry_location], when=lambda row: row.status == 'Submitted')
+
+FORM PATTERNS AND LogicRow HELPERS (LogicBank >= 1.36.00; example: samples/data_modeling/demo_form_validation):
+  Legacy form code is full of these. Each is one line here; never port the loop.
+
+  | The legacy code does | Use |
+  |---|---|
+  | "if the new value is blank, keep the old one", field by field | RuleExtension.keep_old_if_empty(on=Declaration, columns=[...], zero_is_empty=[...]): an early event, so the other rules see the restored values. A user can then no longer clear those fields: record a 🔴 ad-lib. |
+  | checks each required field, collects the missing ones, reports them together | Rule.required (above); other checks: Rule.constraint(..., collect=True) |
+  | "if any of these columns changed" | logic_row.are_attributes_changed([Declaration.status, Declaration.declared_value]) |
+  | copies the like-named fields from one row to another | target_logic_row.set_same_named_attributes(logic_row) |
+  | inserts a related row (audit, history) | new_row = logic_row.new_logic_row(DeclarationAudit); new_row.link(to_parent=logic_row); new_row.insert(reason="...") — the rules run on it. A plain audit row: RuleExtension.copy_row(copy_from=, copy_to=, copy_when=) |
+  | clones a parent and its children | logic_row.copy_children(copy_from=row.copied_from_, which_children=["DeclarationLineList", "PartyList"]), in an event when the new row names the one it copies |
+  | which of these are empty | logic_row.missing([...]) returns their names (for a constraint's message) |
+
 CRITICAL — AN EVENT THAT ONLY SETS COLUMNS IS A FORMULA WITH when_condition (LogicBank >= 1.35.02):
   "Record the ship date when the Order ships", "record who approved it, and when", "stamp the submit time", "fix the
   discount on approval" all set a column at a moment. Write one formula per column, not an event:
@@ -2313,12 +2369,14 @@ ApiLogicServer rebuild-from-database --project_name=<YourProject> --db_url=<same
 | Artifact | Location | What changes |
 |---|---|---|
 | SQLAlchemy models | `database/models.py` | New tables/columns added as classes/attributes |
-| Admin app (merge) | `ui/admin/admin-merge.yaml` | New tables/columns — NOT written directly to `admin.yaml` |
+| Admin app | `ui/admin/admin.yaml`, or `ui/admin/admin-merge.yaml` if it was edited | New tables/columns (see below) |
 | DBML diagram | `docs/db.dbml` | New tables and relationships reflected; paste to dbdiagram.io |
 
 **IMPORTANT — admin.yaml is user-owned:**
-- `rebuild-from-database` never overwrites `admin.yaml` directly — it writes `admin-merge.yaml` instead
 - `admin.yaml` is designed to be customized (column order, labels, search/sort, hiding fields)
+- `rebuild-from-database` replaces `admin.yaml` itself ONLY if nobody has edited it since it was generated (its hash
+  still matches `admin.yaml.generated`); it keeps the old one as `admin.yaml.bak`. Nothing to offer then.
+- If `admin.yaml` was edited, it writes `admin-merge.yaml` instead and leaves `admin.yaml` alone
 - After rebuild, if `admin-merge.yaml` exists, offer the user a swap with this message:
 
   ⛔ NEVER copy admin-merge.yaml to admin.yaml without explicit user confirmation — no exceptions.

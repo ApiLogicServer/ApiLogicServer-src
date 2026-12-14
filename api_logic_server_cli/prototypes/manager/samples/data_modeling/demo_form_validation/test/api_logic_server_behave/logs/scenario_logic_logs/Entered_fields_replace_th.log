@@ -1,0 +1,30 @@
+  Entered fields replace the stored values - starting  - 2026-12-14 08:15:50,114 - logic_logger - INFO
+
+Logic Phase:		ROW LOGIC		(session=0x10daf3570) (sqlalchemy before_flush)			 - 2026-12-14 08:15:50,115 - logic_logger - INFO
+..Declaration[None] {Insert - client} id: None, status: None, entry_location: YVR, remarks: fragile, declared_value: 1500, amount_total: None, line_count: None, copied_from_id: None, created_on: None  row: 0x10dbf9810  session: 0x10daf3570  ins_upd_dlt: ins, initial: ins - 2026-12-14 08:15:50,115 - logic_logger - INFO
+..Declaration[None] {server_defaults: status amount_total line_count } id: None, status: Draft, entry_location: YVR, remarks: fragile, declared_value: 1500, amount_total: 0, line_count: 0, copied_from_id: None, created_on: None  row: 0x10dbf9810  session: 0x10daf3570  ins_upd_dlt: ins, initial: ins - 2026-12-14 08:15:50,115 - logic_logger - INFO
+..Declaration[None] {server aggregate_defaults: amount_total line_count } id: None, status: Draft, entry_location: YVR, remarks: fragile, declared_value: 1500, amount_total: 0, line_count: 0, copied_from_id: None, created_on: None  row: 0x10dbf9810  session: 0x10daf3570  ins_upd_dlt: ins, initial: ins - 2026-12-14 08:15:50,116 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10daf3570)   										 - 2026-12-14 08:15:50,116 - logic_logger - INFO
+..Declaration[None] {Commit Event} id: None, status: Draft, entry_location: YVR, remarks: fragile, declared_value: 1500, amount_total: 0, line_count: 0, copied_from_id: None, created_on: None  row: 0x10dbf9810  session: 0x10daf3570  ins_upd_dlt: ins, initial: ins - 2026-12-14 08:15:50,116 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10daf3570)   										 - 2026-12-14 08:15:50,116 - logic_logger - INFO
+
+These Rules Fired (see Logic Phases, above, for actual order):		## - 2026-12-14 08:15:50,116 - logic_logger - INFO
+  Declaration		## - 2026-12-14 08:15:50,116 - logic_logger - INFO
+    1. RowEvent Declaration.keep_old_if_empty() name: keep_stored_values 		## - 2026-12-14 08:15:50,116 - logic_logger - INFO
+    2. RowEvent Declaration.audit_declaration() 		## - 2026-12-14 08:15:50,116 - logic_logger - INFO
+
+Logic Phase:		COMPLETE(session=0x10daf3570))       	 - 2026-12-14 08:15:50,116 - logic_logger - INFO
+
+Logic Phase:		ROW LOGIC		(session=0x10daf3130) (sqlalchemy before_flush)			 - 2026-12-14 08:15:50,118 - logic_logger - INFO
+..Declaration[61] {Update - client} id: 61, status: Draft, entry_location:  [YVR-->] YYZ, remarks:  [fragile-->] handle with care, declared_value:  [1500.00-->] 900, amount_total: 0.00, line_count: 0, copied_from_id: None, created_on: None  row: 0x10db97e30  session: 0x10daf3130  ins_upd_dlt: upd, initial: upd - 2026-12-14 08:15:50,119 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10daf3130)   										 - 2026-12-14 08:15:50,119 - logic_logger - INFO
+..Declaration[61] {Commit Event} id: 61, status: Draft, entry_location:  [YVR-->] YYZ, remarks:  [fragile-->] handle with care, declared_value:  [1500.00-->] 900, amount_total: 0.00, line_count: 0, copied_from_id: None, created_on: None  row: 0x10db97e30  session: 0x10daf3130  ins_upd_dlt: upd, initial: upd - 2026-12-14 08:15:50,119 - logic_logger - INFO
+....DeclarationAudit[None] {Insert - audit 61} id: None, declaration_id: None, status: Draft, declared_value: 900, old_status: Draft, old_declared_value: 1500.00, changed_on: 2026-12-14T08:15:50  row: 0x10db60b00  session: 0x10daf3130  ins_upd_dlt: ins, initial: ins - 2026-12-14 08:15:50,119 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10daf3130)   										 - 2026-12-14 08:15:50,119 - logic_logger - INFO
+
+These Rules Fired (see Logic Phases, above, for actual order):		## - 2026-12-14 08:15:50,119 - logic_logger - INFO
+  Declaration		## - 2026-12-14 08:15:50,119 - logic_logger - INFO
+    1. RowEvent Declaration.keep_old_if_empty() name: keep_stored_values 		## - 2026-12-14 08:15:50,119 - logic_logger - INFO
+    2. RowEvent Declaration.audit_declaration() 		## - 2026-12-14 08:15:50,120 - logic_logger - INFO
+
+Logic Phase:		COMPLETE(session=0x10daf3130))       	 - 2026-12-14 08:15:50,120 - logic_logger - INFO

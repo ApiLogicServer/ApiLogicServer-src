@@ -8,7 +8,7 @@ already-populated `samples/dbs/basic_demo.sqlite` instead of building the schema
 - **Project name:** basic_demo_existing_db
 - **Database:** `sqlite:///samples/dbs/basic_demo.sqlite`
 - **Created:** September 19, 2026 11:09:54
-- **Requirements implemented:** September 19, 2026, by claude-sonnet-5 (valjhuber@gmail.com)
+- **Requirements implemented:** September 19, 2026, by claude-sonnet-5
 - **Source prompt:** `samples/prompts/basic_demo_existing_db.prompt` (see `project_creation_prompt.md`, copied verbatim)
 
 ## Creation Steps
