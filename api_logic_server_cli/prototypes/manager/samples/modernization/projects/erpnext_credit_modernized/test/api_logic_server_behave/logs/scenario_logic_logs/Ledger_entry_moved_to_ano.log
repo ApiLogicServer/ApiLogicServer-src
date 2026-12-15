@@ -1,0 +1,82 @@
+   Ledger_entry_moved_to_ano - starting test   - 2026-12-15 07:24:24,542 - logic_logger - INFO
+
+Logic Phase:		ROW LOGIC		(session=0x10f5b3020) (sqlalchemy before_flush)			 - 2026-12-15 07:24:24,543 - logic_logger - INFO
+..Company[None] {Insert - client} id: None, name: Acme 1797348264542, credit_limit: 1000  row: 0x10e840c20  session: 0x10f5b3020  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:24:24,543 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10f5b3020)   										 - 2026-12-15 07:24:24,543 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10f5b3020)   										 - 2026-12-15 07:24:24,544 - logic_logger - INFO
+
+These Rules Fired (see Logic Phases, above, for actual order):		## - 2026-12-15 07:24:24,544 - logic_logger - INFO
+
+Logic Phase:		COMPLETE(session=0x10f5b3020))       	 - 2026-12-15 07:24:24,544 - logic_logger - INFO
+
+Logic Phase:		ROW LOGIC		(session=0x10f5b16a0) (sqlalchemy before_flush)			 - 2026-12-15 07:24:24,546 - logic_logger - INFO
+..CustomerGroup[None] {Insert - client} id: None, name: Commercial 1797348264542  row: 0x10f63a210  session: 0x10f5b16a0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:24:24,546 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10f5b16a0)   										 - 2026-12-15 07:24:24,547 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10f5b16a0)   										 - 2026-12-15 07:24:24,547 - logic_logger - INFO
+
+These Rules Fired (see Logic Phases, above, for actual order):		## - 2026-12-15 07:24:24,547 - logic_logger - INFO
+
+Logic Phase:		COMPLETE(session=0x10f5b16a0))       	 - 2026-12-15 07:24:24,547 - logic_logger - INFO
+
+Logic Phase:		ROW LOGIC		(session=0x10f5b19d0) (sqlalchemy before_flush)			 - 2026-12-15 07:24:24,549 - logic_logger - INFO
+..Customer[None] {Insert - client} id: None, name: Alice 1797348264542, customer_group_id: 112  row: 0x10eb6d470  session: 0x10f5b19d0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:24:24,550 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10f5b19d0)   										 - 2026-12-15 07:24:24,550 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10f5b19d0)   										 - 2026-12-15 07:24:24,550 - logic_logger - INFO
+
+These Rules Fired (see Logic Phases, above, for actual order):		## - 2026-12-15 07:24:24,550 - logic_logger - INFO
+
+Logic Phase:		COMPLETE(session=0x10f5b19d0))       	 - 2026-12-15 07:24:24,550 - logic_logger - INFO
+
+Logic Phase:		ROW LOGIC		(session=0x10f5b2580) (sqlalchemy before_flush)			 - 2026-12-15 07:24:24,553 - logic_logger - INFO
+..Customer[None] {Insert - client} id: None, name: Bob 1797348264542, customer_group_id: 112  row: 0x10eb6d400  session: 0x10f5b2580  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:24:24,553 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10f5b2580)   										 - 2026-12-15 07:24:24,553 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10f5b2580)   										 - 2026-12-15 07:24:24,554 - logic_logger - INFO
+
+These Rules Fired (see Logic Phases, above, for actual order):		## - 2026-12-15 07:24:24,554 - logic_logger - INFO
+
+Logic Phase:		COMPLETE(session=0x10f5b2580))       	 - 2026-12-15 07:24:24,554 - logic_logger - INFO
+
+Logic Phase:		ROW LOGIC		(session=0x10f5b1d00) (sqlalchemy before_flush)			 - 2026-12-15 07:24:24,556 - logic_logger - INFO
+..LedgerEntry[None] {Insert - client} id: None, customer_id: 157, company_id: 115, customer_company_id: None, debit: 300, credit: 0, is_cancelled: 0, amount: None, sales_invoice_id: None, journal_entry_account_id: None  row: 0x10e70d230  session: 0x10f5b1d00  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:24:24,556 - logic_logger - INFO
+..LedgerEntry[None] {server_defaults: amount } id: None, customer_id: 157, company_id: 115, customer_company_id: None, debit: 300, credit: 0, is_cancelled: 0, amount: 0, sales_invoice_id: None, journal_entry_account_id: None  row: 0x10e70d230  session: 0x10f5b1d00  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:24:24,556 - logic_logger - INFO
+..LedgerEntry[None] {created CustomerCompany 112 for customer 157 / company 115} id: None, customer_id: 157, company_id: 115, customer_company_id: None, debit: 300, credit: 0, is_cancelled: 0, amount: 0, sales_invoice_id: None, journal_entry_account_id: None  row: 0x10e70d230  session: 0x10f5b1d00  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:24:24,557 - logic_logger - INFO
+..LedgerEntry[None] {Formula amount} id: None, customer_id: 157, company_id: 115, customer_company_id: 112, debit: 300, credit: 0, is_cancelled: 0, amount: 300, sales_invoice_id: None, journal_entry_account_id: None  row: 0x10e70d230  session: 0x10f5b1d00  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:24:24,557 - logic_logger - INFO
+....CustomerCompany[112] {Update - Adjusting customer_company: ledger_balance} id: 112, customer_id: 157, company_id: 115, ledger_balance:  [0.00-->] 300.00, open_sales_order_amount: 0.00, unbilled_delivery_amount: 0.00, outstanding: 0.00, outstanding_ignoring_sales_orders: 0.00, customer_credit_limit: 0.00, bypass_credit_limit_check: 0  row: 0x10e70d390  session: 0x10f5b1d00  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:24:24,557 - logic_logger - INFO
+....CustomerCompany[112] {Formula outstanding} id: 112, customer_id: 157, company_id: 115, ledger_balance:  [0.00-->] 300.00, open_sales_order_amount: 0.00, unbilled_delivery_amount: 0.00, outstanding:  [0.00-->] 300.00, outstanding_ignoring_sales_orders: 0.00, customer_credit_limit: 0.00, bypass_credit_limit_check: 0  row: 0x10e70d390  session: 0x10f5b1d00  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:24:24,557 - logic_logger - INFO
+....CustomerCompany[112] {Formula outstanding_ignoring_sales_orders} id: 112, customer_id: 157, company_id: 115, ledger_balance:  [0.00-->] 300.00, open_sales_order_amount: 0.00, unbilled_delivery_amount: 0.00, outstanding:  [0.00-->] 300.00, outstanding_ignoring_sales_orders:  [0.00-->] 300.00, customer_credit_limit: 0.00, bypass_credit_limit_check: 0  row: 0x10e70d390  session: 0x10f5b1d00  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:24:24,557 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10f5b1d00)   										 - 2026-12-15 07:24:24,558 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10f5b1d00)   										 - 2026-12-15 07:24:24,558 - logic_logger - INFO
+
+These Rules Fired (see Logic Phases, above, for actual order):		## - 2026-12-15 07:24:24,558 - logic_logger - INFO
+  CustomerCompany		## - 2026-12-15 07:24:24,558 - logic_logger - INFO
+    1. Derive <class 'database.models.CustomerCompany'>.outstanding as Formula (1): Rule.formula(derive=models.CustomerCompany.outsta [...]		## - 2026-12-15 07:24:24,558 - logic_logger - INFO
+    2. Derive <class 'database.models.CustomerCompany'>.outstanding_ignoring_sales_orders as Formula (2): Rule.formula(derive=models.CustomerCompany.outsta [...]		## - 2026-12-15 07:24:24,558 - logic_logger - INFO
+    3. Derive <class 'database.models.CustomerCompany'>.ledger_balance as Sum(LedgerEntry.amount Where Rule.sum(derive=models.CustomerCompany.ledger_balance, as_sum_of=models.LedgerEntry.amount, where=lambda row: row.is_cancelled != 1) - <function declare_logic.<locals>.<lambda> at 0x10e6e6b60>)		## - 2026-12-15 07:24:24,558 - logic_logger - INFO
+  LedgerEntry		## - 2026-12-15 07:24:24,558 - logic_logger - INFO
+    4. Derive <class 'database.models.LedgerEntry'>.amount as Formula (1): Rule.formula(derive=models.LedgerEntry.amount, as [...]		## - 2026-12-15 07:24:24,558 - logic_logger - INFO
+    5. RowEvent LedgerEntry._link_customer_company() 		## - 2026-12-15 07:24:24,558 - logic_logger - INFO
+
+Logic Phase:		COMPLETE(session=0x10f5b1d00))       	 - 2026-12-15 07:24:24,558 - logic_logger - INFO
+
+Logic Phase:		ROW LOGIC		(session=0x10f5b2be0) (sqlalchemy before_flush)			 - 2026-12-15 07:24:24,562 - logic_logger - INFO
+..LedgerEntry[66] {Update - client} id: 66, customer_id:  [157-->] 158, company_id: 115, customer_company_id: 112, debit: 300.00, credit: 0.00, is_cancelled: 0, amount: 300.00, sales_invoice_id: None, journal_entry_account_id: None  row: 0x10e70cb50  session: 0x10f5b2be0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:24:24,562 - logic_logger - INFO
+..LedgerEntry[66] {created CustomerCompany 113 for customer 158 / company 115} id: 66, customer_id:  [157-->] 158, company_id: 115, customer_company_id: 112, debit: 300.00, credit: 0.00, is_cancelled: 0, amount: 300.00, sales_invoice_id: None, journal_entry_account_id: None  row: 0x10e70cb50  session: 0x10f5b2be0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:24:24,562 - logic_logger - INFO
+..LedgerEntry[66] {Prune Formula: amount [['debit', 'credit']]} id: 66, customer_id:  [157-->] 158, company_id: 115, customer_company_id:  [112-->] 113, debit: 300.00, credit: 0.00, is_cancelled: 0, amount: 300.00, sales_invoice_id: None, journal_entry_account_id: None  row: 0x10e70cb50  session: 0x10f5b2be0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:24:24,563 - logic_logger - INFO
+....CustomerCompany[113] {Update - Adjusting customer_company: ledger_balance, ledger_balance} id: 113, customer_id: 158, company_id: 115, ledger_balance:  [0.00-->] 300.00, open_sales_order_amount: 0.00, unbilled_delivery_amount: 0.00, outstanding: 0.00, outstanding_ignoring_sales_orders: 0.00, customer_credit_limit: 0.00, bypass_credit_limit_check: 0  row: 0x10e70d4f0  session: 0x10f5b2be0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:24:24,563 - logic_logger - INFO
+....CustomerCompany[113] {Formula outstanding} id: 113, customer_id: 158, company_id: 115, ledger_balance:  [0.00-->] 300.00, open_sales_order_amount: 0.00, unbilled_delivery_amount: 0.00, outstanding:  [0.00-->] 300.00, outstanding_ignoring_sales_orders: 0.00, customer_credit_limit: 0.00, bypass_credit_limit_check: 0  row: 0x10e70d4f0  session: 0x10f5b2be0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:24:24,563 - logic_logger - INFO
+....CustomerCompany[113] {Formula outstanding_ignoring_sales_orders} id: 113, customer_id: 158, company_id: 115, ledger_balance:  [0.00-->] 300.00, open_sales_order_amount: 0.00, unbilled_delivery_amount: 0.00, outstanding:  [0.00-->] 300.00, outstanding_ignoring_sales_orders:  [0.00-->] 300.00, customer_credit_limit: 0.00, bypass_credit_limit_check: 0  row: 0x10e70d4f0  session: 0x10f5b2be0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:24:24,563 - logic_logger - INFO
+....CustomerCompany[112] {Update - Adjusting Old customer_company} id: 112, customer_id: 157, company_id: 115, ledger_balance:  [300.00-->] 0.00, open_sales_order_amount: 0.00, unbilled_delivery_amount: 0.00, outstanding: 300.00, outstanding_ignoring_sales_orders: 300.00, customer_credit_limit: 0.00, bypass_credit_limit_check: 0  row: 0x10e70cf70  session: 0x10f5b2be0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:24:24,563 - logic_logger - INFO
+....CustomerCompany[112] {Formula outstanding} id: 112, customer_id: 157, company_id: 115, ledger_balance:  [300.00-->] 0.00, open_sales_order_amount: 0.00, unbilled_delivery_amount: 0.00, outstanding:  [300.00-->] 0, outstanding_ignoring_sales_orders: 300.00, customer_credit_limit: 0.00, bypass_credit_limit_check: 0  row: 0x10e70cf70  session: 0x10f5b2be0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:24:24,563 - logic_logger - INFO
+....CustomerCompany[112] {Formula outstanding_ignoring_sales_orders} id: 112, customer_id: 157, company_id: 115, ledger_balance:  [300.00-->] 0.00, open_sales_order_amount: 0.00, unbilled_delivery_amount: 0.00, outstanding:  [300.00-->] 0, outstanding_ignoring_sales_orders:  [300.00-->] 0, customer_credit_limit: 0.00, bypass_credit_limit_check: 0  row: 0x10e70cf70  session: 0x10f5b2be0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:24:24,563 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10f5b2be0)   										 - 2026-12-15 07:24:24,563 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10f5b2be0)   										 - 2026-12-15 07:24:24,564 - logic_logger - INFO
+
+These Rules Fired (see Logic Phases, above, for actual order):		## - 2026-12-15 07:24:24,564 - logic_logger - INFO
+  CustomerCompany		## - 2026-12-15 07:24:24,564 - logic_logger - INFO
+    1. Derive <class 'database.models.CustomerCompany'>.outstanding_ignoring_sales_orders as Formula (2): Rule.formula(derive=models.CustomerCompany.outsta [...]		## - 2026-12-15 07:24:24,564 - logic_logger - INFO
+    2. Derive <class 'database.models.CustomerCompany'>.outstanding as Formula (1): Rule.formula(derive=models.CustomerCompany.outsta [...]		## - 2026-12-15 07:24:24,564 - logic_logger - INFO
+    3. Derive <class 'database.models.CustomerCompany'>.ledger_balance as Sum(LedgerEntry.amount Where Rule.sum(derive=models.CustomerCompany.ledger_balance, as_sum_of=models.LedgerEntry.amount, where=lambda row: row.is_cancelled != 1) - <function declare_logic.<locals>.<lambda> at 0x10e6e6b60>)		## - 2026-12-15 07:24:24,564 - logic_logger - INFO
+  LedgerEntry		## - 2026-12-15 07:24:24,564 - logic_logger - INFO
+    4. RowEvent LedgerEntry._link_customer_company() 		## - 2026-12-15 07:24:24,564 - logic_logger - INFO
+
+Logic Phase:		COMPLETE(session=0x10f5b2be0))       	 - 2026-12-15 07:24:24,564 - logic_logger - INFO

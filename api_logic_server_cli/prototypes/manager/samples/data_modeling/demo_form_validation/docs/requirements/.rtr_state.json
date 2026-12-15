@@ -1,0 +1,22 @@
+{
+  "Audit": {
+    "logic": "b83dbf782b725d3f",
+    "requirement": "27f2056954bf66d4"
+  },
+  "Copy A Declaration": {
+    "logic": "4982912486d1d957",
+    "requirement": "f55474ad960059f3"
+  },
+  "Save The Form": {
+    "logic": "f9d161c7a6ec3ba0",
+    "requirement": "b21729c5a581babd"
+  },
+  "Submit": {
+    "logic": "4a7bb71cb3ce4604",
+    "requirement": "8cabc3debacdeec6"
+  },
+  "Totals": {
+    "logic": "8d664691ba9e264a",
+    "requirement": "899eb8deeaa15e96"
+  }
+}

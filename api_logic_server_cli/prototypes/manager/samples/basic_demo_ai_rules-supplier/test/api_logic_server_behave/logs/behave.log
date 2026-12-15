@@ -7,86 +7,84 @@ Feature: About Sample # features/about.feature:6
 
 Feature: App Integration # features/app_integration.feature:1
 
-  Scenario: Shipping an Order Publishes to Kafka                        # features/app_integration.feature:3
-    Given a customer with credit limit 5000                             # features/steps/demo_ai_rules_supplier_steps.py:48
-    And an order is placed with 2 Egyptian Cotton Sheets                # features/steps/demo_ai_rules_supplier_steps.py:78
-    And the scenario logic log is started for "Order Publishes on Ship" # features/steps/demo_ai_rules_supplier_steps.py:64
-    When the order is shipped                                           # features/steps/demo_ai_rules_supplier_steps.py:178
-    Then the logic log shows a publish to topic order_shipping          # features/steps/demo_ai_rules_supplier_steps.py:248
+  Scenario: Shipping an Order Publishes to Kafka               # features/app_integration.feature:3
+    Given a customer with credit limit 5000                    # features/steps/demo_ai_rules_supplier_steps.py:57
+    And an order is placed with 2 Egyptian Cotton Sheets       # features/steps/demo_ai_rules_supplier_steps.py:83
+    When the order is shipped                                  # features/steps/demo_ai_rules_supplier_steps.py:183
+    Then the logic log shows a publish to topic order_shipping # features/steps/demo_ai_rules_supplier_steps.py:254
 
-  Scenario: Unshipped Order Does Not Publish                                 # features/app_integration.feature:10
-    Given a customer with credit limit 5000                                  # features/steps/demo_ai_rules_supplier_steps.py:48
-    And the scenario logic log is started for "Order Not Shipped No Publish" # features/steps/demo_ai_rules_supplier_steps.py:64
-    When an order is placed with 2 Egyptian Cotton Sheets                    # features/steps/demo_ai_rules_supplier_steps.py:84
-    Then the logic log shows no publish to topic order_shipping              # features/steps/demo_ai_rules_supplier_steps.py:253
+  Scenario: Unshipped Order Does Not Publish                    # features/app_integration.feature:9
+    Given a customer with credit limit 5000                     # features/steps/demo_ai_rules_supplier_steps.py:57
+    When an order is placed with 2 Egyptian Cotton Sheets       # features/steps/demo_ai_rules_supplier_steps.py:89
+    Then the logic log shows no publish to topic order_shipping # features/steps/demo_ai_rules_supplier_steps.py:259
 
 Feature: Check Credit # features/check_credit.feature:1
 
   Scenario: Good Order with AI supplier selection                                     # features/check_credit.feature:3
-    Given a customer with credit limit 5000                                           # features/steps/demo_ai_rules_supplier_steps.py:48
-    When an order is placed with 2 Egyptian Cotton Sheets                             # features/steps/demo_ai_rules_supplier_steps.py:84
-    Then the item unit_price is one of the product's supplier costs                   # features/steps/demo_ai_rules_supplier_steps.py:101
-    And an audit row exists linked to the item with a chosen supplier of that product # features/steps/demo_ai_rules_supplier_steps.py:109
-    And the order amount_total is quantity times unit_price                           # features/steps/demo_ai_rules_supplier_steps.py:121
-    And the customer balance equals the order amount_total                            # features/steps/demo_ai_rules_supplier_steps.py:128
+    Given a customer with credit limit 5000                                           # features/steps/demo_ai_rules_supplier_steps.py:57
+    When an order is placed with 2 Egyptian Cotton Sheets                             # features/steps/demo_ai_rules_supplier_steps.py:89
+    Then the item unit_price is one of the product's supplier costs                   # features/steps/demo_ai_rules_supplier_steps.py:106
+    And an audit row exists linked to the item with a chosen supplier of that product # features/steps/demo_ai_rules_supplier_steps.py:114
+    And the order amount_total is quantity times unit_price                           # features/steps/demo_ai_rules_supplier_steps.py:126
+    And the customer balance equals the order amount_total                            # features/steps/demo_ai_rules_supplier_steps.py:133
 
   Scenario: Item Quantity Change                             # features/check_credit.feature:11
-    Given a customer with credit limit 5000                  # features/steps/demo_ai_rules_supplier_steps.py:48
-    And an order is placed with 2 Egyptian Cotton Sheets     # features/steps/demo_ai_rules_supplier_steps.py:78
-    When the item quantity is changed to 3                   # features/steps/demo_ai_rules_supplier_steps.py:133
-    Then the order amount_total is quantity times unit_price # features/steps/demo_ai_rules_supplier_steps.py:121
-    And the customer balance equals the order amount_total   # features/steps/demo_ai_rules_supplier_steps.py:128
+    Given a customer with credit limit 5000                  # features/steps/demo_ai_rules_supplier_steps.py:57
+    And an order is placed with 2 Egyptian Cotton Sheets     # features/steps/demo_ai_rules_supplier_steps.py:83
+    When the item quantity is changed to 3                   # features/steps/demo_ai_rules_supplier_steps.py:138
+    Then the order amount_total is quantity times unit_price # features/steps/demo_ai_rules_supplier_steps.py:126
+    And the customer balance equals the order amount_total   # features/steps/demo_ai_rules_supplier_steps.py:133
 
   Scenario: Delete Item                                  # features/check_credit.feature:18
-    Given a customer with credit limit 5000              # features/steps/demo_ai_rules_supplier_steps.py:48
-    And an order is placed with 2 Egyptian Cotton Sheets # features/steps/demo_ai_rules_supplier_steps.py:78
-    When the item is deleted                             # features/steps/demo_ai_rules_supplier_steps.py:139
-    Then the order amount_total is 0                     # features/steps/demo_ai_rules_supplier_steps.py:145
-    And the customer balance is 0                        # features/steps/demo_ai_rules_supplier_steps.py:150
+    Given a customer with credit limit 5000              # features/steps/demo_ai_rules_supplier_steps.py:57
+    And an order is placed with 2 Egyptian Cotton Sheets # features/steps/demo_ai_rules_supplier_steps.py:83
+    When the item is deleted                             # features/steps/demo_ai_rules_supplier_steps.py:144
+    Then the order amount_total is 0                     # features/steps/demo_ai_rules_supplier_steps.py:150
+    And the customer balance is 0                        # features/steps/demo_ai_rules_supplier_steps.py:155
 
   Scenario: Move Item to Another Order                                         # features/check_credit.feature:25
-    Given a customer with credit limit 5000                                    # features/steps/demo_ai_rules_supplier_steps.py:48
-    And an order is placed with 2 Egyptian Cotton Sheets                       # features/steps/demo_ai_rules_supplier_steps.py:78
-    And a second order for a second customer exists                            # features/steps/demo_ai_rules_supplier_steps.py:95
-    When the item is moved to the second order                                 # features/steps/demo_ai_rules_supplier_steps.py:155
-    Then the first order amount_total is 0 and the first customer balance is 0 # features/steps/demo_ai_rules_supplier_steps.py:162
-    And the second customer balance equals the item amount                     # features/steps/demo_ai_rules_supplier_steps.py:168
+    Given a customer with credit limit 5000                                    # features/steps/demo_ai_rules_supplier_steps.py:57
+    And an order is placed with 2 Egyptian Cotton Sheets                       # features/steps/demo_ai_rules_supplier_steps.py:83
+    And a second order for a second customer exists                            # features/steps/demo_ai_rules_supplier_steps.py:100
+    When the item is moved to the second order                                 # features/steps/demo_ai_rules_supplier_steps.py:160
+    Then the first order amount_total is 0 and the first customer balance is 0 # features/steps/demo_ai_rules_supplier_steps.py:167
+    And the second customer balance equals the item amount                     # features/steps/demo_ai_rules_supplier_steps.py:173
 
   Scenario: Ship Order Leaves Balance                    # features/check_credit.feature:33
-    Given a customer with credit limit 5000              # features/steps/demo_ai_rules_supplier_steps.py:48
-    And an order is placed with 2 Egyptian Cotton Sheets # features/steps/demo_ai_rules_supplier_steps.py:78
-    When the order is shipped                            # features/steps/demo_ai_rules_supplier_steps.py:178
-    Then the customer balance is 0                       # features/steps/demo_ai_rules_supplier_steps.py:150
+    Given a customer with credit limit 5000              # features/steps/demo_ai_rules_supplier_steps.py:57
+    And an order is placed with 2 Egyptian Cotton Sheets # features/steps/demo_ai_rules_supplier_steps.py:83
+    When the order is shipped                            # features/steps/demo_ai_rules_supplier_steps.py:183
+    Then the customer balance is 0                       # features/steps/demo_ai_rules_supplier_steps.py:155
 
   Scenario: Unship Order Enters Balance                     # features/check_credit.feature:39
-    Given a customer with credit limit 5000                 # features/steps/demo_ai_rules_supplier_steps.py:48
-    And an order is placed with 2 Egyptian Cotton Sheets    # features/steps/demo_ai_rules_supplier_steps.py:78
-    And the order is shipped                                # features/steps/demo_ai_rules_supplier_steps.py:173
-    When the order is unshipped                             # features/steps/demo_ai_rules_supplier_steps.py:184
-    Then the customer balance equals the order amount_total # features/steps/demo_ai_rules_supplier_steps.py:128
+    Given a customer with credit limit 5000                 # features/steps/demo_ai_rules_supplier_steps.py:57
+    And an order is placed with 2 Egyptian Cotton Sheets    # features/steps/demo_ai_rules_supplier_steps.py:83
+    And the order is shipped                                # features/steps/demo_ai_rules_supplier_steps.py:178
+    When the order is unshipped                             # features/steps/demo_ai_rules_supplier_steps.py:189
+    Then the customer balance equals the order amount_total # features/steps/demo_ai_rules_supplier_steps.py:133
 
   Scenario: Credit Limit Boundary Accepted                                          # features/check_credit.feature:46
-    Given a customer whose credit limit equals the cost of 2 Egyptian Cotton Sheets # features/steps/demo_ai_rules_supplier_steps.py:54
-    When an order is placed with 2 Egyptian Cotton Sheets                           # features/steps/demo_ai_rules_supplier_steps.py:84
-    Then the order is accepted                                                      # features/steps/demo_ai_rules_supplier_steps.py:190
+    Given a customer whose credit limit equals the cost of 2 Egyptian Cotton Sheets # features/steps/demo_ai_rules_supplier_steps.py:64
+    When an order is placed with 2 Egyptian Cotton Sheets                           # features/steps/demo_ai_rules_supplier_steps.py:89
+    Then the order is accepted                                                      # features/steps/demo_ai_rules_supplier_steps.py:195
 
   Scenario: Exceed Credit Rejected                        # features/check_credit.feature:51
-    Given a customer with credit limit 1                  # features/steps/demo_ai_rules_supplier_steps.py:48
-    When an order is placed with 2 Egyptian Cotton Sheets # features/steps/demo_ai_rules_supplier_steps.py:84
-    Then the item is rejected with "exceeds credit limit" # features/steps/demo_ai_rules_supplier_steps.py:197
+    Given a customer with credit limit 1                  # features/steps/demo_ai_rules_supplier_steps.py:57
+    When an order is placed with 2 Egyptian Cotton Sheets # features/steps/demo_ai_rules_supplier_steps.py:89
+    Then the item is rejected with "exceeds credit limit" # features/steps/demo_ai_rules_supplier_steps.py:202
 
   Scenario: Product Without Suppliers Uses Product Price     # features/check_credit.feature:56
-    Given a customer with credit limit 5000                  # features/steps/demo_ai_rules_supplier_steps.py:48
-    When an order is placed with 2 Widget                    # features/steps/demo_ai_rules_supplier_steps.py:89
-    Then the item unit_price equals the Widget product price # features/steps/demo_ai_rules_supplier_steps.py:203
-    And no audit row exists for the item                     # features/steps/demo_ai_rules_supplier_steps.py:209
+    Given a customer with credit limit 5000                  # features/steps/demo_ai_rules_supplier_steps.py:57
+    When an order is placed with 2 Widget                    # features/steps/demo_ai_rules_supplier_steps.py:94
+    Then the item unit_price equals the Widget product price # features/steps/demo_ai_rules_supplier_steps.py:208
+    And no audit row exists for the item                     # features/steps/demo_ai_rules_supplier_steps.py:214
 
   Scenario: Supplier Count Adjusts                                            # features/check_credit.feature:62
-    Given a new product with no suppliers                                     # features/steps/demo_ai_rules_supplier_steps.py:214
-    When a supplier is added to the new product                               # features/steps/demo_ai_rules_supplier_steps.py:222
-    Then the product count_suppliers is 1                                     # features/steps/demo_ai_rules_supplier_steps.py:229
-    And when the product supplier is deleted the product count_suppliers is 0 # features/steps/demo_ai_rules_supplier_steps.py:234
+    Given a new product with no suppliers                                     # features/steps/demo_ai_rules_supplier_steps.py:219
+    When a supplier is added to the new product                               # features/steps/demo_ai_rules_supplier_steps.py:228
+    Then the product count_suppliers is 1                                     # features/steps/demo_ai_rules_supplier_steps.py:235
+    And when the product supplier is deleted the product count_suppliers is 0 # features/steps/demo_ai_rules_supplier_steps.py:240
 
 &nbsp;&nbsp;
-/Users/val/dev/ApiLogicServer/ApiLogicServer-dev/build_and_test/genai-logic/demo_ai_rules_supplier/test/api_logic_server_behave/behave_run.py completed at November 10, 2026 17:42:05
-Behave run time: 15.572 s
+/Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/samples/basic_demo_ai_rules-supplier/test/api_logic_server_behave/behave_run.py completed at December 15, 2026 07:27:32
+Behave run time: 0.316 s

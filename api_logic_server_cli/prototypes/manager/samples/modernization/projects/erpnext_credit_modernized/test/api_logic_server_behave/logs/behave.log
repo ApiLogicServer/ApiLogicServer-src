@@ -1,0 +1,670 @@
+Feature: About Sample # features/about.feature:6
+
+  Scenario: Transaction Processing                           # features/about.feature:8
+    Given Sample Database                                    # features/steps/about.py:8
+    When Transactions are submitted                          # features/steps/about.py:12
+    Then Enforce business policies with Logic (rules + code) # features/steps/about.py:16
+
+Feature: Credit Check # features/credit_check.feature:1
+
+  Background:   # features/credit_check.feature:3
+
+  Scenario: Ledger entries roll up to the ledger balance                             # features/credit_check.feature:10
+    Given a new credit scenario                                                      # features/steps/erpnext_credit_steps.py:146
+    And a company "Acme" with default credit limit 1000                              # features/steps/erpnext_credit_steps.py:161
+    And a customer group "Commercial"                                                # features/steps/erpnext_credit_steps.py:167
+    And a customer "Alice" in group "Commercial"                                     # features/steps/erpnext_credit_steps.py:173
+    And a customer "Bob" in group "Commercial"                                       # features/steps/erpnext_credit_steps.py:173
+    When a ledger entry with debit 300 and credit 50 is posted for "Alice" at "Acme" # features/steps/erpnext_credit_steps.py:271
+    Then the transaction is accepted                                                 # features/steps/erpnext_credit_steps.py:488
+    And the ledger_balance for "Alice" at "Acme" is 250                              # features/steps/erpnext_credit_steps.py:519
+    When the ledger entry debit is changed to 400                                    # features/steps/erpnext_credit_steps.py:279
+    Then the ledger_balance for "Alice" at "Acme" is 350                             # features/steps/erpnext_credit_steps.py:519
+    And the outstanding for "Alice" at "Acme" is 350                                 # features/steps/erpnext_credit_steps.py:519
+
+  Scenario: Cancelled ledger entry leaves and re-enters the balance                 # features/credit_check.feature:18
+    Given a new credit scenario                                                     # features/steps/erpnext_credit_steps.py:146
+    And a company "Acme" with default credit limit 1000                             # features/steps/erpnext_credit_steps.py:161
+    And a customer group "Commercial"                                               # features/steps/erpnext_credit_steps.py:167
+    And a customer "Alice" in group "Commercial"                                    # features/steps/erpnext_credit_steps.py:173
+    And a customer "Bob" in group "Commercial"                                      # features/steps/erpnext_credit_steps.py:173
+    When a ledger entry with debit 300 and credit 0 is posted for "Alice" at "Acme" # features/steps/erpnext_credit_steps.py:271
+    And the ledger entry is cancelled                                               # features/steps/erpnext_credit_steps.py:285
+    Then the ledger_balance for "Alice" at "Acme" is 0                              # features/steps/erpnext_credit_steps.py:519
+    When the ledger entry is uncancelled                                            # features/steps/erpnext_credit_steps.py:291
+    Then the ledger_balance for "Alice" at "Acme" is 300                            # features/steps/erpnext_credit_steps.py:519
+
+  Scenario: Deleted ledger entry leaves the balance                                 # features/credit_check.feature:25
+    Given a new credit scenario                                                     # features/steps/erpnext_credit_steps.py:146
+    And a company "Acme" with default credit limit 1000                             # features/steps/erpnext_credit_steps.py:161
+    And a customer group "Commercial"                                               # features/steps/erpnext_credit_steps.py:167
+    And a customer "Alice" in group "Commercial"                                    # features/steps/erpnext_credit_steps.py:173
+    And a customer "Bob" in group "Commercial"                                      # features/steps/erpnext_credit_steps.py:173
+    When a ledger entry with debit 300 and credit 0 is posted for "Alice" at "Acme" # features/steps/erpnext_credit_steps.py:271
+    And the ledger entry is deleted                                                 # features/steps/erpnext_credit_steps.py:297
+    Then the ledger_balance for "Alice" at "Acme" is 0                              # features/steps/erpnext_credit_steps.py:519
+
+  Scenario: Ledger entry moved to another customer adjusts both                     # features/credit_check.feature:30
+    Given a new credit scenario                                                     # features/steps/erpnext_credit_steps.py:146
+    And a company "Acme" with default credit limit 1000                             # features/steps/erpnext_credit_steps.py:161
+    And a customer group "Commercial"                                               # features/steps/erpnext_credit_steps.py:167
+    And a customer "Alice" in group "Commercial"                                    # features/steps/erpnext_credit_steps.py:173
+    And a customer "Bob" in group "Commercial"                                      # features/steps/erpnext_credit_steps.py:173
+    When a ledger entry with debit 300 and credit 0 is posted for "Alice" at "Acme" # features/steps/erpnext_credit_steps.py:271
+    And the ledger entry is moved to customer "Bob"                                 # features/steps/erpnext_credit_steps.py:303
+    Then the ledger_balance for "Alice" at "Acme" is 0                              # features/steps/erpnext_credit_steps.py:519
+    And the ledger_balance for "Bob" at "Acme" is 300                               # features/steps/erpnext_credit_steps.py:519
+
+  Scenario: Open Sales Order amount follows per billed                   # features/credit_check.feature:36
+    Given a new credit scenario                                          # features/steps/erpnext_credit_steps.py:146
+    And a company "Acme" with default credit limit 1000                  # features/steps/erpnext_credit_steps.py:161
+    And a customer group "Commercial"                                    # features/steps/erpnext_credit_steps.py:167
+    And a customer "Alice" in group "Commercial"                         # features/steps/erpnext_credit_steps.py:173
+    And a customer "Bob" in group "Commercial"                           # features/steps/erpnext_credit_steps.py:173
+    When a submitted Sales Order of 500 is entered for "Alice" at "Acme" # features/steps/erpnext_credit_steps.py:232
+    Then the open_sales_order_amount for "Alice" at "Acme" is 500        # features/steps/erpnext_credit_steps.py:519
+    When the Sales Order per_billed is changed to 40                     # features/steps/erpnext_credit_steps.py:252
+    Then the open_sales_order_amount for "Alice" at "Acme" is 300        # features/steps/erpnext_credit_steps.py:519
+    When the Sales Order per_billed is changed to 100                    # features/steps/erpnext_credit_steps.py:252
+    Then the open_sales_order_amount for "Alice" at "Acme" is 0          # features/steps/erpnext_credit_steps.py:519
+
+  Scenario: Open Sales Order amount follows grand total                  # features/credit_check.feature:44
+    Given a new credit scenario                                          # features/steps/erpnext_credit_steps.py:146
+    And a company "Acme" with default credit limit 1000                  # features/steps/erpnext_credit_steps.py:161
+    And a customer group "Commercial"                                    # features/steps/erpnext_credit_steps.py:167
+    And a customer "Alice" in group "Commercial"                         # features/steps/erpnext_credit_steps.py:173
+    And a customer "Bob" in group "Commercial"                           # features/steps/erpnext_credit_steps.py:173
+    When a submitted Sales Order of 500 is entered for "Alice" at "Acme" # features/steps/erpnext_credit_steps.py:232
+    And the Sales Order grand_total is changed to 600                    # features/steps/erpnext_credit_steps.py:252
+    Then the open_sales_order_amount for "Alice" at "Acme" is 600        # features/steps/erpnext_credit_steps.py:519
+
+  Scenario: Closed and draft Sales Orders are not open               # features/credit_check.feature:49
+    Given a new credit scenario                                      # features/steps/erpnext_credit_steps.py:146
+    And a company "Acme" with default credit limit 1000              # features/steps/erpnext_credit_steps.py:161
+    And a customer group "Commercial"                                # features/steps/erpnext_credit_steps.py:167
+    And a customer "Alice" in group "Commercial"                     # features/steps/erpnext_credit_steps.py:173
+    And a customer "Bob" in group "Commercial"                       # features/steps/erpnext_credit_steps.py:173
+    When a draft Sales Order of 500 is entered for "Alice" at "Acme" # features/steps/erpnext_credit_steps.py:237
+    Then the open_sales_order_amount for "Alice" at "Acme" is 0      # features/steps/erpnext_credit_steps.py:519
+    When the Sales Order is submitted                                # features/steps/erpnext_credit_steps.py:242
+    Then the open_sales_order_amount for "Alice" at "Acme" is 500    # features/steps/erpnext_credit_steps.py:519
+    When the Sales Order status is changed to "Closed"               # features/steps/erpnext_credit_steps.py:247
+    Then the open_sales_order_amount for "Alice" at "Acme" is 0      # features/steps/erpnext_credit_steps.py:519
+    When the Sales Order status is changed to "To Deliver and Bill"  # features/steps/erpnext_credit_steps.py:247
+    Then the open_sales_order_amount for "Alice" at "Acme" is 500    # features/steps/erpnext_credit_steps.py:519
+
+  Scenario: Sales Order deleted and moved                                # features/credit_check.feature:59
+    Given a new credit scenario                                          # features/steps/erpnext_credit_steps.py:146
+    And a company "Acme" with default credit limit 1000                  # features/steps/erpnext_credit_steps.py:161
+    And a customer group "Commercial"                                    # features/steps/erpnext_credit_steps.py:167
+    And a customer "Alice" in group "Commercial"                         # features/steps/erpnext_credit_steps.py:173
+    And a customer "Bob" in group "Commercial"                           # features/steps/erpnext_credit_steps.py:173
+    When a submitted Sales Order of 500 is entered for "Alice" at "Acme" # features/steps/erpnext_credit_steps.py:232
+    And the Sales Order is moved to customer "Bob"                       # features/steps/erpnext_credit_steps.py:257
+    Then the open_sales_order_amount for "Alice" at "Acme" is 0          # features/steps/erpnext_credit_steps.py:519
+    And the open_sales_order_amount for "Bob" at "Acme" is 500           # features/steps/erpnext_credit_steps.py:519
+    When the Sales Order is deleted                                      # features/steps/erpnext_credit_steps.py:263
+    Then the open_sales_order_amount for "Bob" at "Acme" is 0            # features/steps/erpnext_credit_steps.py:519
+
+  Scenario: Delivered but not billed amount                                                            # features/credit_check.feature:67
+    Given a new credit scenario                                                                        # features/steps/erpnext_credit_steps.py:146
+    And a company "Acme" with default credit limit 1000                                                # features/steps/erpnext_credit_steps.py:161
+    And a customer group "Commercial"                                                                  # features/steps/erpnext_credit_steps.py:167
+    And a customer "Alice" in group "Commercial"                                                       # features/steps/erpnext_credit_steps.py:173
+    And a customer "Bob" in group "Commercial"                                                         # features/steps/erpnext_credit_steps.py:173
+    When a draft Delivery Note is entered for "Alice" at "Acme" with net total 100 and grand total 110 # features/steps/erpnext_credit_steps.py:321
+    And a delivery line with qty 10 and net amount 100 is added                                        # features/steps/erpnext_credit_steps.py:332
+    Then the unbilled_delivery_amount for "Alice" at "Acme" is 0                                       # features/steps/erpnext_credit_steps.py:519
+    When the Delivery Note is submitted                                                                # features/steps/erpnext_credit_steps.py:342
+    Then the transaction is accepted                                                                   # features/steps/erpnext_credit_steps.py:488
+    And the unbilled_delivery_amount for "Alice" at "Acme" is 110                                      # features/steps/erpnext_credit_steps.py:519
+
+  Scenario: Billed and returned quantities reduce the unbilled amount                                  # features/credit_check.feature:75
+    Given a new credit scenario                                                                        # features/steps/erpnext_credit_steps.py:146
+    And a company "Acme" with default credit limit 1000                                                # features/steps/erpnext_credit_steps.py:161
+    And a customer group "Commercial"                                                                  # features/steps/erpnext_credit_steps.py:167
+    And a customer "Alice" in group "Commercial"                                                       # features/steps/erpnext_credit_steps.py:173
+    And a customer "Bob" in group "Commercial"                                                         # features/steps/erpnext_credit_steps.py:173
+    When a draft Delivery Note is entered for "Alice" at "Acme" with net total 100 and grand total 110 # features/steps/erpnext_credit_steps.py:321
+    And a delivery line with qty 10 and net amount 100 is added                                        # features/steps/erpnext_credit_steps.py:332
+    And the Delivery Note is submitted                                                                 # features/steps/erpnext_credit_steps.py:342
+    And a draft Sales Invoice of 0 is entered for "Alice" at "Acme"                                    # features/steps/erpnext_credit_steps.py:389
+    And an invoice line with qty 4 billing the delivery line is added                                  # features/steps/erpnext_credit_steps.py:394
+    Then the delivery line billed_qty is 0                                                             # features/steps/erpnext_credit_steps.py:501
+    When the Sales Invoice is submitted                                                                # features/steps/erpnext_credit_steps.py:409
+    Then the delivery line billed_qty is 4                                                             # features/steps/erpnext_credit_steps.py:501
+    And the unbilled_delivery_amount for "Alice" at "Acme" is 66                                       # features/steps/erpnext_credit_steps.py:519
+    When the delivery line returned_qty is changed to 2                                                # features/steps/erpnext_credit_steps.py:359
+    Then the unbilled_delivery_amount for "Alice" at "Acme" is 44                                      # features/steps/erpnext_credit_steps.py:519
+    When the invoice line qty is changed to 5                                                          # features/steps/erpnext_credit_steps.py:419
+    Then the delivery line billed_qty is 5                                                             # features/steps/erpnext_credit_steps.py:501
+    And the unbilled_delivery_amount for "Alice" at "Acme" is 33                                       # features/steps/erpnext_credit_steps.py:519
+
+  Scenario: Cancelled invoice and return invoice do not count as billed                                # features/credit_check.feature:91
+    Given a new credit scenario                                                                        # features/steps/erpnext_credit_steps.py:146
+    And a company "Acme" with default credit limit 1000                                                # features/steps/erpnext_credit_steps.py:161
+    And a customer group "Commercial"                                                                  # features/steps/erpnext_credit_steps.py:167
+    And a customer "Alice" in group "Commercial"                                                       # features/steps/erpnext_credit_steps.py:173
+    And a customer "Bob" in group "Commercial"                                                         # features/steps/erpnext_credit_steps.py:173
+    When a draft Delivery Note is entered for "Alice" at "Acme" with net total 100 and grand total 100 # features/steps/erpnext_credit_steps.py:321
+    And a delivery line with qty 10 and net amount 100 is added                                        # features/steps/erpnext_credit_steps.py:332
+    And the Delivery Note is submitted                                                                 # features/steps/erpnext_credit_steps.py:342
+    And a draft return Sales Invoice of 0 is entered for "Alice" at "Acme"                             # features/steps/erpnext_credit_steps.py:379
+    And an invoice line with qty 4 billing the delivery line is added                                  # features/steps/erpnext_credit_steps.py:394
+    And the Sales Invoice is submitted                                                                 # features/steps/erpnext_credit_steps.py:409
+    Then the delivery line billed_qty is 0                                                             # features/steps/erpnext_credit_steps.py:501
+    When a draft Sales Invoice of 0 is entered for "Alice" at "Acme"                                   # features/steps/erpnext_credit_steps.py:389
+    And an invoice line with qty 4 billing the delivery line is added                                  # features/steps/erpnext_credit_steps.py:394
+    And the Sales Invoice is submitted                                                                 # features/steps/erpnext_credit_steps.py:409
+    Then the delivery line billed_qty is 4                                                             # features/steps/erpnext_credit_steps.py:501
+    When the Sales Invoice is cancelled                                                                # features/steps/erpnext_credit_steps.py:414
+    Then the delivery line billed_qty is 0                                                             # features/steps/erpnext_credit_steps.py:501
+    And the unbilled_delivery_amount for "Alice" at "Acme" is 100                                      # features/steps/erpnext_credit_steps.py:519
+
+  Scenario: Invoice line deleted or moved to another delivery line                                     # features/credit_check.feature:107
+    Given a new credit scenario                                                                        # features/steps/erpnext_credit_steps.py:146
+    And a company "Acme" with default credit limit 1000                                                # features/steps/erpnext_credit_steps.py:161
+    And a customer group "Commercial"                                                                  # features/steps/erpnext_credit_steps.py:167
+    And a customer "Alice" in group "Commercial"                                                       # features/steps/erpnext_credit_steps.py:173
+    And a customer "Bob" in group "Commercial"                                                         # features/steps/erpnext_credit_steps.py:173
+    When a draft Delivery Note is entered for "Alice" at "Acme" with net total 200 and grand total 200 # features/steps/erpnext_credit_steps.py:321
+    And a delivery line with qty 10 and net amount 100 is added                                        # features/steps/erpnext_credit_steps.py:332
+    And a second delivery line with qty 10 and net amount 100 is added                                 # features/steps/erpnext_credit_steps.py:337
+    And the Delivery Note is submitted                                                                 # features/steps/erpnext_credit_steps.py:342
+    And a draft Sales Invoice of 0 is entered for "Alice" at "Acme"                                    # features/steps/erpnext_credit_steps.py:389
+    And an invoice line with qty 4 billing the delivery line is added                                  # features/steps/erpnext_credit_steps.py:394
+    And the Sales Invoice is submitted                                                                 # features/steps/erpnext_credit_steps.py:409
+    When the invoice line is moved to the second delivery line                                         # features/steps/erpnext_credit_steps.py:425
+    Then the delivery line billed_qty is 0                                                             # features/steps/erpnext_credit_steps.py:501
+    And the second delivery line billed_qty is 4                                                       # features/steps/erpnext_credit_steps.py:507
+    When the invoice line is deleted                                                                   # features/steps/erpnext_credit_steps.py:431
+    Then the second delivery line billed_qty is 0                                                      # features/steps/erpnext_credit_steps.py:507
+
+  Scenario: Delivery lines linked to a Sales Order or Invoice are not unbilled                        # features/credit_check.feature:121
+    Given a new credit scenario                                                                       # features/steps/erpnext_credit_steps.py:146
+    And a company "Acme" with default credit limit 1000                                               # features/steps/erpnext_credit_steps.py:161
+    And a customer group "Commercial"                                                                 # features/steps/erpnext_credit_steps.py:167
+    And a customer "Alice" in group "Commercial"                                                      # features/steps/erpnext_credit_steps.py:173
+    And a customer "Bob" in group "Commercial"                                                        # features/steps/erpnext_credit_steps.py:173
+    When a submitted Sales Order of 100 is entered for "Alice" at "Acme"                              # features/steps/erpnext_credit_steps.py:232
+    And a draft Delivery Note is entered for "Alice" at "Acme" with net total 100 and grand total 100 # features/steps/erpnext_credit_steps.py:321
+    And a delivery line with qty 10 and net amount 100 is added                                       # features/steps/erpnext_credit_steps.py:332
+    And the Delivery Note is submitted                                                                # features/steps/erpnext_credit_steps.py:342
+    Then the unbilled_delivery_amount for "Alice" at "Acme" is 100                                    # features/steps/erpnext_credit_steps.py:519
+    When the delivery line is linked to the Sales Order                                               # features/steps/erpnext_credit_steps.py:365
+    Then the unbilled_delivery_amount for "Alice" at "Acme" is 0                                      # features/steps/erpnext_credit_steps.py:519
+    And the Delivery Note unlinked_line_count is 0                                                    # features/steps/erpnext_credit_steps.py:513
+
+  Scenario: Closed Delivery Note and moved Delivery Note                                               # features/credit_check.feature:131
+    Given a new credit scenario                                                                        # features/steps/erpnext_credit_steps.py:146
+    And a company "Acme" with default credit limit 1000                                                # features/steps/erpnext_credit_steps.py:161
+    And a customer group "Commercial"                                                                  # features/steps/erpnext_credit_steps.py:167
+    And a customer "Alice" in group "Commercial"                                                       # features/steps/erpnext_credit_steps.py:173
+    And a customer "Bob" in group "Commercial"                                                         # features/steps/erpnext_credit_steps.py:173
+    When a draft Delivery Note is entered for "Alice" at "Acme" with net total 100 and grand total 100 # features/steps/erpnext_credit_steps.py:321
+    And a delivery line with qty 10 and net amount 100 is added                                        # features/steps/erpnext_credit_steps.py:332
+    And the Delivery Note is submitted                                                                 # features/steps/erpnext_credit_steps.py:342
+    And the Delivery Note is moved to customer "Bob"                                                   # features/steps/erpnext_credit_steps.py:353
+    Then the unbilled_delivery_amount for "Alice" at "Acme" is 0                                       # features/steps/erpnext_credit_steps.py:519
+    And the unbilled_delivery_amount for "Bob" at "Acme" is 100                                        # features/steps/erpnext_credit_steps.py:519
+    When the Delivery Note status is changed to "Closed"                                               # features/steps/erpnext_credit_steps.py:347
+    Then the unbilled_delivery_amount for "Bob" at "Acme" is 0                                         # features/steps/erpnext_credit_steps.py:519
+    When the delivery line is deleted                                                                  # features/steps/erpnext_credit_steps.py:371
+    And the Delivery Note status is changed to "Submitted"                                             # features/steps/erpnext_credit_steps.py:347
+    Then the unbilled_delivery_amount for "Bob" at "Acme" is 0                                         # features/steps/erpnext_credit_steps.py:519
+
+  Scenario: Outstanding is the sum of the three parts                                                 # features/credit_check.feature:144
+    Given a new credit scenario                                                                       # features/steps/erpnext_credit_steps.py:146
+    And a company "Acme" with default credit limit 1000                                               # features/steps/erpnext_credit_steps.py:161
+    And a customer group "Commercial"                                                                 # features/steps/erpnext_credit_steps.py:167
+    And a customer "Alice" in group "Commercial"                                                      # features/steps/erpnext_credit_steps.py:173
+    And a customer "Bob" in group "Commercial"                                                        # features/steps/erpnext_credit_steps.py:173
+    When a ledger entry with debit 100 and credit 0 is posted for "Alice" at "Acme"                   # features/steps/erpnext_credit_steps.py:271
+    And a submitted Sales Order of 200 is entered for "Alice" at "Acme"                               # features/steps/erpnext_credit_steps.py:232
+    And a draft Delivery Note is entered for "Alice" at "Acme" with net total 300 and grand total 300 # features/steps/erpnext_credit_steps.py:321
+    And a delivery line with qty 1 and net amount 300 is added                                        # features/steps/erpnext_credit_steps.py:332
+    And the Delivery Note is submitted                                                                # features/steps/erpnext_credit_steps.py:342
+    Then the outstanding for "Alice" at "Acme" is 600                                                 # features/steps/erpnext_credit_steps.py:519
+    And the outstanding_ignoring_sales_orders for "Alice" at "Acme" is 400                            # features/steps/erpnext_credit_steps.py:519
+
+  Scenario: Outstanding equal to the limit is allowed                     # features/credit_check.feature:153
+    Given a new credit scenario                                           # features/steps/erpnext_credit_steps.py:146
+    And a company "Acme" with default credit limit 1000                   # features/steps/erpnext_credit_steps.py:161
+    And a customer group "Commercial"                                     # features/steps/erpnext_credit_steps.py:167
+    And a customer "Alice" in group "Commercial"                          # features/steps/erpnext_credit_steps.py:173
+    And a customer "Bob" in group "Commercial"                            # features/steps/erpnext_credit_steps.py:173
+    When a submitted Sales Order of 1000 is entered for "Alice" at "Acme" # features/steps/erpnext_credit_steps.py:232
+    Then the transaction is accepted                                      # features/steps/erpnext_credit_steps.py:488
+    And the logic log shows "credit check passed"                         # features/steps/erpnext_credit_steps.py:525
+
+  Scenario: Outstanding above the limit is rejected                                    # features/credit_check.feature:158
+    Given a new credit scenario                                                        # features/steps/erpnext_credit_steps.py:146
+    And a company "Acme" with default credit limit 1000                                # features/steps/erpnext_credit_steps.py:161
+    And a customer group "Commercial"                                                  # features/steps/erpnext_credit_steps.py:167
+    And a customer "Alice" in group "Commercial"                                       # features/steps/erpnext_credit_steps.py:173
+    And a customer "Bob" in group "Commercial"                                         # features/steps/erpnext_credit_steps.py:173
+    When a ledger entry with debit 600 and credit 0 is posted for "Alice" at "Acme"    # features/steps/erpnext_credit_steps.py:271
+    And a submitted Sales Order of 401 is entered for "Alice" at "Acme"                # features/steps/erpnext_credit_steps.py:232
+    Then the transaction is rejected with "Credit limit has been crossed for customer" # features/steps/erpnext_credit_steps.py:494
+    And the open_sales_order_amount for "Alice" at "Acme" is 0                         # features/steps/erpnext_credit_steps.py:519
+
+  Scenario: Credit controller is not rejected                             # features/credit_check.feature:164
+    Given a new credit scenario                                           # features/steps/erpnext_credit_steps.py:146
+    And a company "Acme" with default credit limit 1000                   # features/steps/erpnext_credit_steps.py:161
+    And a customer group "Commercial"                                     # features/steps/erpnext_credit_steps.py:167
+    And a customer "Alice" in group "Commercial"                          # features/steps/erpnext_credit_steps.py:173
+    And a customer "Bob" in group "Commercial"                            # features/steps/erpnext_credit_steps.py:173
+    Given the user is "sam"                                               # features/steps/erpnext_credit_steps.py:210
+    When a submitted Sales Order of 1500 is entered for "Alice" at "Acme" # features/steps/erpnext_credit_steps.py:232
+    Then the transaction is accepted                                      # features/steps/erpnext_credit_steps.py:488
+    And the logic log shows "allowed for credit controller role"          # features/steps/erpnext_credit_steps.py:525
+
+  Scenario: Admin is not a credit controller                              # features/credit_check.feature:170
+    Given a new credit scenario                                           # features/steps/erpnext_credit_steps.py:146
+    And a company "Acme" with default credit limit 1000                   # features/steps/erpnext_credit_steps.py:161
+    And a customer group "Commercial"                                     # features/steps/erpnext_credit_steps.py:167
+    And a customer "Alice" in group "Commercial"                          # features/steps/erpnext_credit_steps.py:173
+    And a customer "Bob" in group "Commercial"                            # features/steps/erpnext_credit_steps.py:173
+    Given the user is "admin"                                             # features/steps/erpnext_credit_steps.py:210
+    When a submitted Sales Order of 1500 is entered for "Alice" at "Acme" # features/steps/erpnext_credit_steps.py:232
+    Then the transaction is rejected with "(1500.00/1000.00)"             # features/steps/erpnext_credit_steps.py:494
+
+  Scenario: No credit controller role set excuses nobody                                                     # features/credit_check.feature:175
+    Given a new credit scenario                                                                              # features/steps/erpnext_credit_steps.py:146
+    And a company "Acme" with default credit limit 1000                                                      # features/steps/erpnext_credit_steps.py:161
+    And a customer group "Commercial"                                                                        # features/steps/erpnext_credit_steps.py:167
+    And a customer "Alice" in group "Commercial"                                                             # features/steps/erpnext_credit_steps.py:173
+    And a customer "Bob" in group "Commercial"                                                               # features/steps/erpnext_credit_steps.py:173
+    Given the user is "sam"                                                                                  # features/steps/erpnext_credit_steps.py:210
+    When a submitted Sales Order of 1500 is entered for "Alice" at "Acme" with no credit controller role set # features/steps/erpnext_credit_steps.py:217
+    Then the transaction is rejected with "(1500.00/1000.00)"                                                # features/steps/erpnext_credit_steps.py:494
+
+Feature: Credit Check On Documents # features/credit_check_on_documents.feature:1
+
+  Background:   # features/credit_check_on_documents.feature:3
+
+  Scenario: Sales Order with the bypass flag is not checked                                     # features/credit_check_on_documents.feature:9
+    Given a new credit scenario                                                                 # features/steps/erpnext_credit_steps.py:146
+    And a company "Acme" with default credit limit 1000                                         # features/steps/erpnext_credit_steps.py:161
+    And a customer group "Commercial"                                                           # features/steps/erpnext_credit_steps.py:167
+    And a customer "Alice" in group "Commercial"                                                # features/steps/erpnext_credit_steps.py:173
+    Given customer "Alice" has a credit limit of 1000 at "Acme" bypassing the Sales Order check # features/steps/erpnext_credit_steps.py:194
+    When a submitted Sales Order of 5000 is entered for "Alice" at "Acme"                       # features/steps/erpnext_credit_steps.py:232
+    Then the transaction is accepted                                                            # features/steps/erpnext_credit_steps.py:488
+    And the logic log shows "credit check bypassed at Sales Order"                              # features/steps/erpnext_credit_steps.py:525
+
+  Scenario: Draft Sales Order is checked on submit                    # features/credit_check_on_documents.feature:15
+    Given a new credit scenario                                       # features/steps/erpnext_credit_steps.py:146
+    And a company "Acme" with default credit limit 1000               # features/steps/erpnext_credit_steps.py:161
+    And a customer group "Commercial"                                 # features/steps/erpnext_credit_steps.py:167
+    And a customer "Alice" in group "Commercial"                      # features/steps/erpnext_credit_steps.py:173
+    When a draft Sales Order of 1500 is entered for "Alice" at "Acme" # features/steps/erpnext_credit_steps.py:237
+    Then the transaction is accepted                                  # features/steps/erpnext_credit_steps.py:488
+    When the Sales Order is submitted                                 # features/steps/erpnext_credit_steps.py:242
+    Then the transaction is rejected with "(1500.00/1000.00)"         # features/steps/erpnext_credit_steps.py:494
+
+  Scenario: Sales Order is checked on update after submit                # features/credit_check_on_documents.feature:21
+    Given a new credit scenario                                          # features/steps/erpnext_credit_steps.py:146
+    And a company "Acme" with default credit limit 1000                  # features/steps/erpnext_credit_steps.py:161
+    And a customer group "Commercial"                                    # features/steps/erpnext_credit_steps.py:167
+    And a customer "Alice" in group "Commercial"                         # features/steps/erpnext_credit_steps.py:173
+    When a submitted Sales Order of 900 is entered for "Alice" at "Acme" # features/steps/erpnext_credit_steps.py:232
+    And the Sales Order grand_total is changed to 1100                   # features/steps/erpnext_credit_steps.py:252
+    Then the transaction is rejected with "(1100.00/1000.00)"            # features/steps/erpnext_credit_steps.py:494
+
+  Scenario: Sales Order is checked when reopened from Closed                       # features/credit_check_on_documents.feature:26
+    Given a new credit scenario                                                    # features/steps/erpnext_credit_steps.py:146
+    And a company "Acme" with default credit limit 1000                            # features/steps/erpnext_credit_steps.py:161
+    And a customer group "Commercial"                                              # features/steps/erpnext_credit_steps.py:167
+    And a customer "Alice" in group "Commercial"                                   # features/steps/erpnext_credit_steps.py:173
+    When a submitted Sales Order of 900 is entered for "Alice" at "Acme"           # features/steps/erpnext_credit_steps.py:232
+    And the Sales Order status is changed to "Closed"                              # features/steps/erpnext_credit_steps.py:247
+    And a ledger entry with debit 500 and credit 0 is posted for "Alice" at "Acme" # features/steps/erpnext_credit_steps.py:271
+    When the Sales Order status is changed to "To Deliver and Bill"                # features/steps/erpnext_credit_steps.py:247
+    Then the transaction is rejected with "(1400.00/1000.00)"                      # features/steps/erpnext_credit_steps.py:494
+
+  Scenario: Delivery Note without the flag is checked when a line is unlinked                            # features/credit_check_on_documents.feature:33
+    Given a new credit scenario                                                                          # features/steps/erpnext_credit_steps.py:146
+    And a company "Acme" with default credit limit 1000                                                  # features/steps/erpnext_credit_steps.py:161
+    And a customer group "Commercial"                                                                    # features/steps/erpnext_credit_steps.py:167
+    And a customer "Alice" in group "Commercial"                                                         # features/steps/erpnext_credit_steps.py:173
+    When a draft Delivery Note is entered for "Alice" at "Acme" with net total 1200 and grand total 1200 # features/steps/erpnext_credit_steps.py:321
+    And a delivery line with qty 1 and net amount 1200 is added                                          # features/steps/erpnext_credit_steps.py:332
+    And the Delivery Note is submitted                                                                   # features/steps/erpnext_credit_steps.py:342
+    Then the transaction is rejected with "(1200.00/1000.00)"                                            # features/steps/erpnext_credit_steps.py:494
+
+  Scenario: Delivery Note without the flag and with only linked lines is not checked                  # features/credit_check_on_documents.feature:39
+    Given a new credit scenario                                                                       # features/steps/erpnext_credit_steps.py:146
+    And a company "Acme" with default credit limit 1000                                               # features/steps/erpnext_credit_steps.py:161
+    And a customer group "Commercial"                                                                 # features/steps/erpnext_credit_steps.py:167
+    And a customer "Alice" in group "Commercial"                                                      # features/steps/erpnext_credit_steps.py:173
+    When a ledger entry with debit 1200 and credit 0 is posted for "Alice" at "Acme"                  # features/steps/erpnext_credit_steps.py:271
+    And a draft Sales Order of 0 is entered for "Alice" at "Acme"                                     # features/steps/erpnext_credit_steps.py:237
+    And a draft Delivery Note is entered for "Alice" at "Acme" with net total 100 and grand total 100 # features/steps/erpnext_credit_steps.py:321
+    And a delivery line with qty 1 and net amount 100 linked to the Sales Order is added              # features/steps/erpnext_credit_steps.py:326
+    And the Delivery Note is submitted                                                                # features/steps/erpnext_credit_steps.py:342
+    Then the transaction is accepted                                                                  # features/steps/erpnext_credit_steps.py:488
+    And the Delivery Note unlinked_line_count is 0                                                    # features/steps/erpnext_credit_steps.py:513
+
+  Scenario: Delivery Note with the flag adds Sales Order linked lines as extra                        # features/credit_check_on_documents.feature:48
+    Given a new credit scenario                                                                       # features/steps/erpnext_credit_steps.py:146
+    And a company "Acme" with default credit limit 1000                                               # features/steps/erpnext_credit_steps.py:161
+    And a customer group "Commercial"                                                                 # features/steps/erpnext_credit_steps.py:167
+    And a customer "Alice" in group "Commercial"                                                      # features/steps/erpnext_credit_steps.py:173
+    Given customer "Alice" has a credit limit of 1000 at "Acme" bypassing the Sales Order check       # features/steps/erpnext_credit_steps.py:194
+    When a submitted Sales Order of 900 is entered for "Alice" at "Acme"                              # features/steps/erpnext_credit_steps.py:232
+    And a draft Delivery Note is entered for "Alice" at "Acme" with net total 900 and grand total 900 # features/steps/erpnext_credit_steps.py:321
+    And a delivery line with qty 1 and net amount 900 linked to the Sales Order is added              # features/steps/erpnext_credit_steps.py:326
+    Then the Delivery Note so_linked_uninvoiced_share is 900                                          # features/steps/erpnext_credit_steps.py:513
+    When the Delivery Note is submitted                                                               # features/steps/erpnext_credit_steps.py:342
+    Then the transaction is accepted                                                                  # features/steps/erpnext_credit_steps.py:488
+    And the Delivery Note bypass_extra_amount is 900                                                  # features/steps/erpnext_credit_steps.py:513
+
+  Scenario: Delivery Note with the flag is rejected when ledger plus extra exceeds the limit          # features/credit_check_on_documents.feature:58
+    Given a new credit scenario                                                                       # features/steps/erpnext_credit_steps.py:146
+    And a company "Acme" with default credit limit 1000                                               # features/steps/erpnext_credit_steps.py:161
+    And a customer group "Commercial"                                                                 # features/steps/erpnext_credit_steps.py:167
+    And a customer "Alice" in group "Commercial"                                                      # features/steps/erpnext_credit_steps.py:173
+    Given customer "Alice" has a credit limit of 1000 at "Acme" bypassing the Sales Order check       # features/steps/erpnext_credit_steps.py:194
+    When a ledger entry with debit 200 and credit 0 is posted for "Alice" at "Acme"                   # features/steps/erpnext_credit_steps.py:271
+    And a submitted Sales Order of 900 is entered for "Alice" at "Acme"                               # features/steps/erpnext_credit_steps.py:232
+    And a draft Delivery Note is entered for "Alice" at "Acme" with net total 900 and grand total 900 # features/steps/erpnext_credit_steps.py:321
+    And a delivery line with qty 1 and net amount 900 linked to the Sales Order is added              # features/steps/erpnext_credit_steps.py:326
+    And the Delivery Note is submitted                                                                # features/steps/erpnext_credit_steps.py:342
+    Then the transaction is rejected with "(1100.00/1000.00)"                                         # features/steps/erpnext_credit_steps.py:494
+
+  Scenario: Delivery Note with the flag and zero net total uses the grand total as extra              # features/credit_check_on_documents.feature:67
+    Given a new credit scenario                                                                       # features/steps/erpnext_credit_steps.py:146
+    And a company "Acme" with default credit limit 1000                                               # features/steps/erpnext_credit_steps.py:161
+    And a customer group "Commercial"                                                                 # features/steps/erpnext_credit_steps.py:167
+    And a customer "Alice" in group "Commercial"                                                      # features/steps/erpnext_credit_steps.py:173
+    Given customer "Alice" has a credit limit of 1000 at "Acme" bypassing the Sales Order check       # features/steps/erpnext_credit_steps.py:194
+    When a draft Delivery Note is entered for "Alice" at "Acme" with net total 0 and grand total 1100 # features/steps/erpnext_credit_steps.py:321
+    And a delivery line with qty 1 and net amount 0 is added                                          # features/steps/erpnext_credit_steps.py:332
+    Then the Delivery Note bypass_extra_amount is 1100                                                # features/steps/erpnext_credit_steps.py:513
+    When the Delivery Note is submitted                                                               # features/steps/erpnext_credit_steps.py:342
+    Then the transaction is rejected with "(1100.00/1000.00)"                                         # features/steps/erpnext_credit_steps.py:494
+
+  Scenario: Return and fully billed Delivery Notes are not checked                                                        # features/credit_check_on_documents.feature:75
+    Given a new credit scenario                                                                                           # features/steps/erpnext_credit_steps.py:146
+    And a company "Acme" with default credit limit 1000                                                                   # features/steps/erpnext_credit_steps.py:161
+    And a customer group "Commercial"                                                                                     # features/steps/erpnext_credit_steps.py:167
+    And a customer "Alice" in group "Commercial"                                                                          # features/steps/erpnext_credit_steps.py:173
+    When a draft return Delivery Note is entered for "Alice" at "Acme" with net total 1200 and grand total 1200           # features/steps/erpnext_credit_steps.py:311
+    And a delivery line with qty 1 and net amount 1200 is added                                                           # features/steps/erpnext_credit_steps.py:332
+    And the Delivery Note is submitted                                                                                    # features/steps/erpnext_credit_steps.py:342
+    Then the transaction is accepted                                                                                      # features/steps/erpnext_credit_steps.py:488
+    When a draft Delivery Note billed 100 percent is entered for "Alice" at "Acme" with net total 300 and grand total 300 # features/steps/erpnext_credit_steps.py:316
+    And a delivery line with qty 1 and net amount 300 is added                                                            # features/steps/erpnext_credit_steps.py:332
+    And the Delivery Note is submitted                                                                                    # features/steps/erpnext_credit_steps.py:342
+    Then the transaction is accepted                                                                                      # features/steps/erpnext_credit_steps.py:488
+
+  Scenario: Sales Invoice submit posts a debit and is checked          # features/credit_check_on_documents.feature:85
+    Given a new credit scenario                                        # features/steps/erpnext_credit_steps.py:146
+    And a company "Acme" with default credit limit 1000                # features/steps/erpnext_credit_steps.py:161
+    And a customer group "Commercial"                                  # features/steps/erpnext_credit_steps.py:167
+    And a customer "Alice" in group "Commercial"                       # features/steps/erpnext_credit_steps.py:173
+    When a draft Sales Invoice of 600 is entered for "Alice" at "Acme" # features/steps/erpnext_credit_steps.py:389
+    And an invoice line with qty 1 is added                            # features/steps/erpnext_credit_steps.py:404
+    And the Sales Invoice is submitted                                 # features/steps/erpnext_credit_steps.py:409
+    Then the transaction is accepted                                   # features/steps/erpnext_credit_steps.py:488
+    And the ledger_balance for "Alice" at "Acme" is 600                # features/steps/erpnext_credit_steps.py:519
+    When a draft Sales Invoice of 401 is entered for "Alice" at "Acme" # features/steps/erpnext_credit_steps.py:389
+    And an invoice line with qty 1 is added                            # features/steps/erpnext_credit_steps.py:404
+    And the Sales Invoice is submitted                                 # features/steps/erpnext_credit_steps.py:409
+    Then the transaction is rejected with "(1001.00/1000.00)"          # features/steps/erpnext_credit_steps.py:494
+    And the ledger_balance for "Alice" at "Acme" is 600                # features/steps/erpnext_credit_steps.py:519
+
+  Scenario: Sales Invoice billing a delivery line without the flag is not checked                     # features/credit_check_on_documents.feature:97
+    Given a new credit scenario                                                                       # features/steps/erpnext_credit_steps.py:146
+    And a company "Acme" with default credit limit 1000                                               # features/steps/erpnext_credit_steps.py:161
+    And a customer group "Commercial"                                                                 # features/steps/erpnext_credit_steps.py:167
+    And a customer "Alice" in group "Commercial"                                                      # features/steps/erpnext_credit_steps.py:173
+    When a ledger entry with debit 1200 and credit 0 is posted for "Alice" at "Acme"                  # features/steps/erpnext_credit_steps.py:271
+    And a draft Delivery Note is entered for "Alice" at "Acme" with net total 100 and grand total 100 # features/steps/erpnext_credit_steps.py:321
+    And a delivery line with qty 1 and net amount 100 is added                                        # features/steps/erpnext_credit_steps.py:332
+    And a draft Sales Invoice of 100 is entered for "Alice" at "Acme"                                 # features/steps/erpnext_credit_steps.py:389
+    And an invoice line with qty 1 billing the delivery line is added                                 # features/steps/erpnext_credit_steps.py:394
+    And the Sales Invoice is submitted                                                                # features/steps/erpnext_credit_steps.py:409
+    Then the transaction is accepted                                                                  # features/steps/erpnext_credit_steps.py:488
+    And the ledger_balance for "Alice" at "Acme" is 1300                                              # features/steps/erpnext_credit_steps.py:519
+
+  Scenario: Sales Invoice with the flag is checked ignoring Sales Orders                        # features/credit_check_on_documents.feature:107
+    Given a new credit scenario                                                                 # features/steps/erpnext_credit_steps.py:146
+    And a company "Acme" with default credit limit 1000                                         # features/steps/erpnext_credit_steps.py:161
+    And a customer group "Commercial"                                                           # features/steps/erpnext_credit_steps.py:167
+    And a customer "Alice" in group "Commercial"                                                # features/steps/erpnext_credit_steps.py:173
+    Given customer "Alice" has a credit limit of 1000 at "Acme" bypassing the Sales Order check # features/steps/erpnext_credit_steps.py:194
+    When a submitted Sales Order of 5000 is entered for "Alice" at "Acme"                       # features/steps/erpnext_credit_steps.py:232
+    And a draft Sales Invoice of 900 is entered for "Alice" at "Acme"                           # features/steps/erpnext_credit_steps.py:389
+    And an invoice line with qty 1 billing nothing but the Sales Order is added                 # features/steps/erpnext_credit_steps.py:399
+    And the Sales Invoice is submitted                                                          # features/steps/erpnext_credit_steps.py:409
+    Then the transaction is accepted                                                            # features/steps/erpnext_credit_steps.py:488
+    When a draft Sales Invoice of 101 is entered for "Alice" at "Acme"                          # features/steps/erpnext_credit_steps.py:389
+    And an invoice line with qty 1 billing nothing but the Sales Order is added                 # features/steps/erpnext_credit_steps.py:399
+    And the Sales Invoice is submitted                                                          # features/steps/erpnext_credit_steps.py:409
+    Then the transaction is rejected with "(1001.00/1000.00)"                                   # features/steps/erpnext_credit_steps.py:494
+
+  Scenario: Return and opening Sales Invoices are not checked                        # features/credit_check_on_documents.feature:119
+    Given a new credit scenario                                                      # features/steps/erpnext_credit_steps.py:146
+    And a company "Acme" with default credit limit 1000                              # features/steps/erpnext_credit_steps.py:161
+    And a customer group "Commercial"                                                # features/steps/erpnext_credit_steps.py:167
+    And a customer "Alice" in group "Commercial"                                     # features/steps/erpnext_credit_steps.py:173
+    When a ledger entry with debit 1200 and credit 0 is posted for "Alice" at "Acme" # features/steps/erpnext_credit_steps.py:271
+    And a draft return Sales Invoice of 100 is entered for "Alice" at "Acme"         # features/steps/erpnext_credit_steps.py:379
+    And an invoice line with qty 1 is added                                          # features/steps/erpnext_credit_steps.py:404
+    And the Sales Invoice is submitted                                               # features/steps/erpnext_credit_steps.py:409
+    Then the transaction is accepted                                                 # features/steps/erpnext_credit_steps.py:488
+    And the ledger_balance for "Alice" at "Acme" is 1100                             # features/steps/erpnext_credit_steps.py:519
+    When a draft opening Sales Invoice of 100 is entered for "Alice" at "Acme"       # features/steps/erpnext_credit_steps.py:384
+    And an invoice line with qty 1 is added                                          # features/steps/erpnext_credit_steps.py:404
+    And the Sales Invoice is submitted                                               # features/steps/erpnext_credit_steps.py:409
+    Then the transaction is accepted                                                 # features/steps/erpnext_credit_steps.py:488
+    And the ledger_balance for "Alice" at "Acme" is 1200                             # features/steps/erpnext_credit_steps.py:519
+
+  Scenario: Cancelled Sales Invoice sets its ledger entry cancelled    # features/credit_check_on_documents.feature:132
+    Given a new credit scenario                                        # features/steps/erpnext_credit_steps.py:146
+    And a company "Acme" with default credit limit 1000                # features/steps/erpnext_credit_steps.py:161
+    And a customer group "Commercial"                                  # features/steps/erpnext_credit_steps.py:167
+    And a customer "Alice" in group "Commercial"                       # features/steps/erpnext_credit_steps.py:173
+    When a draft Sales Invoice of 600 is entered for "Alice" at "Acme" # features/steps/erpnext_credit_steps.py:389
+    And an invoice line with qty 1 is added                            # features/steps/erpnext_credit_steps.py:404
+    And the Sales Invoice is submitted                                 # features/steps/erpnext_credit_steps.py:409
+    And the Sales Invoice is cancelled                                 # features/steps/erpnext_credit_steps.py:414
+    Then the transaction is accepted                                   # features/steps/erpnext_credit_steps.py:488
+    And the ledger_balance for "Alice" at "Acme" is 0                  # features/steps/erpnext_credit_steps.py:519
+
+  Scenario: Journal Entry with a customer debit is checked                                                       # features/credit_check_on_documents.feature:140
+    Given a new credit scenario                                                                                  # features/steps/erpnext_credit_steps.py:146
+    And a company "Acme" with default credit limit 1000                                                          # features/steps/erpnext_credit_steps.py:161
+    And a customer group "Commercial"                                                                            # features/steps/erpnext_credit_steps.py:167
+    And a customer "Alice" in group "Commercial"                                                                 # features/steps/erpnext_credit_steps.py:173
+    When a draft Journal Entry at "Acme" with a customer line for "Alice" with debit 700 and credit 0 is entered # features/steps/erpnext_credit_steps.py:439
+    And the Journal Entry is submitted                                                                           # features/steps/erpnext_credit_steps.py:448
+    Then the transaction is accepted                                                                             # features/steps/erpnext_credit_steps.py:488
+    And the ledger_balance for "Alice" at "Acme" is 700                                                          # features/steps/erpnext_credit_steps.py:519
+    When a draft Journal Entry at "Acme" with a customer line for "Alice" with debit 301 and credit 0 is entered # features/steps/erpnext_credit_steps.py:439
+    And the Journal Entry is submitted                                                                           # features/steps/erpnext_credit_steps.py:448
+    Then the transaction is rejected with "(1001.00/1000.00)"                                                    # features/steps/erpnext_credit_steps.py:494
+
+  Scenario: Journal Entry with only a customer credit is not checked                                            # features/credit_check_on_documents.feature:149
+    Given a new credit scenario                                                                                 # features/steps/erpnext_credit_steps.py:146
+    And a company "Acme" with default credit limit 1000                                                         # features/steps/erpnext_credit_steps.py:161
+    And a customer group "Commercial"                                                                           # features/steps/erpnext_credit_steps.py:167
+    And a customer "Alice" in group "Commercial"                                                                # features/steps/erpnext_credit_steps.py:173
+    When a ledger entry with debit 1500 and credit 0 is posted for "Alice" at "Acme"                            # features/steps/erpnext_credit_steps.py:271
+    And a draft Journal Entry at "Acme" with a customer line for "Alice" with debit 0 and credit 200 is entered # features/steps/erpnext_credit_steps.py:439
+    And the Journal Entry is submitted                                                                          # features/steps/erpnext_credit_steps.py:448
+    Then the transaction is accepted                                                                            # features/steps/erpnext_credit_steps.py:488
+    And the ledger_balance for "Alice" at "Acme" is 1300                                                        # features/steps/erpnext_credit_steps.py:519
+    When the Journal Entry is cancelled                                                                         # features/steps/erpnext_credit_steps.py:453
+    Then the ledger_balance for "Alice" at "Acme" is 1500                                                       # features/steps/erpnext_credit_steps.py:519
+
+Feature: Credit Limit Lookup # features/credit_limit_lookup.feature:1
+
+  Background:   # features/credit_limit_lookup.feature:3
+
+  Scenario: Customer own row wins over group and company                  # features/credit_limit_lookup.feature:9
+    Given a new credit scenario                                           # features/steps/erpnext_credit_steps.py:146
+    And a company "Acme" with default credit limit 5000                   # features/steps/erpnext_credit_steps.py:161
+    And a customer group "Commercial"                                     # features/steps/erpnext_credit_steps.py:167
+    And a customer "Alice" in group "Commercial"                          # features/steps/erpnext_credit_steps.py:173
+    Given group "Commercial" has a credit limit of 3000 at "Acme"         # features/steps/erpnext_credit_steps.py:187
+    And customer "Alice" has a credit limit of 1000 at "Acme"             # features/steps/erpnext_credit_steps.py:202
+    When a submitted Sales Order of 1000 is entered for "Alice" at "Acme" # features/steps/erpnext_credit_steps.py:232
+    Then the transaction is accepted                                      # features/steps/erpnext_credit_steps.py:488
+    When a submitted Sales Order of 1 is entered for "Alice" at "Acme"    # features/steps/erpnext_credit_steps.py:232
+    Then the transaction is rejected with "(1001.00/1000.00)"             # features/steps/erpnext_credit_steps.py:494
+
+  Scenario: Customer row with zero limit falls to group row               # features/credit_limit_lookup.feature:17
+    Given a new credit scenario                                           # features/steps/erpnext_credit_steps.py:146
+    And a company "Acme" with default credit limit 5000                   # features/steps/erpnext_credit_steps.py:161
+    And a customer group "Commercial"                                     # features/steps/erpnext_credit_steps.py:167
+    And a customer "Alice" in group "Commercial"                          # features/steps/erpnext_credit_steps.py:173
+    Given group "Commercial" has a credit limit of 3000 at "Acme"         # features/steps/erpnext_credit_steps.py:187
+    And customer "Alice" has a credit limit of 0 at "Acme"                # features/steps/erpnext_credit_steps.py:202
+    When a submitted Sales Order of 3001 is entered for "Alice" at "Acme" # features/steps/erpnext_credit_steps.py:232
+    Then the transaction is rejected with "(3001.00/3000.00)"             # features/steps/erpnext_credit_steps.py:494
+
+  Scenario: Group row that bypasses the check falls to company default                            # features/credit_limit_lookup.feature:23
+    Given a new credit scenario                                                                   # features/steps/erpnext_credit_steps.py:146
+    And a company "Acme" with default credit limit 5000                                           # features/steps/erpnext_credit_steps.py:161
+    And a customer group "Commercial"                                                             # features/steps/erpnext_credit_steps.py:167
+    And a customer "Alice" in group "Commercial"                                                  # features/steps/erpnext_credit_steps.py:173
+    Given group "Commercial" has a credit limit of 3000 at "Acme" bypassing the Sales Order check # features/steps/erpnext_credit_steps.py:180
+    When a submitted Sales Order of 4000 is entered for "Alice" at "Acme"                         # features/steps/erpnext_credit_steps.py:232
+    Then the transaction is accepted                                                              # features/steps/erpnext_credit_steps.py:488
+    When a submitted Sales Order of 1001 is entered for "Alice" at "Acme"                         # features/steps/erpnext_credit_steps.py:232
+    Then the transaction is rejected with "(5001.00/5000.00)"                                     # features/steps/erpnext_credit_steps.py:494
+
+  Scenario: No credit-limit rows uses company default                     # features/credit_limit_lookup.feature:30
+    Given a new credit scenario                                           # features/steps/erpnext_credit_steps.py:146
+    And a company "Acme" with default credit limit 5000                   # features/steps/erpnext_credit_steps.py:161
+    And a customer group "Commercial"                                     # features/steps/erpnext_credit_steps.py:167
+    And a customer "Alice" in group "Commercial"                          # features/steps/erpnext_credit_steps.py:173
+    When a submitted Sales Order of 5001 is entered for "Alice" at "Acme" # features/steps/erpnext_credit_steps.py:232
+    Then the transaction is rejected with "(5001.00/5000.00)"             # features/steps/erpnext_credit_steps.py:494
+
+  Scenario: Zero limit everywhere means no credit check                      # features/credit_limit_lookup.feature:34
+    Given a new credit scenario                                              # features/steps/erpnext_credit_steps.py:146
+    And a company "Acme" with default credit limit 5000                      # features/steps/erpnext_credit_steps.py:161
+    And a customer group "Commercial"                                        # features/steps/erpnext_credit_steps.py:167
+    And a customer "Alice" in group "Commercial"                             # features/steps/erpnext_credit_steps.py:173
+    Given a company "Zero" with default credit limit 0                       # features/steps/erpnext_credit_steps.py:161
+    When a submitted Sales Order of 1000000 is entered for "Alice" at "Zero" # features/steps/erpnext_credit_steps.py:232
+    Then the transaction is accepted                                         # features/steps/erpnext_credit_steps.py:488
+    And the logic log shows "no credit limit"                                # features/steps/erpnext_credit_steps.py:525
+
+  Scenario: Group row with zero limit means no limit                      # features/credit_limit_lookup.feature:40
+    Given a new credit scenario                                           # features/steps/erpnext_credit_steps.py:146
+    And a company "Acme" with default credit limit 5000                   # features/steps/erpnext_credit_steps.py:161
+    And a customer group "Commercial"                                     # features/steps/erpnext_credit_steps.py:167
+    And a customer "Alice" in group "Commercial"                          # features/steps/erpnext_credit_steps.py:173
+    Given group "Commercial" has a credit limit of 0 at "Acme"            # features/steps/erpnext_credit_steps.py:187
+    When a submitted Sales Order of 9000 is entered for "Alice" at "Acme" # features/steps/erpnext_credit_steps.py:232
+    Then the transaction is accepted                                      # features/steps/erpnext_credit_steps.py:488
+
+Feature: Credit Limit Maintenance # features/credit_limit_maintenance.feature:1
+
+  Background:   # features/credit_limit_maintenance.feature:3
+
+  Scenario: Second customer row for the same company is rejected               # features/credit_limit_maintenance.feature:9
+    Given a new credit scenario                                                # features/steps/erpnext_credit_steps.py:146
+    And a company "Acme" with default credit limit 0                           # features/steps/erpnext_credit_steps.py:161
+    And a customer group "Commercial"                                          # features/steps/erpnext_credit_steps.py:167
+    And a customer "Alice" in group "Commercial"                               # features/steps/erpnext_credit_steps.py:173
+    Given customer "Alice" has a credit limit of 1000 at "Acme"                # features/steps/erpnext_credit_steps.py:202
+    When a second credit limit of 2000 at "Acme" is added for customer "Alice" # features/steps/erpnext_credit_steps.py:461
+    Then the transaction is rejected with "already has a credit-limit row"     # features/steps/erpnext_credit_steps.py:494
+
+  Scenario: Second group row for the same company is rejected                    # features/credit_limit_maintenance.feature:14
+    Given a new credit scenario                                                  # features/steps/erpnext_credit_steps.py:146
+    And a company "Acme" with default credit limit 0                             # features/steps/erpnext_credit_steps.py:161
+    And a customer group "Commercial"                                            # features/steps/erpnext_credit_steps.py:167
+    And a customer "Alice" in group "Commercial"                                 # features/steps/erpnext_credit_steps.py:173
+    Given group "Commercial" has a credit limit of 1000 at "Acme"                # features/steps/erpnext_credit_steps.py:187
+    When a second credit limit of 2000 at "Acme" is added for group "Commercial" # features/steps/erpnext_credit_steps.py:467
+    Then the transaction is rejected with "already has a credit-limit row"       # features/steps/erpnext_credit_steps.py:494
+
+  Scenario: Limit below outstanding is rejected                                         # features/credit_limit_maintenance.feature:19
+    Given a new credit scenario                                                         # features/steps/erpnext_credit_steps.py:146
+    And a company "Acme" with default credit limit 0                                    # features/steps/erpnext_credit_steps.py:161
+    And a customer group "Commercial"                                                   # features/steps/erpnext_credit_steps.py:167
+    And a customer "Alice" in group "Commercial"                                        # features/steps/erpnext_credit_steps.py:173
+    Given customer "Alice" has a credit limit of 0 at "Acme"                            # features/steps/erpnext_credit_steps.py:202
+    When a ledger entry with debit 800 and credit 0 is posted for "Alice" at "Acme"     # features/steps/erpnext_credit_steps.py:271
+    And customer "Alice" credit limit at "Acme" is changed to 799                       # features/steps/erpnext_credit_steps.py:473
+    Then the transaction is rejected with "below its current outstanding amount 800.00" # features/steps/erpnext_credit_steps.py:494
+
+  Scenario: Limit equal to outstanding is allowed                                   # features/credit_limit_maintenance.feature:25
+    Given a new credit scenario                                                     # features/steps/erpnext_credit_steps.py:146
+    And a company "Acme" with default credit limit 0                                # features/steps/erpnext_credit_steps.py:161
+    And a customer group "Commercial"                                               # features/steps/erpnext_credit_steps.py:167
+    And a customer "Alice" in group "Commercial"                                    # features/steps/erpnext_credit_steps.py:173
+    Given customer "Alice" has a credit limit of 0 at "Acme"                        # features/steps/erpnext_credit_steps.py:202
+    When a ledger entry with debit 800 and credit 0 is posted for "Alice" at "Acme" # features/steps/erpnext_credit_steps.py:271
+    And customer "Alice" credit limit at "Acme" is changed to 800                   # features/steps/erpnext_credit_steps.py:473
+    Then the transaction is accepted                                                # features/steps/erpnext_credit_steps.py:488
+    And the customer_credit_limit for "Alice" at "Acme" is 800                      # features/steps/erpnext_credit_steps.py:519
+
+  Scenario: Zero limit is allowed whatever the outstanding                          # features/credit_limit_maintenance.feature:32
+    Given a new credit scenario                                                     # features/steps/erpnext_credit_steps.py:146
+    And a company "Acme" with default credit limit 0                                # features/steps/erpnext_credit_steps.py:161
+    And a customer group "Commercial"                                               # features/steps/erpnext_credit_steps.py:167
+    And a customer "Alice" in group "Commercial"                                    # features/steps/erpnext_credit_steps.py:173
+    Given customer "Alice" has a credit limit of 900 at "Acme"                      # features/steps/erpnext_credit_steps.py:202
+    When a ledger entry with debit 800 and credit 0 is posted for "Alice" at "Acme" # features/steps/erpnext_credit_steps.py:271
+    And customer "Alice" credit limit at "Acme" is changed to 0                     # features/steps/erpnext_credit_steps.py:473
+    Then the transaction is accepted                                                # features/steps/erpnext_credit_steps.py:488
+
+  Scenario: Row with the flag ignores Sales Orders                                           # features/credit_limit_maintenance.feature:38
+    Given a new credit scenario                                                              # features/steps/erpnext_credit_steps.py:146
+    And a company "Acme" with default credit limit 0                                         # features/steps/erpnext_credit_steps.py:161
+    And a customer group "Commercial"                                                        # features/steps/erpnext_credit_steps.py:167
+    And a customer "Alice" in group "Commercial"                                             # features/steps/erpnext_credit_steps.py:173
+    Given customer "Alice" has a credit limit of 0 at "Acme" bypassing the Sales Order check # features/steps/erpnext_credit_steps.py:194
+    When a ledger entry with debit 300 and credit 0 is posted for "Alice" at "Acme"          # features/steps/erpnext_credit_steps.py:271
+    And a submitted Sales Order of 2000 is entered for "Alice" at "Acme"                     # features/steps/erpnext_credit_steps.py:232
+    And customer "Alice" credit limit at "Acme" is changed to 300                            # features/steps/erpnext_credit_steps.py:473
+    Then the transaction is accepted                                                         # features/steps/erpnext_credit_steps.py:488
+    And the bypass_credit_limit_check for "Alice" at "Acme" is 1                             # features/steps/erpnext_credit_steps.py:519
+
+  Scenario: Row without the flag counts Sales Orders                                     # features/credit_limit_maintenance.feature:46
+    Given a new credit scenario                                                          # features/steps/erpnext_credit_steps.py:146
+    And a company "Acme" with default credit limit 0                                     # features/steps/erpnext_credit_steps.py:161
+    And a customer group "Commercial"                                                    # features/steps/erpnext_credit_steps.py:167
+    And a customer "Alice" in group "Commercial"                                         # features/steps/erpnext_credit_steps.py:173
+    Given customer "Alice" has a credit limit of 0 at "Acme"                             # features/steps/erpnext_credit_steps.py:202
+    When a ledger entry with debit 300 and credit 0 is posted for "Alice" at "Acme"      # features/steps/erpnext_credit_steps.py:271
+    And a submitted Sales Order of 2000 is entered for "Alice" at "Acme"                 # features/steps/erpnext_credit_steps.py:232
+    And customer "Alice" credit limit at "Acme" is changed to 300                        # features/steps/erpnext_credit_steps.py:473
+    Then the transaction is rejected with "below its current outstanding amount 2300.00" # features/steps/erpnext_credit_steps.py:494
+
+  Scenario: Copy from group replaces the customer rows                                          # features/credit_limit_maintenance.feature:53
+    Given a new credit scenario                                                                 # features/steps/erpnext_credit_steps.py:146
+    And a company "Acme" with default credit limit 0                                            # features/steps/erpnext_credit_steps.py:161
+    And a customer group "Commercial"                                                           # features/steps/erpnext_credit_steps.py:167
+    And a customer "Alice" in group "Commercial"                                                # features/steps/erpnext_credit_steps.py:173
+    Given a company "Beta" with default credit limit 0                                          # features/steps/erpnext_credit_steps.py:161
+    And customer "Alice" has a credit limit of 100 at "Acme"                                    # features/steps/erpnext_credit_steps.py:202
+    And group "Commercial" has a credit limit of 5000 at "Acme"                                 # features/steps/erpnext_credit_steps.py:187
+    And group "Commercial" has a credit limit of 7000 at "Beta" bypassing the Sales Order check # features/steps/erpnext_credit_steps.py:180
+    When credit limits are copied from the group for customer "Alice"                           # features/steps/erpnext_credit_steps.py:478
+    Then the transaction is accepted                                                            # features/steps/erpnext_credit_steps.py:488
+    And the customer_credit_limit for "Alice" at "Acme" is 5000                                 # features/steps/erpnext_credit_steps.py:519
+    And the customer_credit_limit for "Alice" at "Beta" is 7000                                 # features/steps/erpnext_credit_steps.py:519
+    And the bypass_credit_limit_check for "Alice" at "Beta" is 1                                # features/steps/erpnext_credit_steps.py:519
+
+  Scenario: Copy from group is rejected when a copied limit is below outstanding    # features/credit_limit_maintenance.feature:64
+    Given a new credit scenario                                                     # features/steps/erpnext_credit_steps.py:146
+    And a company "Acme" with default credit limit 0                                # features/steps/erpnext_credit_steps.py:161
+    And a customer group "Commercial"                                               # features/steps/erpnext_credit_steps.py:167
+    And a customer "Alice" in group "Commercial"                                    # features/steps/erpnext_credit_steps.py:173
+    Given group "Commercial" has a credit limit of 500 at "Acme"                    # features/steps/erpnext_credit_steps.py:187
+    When a ledger entry with debit 800 and credit 0 is posted for "Alice" at "Acme" # features/steps/erpnext_credit_steps.py:271
+    And credit limits are copied from the group for customer "Alice"                # features/steps/erpnext_credit_steps.py:478
+    Then the transaction is rejected with "below its current outstanding amount"    # features/steps/erpnext_credit_steps.py:494
+
+&nbsp;&nbsp;
+/Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/samples/modernization/projects/erpnext_credit_modernized/test/api_logic_server_behave/behave_run.py completed at December 15, 2026 07:24:26
+Behave run time: 2.187 s

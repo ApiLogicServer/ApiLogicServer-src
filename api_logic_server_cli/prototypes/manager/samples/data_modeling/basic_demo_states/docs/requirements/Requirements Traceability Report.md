@@ -1,6 +1,6 @@
 # Requirements Traceability Report (RTR)
 
-*Unlike most requirements documents, this one cannot drift from what the system actually does: it is generated from the running system. Each requirement below is implemented by the rules shown beside it, and proven by tests, each with the log of the rules it ran.*
+*Unlike most requirements documents, this one is generated from the running system, so it cannot drift from what the system does. Each requirement is traced to the rules that implement it, rules you can read and trust are enforced on every update, and to the tests that prove it.*
 
 <blockquote>
 
@@ -33,9 +33,9 @@ stateDiagram-v2
 &nbsp;
 
 
-**Project:** basic_demo_states &nbsp;|&nbsp; **Generated:** December 14, 2026 20:56 &nbsp;|&nbsp; **Rules:** 27 &nbsp;|&nbsp; **Test scenarios:** 43 &nbsp;|&nbsp; **Generator:** requirements_traceability_report.py 2.38
+**Project:** basic_demo_states &nbsp;|&nbsp; **Generated:** December 15, 2026 07:22 &nbsp;|&nbsp; **Rules:** 27 &nbsp;|&nbsp; **Test scenarios:** 43 &nbsp;|&nbsp; **Generator:** requirements_traceability_report.py 2.40
 
-**Last test run:** December 14, 2026 20:56, took 1.3 s (0m before this report; test results and logic logs below are from that run)
+**Last test run:** December 14, 2026 20:56, took 1.3 s (10h 25m before this report; test results and logic logs below are from that run)
 
 
 &nbsp;
@@ -52,7 +52,7 @@ stateDiagram-v2
 
 | Item | Status |
 |---|---|
-| Last test run | ✅ 43 passed, 0 failed (December 14, 2026 20:56, 0m ago); took 1.3 s |
+| Last test run | ✅ 43 passed, 0 failed (December 14, 2026 20:56, 10h 25m ago); took 1.3 s |
 | Rules | 27 (25 declarative, 2 Python events) |
 | Rule coverage | 26 of 27 rules ran in tests; 1 cannot be checked from the log (see [Rule coverage by tests](#rule-coverage-by-tests)) |
 | AI judgment calls | **7 to review** 🔴, 16 FYI 🟡: the assumptions the AI made beyond the requirements ([ad-libs.md](ad-libs.md)) |
@@ -384,10 +384,10 @@ Needs Graphviz (`brew install graphviz`). Tell your AI assistant:
 create logic diagram for each requirement
 ```
 
-or run this from the Manager root (`genai-logic`):
+or run this from the Manager root (`manager`):
 
 ```
-python system/ApiLogicServer-Internal-Dev/logic_diagram_gv.py basic_demo_states --each
+python system/ApiLogicServer-Internal-Dev/logic_diagram_gv.py samples/data_modeling/basic_demo_states --each
 ```
 
 Each diagram is saved under `docs/requirements/<name>/logic_diagrams/`. Then regenerate this report (`python requirements_traceability_report.py run`, from `test/api_logic_server_behave`).
@@ -4509,11 +4509,12 @@ Behave run time: 1.319 s
 
 | Item | Value |
 |---|---|
-| Generated | December 14, 2026 20:56 |
-| Generator | `requirements_traceability_report.py` 2.38 |
-| Report text from | reports/Requirements Traceability Report Template.md (sha256 338009781807) |
+| Generated | December 15, 2026 07:22 |
+| Generator | `requirements_traceability_report.py` 2.40 |
+| Report text from | reports/Requirements Traceability Report Template.md (sha256 9f849c17dd9f) |
 | Tests last ran | December 14, 2026 20:56 |
 | Project | basic_demo_states |
+| Source commit | bc91eaa4 (uncommitted changes) |
 | Project created | December 14, 2026 20:36:44 |
 | Regenerate | `python requirements_traceability_report.py run`, from `test/api_logic_server_behave` |
 

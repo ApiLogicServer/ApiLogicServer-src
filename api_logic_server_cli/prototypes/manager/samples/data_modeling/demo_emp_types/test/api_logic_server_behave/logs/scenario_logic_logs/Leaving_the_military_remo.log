@@ -1,0 +1,51 @@
+   Leaving_the_military_remo - starting test   - 2026-12-15 07:26:02,571 - logic_logger - INFO
+
+Logic Phase:		ROW LOGIC		(session=0x10e632580) (sqlalchemy before_flush)			 - 2026-12-15 07:26:02,572 - logic_logger - INFO
+..Department[None] {Insert - client} id: None, name: Dept 1797348362571, budget: 1000000, total_salary: None  row: 0x10e74d080  session: 0x10e632580  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,572 - logic_logger - INFO
+..Department[None] {server_defaults: total_salary } id: None, name: Dept 1797348362571, budget: 1000000, total_salary: 0  row: 0x10e74d080  session: 0x10e632580  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,572 - logic_logger - INFO
+..Department[None] {server aggregate_defaults: total_salary } id: None, name: Dept 1797348362571, budget: 1000000, total_salary: 0  row: 0x10e74d080  session: 0x10e632580  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,572 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10e632580)   										 - 2026-12-15 07:26:02,572 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e632580)   										 - 2026-12-15 07:26:02,573 - logic_logger - INFO
+
+These Rules Fired (see Logic Phases, above, for actual order):		## - 2026-12-15 07:26:02,573 - logic_logger - INFO
+
+Logic Phase:		COMPLETE(session=0x10e632580))       	 - 2026-12-15 07:26:02,573 - logic_logger - INFO
+
+Logic Phase:		ROW LOGIC		(session=0x10e6327a0) (sqlalchemy before_flush)			 - 2026-12-15 07:26:02,575 - logic_logger - INFO
+..Employee[None] {Insert - client} id: None, type: salaried, name: Mil Leave 1797348362574, dept_id: 114, salary: 50000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: None, base_salary: None, commission_total: None, order_count: None, military: yes, branch: Marines, rank: Sergeant, service_years: 4, military_stipend: None, total_compensation: None  row: 0x10e5f35c0  session: 0x10e6327a0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,575 - logic_logger - INFO
+..Employee[None] {server_defaults: union_dues commission_total order_count military_stipend total_compensation } id: None, type: salaried, name: Mil Leave 1797348362574, dept_id: 114, salary: 50000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: yes, branch: Marines, rank: Sergeant, service_years: 4, military_stipend: 0, total_compensation: 0  row: 0x10e5f35c0  session: 0x10e6327a0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,575 - logic_logger - INFO
+..Employee[None] {server aggregate_defaults: commission_total order_count } id: None, type: salaried, name: Mil Leave 1797348362574, dept_id: 114, salary: 50000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: yes, branch: Marines, rank: Sergeant, service_years: 4, military_stipend: 0, total_compensation: 0  row: 0x10e5f35c0  session: 0x10e6327a0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,575 - logic_logger - INFO
+..Employee[None] {Formula military_stipend} id: None, type: salaried, name: Mil Leave 1797348362574, dept_id: 114, salary: 50000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: yes, branch: Marines, rank: Sergeant, service_years: 4, military_stipend: 400.00, total_compensation: 0  row: 0x10e5f35c0  session: 0x10e6327a0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,576 - logic_logger - INFO
+..Employee[None] {Formula total_compensation} id: None, type: salaried, name: Mil Leave 1797348362574, dept_id: 114, salary: 50000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: yes, branch: Marines, rank: Sergeant, service_years: 4, military_stipend: 400.00, total_compensation: 50400.00  row: 0x10e5f35c0  session: 0x10e6327a0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,576 - logic_logger - INFO
+....Department[114] {Update - Adjusting dept: total_salary} id: 114, name: Dept 1797348362571, budget: 1000000.00, total_salary:  [0.00-->] 50000.00  row: 0x10e4bbd20  session: 0x10e6327a0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,576 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10e6327a0)   										 - 2026-12-15 07:26:02,577 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e6327a0)   										 - 2026-12-15 07:26:02,577 - logic_logger - INFO
+
+These Rules Fired (see Logic Phases, above, for actual order):		## - 2026-12-15 07:26:02,577 - logic_logger - INFO
+  Department		## - 2026-12-15 07:26:02,577 - logic_logger - INFO
+    1. Derive <class 'database.models.Department'>.total_salary as Sum(Employee.salary Where  - None)		## - 2026-12-15 07:26:02,577 - logic_logger - INFO
+  Employee		## - 2026-12-15 07:26:02,577 - logic_logger - INFO
+    2. Derive <class 'database.models.Employee'>.union_dues as Formula (2): <function>		## - 2026-12-15 07:26:02,577 - logic_logger - INFO
+    3. Derive <class 'database.models.Employee'>.salary as Formula (1): <function>		## - 2026-12-15 07:26:02,577 - logic_logger - INFO
+    4. Derive <class 'database.models.Employee'>.military_stipend as Formula (3): <function>		## - 2026-12-15 07:26:02,577 - logic_logger - INFO
+    5. Derive <class 'database.models.Employee'>.total_compensation as Formula (4): as_expression=lambda row: row.salary + row.milita [...]		## - 2026-12-15 07:26:02,577 - logic_logger - INFO
+
+Logic Phase:		COMPLETE(session=0x10e6327a0))       	 - 2026-12-15 07:26:02,577 - logic_logger - INFO
+
+Logic Phase:		ROW LOGIC		(session=0x10e4c2470) (sqlalchemy before_flush)			 - 2026-12-15 07:26:02,579 - logic_logger - INFO
+..Employee[93] {Update - client} id: 93, type: salaried, name: Mil Leave 1797348362574, dept_id: 114, salary: 50000.00, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary: None, commission_total: 0.00, order_count: 0, military:  [yes-->] no, branch:  [Marines-->] None, rank:  [Sergeant-->] None, service_years:  [4-->] None, military_stipend: 400.00, total_compensation: 50400.00  row: 0x10e5f33e0  session: 0x10e4c2470  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,580 - logic_logger - INFO
+..Employee[93] {Prune Formula: salary [['type', 'hours_worked', 'hourly_rate', 'base_salary', 'commission_total', 'salary']]} id: 93, type: salaried, name: Mil Leave 1797348362574, dept_id: 114, salary: 50000.00, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary: None, commission_total: 0.00, order_count: 0, military:  [yes-->] no, branch:  [Marines-->] None, rank:  [Sergeant-->] None, service_years:  [4-->] None, military_stipend: 400.00, total_compensation: 50400.00  row: 0x10e5f33e0  session: 0x10e4c2470  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,580 - logic_logger - INFO
+..Employee[93] {Prune Formula: union_dues [['type', 'hours_worked', 'union', 'union.dues_rate']]} id: 93, type: salaried, name: Mil Leave 1797348362574, dept_id: 114, salary: 50000.00, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary: None, commission_total: 0.00, order_count: 0, military:  [yes-->] no, branch:  [Marines-->] None, rank:  [Sergeant-->] None, service_years:  [4-->] None, military_stipend: 400.00, total_compensation: 50400.00  row: 0x10e5f33e0  session: 0x10e4c2470  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,580 - logic_logger - INFO
+..Employee[93] {Formula military_stipend} id: 93, type: salaried, name: Mil Leave 1797348362574, dept_id: 114, salary: 50000.00, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary: None, commission_total: 0.00, order_count: 0, military:  [yes-->] no, branch:  [Marines-->] None, rank:  [Sergeant-->] None, service_years:  [4-->] None, military_stipend:  [400.00-->] 0, total_compensation: 50400.00  row: 0x10e5f33e0  session: 0x10e4c2470  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,580 - logic_logger - INFO
+..Employee[93] {Formula total_compensation} id: 93, type: salaried, name: Mil Leave 1797348362574, dept_id: 114, salary: 50000.00, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary: None, commission_total: 0.00, order_count: 0, military:  [yes-->] no, branch:  [Marines-->] None, rank:  [Sergeant-->] None, service_years:  [4-->] None, military_stipend:  [400.00-->] 0, total_compensation:  [50400.00-->] 50000.00  row: 0x10e5f33e0  session: 0x10e4c2470  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,580 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10e4c2470)   										 - 2026-12-15 07:26:02,580 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e4c2470)   										 - 2026-12-15 07:26:02,581 - logic_logger - INFO
+
+These Rules Fired (see Logic Phases, above, for actual order):		## - 2026-12-15 07:26:02,581 - logic_logger - INFO
+  Department		## - 2026-12-15 07:26:02,581 - logic_logger - INFO
+    1. Derive <class 'database.models.Department'>.total_salary as Sum(Employee.salary Where  - None)		## - 2026-12-15 07:26:02,581 - logic_logger - INFO
+  Employee		## - 2026-12-15 07:26:02,581 - logic_logger - INFO
+    2. Derive <class 'database.models.Employee'>.total_compensation as Formula (4): as_expression=lambda row: row.salary + row.milita [...]		## - 2026-12-15 07:26:02,581 - logic_logger - INFO
+    3. Derive <class 'database.models.Employee'>.military_stipend as Formula (3): <function>		## - 2026-12-15 07:26:02,581 - logic_logger - INFO
+
+Logic Phase:		COMPLETE(session=0x10e4c2470))       	 - 2026-12-15 07:26:02,581 - logic_logger - INFO

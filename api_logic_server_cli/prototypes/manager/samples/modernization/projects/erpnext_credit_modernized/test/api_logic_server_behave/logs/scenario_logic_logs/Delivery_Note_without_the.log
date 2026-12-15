@@ -1,0 +1,129 @@
+   Delivery_Note_without_the - starting test   - 2026-12-15 07:24:25,459 - logic_logger - INFO
+
+Logic Phase:		ROW LOGIC		(session=0x10f5b3460) (sqlalchemy before_flush)			 - 2026-12-15 07:24:25,461 - logic_logger - INFO
+..Company[None] {Insert - client} id: None, name: Acme 1797348265459, credit_limit: 1000  row: 0x10f6bd160  session: 0x10f5b3460  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:24:25,461 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10f5b3460)   										 - 2026-12-15 07:24:25,461 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10f5b3460)   										 - 2026-12-15 07:24:25,461 - logic_logger - INFO
+
+These Rules Fired (see Logic Phases, above, for actual order):		## - 2026-12-15 07:24:25,461 - logic_logger - INFO
+
+Logic Phase:		COMPLETE(session=0x10f5b3460))       	 - 2026-12-15 07:24:25,461 - logic_logger - INFO
+
+Logic Phase:		ROW LOGIC		(session=0x10f5b2be0) (sqlalchemy before_flush)			 - 2026-12-15 07:24:25,464 - logic_logger - INFO
+..CustomerGroup[None] {Insert - client} id: None, name: Commercial 1797348265459  row: 0x11885a1b0  session: 0x10f5b2be0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:24:25,464 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10f5b2be0)   										 - 2026-12-15 07:24:25,464 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10f5b2be0)   										 - 2026-12-15 07:24:25,464 - logic_logger - INFO
+
+These Rules Fired (see Logic Phases, above, for actual order):		## - 2026-12-15 07:24:25,464 - logic_logger - INFO
+
+Logic Phase:		COMPLETE(session=0x10f5b2be0))       	 - 2026-12-15 07:24:25,464 - logic_logger - INFO
+
+Logic Phase:		ROW LOGIC		(session=0x10f5b38a0) (sqlalchemy before_flush)			 - 2026-12-15 07:24:25,467 - logic_logger - INFO
+..Customer[None] {Insert - client} id: None, name: Alice 1797348265459, customer_group_id: 134  row: 0x10f6be5f0  session: 0x10f5b38a0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:24:25,467 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10f5b38a0)   										 - 2026-12-15 07:24:25,467 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10f5b38a0)   										 - 2026-12-15 07:24:25,468 - logic_logger - INFO
+
+These Rules Fired (see Logic Phases, above, for actual order):		## - 2026-12-15 07:24:25,468 - logic_logger - INFO
+
+Logic Phase:		COMPLETE(session=0x10f5b38a0))       	 - 2026-12-15 07:24:25,468 - logic_logger - INFO
+
+Logic Phase:		ROW LOGIC		(session=0x10f5b28b0) (sqlalchemy before_flush)			 - 2026-12-15 07:24:25,471 - logic_logger - INFO
+..LedgerEntry[None] {Insert - client} id: None, customer_id: 196, company_id: 137, customer_company_id: None, debit: 1200, credit: 0, is_cancelled: 0, amount: None, sales_invoice_id: None, journal_entry_account_id: None  row: 0x10e70d650  session: 0x10f5b28b0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:24:25,471 - logic_logger - INFO
+..LedgerEntry[None] {server_defaults: amount } id: None, customer_id: 196, company_id: 137, customer_company_id: None, debit: 1200, credit: 0, is_cancelled: 0, amount: 0, sales_invoice_id: None, journal_entry_account_id: None  row: 0x10e70d650  session: 0x10f5b28b0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:24:25,471 - logic_logger - INFO
+..LedgerEntry[None] {created CustomerCompany 135 for customer 196 / company 137} id: None, customer_id: 196, company_id: 137, customer_company_id: None, debit: 1200, credit: 0, is_cancelled: 0, amount: 0, sales_invoice_id: None, journal_entry_account_id: None  row: 0x10e70d650  session: 0x10f5b28b0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:24:25,472 - logic_logger - INFO
+..LedgerEntry[None] {Formula amount} id: None, customer_id: 196, company_id: 137, customer_company_id: 135, debit: 1200, credit: 0, is_cancelled: 0, amount: 1200, sales_invoice_id: None, journal_entry_account_id: None  row: 0x10e70d650  session: 0x10f5b28b0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:24:25,472 - logic_logger - INFO
+....CustomerCompany[135] {Update - Adjusting customer_company: ledger_balance} id: 135, customer_id: 196, company_id: 137, ledger_balance:  [0.00-->] 1200.00, open_sales_order_amount: 0.00, unbilled_delivery_amount: 0.00, outstanding: 0.00, outstanding_ignoring_sales_orders: 0.00, customer_credit_limit: 0.00, bypass_credit_limit_check: 0  row: 0x10e70cec0  session: 0x10f5b28b0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:24:25,472 - logic_logger - INFO
+....CustomerCompany[135] {Formula outstanding} id: 135, customer_id: 196, company_id: 137, ledger_balance:  [0.00-->] 1200.00, open_sales_order_amount: 0.00, unbilled_delivery_amount: 0.00, outstanding:  [0.00-->] 1200.00, outstanding_ignoring_sales_orders: 0.00, customer_credit_limit: 0.00, bypass_credit_limit_check: 0  row: 0x10e70cec0  session: 0x10f5b28b0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:24:25,472 - logic_logger - INFO
+....CustomerCompany[135] {Formula outstanding_ignoring_sales_orders} id: 135, customer_id: 196, company_id: 137, ledger_balance:  [0.00-->] 1200.00, open_sales_order_amount: 0.00, unbilled_delivery_amount: 0.00, outstanding:  [0.00-->] 1200.00, outstanding_ignoring_sales_orders:  [0.00-->] 1200.00, customer_credit_limit: 0.00, bypass_credit_limit_check: 0  row: 0x10e70cec0  session: 0x10f5b28b0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:24:25,472 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10f5b28b0)   										 - 2026-12-15 07:24:25,472 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10f5b28b0)   										 - 2026-12-15 07:24:25,473 - logic_logger - INFO
+
+These Rules Fired (see Logic Phases, above, for actual order):		## - 2026-12-15 07:24:25,473 - logic_logger - INFO
+  CustomerCompany		## - 2026-12-15 07:24:25,473 - logic_logger - INFO
+    1. Derive <class 'database.models.CustomerCompany'>.outstanding as Formula (1): Rule.formula(derive=models.CustomerCompany.outsta [...]		## - 2026-12-15 07:24:25,473 - logic_logger - INFO
+    2. Derive <class 'database.models.CustomerCompany'>.outstanding_ignoring_sales_orders as Formula (2): Rule.formula(derive=models.CustomerCompany.outsta [...]		## - 2026-12-15 07:24:25,473 - logic_logger - INFO
+    3. Derive <class 'database.models.CustomerCompany'>.ledger_balance as Sum(LedgerEntry.amount Where Rule.sum(derive=models.CustomerCompany.ledger_balance, as_sum_of=models.LedgerEntry.amount, where=lambda row: row.is_cancelled != 1) - <function declare_logic.<locals>.<lambda> at 0x10e6e6b60>)		## - 2026-12-15 07:24:25,473 - logic_logger - INFO
+  LedgerEntry		## - 2026-12-15 07:24:25,473 - logic_logger - INFO
+    4. Derive <class 'database.models.LedgerEntry'>.amount as Formula (1): Rule.formula(derive=models.LedgerEntry.amount, as [...]		## - 2026-12-15 07:24:25,473 - logic_logger - INFO
+    5. RowEvent LedgerEntry._link_customer_company() 		## - 2026-12-15 07:24:25,473 - logic_logger - INFO
+
+Logic Phase:		COMPLETE(session=0x10f5b28b0))       	 - 2026-12-15 07:24:25,473 - logic_logger - INFO
+
+Logic Phase:		ROW LOGIC		(session=0x10f5b1d00) (sqlalchemy before_flush)			 - 2026-12-15 07:24:25,476 - logic_logger - INFO
+..SalesOrder[None] {Insert - client} id: None, customer_id: 196, company_id: 137, customer_company_id: None, grand_total: 0, per_billed: 0, status: Draft, docstatus: 0, open_amount: None  row: 0x10f7125d0  session: 0x10f5b1d00  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:24:25,476 - logic_logger - INFO
+..SalesOrder[None] {server_defaults: open_amount } id: None, customer_id: 196, company_id: 137, customer_company_id: None, grand_total: 0, per_billed: 0, status: Draft, docstatus: 0, open_amount: 0  row: 0x10f7125d0  session: 0x10f5b1d00  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:24:25,476 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10f5b1d00)   										 - 2026-12-15 07:24:25,477 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10f5b1d00)   										 - 2026-12-15 07:24:25,478 - logic_logger - INFO
+..SalesOrder[61] {Commit Constraint} id: 61, customer_id: 196, company_id: 137, customer_company_id: 135, grand_total: 0, per_billed: 0, status: Draft, docstatus: 0, open_amount: 0  row: 0x10f7125d0  session: 0x10f5b1d00  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:24:25,478 - logic_logger - INFO
+
+These Rules Fired (see Logic Phases, above, for actual order):		## - 2026-12-15 07:24:25,478 - logic_logger - INFO
+  CustomerCompany		## - 2026-12-15 07:24:25,478 - logic_logger - INFO
+    1. Derive <class 'database.models.CustomerCompany'>.open_sales_order_amount as Sum(SalesOrder.open_amount Where  - None)		## - 2026-12-15 07:24:25,478 - logic_logger - INFO
+  SalesOrder		## - 2026-12-15 07:24:25,478 - logic_logger - INFO
+    2. Derive <class 'database.models.SalesOrder'>.open_amount as Formula (1): <function>		## - 2026-12-15 07:24:25,478 - logic_logger - INFO
+    3. RowEvent SalesOrder._link_customer_company() 		## - 2026-12-15 07:24:25,478 - logic_logger - INFO
+
+Logic Phase:		COMPLETE(session=0x10f5b1d00))       	 - 2026-12-15 07:24:25,478 - logic_logger - INFO
+
+Logic Phase:		ROW LOGIC		(session=0x10f5b3790) (sqlalchemy before_flush)			 - 2026-12-15 07:24:25,481 - logic_logger - INFO
+..DeliveryNote[None] {Insert - client} id: None, customer_id: 196, company_id: 137, customer_company_id: None, grand_total: 100, net_total: 100, status: Draft, is_return: 0, per_billed: 0, docstatus: 0, unbilled_line_total: None, unbilled_amount: None, unlinked_line_count: None, no_invoice_line_count: None, uninvoiced_share: None, bypass_extra_amount: None, so_linked_uninvoiced_share: None  row: 0x10f668140  session: 0x10f5b3790  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:24:25,481 - logic_logger - INFO
+..DeliveryNote[None] {server_defaults: unbilled_line_total unbilled_amount unlinked_line_count no_invoice_line_count uninvoiced_share bypass_extra_amount so_linked_uninvoiced_share } id: None, customer_id: 196, company_id: 137, customer_company_id: None, grand_total: 100, net_total: 100, status: Draft, is_return: 0, per_billed: 0, docstatus: 0, unbilled_line_total: 0, unbilled_amount: 0, unlinked_line_count: 0, no_invoice_line_count: 0, uninvoiced_share: 0, bypass_extra_amount: 0, so_linked_uninvoiced_share: 0  row: 0x10f668140  session: 0x10f5b3790  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:24:25,481 - logic_logger - INFO
+..DeliveryNote[None] {server aggregate_defaults: unbilled_line_total unlinked_line_count no_invoice_line_count uninvoiced_share so_linked_uninvoiced_share } id: None, customer_id: 196, company_id: 137, customer_company_id: None, grand_total: 100, net_total: 100, status: Draft, is_return: 0, per_billed: 0, docstatus: 0, unbilled_line_total: 0, unbilled_amount: 0, unlinked_line_count: 0, no_invoice_line_count: 0, uninvoiced_share: 0, bypass_extra_amount: 0, so_linked_uninvoiced_share: 0  row: 0x10f668140  session: 0x10f5b3790  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:24:25,482 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10f5b3790)   										 - 2026-12-15 07:24:25,482 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10f5b3790)   										 - 2026-12-15 07:24:25,483 - logic_logger - INFO
+..DeliveryNote[39] {Commit Constraint} id: 39, customer_id: 196, company_id: 137, customer_company_id: 135, grand_total: 100, net_total: 100, status: Draft, is_return: 0, per_billed: 0, docstatus: 0, unbilled_line_total: 0, unbilled_amount: 0, unlinked_line_count: 0, no_invoice_line_count: 0, uninvoiced_share: 0, bypass_extra_amount: 0, so_linked_uninvoiced_share: 0  row: 0x10f668140  session: 0x10f5b3790  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:24:25,483 - logic_logger - INFO
+
+These Rules Fired (see Logic Phases, above, for actual order):		## - 2026-12-15 07:24:25,483 - logic_logger - INFO
+  CustomerCompany		## - 2026-12-15 07:24:25,483 - logic_logger - INFO
+    1. Derive <class 'database.models.CustomerCompany'>.unbilled_delivery_amount as Sum(DeliveryNote.unbilled_amount Where  - None)		## - 2026-12-15 07:24:25,483 - logic_logger - INFO
+  DeliveryNote		## - 2026-12-15 07:24:25,483 - logic_logger - INFO
+    2. RowEvent DeliveryNote._link_customer_company() 		## - 2026-12-15 07:24:25,483 - logic_logger - INFO
+    3. Derive <class 'database.models.DeliveryNote'>.bypass_extra_amount as Formula (1): <function>		## - 2026-12-15 07:24:25,483 - logic_logger - INFO
+    4. Derive <class 'database.models.DeliveryNote'>.unbilled_amount as Formula (2): <function>		## - 2026-12-15 07:24:25,483 - logic_logger - INFO
+
+Logic Phase:		COMPLETE(session=0x10f5b3790))       	 - 2026-12-15 07:24:25,483 - logic_logger - INFO
+
+Logic Phase:		ROW LOGIC		(session=0x10f5b39b0) (sqlalchemy before_flush)			 - 2026-12-15 07:24:25,486 - logic_logger - INFO
+..DeliveryNoteItem[None] {Insert - client} id: None, delivery_note_id: 39, qty: 1, returned_qty: 0, net_amount: 100, sales_order_id: 61, sales_invoice_id: None, billed_qty: None, unbilled_amount: None, grand_total_share: None  row: 0x10e70f750  session: 0x10f5b39b0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:24:25,486 - logic_logger - INFO
+..DeliveryNoteItem[None] {server_defaults: billed_qty unbilled_amount grand_total_share } id: None, delivery_note_id: 39, qty: 1, returned_qty: 0, net_amount: 100, sales_order_id: 61, sales_invoice_id: None, billed_qty: 0, unbilled_amount: 0, grand_total_share: 0  row: 0x10e70f750  session: 0x10f5b39b0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:24:25,487 - logic_logger - INFO
+..DeliveryNoteItem[None] {server aggregate_defaults: billed_qty } id: None, delivery_note_id: 39, qty: 1, returned_qty: 0, net_amount: 100, sales_order_id: 61, sales_invoice_id: None, billed_qty: 0, unbilled_amount: 0, grand_total_share: 0  row: 0x10e70f750  session: 0x10f5b39b0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:24:25,487 - logic_logger - INFO
+..DeliveryNoteItem[None] {Formula grand_total_share} id: None, delivery_note_id: 39, qty: 1, returned_qty: 0, net_amount: 100, sales_order_id: 61, sales_invoice_id: None, billed_qty: 0, unbilled_amount: 0, grand_total_share: 100.00  row: 0x10e70f750  session: 0x10f5b39b0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:24:25,488 - logic_logger - INFO
+....DeliveryNote[39] {Update - Adjusting delivery_note: no_invoice_line_count, uninvoiced_share, so_linked_uninvoiced_share} id: 39, customer_id: 196, company_id: 137, customer_company_id: 135, grand_total: 100.00, net_total: 100.00, status: Draft, is_return: 0, per_billed: 0.0000, docstatus: 0, unbilled_line_total: 0.00, unbilled_amount: 0.00, unlinked_line_count: 0, no_invoice_line_count:  [0-->] 1, uninvoiced_share:  [0.00-->] 100.00, bypass_extra_amount: 0.00, so_linked_uninvoiced_share:  [0.00-->] 100.00  row: 0x10f6697c0  session: 0x10f5b39b0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:24:25,488 - logic_logger - INFO
+....DeliveryNote[39] {Formula bypass_extra_amount} id: 39, customer_id: 196, company_id: 137, customer_company_id: 135, grand_total: 100.00, net_total: 100.00, status: Draft, is_return: 0, per_billed: 0.0000, docstatus: 0, unbilled_line_total: 0.00, unbilled_amount: 0.00, unlinked_line_count: 0, no_invoice_line_count:  [0-->] 1, uninvoiced_share:  [0.00-->] 100.00, bypass_extra_amount:  [0.00-->] 100.00, so_linked_uninvoiced_share:  [0.00-->] 100.00  row: 0x10f6697c0  session: 0x10f5b39b0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:24:25,488 - logic_logger - INFO
+....DeliveryNote[39] {Prune Formula: unbilled_amount [['docstatus', 'status', 'net_total', 'unbilled_line_total']]} id: 39, customer_id: 196, company_id: 137, customer_company_id: 135, grand_total: 100.00, net_total: 100.00, status: Draft, is_return: 0, per_billed: 0.0000, docstatus: 0, unbilled_line_total: 0.00, unbilled_amount: 0.00, unlinked_line_count: 0, no_invoice_line_count:  [0-->] 1, uninvoiced_share:  [0.00-->] 100.00, bypass_extra_amount:  [0.00-->] 100.00, so_linked_uninvoiced_share:  [0.00-->] 100.00  row: 0x10f6697c0  session: 0x10f5b39b0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:24:25,488 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10f5b39b0)   										 - 2026-12-15 07:24:25,488 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10f5b39b0)   										 - 2026-12-15 07:24:25,489 - logic_logger - INFO
+....DeliveryNote[39] {Commit Constraint} id: 39, customer_id: 196, company_id: 137, customer_company_id: 135, grand_total: 100.00, net_total: 100.00, status: Draft, is_return: 0, per_billed: 0.0000, docstatus: 0, unbilled_line_total: 0.00, unbilled_amount: 0.00, unlinked_line_count: 0, no_invoice_line_count:  [0-->] 1, uninvoiced_share:  [0.00-->] 100.00, bypass_extra_amount:  [0.00-->] 100.00, so_linked_uninvoiced_share:  [0.00-->] 100.00  row: 0x10f6697c0  session: 0x10f5b39b0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:24:25,489 - logic_logger - INFO
+
+These Rules Fired (see Logic Phases, above, for actual order):		## - 2026-12-15 07:24:25,489 - logic_logger - INFO
+  CustomerCompany		## - 2026-12-15 07:24:25,489 - logic_logger - INFO
+    1. Derive <class 'database.models.CustomerCompany'>.unbilled_delivery_amount as Sum(DeliveryNote.unbilled_amount Where  - None)		## - 2026-12-15 07:24:25,489 - logic_logger - INFO
+  DeliveryNote		## - 2026-12-15 07:24:25,489 - logic_logger - INFO
+    2. Derive <class 'database.models.DeliveryNote'>.bypass_extra_amount as Formula (1): <function>		## - 2026-12-15 07:24:25,489 - logic_logger - INFO
+    3. Derive <class 'database.models.DeliveryNote'>.so_linked_uninvoiced_share as Sum(DeliveryNoteItem.grand_total_share Where Rule.sum(derive=models.DeliveryNote.so_linked_uninvoiced_share, as_sum_of=models.DeliveryNoteItem.grand_total_share, where=lambda row: row.sales_invoice_id is None and row.sales_order_id is not None) - <function declare_logic.<locals>.<lambda> at 0x10e6a3740>)		## - 2026-12-15 07:24:25,489 - logic_logger - INFO
+    4. Derive <class 'database.models.DeliveryNote'>.unbilled_line_total as Sum(DeliveryNoteItem.unbilled_amount Where  - None)		## - 2026-12-15 07:24:25,489 - logic_logger - INFO
+    5. Derive <class 'database.models.DeliveryNote'>.unlinked_line_count as Count(<class 'database.models.DeliveryNoteItem'> Where Rule.count(derive=models.DeliveryNote.unlinked_line_count, as_count_of=models.DeliveryNoteItem, where=lambda row: row.sales_order_id is None and row.sales_invoice_id is None) - <function declare_logic.<locals>.<lambda> at 0x10e4bbe20>)		## - 2026-12-15 07:24:25,489 - logic_logger - INFO
+    6. RowEvent DeliveryNote._link_customer_company() 		## - 2026-12-15 07:24:25,489 - logic_logger - INFO
+    7. Derive <class 'database.models.DeliveryNote'>.uninvoiced_share as Sum(DeliveryNoteItem.grand_total_share Where Rule.sum(derive=models.DeliveryNote.uninvoiced_share, as_sum_of=models.DeliveryNoteItem.grand_total_share, where=lambda row: row.sales_invoice_id is None) - <function declare_logic.<locals>.<lambda> at 0x10e6a3600>)		## - 2026-12-15 07:24:25,489 - logic_logger - INFO
+    8. Derive <class 'database.models.DeliveryNote'>.no_invoice_line_count as Count(<class 'database.models.DeliveryNoteItem'> Where Rule.count(derive=models.DeliveryNote.no_invoice_line_count, as_count_of=models.DeliveryNoteItem, where=lambda row: row.sales_invoice_id is None) - <function declare_logic.<locals>.<lambda> at 0x10e6a31a0>)		## - 2026-12-15 07:24:25,489 - logic_logger - INFO
+  DeliveryNoteItem		## - 2026-12-15 07:24:25,489 - logic_logger - INFO
+    9. Derive <class 'database.models.DeliveryNoteItem'>.grand_total_share as Formula (1): <function>		## - 2026-12-15 07:24:25,489 - logic_logger - INFO
+    10. Derive <class 'database.models.DeliveryNoteItem'>.unbilled_amount as Formula (2): <function>		## - 2026-12-15 07:24:25,489 - logic_logger - INFO
+
+Logic Phase:		COMPLETE(session=0x10f5b39b0))       	 - 2026-12-15 07:24:25,489 - logic_logger - INFO
+
+Logic Phase:		ROW LOGIC		(session=0x10f5b1ae0) (sqlalchemy before_flush)			 - 2026-12-15 07:24:25,493 - logic_logger - INFO
+..DeliveryNote[39] {Update - client} id: 39, customer_id: 196, company_id: 137, customer_company_id: 135, grand_total: 100.00, net_total: 100.00, status:  [Draft-->] Submitted, is_return: 0, per_billed: 0.0000, docstatus:  [0-->] 1, unbilled_line_total: 0.00, unbilled_amount: 0.00, unlinked_line_count: 0, no_invoice_line_count: 1, uninvoiced_share: 100.00, bypass_extra_amount: 100.00, so_linked_uninvoiced_share: 100.00  row: 0x10f668140  session: 0x10f5b1ae0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:24:25,493 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10f5b1ae0)   										 - 2026-12-15 07:24:25,493 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10f5b1ae0)   										 - 2026-12-15 07:24:25,494 - logic_logger - INFO
+..DeliveryNote[39] {Commit Constraint} id: 39, customer_id: 196, company_id: 137, customer_company_id: 135, grand_total: 100.00, net_total: 100.00, status:  [Draft-->] Submitted, is_return: 0, per_billed: 0.0000, docstatus:  [0-->] 1, unbilled_line_total: 0.00, unbilled_amount: 0.00, unlinked_line_count: 0, no_invoice_line_count: 1, uninvoiced_share: 100.00, bypass_extra_amount: 100.00, so_linked_uninvoiced_share: 100.00  row: 0x10f668140  session: 0x10f5b1ae0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:24:25,494 - logic_logger - INFO
+
+These Rules Fired (see Logic Phases, above, for actual order):		## - 2026-12-15 07:24:25,494 - logic_logger - INFO
+  CustomerCompany		## - 2026-12-15 07:24:25,494 - logic_logger - INFO
+    1. Derive <class 'database.models.CustomerCompany'>.unbilled_delivery_amount as Sum(DeliveryNote.unbilled_amount Where  - None)		## - 2026-12-15 07:24:25,494 - logic_logger - INFO
+  DeliveryNote		## - 2026-12-15 07:24:25,494 - logic_logger - INFO
+    2. RowEvent DeliveryNote._link_customer_company() 		## - 2026-12-15 07:24:25,494 - logic_logger - INFO
+    3. Derive <class 'database.models.DeliveryNote'>.bypass_extra_amount as Formula (1): <function>		## - 2026-12-15 07:24:25,494 - logic_logger - INFO
+    4. Derive <class 'database.models.DeliveryNote'>.unbilled_amount as Formula (2): <function>		## - 2026-12-15 07:24:25,494 - logic_logger - INFO
+
+Logic Phase:		COMPLETE(session=0x10f5b1ae0))       	 - 2026-12-15 07:24:25,494 - logic_logger - INFO

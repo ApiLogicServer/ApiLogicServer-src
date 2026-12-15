@@ -1,29 +1,31 @@
-# Requirements Traceability Report
+# Requirements Traceability Report (RTR)
 
-This report shows requirements, the rules created from them, and the tests created from those rules.
+*Unlike most requirements documents, this one is generated from the running system, so it cannot drift from what the system does. Each requirement is traced to the rules that implement it, rules you can read and trust are enforced on every update, and to the tests that prove it.*
 
 <blockquote>
 
 **About this system** _(from [readme.md](../../readme.md))_
 
-**What it is:** an API and Admin App for its database: Declaration, DeclarationAudit, DeclarationLine, Party, SysConfig.
+<div style="float: right; width: 400px; margin: 0 0 0.5em 1.5em;" markdown>
 
-**How it's created:** created by `genai-logic create` from the database; see [project_creation_report.md](../../docs/requirements/project_creation_report.md).
+[![The requirements, and the running system: Submit reports every error at once](https://raw.githubusercontent.com/ApiLogicServer/Docs/main/docs/images/form_validation/submit-every-error.jpg)](https://raw.githubusercontent.com/ApiLogicServer/Docs/main/docs/images/form_validation/submit-every-error.jpg)
+
+</div>
+
+**What it is:** a Declaration form with Lines and Parties, built the way legacy form systems work: a field left blank keeps its stored value, required fields (some only under a condition) are checked on Submit, every error is reported at once, changes are audited, and a Declaration can be copied with its Lines and Parties.
+
+**How it's created:** you paste one line into your AI assistant: `Create demo_form_validation from samples/prompts/demo_form_validation.prompt`. The delivered project is `samples/data_modeling/demo_form_validation`.
+
+<div style="clear: both;"></div>
 
 </blockquote>
 
 &nbsp;
 
-This project began as natural-language requirements, fleshed out by AI into a running system of business rules that are *executable documentation*. This report is how you govern the result.
 
-A governable system is one you can **read**, **trust**, and **maintain**: each requirement is listed beside the rules that implement it (*read*); the tests and logic logs show those rules running (*trust*); re-run it after any change and it flags the gaps — an untested requirement, an untraced rule, a channel no test checks (*maintain*).
+**Project:** demo_form_validation &nbsp;|&nbsp; **Generated:** December 15, 2026 07:22 &nbsp;|&nbsp; **Rules:** 13 &nbsp;|&nbsp; **Test scenarios:** 12 &nbsp;|&nbsp; **Generator:** requirements_traceability_report.py 2.40
 
-It is generated from the project's own files, nothing written by hand, so it is as current as the last run and covers the whole project, not a sample. Open **Background** (below the summary) for what the terms mean, how to read the report, and what it can and can't tell you.
-
-
-**Project:** demo_form_validation &nbsp;|&nbsp; **Generated:** December 14, 2026 08:15 &nbsp;|&nbsp; **Rules:** 13 &nbsp;|&nbsp; **Test scenarios:** 12 &nbsp;|&nbsp; **Generator:** requirements_traceability_report.py 2.32
-
-**Last test run:** December 14, 2026 08:15, took 0.20 s (0m before this report; test results and logic logs below are from that run)
+**Last test run:** December 14, 2026 08:15, took 0.20 s (23h 6m before this report; test results and logic logs below are from that run)
 
 
 &nbsp;
@@ -31,21 +33,32 @@ It is generated from the project's own files, nothing written by hand, so it is 
 
 ## At a Glance
 
-**✅ 5 requirement(s), all implemented; 5 tested; 12 of 12 scenarios passed; last run 0m ago.**
 
-| | |
+&nbsp;
+
+### Executive Summary
+
+**✅ all 5 requirements implemented; all tested; all 12 scenarios pass.**
+
+| Item | Status |
 |---|---|
-| Requirements | 5 (5 implemented) |
-| Tested | 5 of 5 |
-| Last test run | ✅ 12 passed, 0 failed (December 14, 2026 08:15, 0m ago); took 0.20 s |
-| Rules | 13 (10 declarative, 0 Python functions, 3 Python events) |
-| Rules shown running in a test log | 12 of 13 |
-| Security | not enabled; 10 role(s), 0 row-level grant(s) |
+| Last test run | ✅ 12 passed, 0 failed (December 14, 2026 08:15, 23h 6m ago); took 0.20 s |
+| Rules | 13 (10 declarative, 3 Python events) |
+| Rule coverage | 12 of 13 rules ran in tests; 1 cannot be checked from the log (see [Rule coverage by tests](#rule-coverage-by-tests)) |
+| AI judgment calls | **2 to review** 🔴, 9 FYI 🟡: the assumptions the AI made beyond the requirements ([ad-libs.md](ad-libs.md)) |
+| Security | not enabled; 10 roles, 0 row-level grants |
 
 _Status: ✅ every requirement is implemented and tested, all scenarios pass, and the results are current. ⚠ a requirement is untested or unimplemented, there is no test run, or files changed since the last run. ❌ a scenario failed. This reports what was traced and tested, not that the system is correct._
 
 <details markdown>
 <summary>Background: what this report is, and how to read it</summary>
+
+This project began as natural-language requirements, fleshed out by AI into a running system of business rules that are *executable documentation*. This report is how you govern the result.
+
+A governable system is one you can **read**, **trust**, and **maintain**: each requirement is listed beside the rules that implement it (*read*); the tests and logic logs show those rules running (*trust*); re-run it after any change and it flags the gaps — an untested requirement, an untraced rule, a channel no test checks (*maintain*).
+
+It is generated from the project's own files, nothing written by hand, so it is as current as the last run and covers the whole project, not a sample.
+
 
 &nbsp;
 
@@ -253,17 +266,19 @@ Test results are read from `logs/behave.log`, so they are only as current as tha
 
 ### Traceability matrix
 
+This is the requirements traceability matrix (RTM) that auditors expect: each requirement, what implements it, and the tests that cover it. The sections that follow go further, with the logs that show the rules ran.
+
 
 <details markdown>
-<summary>Show the matrix: 5 requirement(s), the files that implement them, and their tests</summary>
+<summary>Show the matrix: 5 requirements, the files that implement them, and their tests</summary>
 
 | Use case | Requirement | Implemented by | Rules | Tests |
 |---|---|---|---|---|
-| Declaration | audit | [logic/logic_discovery/declaration/audit.py](../../logic/logic_discovery/declaration/audit.py) | 1 | ✅ 2 scenario(s): 2 passed |
-| Declaration | copy_a_declaration | [logic/logic_discovery/declaration/copy_a_declaration.py](../../logic/logic_discovery/declaration/copy_a_declaration.py) | 1 | ✅ 1 scenario(s): 1 passed |
-| Declaration | save_the_form | [logic/logic_discovery/declaration/save_the_form.py](../../logic/logic_discovery/declaration/save_the_form.py) | 1 | ✅ 2 scenario(s): 2 passed |
-| Declaration | submit | [logic/logic_discovery/declaration/submit.py](../../logic/logic_discovery/declaration/submit.py) | 6 | ✅ 5 scenario(s): 5 passed |
-| Declaration | totals | [logic/logic_discovery/declaration/totals.py](../../logic/logic_discovery/declaration/totals.py) | 3 | ✅ 2 scenario(s): 2 passed |
+| Declaration | Audit | [logic/logic_discovery/declaration/audit.py](../../logic/logic_discovery/declaration/audit.py) | 1 | ✅ 2 scenarios: 2 passed |
+| Declaration | Copy A Declaration | [logic/logic_discovery/declaration/copy_a_declaration.py](../../logic/logic_discovery/declaration/copy_a_declaration.py) | 1 | ✅ 1 scenario: 1 passed |
+| Declaration | Save The Form | [logic/logic_discovery/declaration/save_the_form.py](../../logic/logic_discovery/declaration/save_the_form.py) | 1 | ✅ 2 scenarios: 2 passed |
+| Declaration | Submit | [logic/logic_discovery/declaration/submit.py](../../logic/logic_discovery/declaration/submit.py) | 6 | ✅ 5 scenarios: 5 passed |
+| Declaration | Totals | [logic/logic_discovery/declaration/totals.py](../../logic/logic_discovery/declaration/totals.py) | 3 | ✅ 2 scenarios: 2 passed |
 
 </details>
 
@@ -281,18 +296,18 @@ Test results are read from `logs/behave.log`, so they are only as current as tha
 
 | Rule | Requirement | Seen in |
 |---|---|---|
-| `Declaration.commit_row_event → audit_declaration()` | audit | 12: Changing the declared value is audited; Changing other fields is not audited; A copy has the lines and parties of its source, and starts as a Draft; +9 more |
-| `Declaration.row_event → copy_declaration() [when is_inserted() and copied_from_id is not None]` | copy_a_declaration | 1: A copy has the lines and parties of its source, and starts as a Draft |
-| `Declaration: keep old if empty: entry_location, remarks (0 is empty: declared_value)` | save_the_form | 12: Changing the declared value is audited; Changing other fields is not audited; A copy has the lines and parties of its source, and starts as a Draft; +9 more |
-| `Declaration: required entry_location, declared_value [when status == 'Submitted']` | submit | 1: Submit reports every missing field at once |
-| `Declaration: line_count > 0` | submit | 1: Submit reports every missing field at once |
-| `Party: required name, city, country` | submit | 2: A party reports every missing field at once; An importer needs a fax or an email |
-| `Party: required state, postal_code [when country in ('US', 'CA')]` | submit | 2: A party reports every missing field at once; An importer needs a fax or an email |
-| `Party: required any of fax or email [when role == 'Importer']` | submit | 2: A party reports every missing field at once; An importer needs a fax or an email |
-| `Party: email is None or '@' in email` | submit | 2: A party reports every missing field at once; An importer needs a fax or an email |
-| `DeclarationLine.amount = (quantity or 0) * (unit_price or 0)` | totals | 4: A copy has the lines and parties of its source, and starts as a Draft; A complete declaration is submitted; Line amounts roll up to the declaration; +1 more |
-| `Declaration.amount_total = sum(DeclarationLine.amount)` | totals | 4: A copy has the lines and parties of its source, and starts as a Draft; A complete declaration is submitted; Line amounts roll up to the declaration; +1 more |
-| `Declaration.line_count = count(DeclarationLine)` | totals | 4: A copy has the lines and parties of its source, and starts as a Draft; A complete declaration is submitted; Line amounts roll up to the declaration; +1 more |
+| `Declaration.commit_row_event → audit_declaration()` | Audit | 12: Changing the declared value is audited; Changing other fields is not audited; A copy has the lines and parties of its source, and starts as a Draft; +9 more |
+| `Declaration.row_event → copy_declaration() [when is_inserted() and copied_from_id is not None]` | Copy A Declaration | 1: A copy has the lines and parties of its source, and starts as a Draft |
+| `Declaration: keep old if empty: entry_location, remarks (0 is empty: declared_value)` | Save The Form | 12: Changing the declared value is audited; Changing other fields is not audited; A copy has the lines and parties of its source, and starts as a Draft; +9 more |
+| `Declaration: required entry_location, declared_value [when status == 'Submitted']` | Submit | 1: Submit reports every missing field at once |
+| `Declaration: line_count > 0` | Submit | 1: Submit reports every missing field at once |
+| `Party: required name, city, country` | Submit | 2: A party reports every missing field at once; An importer needs a fax or an email |
+| `Party: required state, postal_code [when country in ('US', 'CA')]` | Submit | 2: A party reports every missing field at once; An importer needs a fax or an email |
+| `Party: required any of fax or email [when role == 'Importer']` | Submit | 2: A party reports every missing field at once; An importer needs a fax or an email |
+| `Party: email is None or '@' in email` | Submit | 2: A party reports every missing field at once; An importer needs a fax or an email |
+| `DeclarationLine.amount = (quantity or 0) * (unit_price or 0)` | Totals | 4: A copy has the lines and parties of its source, and starts as a Draft; A complete declaration is submitted; Line amounts roll up to the declaration; +1 more |
+| `Declaration.amount_total = sum(DeclarationLine.amount)` | Totals | 4: A copy has the lines and parties of its source, and starts as a Draft; A complete declaration is submitted; Line amounts roll up to the declaration; +1 more |
+| `Declaration.line_count = count(DeclarationLine)` | Totals | 4: A copy has the lines and parties of its source, and starts as a Draft; A complete declaration is submitted; Line amounts roll up to the declaration; +1 more |
 | `all classes.early_row_event → handle_all()` | (none) | n/a - cannot be matched to the engine's log |
 
 </details>
@@ -328,10 +343,10 @@ Needs Graphviz (`brew install graphviz`). Tell your AI assistant:
 create logic diagram for each requirement
 ```
 
-or run this from the Manager root (`genai-logic`):
+or run this from the Manager root (`manager`):
 
 ```
-python system/ApiLogicServer-Internal-Dev/logic_diagram_gv.py demo_form_validation --each
+python system/ApiLogicServer-Internal-Dev/logic_diagram_gv.py samples/data_modeling/demo_form_validation --each
 ```
 
 Each diagram is saved under `docs/requirements/<name>/logic_diagrams/`. Then regenerate this report (`python requirements_traceability_report.py run`, from `test/api_logic_server_behave`).
@@ -341,11 +356,11 @@ Each diagram is saved under `docs/requirements/<name>/logic_diagrams/`. Then reg
 &nbsp;
 
 
-#### audit
+#### Audit
 
 Use case: Declaration
 
-Tests: ✅ 2 scenario(s): 2 passed
+Tests: ✅ 2 scenarios: 2 passed
 
 ```
 Process: Declaration
@@ -359,11 +374,11 @@ Audit
 |---|---|---|---|---|
 | `Declaration.commit_row_event → audit_declaration()` | commit_row_event | event (Python) | Declaration commit event: an audit row for each update that changes status or declared_value. | [audit.py](../../logic/logic_discovery/declaration/audit.py) |
 
-#### copy_a_declaration
+#### Copy A Declaration
 
 Use case: Declaration
 
-Tests: ✅ 1 scenario(s): 1 passed
+Tests: ✅ 1 scenario: 1 passed
 
 ```
 Process: Declaration
@@ -377,11 +392,11 @@ Copy a Declaration
 |---|---|---|---|---|
 | `Declaration.row_event → copy_declaration() [when is_inserted() and copied_from_id is not None]` | row_event | event (Python) | Declaration event: when copied_from_id is set on insert, copy that Declaration's Lines and Parties. | [copy_a_declaration.py](../../logic/logic_discovery/declaration/copy_a_declaration.py) |
 
-#### save_the_form
+#### Save The Form
 
 Use case: Declaration
 
-Tests: ✅ 2 scenario(s): 2 passed
+Tests: ✅ 2 scenarios: 2 passed
 
 ```
 Process: Declaration
@@ -396,11 +411,11 @@ Save the Form
 |---|---|---|---|---|
 | `Declaration: keep old if empty: entry_location, remarks (0 is empty: declared_value)` | keep_old_if_empty | declarative (extension) |  | [save_the_form.py](../../logic/logic_discovery/declaration/save_the_form.py) |
 
-#### submit
+#### Submit
 
 Use case: Declaration
 
-Tests: ✅ 5 scenario(s): 5 passed
+Tests: ✅ 5 scenarios: 5 passed
 
 ```
 Process: Declaration
@@ -424,11 +439,11 @@ Submit
 | `Party: required any of fax or email [when role == 'Importer']` | required | declarative | Error names every empty column | [submit.py](../../logic/logic_discovery/declaration/submit.py) |
 | `Party: email is None or '@' in email` | constraint | declarative | Error: Party {row.name}: email {row.email} is not valid | [submit.py](../../logic/logic_discovery/declaration/submit.py) |
 
-#### totals
+#### Totals
 
 Use case: Declaration
 
-Tests: ✅ 2 scenario(s): 2 passed
+Tests: ✅ 2 scenarios: 2 passed
 
 ```
 Process: Declaration
@@ -465,7 +480,7 @@ _Generated from `docs/db.dbml` (parents above children; shaded rows are derived 
 
 
 <details markdown>
-<summary>Show the 3 derived column(s) and their rules</summary>
+<summary>Show the 3 derived columns and their rules</summary>
 
 | Table | Column | Rule | Definition |
 |---|---|---|---|
@@ -474,6 +489,19 @@ _Generated from `docs/db.dbml` (parents above children; shaded rows are derived 
 | Declaration | line_count | count | `Declaration.line_count = count(DeclarationLine)` |
 
 </details>
+
+
+
+&nbsp;
+
+### Ontology and Lineage
+
+The ontology describes this system's data for other tools, in the W3C standards OWL and SHACL: the classes, their subtypes and properties, every rule, and column-level lineage (which columns each value is computed from). It is generated from the models, rules and requirements, so it cannot drift from them. It describes; the rules engine enforces.
+
+
+Not created yet for this project. To create it, ask your AI assistant: *create the ontology*. It writes `docs/ontology/` (the OWL ontology, SHACL shapes, lineage as CSV and JSON, and a readable page).
+
+**Heads-up: lineage for your data catalog.** Export of this lineage to [OpenLineage](https://openlineage.io), the open standard that data catalogs import (for example Google Cloud Knowledge Catalog, Atlan and Marquez), is planned. **Why you might want it:** a catalog usually infers lineage from SQL and pipelines, while rules declare it, so the catalog's impact analysis ("what is affected if this column changes?") becomes exact.
 
 
 
@@ -527,7 +555,7 @@ No Kafka topics or custom API endpoints found.
 
 ## Tests and Results
 
-**✅ 12 scenario(s): 12 passed, 0 failed; took 0.20 s** (from the last run, `logs/behave.log`).
+**✅ 12 scenarios: 12 passed, 0 failed; took 0.20 s** (from the last run, `logs/behave.log`).
 
 Each test drives the running system the way any client would — create an order, change a quantity, ship it — and checks the result.
 
@@ -577,11 +605,11 @@ Or, to have each requirement's tests linked in the Tests column above (it matche
 ```
 
 create tests from rules, one Feature per requirement, named exactly:
-- audit
-- copy_a_declaration
-- save_the_form
-- submit
-- totals
+- Audit
+- Copy A Declaration
+- Save The Form
+- Submit
+- Totals
 
 ```
 
@@ -601,7 +629,7 @@ python requirements_traceability_report.py run
 </details>
 
 <details markdown>
-<summary>Show the 12 scenario(s), each with the rules it ran and its logic log</summary>
+<summary>Show the 12 scenarios, each with the rules it ran and its logic log</summary>
 
 
 &nbsp;
@@ -1300,13 +1328,14 @@ Behave run time: 0.205 s
 
 ## Provenance
 
-| | |
+| Item | Value |
 |---|---|
-| Generated | December 14, 2026 08:15 |
-| Generator | `requirements_traceability_report.py` 2.32 |
-| Report text from | reports/Requirements Traceability Report Template.md (sha256 a1042dcbb636) |
+| Generated | December 15, 2026 07:22 |
+| Generator | `requirements_traceability_report.py` 2.40 |
+| Report text from | reports/Requirements Traceability Report Template.md (sha256 9f849c17dd9f) |
 | Tests last ran | December 14, 2026 08:15 |
 | Project | demo_form_validation |
+| Source commit | bc91eaa4 (uncommitted changes) |
 | Project created | December 14, 2026 08:11:09 |
 | Requirement files read | `docs/requirements/audit/requirements.md` (sha256 27f20569)<br>`docs/requirements/copy_a_declaration/requirements.md` (sha256 f55474ad)<br>`docs/requirements/save_the_form/requirements.md` (sha256 b21729c5)<br>`docs/requirements/submit/requirements.md` (sha256 8cabc3de)<br>`docs/requirements/totals/requirements.md` (sha256 899eb8de) |
 | Regenerate | `python requirements_traceability_report.py run`, from `test/api_logic_server_behave` |

@@ -126,5 +126,5 @@ Feature: Move Order Check Credit # features/move_order_check_credit.feature:1
     And Customer "Bob" balance is 0                                    # features/steps/order_steps.py:144
 
 &nbsp;&nbsp;
-/Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/basic_demo_rule_reuse/test/api_logic_server_behave/behave_run.py completed at November 22, 2026 09:08:59
-Behave run time: 0.347 s
+/Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/samples/basic_demo_rule_reuse/test/api_logic_server_behave/behave_run.py completed at December 15, 2026 07:23:49
+Behave run time: 0.339 s

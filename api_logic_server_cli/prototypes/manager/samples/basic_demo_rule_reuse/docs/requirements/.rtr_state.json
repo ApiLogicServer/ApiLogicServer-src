@@ -1,0 +1,14 @@
+{
+  "App Integration": {
+    "logic": "f25565590fea49e2",
+    "requirement": "df81043448fb1067"
+  },
+  "Check Credit (Moving Orders to a different Customer)": {
+    "logic": "4df2c5c63a374fdf",
+    "requirement": "a8cd4ca40a9b2171"
+  },
+  "Check Credit (Placing Orders)": {
+    "logic": "44a883b4deb2e2cb",
+    "requirement": "88475e20628bb033"
+  }
+}

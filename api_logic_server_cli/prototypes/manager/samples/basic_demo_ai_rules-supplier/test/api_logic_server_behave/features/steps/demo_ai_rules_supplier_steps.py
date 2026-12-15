@@ -45,26 +45,31 @@ def _num(v):
     return Decimal(str(v))
 
 
+def log_scenario(context):
+    """Logic log for this scenario (logs/scenario_logic_logs/<scenario>.log): once, before its first API call, so the
+    Requirements Traceability Report can show the rules every scenario ran."""
+    if not getattr(context, 'logged', False):
+        context.logged = True
+        context.log_name = context.scenario.name
+        test_utils.prt(f'\n{context.scenario.name}\n', context.scenario.name)
+
+
 @given('a customer with credit limit {limit:d}')
 def step_impl(context, limit):
+    log_scenario(context)
     context.customer_id = _new_customer(limit)
     context.limit = limit
 
 
 @given('a customer whose credit limit equals the cost of 2 Egyptian Cotton Sheets')
 def step_impl(context):
+    log_scenario(context)
     # the AI may choose either supplier; the boundary is the most expensive candidate (2 x max unit_cost)
     pid = _product_id('Egyptian Cotton Sheets')
     ps = _get(f'ProductSupplier/?filter[product_id]={pid}')['data']
     top = max(_num(p['attributes']['unit_cost']) for p in ps)
     context.limit = int(top * 2)
     context.customer_id = _new_customer(context.limit)
-
-
-@given('the scenario logic log is started for "{name}"')
-def step_impl(context, name):
-    context.log_name = name
-    test_utils.prt(f'\n{name}\n', name)
 
 
 def _place(context, qty, product_name):
@@ -213,6 +218,7 @@ def step_impl(context):
 
 @given('a new product with no suppliers')
 def step_impl(context):
+    log_scenario(context)
     r = _post('Product', {'name': f'Test Product {int(time.time() * 1000)}', 'unit_price': 10})
     assert r.status_code in (200, 201), r.text
     context.product_id = int(r.json()['data']['id'])

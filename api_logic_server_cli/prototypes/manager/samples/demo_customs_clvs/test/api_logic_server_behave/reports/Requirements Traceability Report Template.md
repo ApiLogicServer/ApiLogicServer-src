@@ -5,9 +5,9 @@
      To rename a section, put a comment line  title: New Name  under its heading.
      The first heading (single #) is the report's title, with a subtitle under it. Double curly braces are filled in by the generator. -->
 
-# Requirements Traceability Report
+# Requirements Traceability Report (RTR)
 
-This report shows requirements, the rules created from them, and the tests created from those rules.
+*Unlike most requirements documents, this one is generated from the running system, so it cannot drift from what the system does. Each requirement is traced to the rules that implement it, rules you can read and trust are enforced on every update, and to the tests that prove it.*
 
 <!-- text: cover -->
 This project began as natural-language requirements, fleshed out by AI into a running system of business rules that are *executable documentation*. This report is how you govern the result.
@@ -195,7 +195,7 @@ The report connects the chain: requirement → rules and handlers → tests → 
 
 ## Requirements Coverage
 
-Every requirement should have rules that implement it, and tests that prove it. This section checks that chain in both directions: a requirement missing rules or tests is a gap, and rules or tests that belong to no requirement are flagged too. The matching uses the `Feature:` names and `§N` tags that requirements, code and tests share.
+Every requirement should have rules that implement it, and tests that prove it. This section checks that chain in both directions: a requirement missing rules or tests is a gap, and rules or tests that belong to no requirement are flagged too. The matching uses the requirement names, `Feature:` names and `§N` tags that requirements, code and tests share. Requirements may be grouped into a use case (for example Place Order), read from the logic folder or the prompt; the level is optional.
 
 ### Coverage summary
 
@@ -213,6 +213,9 @@ Test results are read from `logs/behave.log`, so they are only as current as tha
 </details>
 
 ### Traceability matrix
+
+<!-- text: intro -->
+This is the requirements traceability matrix (RTM) that auditors expect: each requirement, what implements it, and the tests that cover it. The sections that follow go further, with the logs that show the rules ran.
 
 > ⚙ generated: matrix: requirement, implemented by, rules, tests
 
@@ -235,11 +238,10 @@ _"Seen" means the engine's log shows the rule ran, not proof that it took effect
 > ⚙ generated: rule counts for the project
 
 <!-- text: inventory-note -->
-
-_Declarative rules are read straight from their declarations. Functions and events are Python code, so for those the report shows the docstring — it does not analyze the code._
+Each requirement below is shown with the rules that implement it. **The rules are what runs:** the engine enforces them on every change to the data, from every source (Admin App, API, messages), so they cannot be skipped. Read a requirement beside its rules, and you have traced it from business policy to the running system.
 
 <!-- text: detail-intro -->
-Each requirement is followed by the rules and handlers in the files that implement it. Logic diagrams are shown (click to expand) where they exist.
+_Declarative rules are shown exactly as declared. Events are Python code: the report shows what each one says it does (its docstring), not an analysis of the code. Where a logic diagram is shown, click it to see how the rules connect._
 
 <!-- text: diagrams-howto -->
 
@@ -272,7 +274,7 @@ Each diagram is saved under `docs/requirements/<name>/logic_diagrams/`. Then reg
 
 ## Data Model
 
-The tables the rules run over. Shaded columns are derived by rules — no code writes them.
+The tables the rules run over. Derived columns (in italics) are computed by rules — no code writes them. Tinted groups are the subtypes.
 
 > ⚙ generated: database diagram
 
@@ -283,6 +285,16 @@ _Generated from `docs/db.dbml` (parents above children; shaded rows are derived 
 ### Derived columns
 
 > ⚙ generated: table of derived columns and their rules
+
+### Ontology and Lineage
+
+<!-- text: ontology -->
+The ontology describes this system's data for other tools, in the W3C standards OWL and SHACL: the classes, their subtypes and properties, every rule, and column-level lineage (which columns each value is computed from). It is generated from the models, rules and requirements, so it cannot drift from them. It describes; the rules engine enforces.
+
+> ⚙ generated: link to the ontology page, or how to create it
+
+<!-- text: lineage-note -->
+**Heads-up: lineage for your data catalog.** Export of this lineage to [OpenLineage](https://openlineage.io), the open standard that data catalogs import (for example Google Cloud Knowledge Catalog, Atlan and Marquez), is planned. **Why you might want it:** a catalog usually infers lineage from SQL and pipelines, while rules declare it, so the catalog's impact analysis ("what is affected if this column changes?") becomes exact.
 
 ## Security (RBAC)
 

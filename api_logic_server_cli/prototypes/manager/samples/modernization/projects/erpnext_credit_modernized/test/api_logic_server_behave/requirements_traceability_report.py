@@ -42,6 +42,33 @@ Tips
 * for tab: & emsp;
 
 Changelog:
+  2.40 - A requirement folder's context-free excerpt merges into the full prompt's block of the same name (no
+         duplicate rows); a helper subfolder (place_order/ai_requests/) no longer makes its parent a process.
+         'files changed since the last run' skips framework files (system/ folders, auto_discovery.py), which product
+         upgrades refresh: a sample upgraded after its test run no longer shows ⚠ for them.
+  2.39 - Subtitle: generated from the running system, so it cannot drift; each requirement traced to rules you can
+         read and trust are enforced on every update, and to the tests that prove it (Val, Dec 15 2026).
+  2.38 - Drift check by content, not file times: .rtr_state.json records each requirement's and its logic's hash;
+         a requirement is flagged when its text changed and its logic did not (a build writes requirements.md
+         after the logic, so times flagged every fresh build).
+  2.38 - A requirement directly in a process folder (one that also holds use-case folders) shows Process = that
+         folder, Use case = '-' (it showed the process as a use case). Requirements files may sit under docs/requirements/<process>/.
+         A requirement named only by its folder is shown humanized (order_payment -> Order Payment).
+  2.37 - 'transmittal' command: the report as one dated HTML file to send (<project>-RTR-<date>.html in
+         docs/requirements/transmittal): images embedded, project files shown by name, formats itself in any browser.
+  2.36 - The title names the report (RTR), so the outline shows it; the Traceability matrix says it is the RTM auditors expect.
+  2.35 - Data Model gets '### Ontology and Lineage' (after Derived columns): links docs/ontology/ (ontology_gv.py), or says how to create it,
+         then a heads-up on OpenLineage export for data catalogs (text: ontology, lineage-note).
+  2.35 - At a Glance opens with an 'Executive Summary' ### heading (the verdict and its table), so the outline lists it.
+  2.35 - Two-column tables have a header (Item | Status, Item | Value), not an empty first row.
+  2.35 - At a Glance 'Rule coverage': N of M rules ran in tests, naming the requirements of those that did not (not
+         their code). A Kafka publish (kafka_producer logs it on the row) now counts as its send_row_to_kafka event ran.
+  2.34 - The subtitle says why the report cannot drift (shown above the TL;DR again). At a Glance flags a requirement
+         whose requirements.md was edited after the logic files that implement it (the rules may no longer match it).
+  2.33 - Exec pass on the top of the report: At a Glance names the rules not shown running and counts the AI's
+         judgment calls (ad-libs 🔴 / 🟡, linked); the verdict line no longer repeats in the table; the cover text moves
+         into the Background fold (and the subtitle is dropped under a TL;DR); the flow diagram leaves out topics the system
+         both publishes and consumes, and names reads by purpose (Dashboard: /dashboard, /chart_graphics/…); no '(s)'.
   2.33 - the creation prompt copy may be inside a fenced block (Manager CE 2.54): About this project reads only the copy
   2.32 - Rule.required (LogicBank 1.36.00) reads "<Class>: required <columns> [any of ...] [when ...]", a declarative
          constraint, matched in the engine's log like a constraint. RuleExtension rules are listed (they were left out):
@@ -181,7 +208,7 @@ Changelog:
 
 """
 
-__version__ = "2.32"
+__version__ = "2.40"
 
 tab = "&emsp;"
 behave_debug_info = " # "
@@ -819,8 +846,29 @@ def _levels_of(files: list):
                 continue
             if len(folders) >= 2:
                 return _humanize(folders[0]), _humanize(folders[1])
+            if _is_process_folder(Path(*parts[:i + 2])):      # a requirement directly in a process folder (2.38)
+                return _humanize(folders[0]), None
             return None, _humanize(folders[0])
     return None, None
+
+
+PROJECT_ROOT = {"path": None}
+""" set by main: the project root, so a folder's contents can be checked """
+
+
+def _is_process_folder(rel_folder: Path) -> bool:
+    """ a folder of use-case folders is a process (process > use case > requirement): it holds a subfolder with logic """
+    root = PROJECT_ROOT["path"]
+    folder = (root / rel_folder) if root else rel_folder
+    if not folder.is_dir():
+        return False
+    req_base = (root / "docs" / "requirements") if root else Path("docs/requirements")
+    req_folders = {r.parent.name for r in req_base.rglob("requirements.md")} if req_base.is_dir() else set()   # not diagram-only folders
+    # a subfolder is a use case when its requirements are filed under its name, or under one of its logic files' names;
+    # a helper folder (eg place_order/ai_requests/) is not, so it does not make its parent a process (2.40)
+    return any(sub.is_dir() and sub.name != "__pycache__" and any(sub.glob("*.py"))
+               and (sub.name in req_folders or any(py.stem in req_folders for py in sub.glob("*.py")))
+               for sub in folder.iterdir())
 
 
 def _use_case_of(files: list):
@@ -894,13 +942,23 @@ def parse_requirements(root: Path) -> list:
                     item["sources"].append(rel)
             continue
         use_case = each.parent.name
-        item = items.setdefault((None, _norm(use_case)), {"num": None, "title": use_case,
+        item = items.setdefault((None, _norm(use_case)), {"num": None, "title": _humanize(use_case),
                                                           "features": set(), "sources": []})
         item["features"] |= {f.strip() for f in re.findall(r'Feature:\s*(.+)', text)}
         item["uses"] = list(dict.fromkeys(item.get("uses", []) + _uses(text)))
         if not item.get("text"):
             item["text"] = _requirement_text(text)
         item["sources"].append(rel)
+    # A requirement folder's excerpt with no context ('Requirement Check Credit:') is the same requirement as the full
+    # prompt's block of that name ('On Placing Orders: ... Requirement Check Credit:'): merge it, when there is exactly one (2.40)
+    for key in [k for k in items if len(k) == 3 and k[1] == ""]:
+        same = [k for k in items if len(k) == 3 and k[1] != "" and k[2] == key[2]]
+        if len(same) == 1:
+            excerpt, spec = items.pop(key), items[same[0]]
+            spec["sources"] += [x for x in excerpt["sources"] if x not in spec["sources"]]
+            spec["folders"] |= excerpt["folders"]
+            spec["headings"] = spec.get("headings", set()) | excerpt.get("headings", set())
+            spec["uses"] = list(dict.fromkeys(spec.get("uses", []) + excerpt.get("uses", [])))
     # A use-case folder's requirements.md is the verbatim excerpt that anchors its logic file; when its Feature lines are
     # all in a numbered section, it is the same requirement, not another one (it would be counted twice).
     numbered_features = set()
@@ -1125,6 +1183,8 @@ def rule_coverage(rules: list, behave_log: str, scenario_logs: str):
         keys = _engine_keys(rules_used(log_sections(text.splitlines(True))))
         for table, column in re.findall(r'\.\.(\w+)\[[^\]]*\] \{State (\w+):', text):
             keys.add(("state", f"{table}.{column}"))   # Rule.state logs each change it makes on the row
+        for table in re.findall(r'\.\.(\w+)\[[^\]]*\] \{(?:publish_kafka_message: topic=|Sending \w+ to Kafka topic)', text):
+            keys.add(("event", table, "send_row_to_kafka"))   # kafka_producer logs on the row, not as a RowEvent (2.35)
         if placeholder:
             if keys:
                 fired[display] = keys
@@ -1142,10 +1202,10 @@ def rule_coverage(rules: list, behave_log: str, scenario_logs: str):
 
 
 def _tests_text(rec: dict, results, defined: bool) -> str:
-    """ '9 scenario(s)' plus, when there is a test run, how many passed / failed """
+    """ '9 scenarios' plus, when there is a test run, how many passed / failed """
     if not rec["scenarios"]:
         return "⚠ none defined" if defined else "none defined"
-    text = f"{rec['scenarios']} scenario(s)"
+    text = _n(rec["scenarios"], "scenario")
     if results is not None:
         ran = rec["passed"] + rec["failed"] + rec["skipped"]
         icon = "❌ " if rec["failed"] else ("⚠ " if rec["skipped"] else ("✅ " if ran >= rec["scenarios"] else ""))
@@ -1459,6 +1519,49 @@ def state_block(sm: dict, root: Path, report_dir: Path) -> list:
     return ["", f"**States: {sm['table'] or '?'}.{sm['column']}** (from {where}).{note}", ""] + state_diagram(sm)
 
 
+DRIFT_STATE = "docs/requirements/.rtr_state.json"
+""" what each requirement and its logic files contained when the report last ran (commit it with the project) """
+
+
+def _digest(paths: list) -> str:
+    h = hashlib.sha256()
+    for p in sorted(paths):
+        h.update(p.read_bytes())
+    return h.hexdigest()[:16]
+
+
+def _requirements_edited_after(root: Path, records: list) -> list:
+    """ requirements whose text changed while the logic implementing them did not (2.38; replaces file times, which a
+        build makes misleading: it writes requirements.md after the logic). Compared with the last run's record in
+        DRIFT_STATE; a requirement first seen is recorded, not flagged. A flagged one keeps its old record until its
+        logic changes, so the flag stays until the rules are rebuilt. """
+    import json
+    state_path = root / DRIFT_STATE
+    try:
+        state = json.loads(state_path.read_text()) if state_path.is_file() else {}
+    except ValueError:
+        state = {}
+    flagged, new_state = [], {}
+    for r in records:
+        srcs = [root / p for p in r["item"].get("sources", []) if (root / p).is_file()]
+        logic = [root / m for m in r["matched"] if (root / m).is_file()]
+        if not srcs or not logic:
+            continue
+        key = r["label"]
+        now = {"requirement": _digest(srcs), "logic": _digest(logic)}
+        before = state.get(key)
+        if before and before["requirement"] != now["requirement"] and before["logic"] == now["logic"]:
+            flagged.append(key)
+            new_state[key] = before
+        else:
+            new_state[key] = now
+    try:
+        state_path.write_text(json.dumps(new_state, indent=2, sort_keys=True) + "\n")
+    except OSError:
+        pass
+    return flagged
+
+
 def sec_requirements(root: Path, report_dir: Path, rules: list, msg_rows: list,
                      behave_log: str = "logs/behave.log", scenario_logs: str = "logs/scenario_logic_logs") -> tuple:
     """ requirements traceability: coverage summary, matrix, rule coverage by tests, detail per requirement.
@@ -1604,12 +1707,14 @@ def sec_requirements(root: Path, report_dir: Path, rules: list, msg_rows: list,
         lines.append(f"| Processes | {len(processes)}: {_cell(', '.join(processes))} |")
     if has_uc:
         lines.append(f"| Use cases | {len(use_cases)}: {_cell(', '.join(use_cases))} |")
+    edited_after = _requirements_edited_after(root, records)
     FACTS.clear()
     FACTS.update(n_req=n, no_impl=list(no_impl), no_tests=list(no_tests), n_rules=len(rules),
                  n_declarative=declarative, n_python=python_fn, n_events=events, seen=None, records=records,
                  passed=_count(results, "passed"), failed=_count(results, "failed"),
                  skipped=_count(results, "skipped") or 0,
-                 skipped_reqs=[r["label"] for r in records if r["skipped"] and not r["passed"] and not r["failed"]])
+                 skipped_reqs=[r["label"] for r in records if r["skipped"] and not r["passed"] and not r["failed"]],
+                 edited_after=edited_after)
     untraced_all = list(untraced_files) + [f for f in dict.fromkeys(r["file"] for r in loose)
                                            if f not in untraced_files]
     lines.append(f"| Implementation not traced to a requirement | "
@@ -1639,6 +1744,14 @@ def sec_requirements(root: Path, report_dir: Path, rules: list, msg_rows: list,
         never_text = _gap_list([_code(r["text"]) for r in never])
         unmatched_text = _gap_list([_code(r["text"]) for r in unmatched])
         FACTS["seen"] = (len(matchable) - len(never), len(coverage))
+        FACTS["never"] = [_code(r["text"]) for r in never]
+        by_req = OrderedDict()   # At a Glance names the requirement, not the rule's code (2.35)
+        for r in never:
+            labels = [rec["label"] for rec in records if r["file"] in rec["matched"]] or [_code(r["text"])]
+            for label in labels:
+                by_req[label] = by_req.get(label, 0) + 1
+        FACTS["never_reqs"] = [f"{label}" + (f" ({n} rules)" if n > 1 else "") for label, n in by_req.items()]
+        FACTS["unmatched"] = len(unmatched)
         lines.append(f"| Rules seen in at least one scenario's log | {len(matchable) - len(never)} of {len(coverage)}"
                      + (f" - not seen: {never_text}" if never else "")
                      + (f" ({len(unmatched)} not counted: the engine's log does not name {unmatched_text}, "
@@ -1656,7 +1769,7 @@ def sec_requirements(root: Path, report_dir: Path, rules: list, msg_rows: list,
     else:
         heads = (["Process"] if has_proc else []) + (["Use case"] if has_uc else []) \
             + ["Requirement", "Implemented by", "Rules", "Tests"]
-        lines += _fold_open(f"Show the matrix: {len(records)} requirement(s), the files that implement them, "
+        lines += _fold_open(f"Show the matrix: {_n(len(records), 'requirement')}, the files that implement them, "
                             f"and their tests")
         lines += ["| " + " | ".join(heads) + " |", "|" + "---|" * len(heads)]
     for rec in records:
@@ -2077,13 +2190,29 @@ def sec_data_model(root: Path, rules: list, report_dir: Path) -> list:
     if not derived_rules:
         lines.append("None.")
         return lines
-    lines += _fold_open(f"Show the {len(derived_rules)} derived column(s) and their rules")
+    lines += _fold_open(f"Show the {_n(len(derived_rules), 'derived column')} and their rules")
     lines.append("| Table | Column | Rule | Definition |")
     lines.append("|---|---|---|---|")
     for each in derived_rules:
         cls, _, attr = each["derive"].partition(".")
         lines.append(f"| {cls} | {attr} | {each['kind']} | {_code(each['text'])} |")
     lines += _fold_close()
+    return lines
+
+
+def sec_ontology(root: Path, report_dir: Path) -> list:
+    """ the ontology (OWL, SHACL, column lineage) written by ontology_gv.py to docs/ontology/, or how to create it (2.35) """
+    lines = [f"### {title('ontology')}", ""] + text("ontology") + [""]   # under Data Model, beside Derived columns
+    folder = root / "docs" / "ontology"
+    page = folder / f"{root.name}.html"
+    files = sorted(p for p in folder.glob("*") if p.is_file()) if folder.is_dir() else []
+    if page.is_file():
+        lines.append(f"Open [{page.name}]({_link(page, report_dir)}) for the readable page. Files: "
+                     + ", ".join(f"[{p.name}]({_link(p, report_dir)})" for p in files if p != page) + ".")
+    else:
+        lines.append("Not created yet for this project. To create it, ask your AI assistant: *create the ontology*. "
+                     "It writes `docs/ontology/` (the OWL ontology, SHACL shapes, lineage as CSV and JSON, and a readable page).")
+    lines += [""] + text("lineage-note")
     return lines
 
 
@@ -2735,6 +2864,10 @@ def integration_diagram(rows: list, project: str, n_rules: int) -> list:
         return '"' + label.replace('"', '#quot;').replace('<', '#lt;').replace('>', '#gt;') + '"'
 
     rows = [r for r in rows if "consume_debug" not in r.get("name", "")]   # test hooks, not traffic
+    # a topic the system both publishes and consumes is an internal step, not something crossing its edge (2.33)
+    kafka_names = lambda d: {r["name"] for r in rows if r.get("channel") == "Kafka" and r.get("direction") == d}
+    internal = sorted(kafka_names("in") & kafka_names("out"))
+    rows = [r for r in rows if not (r.get("channel") == "Kafka" and r["name"] in internal)]
     ins = [r for r in rows if r.get("direction") == "in"]
     outs = [r for r in rows if r.get("direction") == "out"]
     lines = ["```mermaid", "flowchart LR"]
@@ -2751,15 +2884,22 @@ def integration_diagram(rows: list, project: str, n_rules: int) -> list:
     else:
         for i, r in enumerate(http_in):
             lines.append(f'    hin{i}({q(r["name"])}) --> sys')
-    if len(http_reads) > 6:
-        lines.append(f'    sys -.-> hget({q(f"{len(http_reads)} read endpoints")})')
-    else:
-        for i, r in enumerate(http_reads):
-            lines.append(f'    sys -.-> hget{i}({q(r["name"])})')
+    # reads, one node per file, named for its purpose (dashboard_services.py -> "Dashboard"), with its routes (2.33)
+    by_file = {}
+    for r in http_reads:
+        by_file.setdefault(r.get("file", ""), []).append(r)
+    for i, (file, group) in enumerate(by_file.items()):
+        stem = Path(file).stem if file else "reads"
+        purpose = re.sub(r'_(services?|api|routes?)$', '', stem).replace("_", " ").strip().capitalize() or "Reads"
+        routes = ", ".join(sorted({re.sub(r'/<[^>]*>', '/…', r["name"].split(maxsplit=1)[-1]) for r in group}))
+        lines.append(f'    sys -.-> hget{i}({q(purpose + ": " + routes)})')
     for i, r in enumerate(outs):
         label = ("Kafka: " if r.get("channel") == "Kafka" else "") + r["name"]
         lines.append(f'    sys --> kout{i}[/{q(label)}/]')
     lines.append("```")
+    if internal:
+        lines += ["", f"_Not drawn: {', '.join('`' + t + '`' for t in internal)}, which the system both publishes and "
+                      f"consumes (an internal step; see the table)._"]
     return lines
 
 
@@ -2780,9 +2920,9 @@ DEFAULT_TEMPLATE = '''<!-- Text for the report, laid out in the report's own ord
      To rename a section, put a comment line  title: New Name  under its heading.
      The first heading (single #) is the report's title, with a subtitle under it. Double curly braces are filled in by the generator. -->
 
-# Requirements Traceability Report
+# Requirements Traceability Report (RTR)
 
-This report shows requirements, the rules created from them, and the tests created from those rules.
+*Unlike most requirements documents, this one is generated from the running system, so it cannot drift from what the system does. Each requirement is traced to the rules that implement it, rules you can read and trust are enforced on every update, and to the tests that prove it.*
 
 <!-- text: cover -->
 This report is generated from the project's own files: its requirements, the rules and integrations built from them, and the tests that check them. Nothing in it is written by hand. Open **Background** (below the summary) for what the terms mean, how to read the report, and what it does and does not establish.
@@ -2881,6 +3021,9 @@ Test results are read from `logs/behave.log`, so they are only as current as tha
 
 ### Traceability matrix
 
+<!-- text: intro -->
+This is the requirements traceability matrix (RTM) that auditors expect: each requirement, what implements it, and the tests that cover it. The sections that follow go further, with the logs that show the rules ran.
+
 > ⚙ generated: matrix: requirement, implemented by, rules, tests
 
 ### Rule coverage by tests
@@ -2947,6 +3090,16 @@ _Generated from `docs/db.dbml` (parents above children; derived columns are in i
 ### Derived columns
 
 > ⚙ generated: table of derived columns and their rules
+
+### Ontology and Lineage
+
+<!-- text: ontology -->
+The ontology describes this system's data for other tools, in the W3C standards OWL and SHACL: the classes, their subtypes and properties, every rule, and column-level lineage (which columns each value is computed from). It is generated from the models, rules and requirements, so it cannot drift from them. It describes; the rules engine enforces.
+
+> ⚙ generated: link to the ontology page, or how to create it
+
+<!-- text: lineage-note -->
+**Heads-up: lineage for your data catalog.** Export of this lineage to [OpenLineage](https://openlineage.io), the open standard that data catalogs import (for example Google Cloud Knowledge Catalog, Atlan and Marquez), is planned. **Why you might want it:** a catalog usually infers lineage from SQL and pipelines, while rules declare it, so the catalog's impact analysis ("what is affected if this column changes?") becomes exact.
 
 ## Security (RBAC)
 
@@ -3081,7 +3234,7 @@ _The report is derived from the project's files and the last test run; nothing i
 """ the built-in text for each customizable section; the same text ships as reports/Requirements Traceability Report Template.md """
 
 
-DEFAULT_TITLES = {"report": "Requirements Traceability Report", "cover": "Cover", "background": "Background",
+DEFAULT_TITLES = {"report": "Requirements Traceability Report (RTR)", "cover": "Cover", "background": "Background",
                   "requirements": "Requirements Coverage", "data-model": "Data Model",
                   "security": "Security (RBAC)", "messages": "Messages and APIs", "tests": "Tests and Results"}
 """ the heading that names each section in the template file (and shows in the report, unless renamed) """
@@ -3091,7 +3244,7 @@ DEFAULT_TITLES["provenance"] = "Provenance"
 DEFAULT_TITLES["modernization"] = "Modernization"
 MODERNIZATION_REPORT = "Modernization Report.md"
 """ written beside this report, for a project built from a modernization package """
-SUB_TITLES = {"coverage-summary": "Coverage summary", "traceability-matrix": "Traceability matrix",
+SUB_TITLES = {"ontology": "Ontology and Lineage", "coverage-summary": "Coverage summary", "traceability-matrix": "Traceability matrix",
               "rule-coverage": "Rule coverage by tests", "requirements-detail": "Requirements in detail",
               "not-traced": "Rules not traced to a requirement", "derived-columns": "Derived columns",
               "roles": "Roles and CRUD (DefaultRolePermission)", "grants": "Row-level grants (Grant)",
@@ -3307,7 +3460,9 @@ def _run_info(root: Path, behave_log: str):
                          ("integration", "*.py"), ("api", "*.py"), ("security", "*.py")):
         folder = root / sub
         if folder.is_dir():
-            watched += [p for p in folder.rglob(pattern) if p.is_file() and "__pycache__" not in p.parts]
+            watched += [p for p in folder.rglob(pattern) if p.is_file() and "__pycache__" not in p.parts
+                        and "system" not in p.relative_to(folder).parts[:-1] and p.name != "auto_discovery.py"]
+    # framework files (any system/ folder, auto_discovery.py) are refreshed by product upgrades: not the project's logic
     newer = sorted({_rel(p, root) for p in watched if p.stat().st_mtime > log.stat().st_mtime})
     return ran, ago, newer
 
@@ -3323,7 +3478,7 @@ def _run_stamp(root: Path, behave_log: str) -> list:
     text = (f"**Last test run:** {ran.strftime('%B %d, %Y %H:%M')}" + (f", took {_secs(took)}" if took is not None else "")
             + f" ({ago} before this report; test results and logic logs below are from that run)")
     if newer:
-        text += (f"  \n⚠ **{len(newer)} file(s) changed after that run** (e.g. `{newer[0]}`): "
+        text += (f"  \n⚠ **{_n(len(newer), 'file')} changed after that run** (e.g. `{newer[0]}`): "
                  f"re-run the tests before relying on the results.")
     return [text, ""]
 
@@ -3335,7 +3490,7 @@ def provenance(root: Path, behave_log: str) -> list:
     where = TEMPLATE_SOURCE["where"]
     rows.append(("Report text from", where + (f" (sha256 {TEMPLATE_SOURCE['sha']})" if TEMPLATE_SOURCE["sha"] else "")))
     info = _run_info(root, behave_log)
-    rows.append(("Tests last ran", info[0].strftime("%B %d, %Y %H:%M") + (f"; {len(info[2])} file(s) changed since" if info[2] else "")
+    rows.append(("Tests last ran", info[0].strftime("%B %d, %Y %H:%M") + (f"; {_n(len(info[2]), 'file')} changed since" if info[2] else "")
                  if info else "no test run found"))
     rows.append(("Project", root.name))
     try:
@@ -3352,7 +3507,7 @@ def provenance(root: Path, behave_log: str) -> list:
     if reqs:
         rows.append(("Requirement files read", "<br>".join(f"`{_rel(p, root)}` (sha256 {hashlib.sha256(p.read_bytes()).hexdigest()[:8]})" for p in reqs)))
     rows.append(("Regenerate", "`python requirements_traceability_report.py run`, from `test/api_logic_server_behave`"))
-    return ["| | |", "|---|---|"] + [f"| {k} | {_cell(v) if k != 'Requirement files read' else v} |" for k, v in rows] + [""]
+    return ["| Item | Value |", "|---|---|"] + [f"| {k} | {_cell(v) if k != 'Requirement files read' else v} |" for k, v in rows] + [""]
 
 
 # ---------------------------------------------------------------- Modernization (2.19)
@@ -3472,6 +3627,11 @@ def _legacy_code_lines(inventory: str, root: Path):
         if legacy.is_dir() and all((legacy / p).is_file() for p in paths):
             return sum(len(_code_lines(legacy / p)) for p in paths)
     return None
+
+
+def _n(count: int, word: str, plural: str = "") -> str:
+    """ '1 rule', '2 rules' (no '(s)': 2.33) """
+    return f"{count} {word if count == 1 else (plural or word + 's')}"
 
 
 def _decisions(text_: str) -> tuple:
@@ -3702,7 +3862,7 @@ def sec_modernization(root: Path, rules: list) -> list:
         if extraction_log:
             skipped = [l for l in _log_lines(extraction_log, ("skipped",))]
             rows.append(("Extraction log", "; ".join(_log_lines(extraction_log, ("extraction.md:", "model", "step 4b")))
-                         + (f"; **{len(skipped)} step(s) skipped**" if skipped else "; no step skipped")))
+                         + (f"; **{_n(len(skipped), 'step')} skipped**" if skipped else "; no step skipped")))
         else:
             rows.append(("Extraction log", "⚠ none (extraction_log.md): which extraction.md ran, and which steps, is not recorded"))
         build_log = _read(inventory_path.parent / "build_log.md")
@@ -3717,7 +3877,7 @@ def sec_modernization(root: Path, rules: list) -> list:
         if why_not:
             n_rows = len([l for l in why_not.group(1).splitlines() if l.strip().startswith("|")
                           and not set(l.replace("|", "").strip()) <= set("-: ")]) - 1
-            rows.append(("Why not rules", f"{max(n_rows, 0)} requirement(s) built without rules, each with its reason (ad-libs.md)"
+            rows.append(("Why not rules", f"{_n(max(n_rows, 0), 'requirement')} built without rules, each with its reason (ad-libs.md)"
                          if n_rows > 0 else "None: every requirement has a rule"))
         elif n_fn + n_ev or n_other_lines:
             rows.append(("Why not rules", "⚠ no \"Why not rules\" table in ad-libs.md: the requirements built as code do not say why"))
@@ -3733,7 +3893,7 @@ def sec_modernization(root: Path, rules: list) -> list:
         if cost or build_cost:
             rows.append(("Time and tokens", ("extraction: " + "; ".join(cost) if cost else "extraction: not recorded")
                          + "<br>" + ("build: " + "; ".join(build_cost) if build_cost else "build: not recorded")))
-        lines += [f"## {_humanize(process)}", "", "| | |", "|---|---|"] + [f"| {k} | {_cell(v)} |" for k, v in rows] + [""]
+        lines += [f"## {_humanize(process)}", "", "| Item | Value |", "|---|---|"] + [f"| {k} | {_cell(v)} |" for k, v in rows] + [""]
     records = FACTS.get("records") or []
     if records:
         lines += ["## What each requirement became", "", "| Requirement | Declarative rules | Python functions | Events | Files |",
@@ -3785,6 +3945,7 @@ def modernization_only(behave_log: str, scenario_logs: str, project_dir: str, re
     """ the Modernization Report alone: the record of a modernization, whether or not the traceability report is run.
         Uses the last test run if there is one; needs none. """
     root = Path(project_dir).resolve()
+    PROJECT_ROOT["path"] = root
     out_dir = Path(report_dir).absolute()
     out_dir.mkdir(parents=True, exist_ok=True)
     load_template("reports/Requirements Traceability Report Template.md")   # the same text (and titles) as the full report
@@ -3793,6 +3954,43 @@ def modernization_only(behave_log: str, scenario_logs: str, project_dir: str, re
     sec_requirements(root, out_dir, rules, msg_rows, behave_log, scenario_logs)   # works out FACTS (requirements, tests)
     if not write_modernization_report(root, out_dir, rules):
         print("Not a modernized project (no docs/requirements/<process>/code_inventory.md): no Modernization Report written")
+
+
+def _decision_sections(text_: str) -> tuple:
+    """ (🔴, 🟡) items in a project ad-libs.md (implement_requirements.md format): the items sit under a '### 🔴 Review
+        Required' / '### 🟡 FYI' heading, as table rows (not the header) or top-level list items. Items that carry
+        the emoji themselves (the modernization format) are counted too. """
+    counts = {"🔴": 0, "🟡": 0}
+    section, table_header_seen = None, False
+    for line in text_.splitlines():
+        if line.lstrip().startswith("#"):
+            section = "🔴" if "🔴" in line else "🟡" if "🟡" in line else None
+            table_header_seen = False
+            continue
+        is_row = line.startswith("|") and not re.match(r'^\|[\s:|-]+\|?\s*$', line)
+        is_item = line.startswith(("- ", "* "))
+        if not (is_row or is_item):
+            continue
+        if is_row and section and not table_header_seen:   # the table's header row
+            table_header_seen = True
+            continue
+        mark = "🔴" if "🔴" in line else "🟡" if "🟡" in line else section
+        if mark:
+            counts[mark] += 1
+    return counts["🔴"], counts["🟡"]
+
+
+def _adlibs_summary(root: Path) -> tuple:
+    """ (red, yellow, links) over every docs/requirements/**/ad-libs.md; links are relative to the report (2.33) """
+    red = yellow = 0
+    links = []
+    req = root / "docs" / "requirements"
+    for each in sorted(req.rglob("ad-libs.md")) if req.is_dir() else []:
+        r, y = _decision_sections(_read(each))
+        red, yellow = red + r, yellow + y
+        rel = each.relative_to(req).as_posix()
+        links.append(f"[{rel}]({quote(rel)})")
+    return red, yellow, links
 
 
 def scorecard(root: Path, msg_rows: list, behave_log: str) -> list:
@@ -3807,33 +4005,38 @@ def scorecard(root: Path, msg_rows: list, behave_log: str) -> list:
     uncalled = _uncalled_logic(root)
     if f["failed"]:
         icon = "❌"
-    elif f["n_req"] == 0 or f["passed"] is None or f["no_impl"] or f["no_tests"] or f["skipped"] or newer or uncalled:
+    elif f["n_req"] == 0 or f["passed"] is None or f["no_impl"] or f["no_tests"] or f["skipped"] or newer or uncalled \
+            or f.get("edited_after"):
         icon = "⚠"
     else:
         icon = "✅"
-    parts = [f"{f['n_req']} requirement(s)" + (", all implemented" if not f["no_impl"] and f["n_req"]
-                                                else (f", {len(f['no_impl'])} not implemented" if f["no_impl"] else ""))]
-    if f["n_req"]:
-        parts.append(f"{n_tested} tested" + (f" (gap: {_gap_list(f['no_tests'])})" if f["no_tests"] else ""))
+    n_scen = (f["passed"] or 0) + (f["failed"] or 0) + (f["skipped"] or 0)
+    if f["n_req"] == 0:
+        parts = ["no requirements found"]
+    else:
+        parts = [("all " if not f["no_impl"] and f["n_req"] > 1 else "") + _n(f["n_req"], "requirement")
+                 + (" implemented" if not f["no_impl"] else f", {len(f['no_impl'])} not implemented")]
+        parts.append((f"all tested" if not f["no_tests"] else f"{n_tested} tested (gap: {_gap_list(f['no_tests'])})"))
     if f["passed"] is None:
         parts.append("no test run found")
     else:
-        parts.append(f"{f['passed']} of {f['passed'] + f['failed'] + f['skipped']} scenarios passed"
+        parts.append(("all " if not f["failed"] and not f["skipped"] and n_scen > 1 else f"{f['passed']} of ")
+                     + f"{_n(n_scen, 'scenario')} pass" + ("" if n_scen != 1 or f["failed"] or f["skipped"] else "es")
                      + (f", {f['failed']} FAILED" if f["failed"] else "")
                      + (f", {f['skipped']} skipped" + (f" (not verified: {_gap_list(f['skipped_reqs'])})" if f["skipped_reqs"] else "")
                         if f["skipped"] else ""))
-        if info:
-            parts.append(f"last run {info[1]} ago" + (", files changed since" if newer else ""))
+    if newer:
+        parts.append("files changed since the last run")
+    if f.get("edited_after"):
+        parts.append(f"{_n(len(f['edited_after']), 'requirement')} edited after " + ("its" if len(f['edited_after']) == 1 else "their") + " rules")
     if uncalled:
-        parts.append(f"🚨 {len(uncalled)} logic file(s) never called by the system ({sum(u[1] for u in uncalled):,} code lines)")
-    lines = [f"**{icon} {'; '.join(parts)}.**", "", "| | |", "|---|---|"]
+        parts.append(f"🚨 {_n(len(uncalled), 'logic file')} never called by the system ({sum(u[1] for u in uncalled):,} code lines)")
+    lines = ["### Executive Summary", "",                    # a heading, so the outline (TOC) lists it
+             f"**{icon} {'; '.join(parts)}.**", "", "| Item | Status |", "|---|---|"]
     if uncalled:
         lines.append("| 🚨 Uncalled logic | " + "<br>".join(f"`{u[0]}`: {u[1]:,} code lines, imported by {u[2]}"
                                                           for u in uncalled)
                      + "<br>No rule, event or API reaches this code, so the system never runs it: make it rules, or call it. |")
-    lines.append(f"| Requirements | {f['n_req']}" + (f" ({f['n_req'] - len(f['no_impl'])} implemented)" if f["n_req"] else "") + " |")
-    if f["n_req"]:
-        lines.append(f"| Tested | {n_tested} of {f['n_req']}" + (f" - gap: {_gap_list(f['no_tests'])}" if f["no_tests"] else "") + " |")
     if f["passed"] is None:
         lines.append("| Last test run | none found |")
     else:
@@ -3841,23 +4044,38 @@ def scorecard(root: Path, msg_rows: list, behave_log: str) -> list:
                      + (f", {f['skipped']} skipped" if f["skipped"] else "")
                      + (f" ({info[0].strftime('%B %d, %Y %H:%M')}, {info[1]} ago)" if info else "")
                      + (f"; took {_secs(run_seconds(behave_log))}" if run_seconds(behave_log) is not None else "") + " |")
-    lines.append(f"| Rules | {f['n_rules']} ({f['n_declarative']} declarative, {f['n_python']} Python functions, {f['n_events']} Python events) |")
+    kinds = [k for k in (f"{f['n_declarative']} declarative" if f['n_declarative'] else "",
+                         _n(f['n_python'], "Python function") if f['n_python'] else "",
+                         _n(f['n_events'], "Python event") if f['n_events'] else "") if k]
+    lines.append(f"| Rules | {f['n_rules']}" + (f" ({', '.join(kinds)})" if kinds else "") + " |")
     if f.get("modernization"):
         lines.append(f"| Modernization | built from legacy code: see [{MODERNIZATION_REPORT}]({quote(MODERNIZATION_REPORT)}) "
                      f"for what was read, what was built, and the declarative share |")
     if f["seen"]:
-        lines.append(f"| Rules shown running in a test log | {f['seen'][0]} of {f['seen'][1]} |")
+        never = f.get("never") or []
+        lines.append(f"| Rule coverage | {f['seen'][0]} of {f['seen'][1]} rules ran in tests"
+                     + (f" - not run: {_cell(_gap_list(f.get('never_reqs') or never))}" if never else "")
+                     + (f"; {f['unmatched']} cannot be checked from the log (see "
+                        f"[{SUB_TITLES['rule-coverage']}](#{_slug(SUB_TITLES['rule-coverage'])}))"
+                        if f.get("unmatched") else "") + " |")
+    red, yellow, adlib_links = _adlibs_summary(root)
+    if adlib_links:
+        lines.append(f"| AI judgment calls | **{red} to review** 🔴, {yellow} FYI 🟡: the assumptions the AI made beyond "
+                     f"the requirements ({', '.join(adlib_links)}) |")
+    if f.get("edited_after"):
+        lines.append(f"| ⚠ Requirements edited after their rules | {_cell(_gap_list(f['edited_after']))}: the requirement text "
+                     f"changed since the report last ran, but its rules did not: check the rules still match it (or implement it again) |")
     parsed = _parse_security(root)
     if parsed:
         provider = _security_provider(root) if _security_enabled(root) else ""
         lines.append(f"| Security | {'enabled' if _security_enabled(root) else 'not enabled'}"
                      f"{f' ({provider} provider)' if provider else ''}; "
-                     f"{len(parsed[0])} role(s), {len(parsed[1])} row-level grant(s) |")
+                     f"{_n(len(parsed[0]), 'role')}, {_n(len(parsed[1]), 'row-level grant')} |")
     kafka_in = sum(1 for m in msg_rows if m["channel"] == "Kafka" and m["direction"] == "in")
     kafka_out = sum(1 for m in msg_rows if m["channel"] == "Kafka" and m["direction"] == "out")
     http = sum(1 for m in msg_rows if m["channel"] == "HTTP")
     if msg_rows:
-        lines.append(f"| Messages and APIs | {kafka_in} Kafka topic(s) in, {kafka_out} out; {http} HTTP endpoint(s) |")
+        lines.append(f"| Messages and APIs | {_n(kafka_in, 'Kafka topic')} in, {kafka_out} out; {_n(http, 'HTTP endpoint')} |")
     if kafka_in or kafka_out:
         mode, server = kafka_delivery(root, _test_text(root))
         lines.append("| Kafka | " + (f"live ({server}): subscribe tested through the broker; outbound messages checked in the log"
@@ -3871,6 +4089,7 @@ def scorecard(root: Path, msg_rows: list, behave_log: str) -> list:
 def main(behave_log: str, scenario_logs: str, wiki: str, prepend_wiki: str, project_dir: str = "../.."):
     """ main driver """
     root = Path(project_dir).resolve()
+    PROJECT_ROOT["path"] = root
     wiki_path = Path(wiki).absolute()
     report_dir = wiki_path.parent
     report_dir.mkdir(parents=True, exist_ok=True)
@@ -3882,7 +4101,7 @@ def main(behave_log: str, scenario_logs: str, wiki: str, prepend_wiki: str, proj
                                                                  behave_log, scenario_logs)
     write_modernization_report(root, report_dir, rules, wiki_path.name)      # a separate report, beside this one (2.19)
     sections = [(title("requirements"), lines_requirements),
-                (title("data-model"), sec_data_model(root, rules, report_dir)),
+                (title("data-model"), sec_data_model(root, rules, report_dir) + [""] + sec_ontology(root, report_dir)),
                 (title("security"), sec_security(root)),
                 (title("messages"), sec_messages(root, msg_rows, req_by_file, report_dir))]
 
@@ -3899,7 +4118,7 @@ def main(behave_log: str, scenario_logs: str, wiki: str, prepend_wiki: str, proj
         evidence.extend(text("tests"))
         evidence.extend(tests_howto(root, has_tests=False))
     elif not log_path.is_file() or log_path.stat().st_size == 0:
-        evidence.append(f"**{n_scenarios} scenario(s) defined, but no Behave run found** "
+        evidence.append(f"**{_n(n_scenarios, 'scenario')} defined, but no Behave run found** "
                         f"(`{behave_log}` is missing or empty). Run "
                         f"`python behave_run.py --outfile=logs/behave.log`, then regenerate this report.")
     else:
@@ -3907,7 +4126,7 @@ def main(behave_log: str, scenario_logs: str, wiki: str, prepend_wiki: str, proj
         passed = list(outcome.values()).count("passed")
         failed = list(outcome.values()).count("failed")
         skipped = list(outcome.values()).count("skipped")
-        evidence.append(f"**{'❌' if failed else ('⚠' if skipped else '✅')} {n_scenarios} scenario(s): {passed} passed, "
+        evidence.append(f"**{'❌' if failed else ('⚠' if skipped else '✅')} {_n(n_scenarios, 'scenario')}: {passed} passed, "
                         f"{failed} failed" + (f", {skipped} skipped (not verified)" if skipped else "")
                         + (f"; took {_secs(run_seconds(behave_log))}" if run_seconds(behave_log) is not None else "")
                         + f"** (from the last run, `{behave_log}`).")
@@ -3918,7 +4137,7 @@ def main(behave_log: str, scenario_logs: str, wiki: str, prepend_wiki: str, proj
         if failed:   # a failure is the reader's business: leave it open
             evidence.extend(scenarios)
         else:
-            evidence += _fold_open(f"Show the {n_scenarios} scenario(s), each with the rules it ran and its logic log")
+            evidence += _fold_open(f"Show the {_n(n_scenarios, 'scenario')}, each with the rules it ran and its logic log")
             evidence += scenarios + _fold_close()
     sections.append((title("tests"), evidence))
     sections.append((title("provenance"), [f"## {title('provenance')}", ""] + text("provenance")
@@ -3926,12 +4145,14 @@ def main(behave_log: str, scenario_logs: str, wiki: str, prepend_wiki: str, proj
 
     # assemble: what the system is (the readme's TL;DR) first, then the verdict; the detail for the team, folded, below
     out = [f"# {title('report')}", ""]
-    if TEXT.get("report"):
-        out += TEXT["report"] + [""]
     tldr = project_tldr(root, report_dir)
+    if TEXT.get("report"):                       # the subtitle: why this document does not drift (2.34)
+        out += TEXT["report"] + [""]
     out += tldr
-    if TEXT.get("cover"):
-        out += TEXT["cover"] + [""]
+    # inside the Background fold, "Open Background (below the summary)" no longer makes sense: drop that sentence
+    cover = [re.sub(r"\s*Open \*\*Background\*\*[^.]*\.", "", line) for line in TEXT.get("cover", [])]
+    if cover and not TEXT.get("background"):     # no Background fold to put it in
+        out += cover + [""]
     out.append("")
     outcome = scenario_results(behave_log) or {}
     n_failed = list(outcome.values()).count("failed")
@@ -3970,6 +4191,9 @@ def main(behave_log: str, scenario_logs: str, wiki: str, prepend_wiki: str, proj
         if not any("<details" in line for line in background):   # text without its own fold: wrap it in one
             background = (["<details markdown>", f"<summary>{title('background')}: what this report is, and how to read it</summary>", ""]
                           + background + ["", "</details>"])
+        if cover:                                 # the cover explains the report, not the system: first in the fold (2.33)
+            at = next(i for i, line in enumerate(background) if "</summary>" in line) + 1
+            background = background[:at] + [""] + cover + [""] + background[at:]
         out += background + [""]
     out.append(f"## {title('contents')}")
     out.append("")
@@ -4000,6 +4224,109 @@ def print_args(args, msg):
     for each_arg in args:
         print(f'  {each_arg}')
     print(" ")
+
+
+
+# ======================================================================================
+#  Transmittal: one dated HTML file to send (2.37)
+# ======================================================================================
+
+TRANSMITTAL_JS = {"marked": "https://cdn.jsdelivr.net/npm/marked@15/lib/marked.esm.js",
+                  "mermaid": "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs"}
+""" the page formats itself in the browser; without a connection it shows the report's text """
+
+
+def _data_uri(path: Path) -> str:
+    import base64, mimetypes
+    mime = mimetypes.guess_type(path.name)[0] or ("image/svg+xml" if path.suffix == ".svg" else "application/octet-stream")
+    return f"data:{mime};base64,{base64.b64encode(path.read_bytes()).decode()}"
+
+
+def write_transmittal(wiki: str, project_dir: str, out_dir: str = "") -> Path:
+    """ the report as one dated HTML file to send: images embedded, the mermaid diagram drawn, links to files in the
+        project shown as plain text (the reader does not have them), page anchors kept """
+    import json
+    from urllib.parse import unquote
+    report = Path(wiki).resolve()
+    if not report.is_file():
+        raise SystemExit(f"No report at {report}: run 'python requirements_traceability_report.py run' first.")
+    root = Path(project_dir).resolve()
+    base = report.parent
+    md = report.read_text(encoding="utf-8")
+
+    def local(target: str):
+        if re.match(r'^(https?:|data:|mailto:|#)', target):
+            return None
+        p = (base / unquote(target.split("#")[0])).resolve()
+        return p if p.is_file() else None
+
+    def md_image(m):
+        p = local(m.group(2))
+        return f"![{m.group(1)}]({_data_uri(p)})" if p else m.group(0)
+
+    def html_image(m):
+        p = local(m.group(2))
+        return f'{m.group(1)}{_data_uri(p)}{m.group(3)}' if p else m.group(0)
+
+    def md_link(m):
+        return m.group(0) if not local(m.group(2)) and not _is_local_path(m.group(2)) else m.group(1)
+
+    md = re.sub(r'!\[([^\]]*)\]\(([^)\s]+)(?:\s+"[^"]*")?\)', md_image, md)
+    md = re.sub(r'(<img\b[^>]*?\bsrc=")([^"]+)(")', html_image, md)
+    md = re.sub(r'(?<!!)\[([^\]]+)\]\(([^)\s]+)\)', md_link, md)        # files the reader does not have: their names
+    md = re.sub(r'<a\s+href="(?!https?:|#)[^"]*"\s*>', '<a>', md)
+    stamp = datetime.datetime.now()
+    out = Path(out_dir).resolve() if out_dir else base / "transmittal"
+    out.mkdir(parents=True, exist_ok=True)
+    path = out / f"{root.name}-RTR-{stamp.strftime('%Y-%m-%d')}.html"
+    payload = json.dumps(md).replace("</", "<\\/")
+    page = f"""<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>{html.escape(root.name)} - Requirements Traceability Report (RTR), {stamp.strftime('%B %d, %Y')}</title>
+<style>
+ body {{ font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; line-height: 1.5; color: #1f2328;
+        max-width: 1100px; margin: 0 auto; padding: 24px; }}
+ .transmittal {{ background: #f6f8fa; border: 1px solid #d0d7de; border-radius: 6px; padding: 10px 14px; font-size: 0.9em; }}
+ table {{ border-collapse: collapse; margin: 12px 0; display: block; overflow-x: auto; }}
+ th, td {{ border: 1px solid #d0d7de; padding: 6px 12px; vertical-align: top; }}
+ th {{ background: #f6f8fa; }}
+ code {{ background: #eff1f3; padding: 1px 4px; border-radius: 4px; font-size: 0.9em; }}
+ pre {{ background: #f6f8fa; padding: 12px; overflow-x: auto; }}
+ pre.mermaid {{ background: none; }}
+ blockquote {{ border-left: 4px solid #d0d7de; margin: 0; padding: 0 16px; color: #3d444d; }}
+ img {{ max-width: 100%; }}
+ summary {{ cursor: pointer; font-weight: 600; }}
+ #fallback {{ white-space: pre-wrap; }}
+ @media print {{ details {{ display: block; }} .transmittal {{ break-after: avoid; }} }}
+</style></head>
+<body>
+<div class="transmittal"><b>{html.escape(root.name)}: Requirements Traceability Report (RTR)</b>, a copy made
+{stamp.strftime('%B %d, %Y %H:%M')}. It shows the system as it was then; the live report is in the project
+(<code>docs/requirements/Requirements Traceability Report.md</code>). Names of project files are shown as text.</div>
+<div id="content"><pre id="fallback">{html.escape(md)}</pre></div>
+<script type="application/json" id="md">{payload}</script>
+<script type="module">
+import {{ marked }} from "{TRANSMITTAL_JS['marked']}";
+const slug = t => t.toLowerCase().replace(/[^\\w\\- ]/g, "").trim().replace(/ /g, "-");
+const content = document.getElementById("content");
+content.innerHTML = marked.parse(JSON.parse(document.getElementById("md").textContent));
+content.querySelectorAll("h1,h2,h3,h4,h5,h6").forEach(h => {{ if (!h.id) h.id = slug(h.textContent); }});
+const blocks = content.querySelectorAll("code.language-mermaid");
+blocks.forEach(c => {{ const p = document.createElement("pre"); p.className = "mermaid"; p.textContent = c.textContent;
+                      c.parentElement.replaceWith(p); }});
+if (blocks.length) {{ const {{ default: mermaid }} = await import("{TRANSMITTAL_JS['mermaid']}");
+                     mermaid.initialize({{ startOnLoad: false }}); await mermaid.run(); }}
+window.addEventListener("beforeprint", () => content.querySelectorAll("details").forEach(d => d.open = true));
+</script>
+</body></html>
+"""
+    path.write_text(page, encoding="utf-8")
+    return path
+
+
+def _is_local_path(target: str) -> bool:
+    """ a relative link to a project file (even one that is missing): not a URL, not an anchor """
+    return not re.match(r'^(https?:|data:|mailto:|#)', target)
 
 
 @click.group()
@@ -4034,6 +4361,18 @@ def run(ctx, behave_log: str, scenario_logs: str, wiki: str, prepend_wiki: str, 
     ensure_working_directory()
     main(behave_log=behave_log, scenario_logs=scenario_logs, wiki=wiki,
          prepend_wiki=prepend_wiki, project_dir=project_dir)
+
+
+@cli.command("transmittal")
+@click.pass_context
+@click.option('--wiki', default=f'../../docs/requirements/Requirements Traceability Report.md', help="The report to send")
+@click.option('--project_dir', default=f'../..', help="Project root (default: two levels up from test/api_logic_server_behave)")
+@click.option('--out_dir', default='', help="Folder to write to (default: docs/requirements/transmittal)")
+def transmittal(ctx, wiki: str, project_dir: str, out_dir: str):
+    """ Write the report as one dated HTML file to send (<project>-RTR-<date>.html): images embedded, opens in any browser. """
+    ensure_working_directory()
+    path = write_transmittal(wiki=wiki, project_dir=project_dir, out_dir=out_dir)
+    print(f"Transmittal written: {path} ({path.stat().st_size // 1024} KB)")
 
 
 @cli.command("modernization")

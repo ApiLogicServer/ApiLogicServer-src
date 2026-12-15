@@ -7,7 +7,7 @@
 
 # Requirements Traceability Report (RTR)
 
-*Unlike most requirements documents, this one cannot drift from what the system actually does: it is generated from the running system. Each requirement below is implemented by the rules shown beside it, and proven by tests, each with the log of the rules it ran.*
+*Unlike most requirements documents, this one is generated from the running system, so it cannot drift from what the system does. Each requirement is traced to the rules that implement it, rules you can read and trust are enforced on every update, and to the tests that prove it.*
 
 <!-- text: cover -->
 This project began as natural-language requirements, fleshed out by AI into a running system of business rules that are *executable documentation*. This report is how you govern the result.

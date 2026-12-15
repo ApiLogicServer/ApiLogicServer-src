@@ -1,0 +1,60 @@
+   Moving_an_employee_adjust - starting test   - 2026-12-15 07:26:02,326 - logic_logger - INFO
+
+Logic Phase:		ROW LOGIC		(session=0x10e631ae0) (sqlalchemy before_flush)			 - 2026-12-15 07:26:02,327 - logic_logger - INFO
+..Department[None] {Insert - client} id: None, name: Dept 1797348362326, budget: 100000, total_salary: None  row: 0x10e4bbe70  session: 0x10e631ae0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,327 - logic_logger - INFO
+..Department[None] {server_defaults: total_salary } id: None, name: Dept 1797348362326, budget: 100000, total_salary: 0  row: 0x10e4bbe70  session: 0x10e631ae0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,327 - logic_logger - INFO
+..Department[None] {server aggregate_defaults: total_salary } id: None, name: Dept 1797348362326, budget: 100000, total_salary: 0  row: 0x10e4bbe70  session: 0x10e631ae0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,327 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10e631ae0)   										 - 2026-12-15 07:26:02,327 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e631ae0)   										 - 2026-12-15 07:26:02,327 - logic_logger - INFO
+
+These Rules Fired (see Logic Phases, above, for actual order):		## - 2026-12-15 07:26:02,327 - logic_logger - INFO
+
+Logic Phase:		COMPLETE(session=0x10e631ae0))       	 - 2026-12-15 07:26:02,327 - logic_logger - INFO
+
+Logic Phase:		ROW LOGIC		(session=0x10e6318c0) (sqlalchemy before_flush)			 - 2026-12-15 07:26:02,329 - logic_logger - INFO
+..Department[None] {Insert - client} id: None, name: Other Dept 1797348362329, budget: 100000, total_salary: None  row: 0x10e4bbcb0  session: 0x10e6318c0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,329 - logic_logger - INFO
+..Department[None] {server_defaults: total_salary } id: None, name: Other Dept 1797348362329, budget: 100000, total_salary: 0  row: 0x10e4bbcb0  session: 0x10e6318c0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,330 - logic_logger - INFO
+..Department[None] {server aggregate_defaults: total_salary } id: None, name: Other Dept 1797348362329, budget: 100000, total_salary: 0  row: 0x10e4bbcb0  session: 0x10e6318c0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,330 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10e6318c0)   										 - 2026-12-15 07:26:02,330 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e6318c0)   										 - 2026-12-15 07:26:02,330 - logic_logger - INFO
+
+These Rules Fired (see Logic Phases, above, for actual order):		## - 2026-12-15 07:26:02,330 - logic_logger - INFO
+
+Logic Phase:		COMPLETE(session=0x10e6318c0))       	 - 2026-12-15 07:26:02,330 - logic_logger - INFO
+
+Logic Phase:		ROW LOGIC		(session=0x10e631150) (sqlalchemy before_flush)			 - 2026-12-15 07:26:02,332 - logic_logger - INFO
+..Employee[None] {Insert - client} id: None, type: salaried, name: Move Emp 1797348362331, dept_id: 91, salary: 40000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: None, base_salary: None, commission_total: None, order_count: None, military: None, branch: None, rank: None, service_years: None, military_stipend: None, total_compensation: None  row: 0x10e5f17c0  session: 0x10e631150  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,332 - logic_logger - INFO
+..Employee[None] {server_defaults: union_dues commission_total order_count military_stipend total_compensation } id: None, type: salaried, name: Move Emp 1797348362331, dept_id: 91, salary: 40000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f17c0  session: 0x10e631150  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,332 - logic_logger - INFO
+..Employee[None] {server aggregate_defaults: commission_total order_count } id: None, type: salaried, name: Move Emp 1797348362331, dept_id: 91, salary: 40000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f17c0  session: 0x10e631150  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,333 - logic_logger - INFO
+..Employee[None] {Formula total_compensation} id: None, type: salaried, name: Move Emp 1797348362331, dept_id: 91, salary: 40000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 40000  row: 0x10e5f17c0  session: 0x10e631150  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,333 - logic_logger - INFO
+....Department[91] {Update - Adjusting dept: total_salary} id: 91, name: Dept 1797348362326, budget: 100000.00, total_salary:  [0.00-->] 40000.00  row: 0x10e621390  session: 0x10e631150  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,333 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10e631150)   										 - 2026-12-15 07:26:02,334 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e631150)   										 - 2026-12-15 07:26:02,334 - logic_logger - INFO
+
+These Rules Fired (see Logic Phases, above, for actual order):		## - 2026-12-15 07:26:02,334 - logic_logger - INFO
+  Department		## - 2026-12-15 07:26:02,334 - logic_logger - INFO
+    1. Derive <class 'database.models.Department'>.total_salary as Sum(Employee.salary Where  - None)		## - 2026-12-15 07:26:02,334 - logic_logger - INFO
+  Employee		## - 2026-12-15 07:26:02,334 - logic_logger - INFO
+    2. Derive <class 'database.models.Employee'>.union_dues as Formula (2): <function>		## - 2026-12-15 07:26:02,335 - logic_logger - INFO
+    3. Derive <class 'database.models.Employee'>.salary as Formula (1): <function>		## - 2026-12-15 07:26:02,335 - logic_logger - INFO
+    4. Derive <class 'database.models.Employee'>.military_stipend as Formula (3): <function>		## - 2026-12-15 07:26:02,335 - logic_logger - INFO
+    5. Derive <class 'database.models.Employee'>.total_compensation as Formula (4): as_expression=lambda row: row.salary + row.milita [...]		## - 2026-12-15 07:26:02,335 - logic_logger - INFO
+
+Logic Phase:		COMPLETE(session=0x10e631150))       	 - 2026-12-15 07:26:02,335 - logic_logger - INFO
+
+Logic Phase:		ROW LOGIC		(session=0x10e631590) (sqlalchemy before_flush)			 - 2026-12-15 07:26:02,337 - logic_logger - INFO
+..Employee[76] {Update - client} id: 76, type: salaried, name: Move Emp 1797348362331, dept_id:  [91-->] 92, salary: 40000.00, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary: None, commission_total: 0.00, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 40000.00  row: 0x10e5f1220  session: 0x10e631590  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,338 - logic_logger - INFO
+..Employee[76] {Prune Formula: salary [['type', 'hours_worked', 'hourly_rate', 'base_salary', 'commission_total', 'salary']]} id: 76, type: salaried, name: Move Emp 1797348362331, dept_id:  [91-->] 92, salary: 40000.00, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary: None, commission_total: 0.00, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 40000.00  row: 0x10e5f1220  session: 0x10e631590  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,338 - logic_logger - INFO
+..Employee[76] {Prune Formula: union_dues [['type', 'hours_worked', 'union', 'union.dues_rate']]} id: 76, type: salaried, name: Move Emp 1797348362331, dept_id:  [91-->] 92, salary: 40000.00, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary: None, commission_total: 0.00, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 40000.00  row: 0x10e5f1220  session: 0x10e631590  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,338 - logic_logger - INFO
+..Employee[76] {Prune Formula: military_stipend [['military', 'service_years']]} id: 76, type: salaried, name: Move Emp 1797348362331, dept_id:  [91-->] 92, salary: 40000.00, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary: None, commission_total: 0.00, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 40000.00  row: 0x10e5f1220  session: 0x10e631590  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,338 - logic_logger - INFO
+..Employee[76] {Prune Formula: total_compensation [['salary', 'military_stipend', 'military', 'salary']]} id: 76, type: salaried, name: Move Emp 1797348362331, dept_id:  [91-->] 92, salary: 40000.00, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary: None, commission_total: 0.00, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 40000.00  row: 0x10e5f1220  session: 0x10e631590  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,338 - logic_logger - INFO
+....Department[92] {Update - Adjusting dept: total_salary, total_salary} id: 92, name: Other Dept 1797348362329, budget: 100000.00, total_salary:  [0.00-->] 40000.00  row: 0x10e6204b0  session: 0x10e631590  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,338 - logic_logger - INFO
+....Department[91] {Update - Adjusting Old dept} id: 91, name: Dept 1797348362326, budget: 100000.00, total_salary:  [40000.00-->] 0.00  row: 0x10e621240  session: 0x10e631590  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,339 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10e631590)   										 - 2026-12-15 07:26:02,339 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e631590)   										 - 2026-12-15 07:26:02,340 - logic_logger - INFO
+
+These Rules Fired (see Logic Phases, above, for actual order):		## - 2026-12-15 07:26:02,340 - logic_logger - INFO
+  Department		## - 2026-12-15 07:26:02,340 - logic_logger - INFO
+    1. Derive <class 'database.models.Department'>.total_salary as Sum(Employee.salary Where  - None)		## - 2026-12-15 07:26:02,340 - logic_logger - INFO
+
+Logic Phase:		COMPLETE(session=0x10e631590))       	 - 2026-12-15 07:26:02,340 - logic_logger - INFO

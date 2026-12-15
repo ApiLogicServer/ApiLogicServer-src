@@ -1,0 +1,18 @@
+{
+  "\u00a72 The credit limit that applies": {
+    "logic": "9d3126603a6e24be",
+    "requirement": "950b4539671bd3da"
+  },
+  "\u00a74 The credit check": {
+    "logic": "9d3126603a6e24be",
+    "requirement": "950b4539671bd3da"
+  },
+  "\u00a75 Where the check runs": {
+    "logic": "9d3126603a6e24be",
+    "requirement": "950b4539671bd3da"
+  },
+  "\u00a76 Maintaining limits": {
+    "logic": "624487616a526cda",
+    "requirement": "2a658bc9e8eab8cc"
+  }
+}

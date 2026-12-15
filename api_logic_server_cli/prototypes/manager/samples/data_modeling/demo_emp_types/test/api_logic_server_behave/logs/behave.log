@@ -241,5 +241,5 @@ Feature: Military Employees # features/military_employees.feature:1
     Then the request is rejected with "military must be yes or no"                                # features/steps/emp_types_steps.py:198
 
 &nbsp;&nbsp;
-/Users/val/dev/ApiLogicServer/ApiLogicServer-dev/build_and_test/genai-logic/demo_emp_types/test/api_logic_server_behave/behave_run.py completed at November 07, 2026 16:58:00
-Behave run time: 0.497 s
+/Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/samples/data_modeling/demo_emp_types/test/api_logic_server_behave/behave_run.py completed at December 15, 2026 07:26:02
+Behave run time: 0.517 s

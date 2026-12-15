@@ -1,17 +1,11 @@
-# Requirements Traceability Report
+# Requirements Traceability Report (RTR)
 
-This report shows requirements, the rules created from them, and the tests created from those rules.
-
-This project began as natural-language requirements, fleshed out by AI into a running system of business rules that are *executable documentation*. This report is how you govern the result.
-
-A governable system is one you can **read**, **trust**, and **maintain**: each requirement is listed beside the rules that implement it (*read*); the tests and logic logs show those rules running (*trust*); re-run it after any change and it flags the gaps — an untested requirement, an untraced rule, a channel no test checks (*maintain*).
-
-It is generated from the project's own files, nothing written by hand, so it is as current as the last run and covers the whole project, not a sample. Open **Background** (below the summary) for what the terms mean, how to read the report, and what it can and can't tell you.
+*Unlike most requirements documents, this one is generated from the running system, so it cannot drift from what the system does. Each requirement is traced to the rules that implement it, rules you can read and trust are enforced on every update, and to the tests that prove it.*
 
 
-**Project:** basic_demo_rule_reuse &nbsp;|&nbsp; **Generated:** November 22, 2026 17:17 &nbsp;|&nbsp; **Rules:** 7 &nbsp;|&nbsp; **Test scenarios:** 16 &nbsp;|&nbsp; **Generator:** requirements_traceability_report.py 2.17
+**Project:** basic_demo_rule_reuse &nbsp;|&nbsp; **Generated:** December 15, 2026 07:24 &nbsp;|&nbsp; **Rules:** 7 &nbsp;|&nbsp; **Test scenarios:** 16 &nbsp;|&nbsp; **Generator:** requirements_traceability_report.py 2.40
 
-**Last test run:** November 22, 2026 09:08, took 0.35 s (8h 8m before this report; test results and logic logs below are from that run)
+**Last test run:** December 15, 2026 07:23, took 0.34 s (0m before this report; test results and logic logs below are from that run)
 
 
 &nbsp;
@@ -19,20 +13,39 @@ It is generated from the project's own files, nothing written by hand, so it is 
 
 ## At a Glance
 
-**✅ 3 requirement(s), all implemented; 3 tested; 16 of 16 scenarios passed; last run 8h 8m ago.**
 
-| | |
+&nbsp;
+
+### Executive Summary
+
+**✅ all 3 requirements implemented; all tested; all 16 scenarios pass.**
+
+| Item | Status |
 |---|---|
-| Requirements | 3 (3 implemented) |
-| Tested | 3 of 3 |
-| Last test run | ✅ 16 passed, 0 failed (November 22, 2026 09:08, 8h 8m ago); took 0.35 s |
-| Rules | 7 (5 declarative, 0 Python functions, 2 Python events) |
-| Rules shown running in a test log | 5 of 7 |
-| Security | not enabled; 10 role(s), 0 row-level grant(s) |
-| Messages and APIs | 0 Kafka topic(s) in, 1 out; 0 HTTP endpoint(s) |
+| Last test run | ✅ 16 passed, 0 failed (December 15, 2026 07:23, 0m ago); took 0.34 s |
+| Rules | 7 (5 declarative, 2 Python events) |
+| Rule coverage | 6 of 7 rules ran in tests; 1 cannot be checked from the log (see [Rule coverage by tests](#rule-coverage-by-tests)) |
+| AI judgment calls | **3 to review** 🔴, 6 FYI 🟡: the assumptions the AI made beyond the requirements ([basic_demo_rule_reuse/ad-libs.md](basic_demo_rule_reuse/ad-libs.md)) |
+| Security | not enabled; 10 roles, 0 row-level grants |
+| Messages and APIs | 0 Kafka topics in, 1 out; 0 HTTP endpoints |
 | Kafka | simulated, no broker: messages are tested through /consume_debug; live delivery not verified |
 
 _Status: ✅ every requirement is implemented and tested, all scenarios pass, and the results are current. ⚠ a requirement is untested or unimplemented, there is no test run, or files changed since the last run. ❌ a scenario failed. This reports what was traced and tested, not that the system is correct._
+
+
+
+&nbsp;
+
+### What flows in and out
+
+```mermaid
+flowchart LR
+    sys[["basic_demo_rule_reuse<br/>7 rules, enforced at every commit"]]
+    app("Admin App, JSON:API, agents") --> sys
+    sys --> kout0[/"Kafka: order_shipping"/]
+```
+
+_Each arrow is a row of [Messages and APIs](#messages-and-apis) (dotted: data read on request). Every path in goes through the same rules._
 
 **About this project** _(from [readme_standard.md](../../readme_standard.md))_
 
@@ -42,6 +55,13 @@ See [project_creation_report.md](../../docs/requirements/project_creation_report
 
 <details markdown>
 <summary>Background: what this report is, and how to read it</summary>
+
+This project began as natural-language requirements, fleshed out by AI into a running system of business rules that are *executable documentation*. This report is how you govern the result.
+
+A governable system is one you can **read**, **trust**, and **maintain**: each requirement is listed beside the rules that implement it (*read*); the tests and logic logs show those rules running (*trust*); re-run it after any change and it flags the gaps — an untested requirement, an untraced rule, a channel no test checks (*maintain*).
+
+It is generated from the project's own files, nothing written by hand, so it is as current as the last run and covers the whole project, not a sample.
+
 
 &nbsp;
 
@@ -230,9 +250,9 @@ Every requirement should have rules that implement it, and tests that prove it. 
 | Use cases | 2: Place Order, Move Order |
 | Implementation not traced to a requirement | `security/declare_security.py` |
 | Tests not traced to a requirement | none |
-| Test results (last run) | ✅ 16 passed, 0 failed; took 0.35 s |
+| Test results (last run) | ✅ 16 passed, 0 failed; took 0.34 s |
 | Scenarios with a logic log | 16 of 16 |
-| Rules seen in at least one scenario's log | 5 of 7 (2 not counted: the engine's log does not name `Order.after_flush_row_event → kafka_producer.send_row_to_kafka()`, `all classes.early_row_event → handle_all()`, so it cannot be matched) |
+| Rules seen in at least one scenario's log | 6 of 7 (1 not counted: the engine's log does not name `all classes.early_row_event → handle_all()`, so it cannot be matched) |
 
 _Test results are as current as the last run (see the header). A gap is any requirement with no implementation or no test._
 
@@ -249,26 +269,44 @@ Test results are read from `logs/behave.log`, so they are only as current as tha
 
 ### Traceability matrix
 
+This is the requirements traceability matrix (RTM) that auditors expect: each requirement, what implements it, and the tests that cover it. The sections that follow go further, with the logs that show the rules ran.
+
+
+<details markdown>
+<summary>Show the matrix: 3 requirements, the files that implement them, and their tests</summary>
+
 | Use case | Requirement | Implemented by | Rules | Tests |
 |---|---|---|---|---|
-| Place Order | Check Credit (Placing Orders) | [logic/logic_discovery/place_order/check_credit.py](../../logic/logic_discovery/place_order/check_credit.py) | 5 | ✅ 11 scenario(s): 11 passed |
-| Place Order | App Integration | [logic/logic_discovery/place_order/app_integration.py](../../logic/logic_discovery/place_order/app_integration.py) | 1 | ✅ 3 scenario(s): 3 passed |
-| Move Order | Check Credit (Moving Orders to a different Customer) | covered by existing rules:<br>uses `Customer.balance` (Check Credit (Placing Orders))<br>uses `Customer.credit_limit_check` (Check Credit (Placing Orders))<br>(placeholder: [logic/logic_discovery/move_order/check_credit.py](../../logic/logic_discovery/move_order/check_credit.py)) | 2 | ✅ 2 scenario(s): 2 passed |
+| Place Order | Check Credit (Placing Orders) | [logic/logic_discovery/place_order/check_credit.py](../../logic/logic_discovery/place_order/check_credit.py) | 5 | ✅ 11 scenarios: 11 passed |
+| Place Order | App Integration | [logic/logic_discovery/place_order/app_integration.py](../../logic/logic_discovery/place_order/app_integration.py) | 1 | ✅ 3 scenarios: 3 passed |
+| Move Order | Check Credit (Moving Orders to a different Customer) | covered by existing rules:<br>uses `Customer.balance` (Check Credit (Placing Orders))<br>uses `Customer.credit_limit_check` (Check Credit (Placing Orders))<br>(placeholder: [logic/logic_discovery/move_order/check_credit.py](../../logic/logic_discovery/move_order/check_credit.py)) | 2 | ✅ 2 scenarios: 2 passed |
+
+</details>
+
 
 
 &nbsp;
 
 ### Rule coverage by tests
 
+**6 of 7 rules** shown running in a test's logic log.
+
+
+<details markdown>
+<summary>Show each rule, its requirement, and the scenarios where it ran</summary>
+
 | Rule | Requirement | Seen in |
 |---|---|---|
-| `Order.after_flush_row_event → kafka_producer.send_row_to_kafka()` | App Integration | n/a - cannot be matched to the engine's log |
+| `Order.after_flush_row_event → kafka_producer.send_row_to_kafka() [when date_shipped is not None]` | App Integration | 16: Shipping an Order publishes it; Editing an unshipped Order does not publish; Editing a shipped Order does not publish again; +13 more |
 | `Customer: balance <= credit_limit` | Check Credit (Placing Orders) | 2: Order over the credit limit is rejected; Moving an Order over the new Customer's limit is rejected |
 | `Customer.balance = sum(Order.amount_total) where date_shipped is None` | Check Credit (Placing Orders) | 16: Shipping an Order publishes it; Editing an unshipped Order does not publish; Editing a shipped Order does not publish again; +13 more |
 | `Order.amount_total = sum(Item.amount)` | Check Credit (Placing Orders) | 16: Shipping an Order publishes it; Editing an unshipped Order does not publish; Editing a shipped Order does not publish again; +13 more |
 | `Item.amount = quantity * unit_price` | Check Credit (Placing Orders) | 16: Shipping an Order publishes it; Editing an unshipped Order does not publish; Editing a shipped Order does not publish again; +13 more |
 | `Item.unit_price = copy of Product.unit_price` | Check Credit (Placing Orders) | 16: Shipping an Order publishes it; Editing an unshipped Order does not publish; Editing a shipped Order does not publish again; +13 more |
 | `all classes.early_row_event → handle_all()` | (none) | n/a - cannot be matched to the engine's log |
+
+</details>
+
 
 _"Seen" means the engine's log shows the rule ran, not proof that it took effect._
 
@@ -285,11 +323,11 @@ _"Seen" means the engine's log shows the rule ran, not proof that it took effect
 
 ### Requirements in detail
 
-**7 rules** in 3 files: 5 declarative (sum, count, copy, formula and constraint expressions), 0 backed by a Python function, 2 events (Python).
+**7 rules implement these requirements** (5 declarative, 2 Python events).
 
-_Declarative rules are read straight from their declarations. Functions and events are Python code, so for those the report shows the docstring — it does not analyze the code._
+Each requirement below is shown with the rules that implement it. **The rules are what runs:** the engine enforces them on every change to the data, from every source (Admin App, API, messages), so they cannot be skipped. Read a requirement beside its rules, and you have traced it from business policy to the running system.
 
-Each requirement is followed by the rules and handlers in the files that implement it. Logic diagrams are shown (click to expand) where they exist.
+_Declarative rules are shown exactly as declared. Events are Python code: the report shows what each one says it does (its docstring), not an analysis of the code. Where a logic diagram is shown, click it to see how the rules connect._
 
 <details markdown>
 <summary>How to create the missing logic diagrams</summary>
@@ -317,7 +355,7 @@ Each diagram is saved under `docs/requirements/<name>/logic_diagrams/`. Then reg
 
 Use case: Place Order
 
-Tests: ✅ 11 scenario(s): 11 passed
+Tests: ✅ 11 scenarios: 11 passed
 
 ```
     1. The Customer's balance is less than the credit limit
@@ -339,7 +377,7 @@ Tests: ✅ 11 scenario(s): 11 passed
 
 Use case: Place Order
 
-Tests: ✅ 3 scenario(s): 3 passed
+Tests: ✅ 3 scenarios: 3 passed
 
 ```
     1. Publish the Order to Kafka topic 'order_shipping' when the date_shipped becomes not None.
@@ -347,13 +385,13 @@ Tests: ✅ 3 scenario(s): 3 passed
 
 | Rule / item | Type | Logic | Description | Where |
 |---|---|---|---|---|
-| `Order.after_flush_row_event → kafka_producer.send_row_to_kafka()` | after_flush_row_event | event (Python) | (no docstring) | [app_integration.py](../../logic/logic_discovery/place_order/app_integration.py) |
+| `Order.after_flush_row_event → kafka_producer.send_row_to_kafka() [when date_shipped is not None]` | after_flush_row_event | event (Python) | (no docstring) | [app_integration.py](../../logic/logic_discovery/place_order/app_integration.py) |
 
 #### Check Credit (Moving Orders to a different Customer)
 
 Use case: Move Order
 
-Tests: ✅ 2 scenario(s): 2 passed
+Tests: ✅ 2 scenarios: 2 passed
 
 ```
     1. Recompute the customers balances as the sum of the unhipped order totals
@@ -387,12 +425,32 @@ _Generated from `docs/db.dbml` (parents above children; shaded rows are derived 
 
 ### Derived columns
 
+
+<details markdown>
+<summary>Show the 4 derived columns and their rules</summary>
+
 | Table | Column | Rule | Definition |
 |---|---|---|---|
 | Customer | balance | sum | `Customer.balance = sum(Order.amount_total) where date_shipped is None` |
 | Order | amount_total | sum | `Order.amount_total = sum(Item.amount)` |
 | Item | amount | formula | `Item.amount = quantity * unit_price` |
 | Item | unit_price | copy | `Item.unit_price = copy of Product.unit_price` |
+
+</details>
+
+
+
+&nbsp;
+
+### Ontology and Lineage
+
+The ontology describes this system's data for other tools, in the W3C standards OWL and SHACL: the classes, their subtypes and properties, every rule, and column-level lineage (which columns each value is computed from). It is generated from the models, rules and requirements, so it cannot drift from them. It describes; the rules engine enforces.
+
+
+Not created yet for this project. To create it, ask your AI assistant: *create the ontology*. It writes `docs/ontology/` (the OWL ontology, SHACL shapes, lineage as CSV and JSON, and a readable page).
+
+**Heads-up: lineage for your data catalog.** Export of this lineage to [OpenLineage](https://openlineage.io), the open standard that data catalogs import (for example Google Cloud Knowledge Catalog, Atlan and Marquez), is planned. **Why you might want it:** a catalog usually infers lineage from SQL and pipelines, while rules declare it, so the catalog's impact analysis ("what is affected if this column changes?") becomes exact.
+
 
 
 &nbsp;
@@ -441,7 +499,7 @@ How data enters and leaves beyond the standard API: Kafka topics in and out, cus
 
 | Direction | Channel | Name | Tests mention it | Handler | Tables created | Message shape | Requirement |
 |---|---|---|---|---|---|---|---|
-| ⬅ out | Kafka | `order_shipping` | ⚠ message checked in the log, not on the topic | Order.after_flush_row_event → kafka_producer.send_row_to_kafka() - (no docstring) |  |  | App Integration |
+| ⬅ out | Kafka | `order_shipping` | ⚠ message checked in the log, not on the topic | Order.after_flush_row_event → kafka_producer.send_row_to_kafka() [when date_shipped is not None] - (no docstring) |  |  | App Integration |
 
 _"Tests mention it" checks the test sources, not delivery._
 
@@ -466,7 +524,7 @@ Topics and endpoints are read from the discovery folders. The condition that tri
 
 ## Tests and Results
 
-**✅ 16 scenario(s): 16 passed, 0 failed; took 0.35 s** (from the last run, `logs/behave.log`).
+**✅ 16 scenarios: 16 passed, 0 failed; took 0.34 s** (from the last run, `logs/behave.log`).
 
 Each test drives the running system the way any client would — create an order, change a quantity, ship it — and checks the result.
 
@@ -537,6 +595,10 @@ python requirements_traceability_report.py run
 
 </details>
 
+<details markdown>
+<summary>Show the 16 scenarios, each with the rules it ran and its logic log</summary>
+
+
 &nbsp;
 &nbsp;
 
@@ -545,7 +607,7 @@ python requirements_traceability_report.py run
 &nbsp;
 &nbsp;
 
-#### Scenario: Shipping an Order publishes it ✅ (0.03 s)
+#### Scenario: Shipping an Order publishes it ✅ (0.02 s)
 &emsp;  Scenario: Shipping an Order publishes it  
 &emsp;&emsp;    Given Customer "Ann" with credit limit 1000  
 &emsp;&emsp;    And Order "O1" is created for "Ann" with 1 Widget  
@@ -568,37 +630,37 @@ python requirements_traceability_report.py run
     2. RowEvent Order.send_row_to_kafka() name: shipping_publish  
     3. Derive Order.amount_total as Sum(Item.amount Where  - None)  
   Item  
-    4. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
-    5. Derive Item.unit_price as Copy(product.unit_price)  
+    4. Derive Item.unit_price as Copy(product.unit_price)  
+    5. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
 ```
 **Logic Log** in Scenario: Shipping an Order publishes it (3 transactions)
 ```
-Logic Phase:		ROW LOGIC		(session=0x109b965d0) (sqlalchemy before_flush)			 - 2026-11-22 09:08:59,137 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, notes: test O1, customer_id: 6, CreatedOn: None, date_shipped: None, amount_total: None  row: 0x109cfabd0  session: 0x109b965d0  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,137 - logic_logger - INFO
-..Order[None] {server aggregate_defaults: amount_total } id: None, notes: test O1, customer_id: 6, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x109cfabd0  session: 0x109b965d0  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,137 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109b965d0)   										 - 2026-11-22 09:08:59,138 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109b965d0)   										 - 2026-11-22 09:08:59,139 - logic_logger - INFO
-..Order[6] {AfterFlush Event} id: 6, notes: test O1, customer_id: 6, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x109cfabd0  session: 0x109b965d0  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,139 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c88f110) (sqlalchemy before_flush)			 - 2026-12-15 07:23:48,742 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: test O1, customer_id: 24, CreatedOn: None, date_shipped: None, amount_total: None  row: 0x10ca0f150  session: 0x10c88f110  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,742 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total } id: None, notes: test O1, customer_id: 24, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x10ca0f150  session: 0x10c88f110  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,742 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c88f110)   										 - 2026-12-15 07:23:48,742 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c88f110)   										 - 2026-12-15 07:23:48,743 - logic_logger - INFO
+..Order[24] {AfterFlush Event} id: 24, notes: test O1, customer_id: 24, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x10ca0f150  session: 0x10c88f110  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,743 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109d262c0) (sqlalchemy before_flush)			 - 2026-11-22 09:08:59,145 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: 6, product_id: 2, quantity: 1, amount: None, unit_price: None  row: 0x109cfbd50  session: 0x109d262c0  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,145 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 6, product_id: 2, quantity: 1, amount: None, unit_price: 90.0000000000  row: 0x109cfbd50  session: 0x109d262c0  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,146 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: 6, product_id: 2, quantity: 1, amount: 90.0000000000, unit_price: 90.0000000000  row: 0x109cfbd50  session: 0x109d262c0  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,146 - logic_logger - INFO
-....Order[6] {Update - Adjusting order: amount_total} id: 6, notes: test O1, customer_id: 6, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 90.0000000000  row: 0x109d347d0  session: 0x109d262c0  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,146 - logic_logger - INFO
-......Customer[6] {Update - Adjusting customer: balance} id: 6, name: Ann 1795367339130, balance:  [0E-10-->] 90.0000000000, credit_limit: 1000.0000000000, email: None, email_opt_out: None  row: 0x109d37dd0  session: 0x109d262c0  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,146 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109d262c0)   										 - 2026-11-22 09:08:59,147 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109d262c0)   										 - 2026-11-22 09:08:59,148 - logic_logger - INFO
-....Order[6] {AfterFlush Event} id: 6, notes: test O1, customer_id: 6, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 90.0000000000  row: 0x109d347d0  session: 0x109d262c0  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,148 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c94b6f0) (sqlalchemy before_flush)			 - 2026-12-15 07:23:48,748 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 24, product_id: 2, quantity: 1, amount: None, unit_price: None  row: 0x10c9b66d0  session: 0x10c94b6f0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,748 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 24, product_id: 2, quantity: 1, amount: None, unit_price: 90.0000000000  row: 0x10c9b66d0  session: 0x10c94b6f0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,749 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 24, product_id: 2, quantity: 1, amount: 90.0000000000, unit_price: 90.0000000000  row: 0x10c9b66d0  session: 0x10c94b6f0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,749 - logic_logger - INFO
+....Order[24] {Update - Adjusting order: amount_total} id: 24, notes: test O1, customer_id: 24, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 90.0000000000  row: 0x10ca3c5d0  session: 0x10c94b6f0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,749 - logic_logger - INFO
+......Customer[24] {Update - Adjusting customer: balance} id: 24, name: Ann 1797348228736, balance:  [0E-10-->] 90.0000000000, credit_limit: 1000.0000000000, email: None, email_opt_out: None  row: 0x10ca3e0d0  session: 0x10c94b6f0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,750 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c94b6f0)   										 - 2026-12-15 07:23:48,750 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c94b6f0)   										 - 2026-12-15 07:23:48,752 - logic_logger - INFO
+....Order[24] {AfterFlush Event} id: 24, notes: test O1, customer_id: 24, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 90.0000000000  row: 0x10ca3c5d0  session: 0x10c94b6f0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,752 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109641130) (sqlalchemy before_flush)			 - 2026-11-22 09:08:59,152 - logic_logger - INFO
-..Order[6] {Update - client} id: 6, notes: test O1, customer_id: 6, CreatedOn: None, date_shipped:  [None-->] 2026-11-22 00:00:00, amount_total: 90.0000000000  row: 0x109d78850  session: 0x109641130  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,152 - logic_logger - INFO
-....Customer[6] {Update - Adjusting customer: balance} id: 6, name: Ann 1795367339130, balance:  [90.0000000000-->] 0E-10, credit_limit: 1000.0000000000, email: None, email_opt_out: None  row: 0x109d7a350  session: 0x109641130  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,152 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109641130)   										 - 2026-11-22 09:08:59,152 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109641130)   										 - 2026-11-22 09:08:59,153 - logic_logger - INFO
-..Order[6] {AfterFlush Event} id: 6, notes: test O1, customer_id: 6, CreatedOn: None, date_shipped:  [None-->] 2026-11-22 00:00:00, amount_total: 90.0000000000  row: 0x109d78850  session: 0x109641130  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,153 - logic_logger - INFO
-..Order[6] {Sending Order to Kafka topic 'order_shipping' [Note: **Kafka not enabled** ]} id: 6, notes: test O1, customer_id: 6, CreatedOn: None, date_shipped:  [None-->] 2026-11-22 00:00:00, amount_total: 90.0000000000  row: 0x109d78850  session: 0x109641130  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,153 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c8b6330) (sqlalchemy before_flush)			 - 2026-12-15 07:23:48,756 - logic_logger - INFO
+..Order[24] {Update - client} id: 24, notes: test O1, customer_id: 24, CreatedOn: None, date_shipped:  [None-->] 2026-11-22 00:00:00, amount_total: 90.0000000000  row: 0x10ca3f1d0  session: 0x10c8b6330  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,756 - logic_logger - INFO
+....Customer[24] {Update - Adjusting customer: balance} id: 24, name: Ann 1797348228736, balance:  [90.0000000000-->] 0E-10, credit_limit: 1000.0000000000, email: None, email_opt_out: None  row: 0x10ca98f50  session: 0x10c8b6330  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,756 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c8b6330)   										 - 2026-12-15 07:23:48,756 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c8b6330)   										 - 2026-12-15 07:23:48,757 - logic_logger - INFO
+..Order[24] {AfterFlush Event} id: 24, notes: test O1, customer_id: 24, CreatedOn: None, date_shipped:  [None-->] 2026-11-22 00:00:00, amount_total: 90.0000000000  row: 0x10ca3f1d0  session: 0x10c8b6330  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,757 - logic_logger - INFO
+..Order[24] {Sending Order to Kafka topic 'order_shipping' [Note: **Kafka not enabled** ]} id: 24, notes: test O1, customer_id: 24, CreatedOn: None, date_shipped:  [None-->] 2026-11-22 00:00:00, amount_total: 90.0000000000  row: 0x10ca3f1d0  session: 0x10c8b6330  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,757 - logic_logger - INFO
 
 ```
 </details>
@@ -629,35 +691,35 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109641130)   										 - 2026-11-22 
     2. RowEvent Order.send_row_to_kafka() name: shipping_publish  
     3. Derive Order.amount_total as Sum(Item.amount Where  - None)  
   Item  
-    4. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
-    5. Derive Item.unit_price as Copy(product.unit_price)  
+    4. Derive Item.unit_price as Copy(product.unit_price)  
+    5. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
 ```
 **Logic Log** in Scenario: Editing an unshipped Order does not publish (3 transactions)
 ```
-Logic Phase:		ROW LOGIC		(session=0x109c9f130) (sqlalchemy before_flush)			 - 2026-11-22 09:08:59,159 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, notes: test O1, customer_id: 7, CreatedOn: None, date_shipped: None, amount_total: None  row: 0x109d36bd0  session: 0x109c9f130  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,159 - logic_logger - INFO
-..Order[None] {server aggregate_defaults: amount_total } id: None, notes: test O1, customer_id: 7, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x109d36bd0  session: 0x109c9f130  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,160 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109c9f130)   										 - 2026-11-22 09:08:59,160 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109c9f130)   										 - 2026-11-22 09:08:59,160 - logic_logger - INFO
-..Order[7] {AfterFlush Event} id: 7, notes: test O1, customer_id: 7, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x109d36bd0  session: 0x109c9f130  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,160 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c977ac0) (sqlalchemy before_flush)			 - 2026-12-15 07:23:48,764 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: test O1, customer_id: 25, CreatedOn: None, date_shipped: None, amount_total: None  row: 0x10ca0d3d0  session: 0x10c977ac0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,764 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total } id: None, notes: test O1, customer_id: 25, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x10ca0d3d0  session: 0x10c977ac0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,764 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c977ac0)   										 - 2026-12-15 07:23:48,764 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c977ac0)   										 - 2026-12-15 07:23:48,765 - logic_logger - INFO
+..Order[25] {AfterFlush Event} id: 25, notes: test O1, customer_id: 25, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x10ca0d3d0  session: 0x10c977ac0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,765 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109c9ee00) (sqlalchemy before_flush)			 - 2026-11-22 09:08:59,165 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: 7, product_id: 2, quantity: 1, amount: None, unit_price: None  row: 0x109d371d0  session: 0x109c9ee00  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,165 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 7, product_id: 2, quantity: 1, amount: None, unit_price: 90.0000000000  row: 0x109d371d0  session: 0x109c9ee00  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,165 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: 7, product_id: 2, quantity: 1, amount: 90.0000000000, unit_price: 90.0000000000  row: 0x109d371d0  session: 0x109c9ee00  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,165 - logic_logger - INFO
-....Order[7] {Update - Adjusting order: amount_total} id: 7, notes: test O1, customer_id: 7, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 90.0000000000  row: 0x109d78950  session: 0x109c9ee00  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,165 - logic_logger - INFO
-......Customer[7] {Update - Adjusting customer: balance} id: 7, name: Ann 1795367339156, balance:  [0E-10-->] 90.0000000000, credit_limit: 1000.0000000000, email: None, email_opt_out: None  row: 0x109d7a950  session: 0x109c9ee00  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,165 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109c9ee00)   										 - 2026-11-22 09:08:59,166 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109c9ee00)   										 - 2026-11-22 09:08:59,166 - logic_logger - INFO
-....Order[7] {AfterFlush Event} id: 7, notes: test O1, customer_id: 7, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 90.0000000000  row: 0x109d78950  session: 0x109c9ee00  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,166 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c9779b0) (sqlalchemy before_flush)			 - 2026-12-15 07:23:48,768 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 25, product_id: 2, quantity: 1, amount: None, unit_price: None  row: 0x10ca3d8d0  session: 0x10c9779b0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,769 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 25, product_id: 2, quantity: 1, amount: None, unit_price: 90.0000000000  row: 0x10ca3d8d0  session: 0x10c9779b0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,769 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 25, product_id: 2, quantity: 1, amount: 90.0000000000, unit_price: 90.0000000000  row: 0x10ca3d8d0  session: 0x10c9779b0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,769 - logic_logger - INFO
+....Order[25] {Update - Adjusting order: amount_total} id: 25, notes: test O1, customer_id: 25, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 90.0000000000  row: 0x10ca988d0  session: 0x10c9779b0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,769 - logic_logger - INFO
+......Customer[25] {Update - Adjusting customer: balance} id: 25, name: Ann 1797348228760, balance:  [0E-10-->] 90.0000000000, credit_limit: 1000.0000000000, email: None, email_opt_out: None  row: 0x10ca99550  session: 0x10c9779b0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,769 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c9779b0)   										 - 2026-12-15 07:23:48,769 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c9779b0)   										 - 2026-12-15 07:23:48,770 - logic_logger - INFO
+....Order[25] {AfterFlush Event} id: 25, notes: test O1, customer_id: 25, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 90.0000000000  row: 0x10ca988d0  session: 0x10c9779b0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,770 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109d7c8d0) (sqlalchemy before_flush)			 - 2026-11-22 09:08:59,169 - logic_logger - INFO
-..Order[7] {Update - client} id: 7, notes:  [test O1-->] edited 1795367339168, customer_id: 7, CreatedOn: None, date_shipped: None, amount_total: 90.0000000000  row: 0x109d79250  session: 0x109d7c8d0  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,169 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109d7c8d0)   										 - 2026-11-22 09:08:59,169 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109d7c8d0)   										 - 2026-11-22 09:08:59,169 - logic_logger - INFO
-..Order[7] {AfterFlush Event} id: 7, notes:  [test O1-->] edited 1795367339168, customer_id: 7, CreatedOn: None, date_shipped: None, amount_total: 90.0000000000  row: 0x109d79250  session: 0x109d7c8d0  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,169 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10ca69040) (sqlalchemy before_flush)			 - 2026-12-15 07:23:48,772 - logic_logger - INFO
+..Order[25] {Update - client} id: 25, notes:  [test O1-->] edited 1797348228771, customer_id: 25, CreatedOn: None, date_shipped: None, amount_total: 90.0000000000  row: 0x10ca987d0  session: 0x10ca69040  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,772 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10ca69040)   										 - 2026-12-15 07:23:48,772 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10ca69040)   										 - 2026-12-15 07:23:48,773 - logic_logger - INFO
+..Order[25] {AfterFlush Event} id: 25, notes:  [test O1-->] edited 1797348228771, customer_id: 25, CreatedOn: None, date_shipped: None, amount_total: 90.0000000000  row: 0x10ca987d0  session: 0x10ca69040  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,773 - logic_logger - INFO
 
 ```
 </details>
@@ -689,44 +751,44 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109d7c8d0)   										 - 2026-11-22 
     2. RowEvent Order.send_row_to_kafka() name: shipping_publish  
     3. Derive Order.amount_total as Sum(Item.amount Where  - None)  
   Item  
-    4. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
-    5. Derive Item.unit_price as Copy(product.unit_price)  
+    4. Derive Item.unit_price as Copy(product.unit_price)  
+    5. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
 ```
 **Logic Log** in Scenario: Editing a shipped Order does not publish again (4 transactions)
 ```
-Logic Phase:		ROW LOGIC		(session=0x109d7cd10) (sqlalchemy before_flush)			 - 2026-11-22 09:08:59,175 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, notes: test O1, customer_id: 8, CreatedOn: None, date_shipped: None, amount_total: None  row: 0x109d34e50  session: 0x109d7cd10  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,175 - logic_logger - INFO
-..Order[None] {server aggregate_defaults: amount_total } id: None, notes: test O1, customer_id: 8, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x109d34e50  session: 0x109d7cd10  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,175 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109d7cd10)   										 - 2026-11-22 09:08:59,175 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109d7cd10)   										 - 2026-11-22 09:08:59,176 - logic_logger - INFO
-..Order[8] {AfterFlush Event} id: 8, notes: test O1, customer_id: 8, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x109d34e50  session: 0x109d7cd10  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,176 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10ca69590) (sqlalchemy before_flush)			 - 2026-12-15 07:23:48,779 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: test O1, customer_id: 26, CreatedOn: None, date_shipped: None, amount_total: None  row: 0x10ca3f2d0  session: 0x10ca69590  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,779 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total } id: None, notes: test O1, customer_id: 26, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x10ca3f2d0  session: 0x10ca69590  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,779 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10ca69590)   										 - 2026-12-15 07:23:48,779 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10ca69590)   										 - 2026-12-15 07:23:48,779 - logic_logger - INFO
+..Order[26] {AfterFlush Event} id: 26, notes: test O1, customer_id: 26, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x10ca3f2d0  session: 0x10ca69590  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,779 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109d7cf30) (sqlalchemy before_flush)			 - 2026-11-22 09:08:59,179 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: 8, product_id: 2, quantity: 1, amount: None, unit_price: None  row: 0x109d7a0d0  session: 0x109d7cf30  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,179 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 8, product_id: 2, quantity: 1, amount: None, unit_price: 90.0000000000  row: 0x109d7a0d0  session: 0x109d7cf30  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,179 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: 8, product_id: 2, quantity: 1, amount: 90.0000000000, unit_price: 90.0000000000  row: 0x109d7a0d0  session: 0x109d7cf30  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,180 - logic_logger - INFO
-....Order[8] {Update - Adjusting order: amount_total} id: 8, notes: test O1, customer_id: 8, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 90.0000000000  row: 0x109d79350  session: 0x109d7cf30  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,180 - logic_logger - INFO
-......Customer[8] {Update - Adjusting customer: balance} id: 8, name: Ann 1795367339172, balance:  [0E-10-->] 90.0000000000, credit_limit: 1000.0000000000, email: None, email_opt_out: None  row: 0x109d7b250  session: 0x109d7cf30  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,180 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109d7cf30)   										 - 2026-11-22 09:08:59,180 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109d7cf30)   										 - 2026-11-22 09:08:59,180 - logic_logger - INFO
-....Order[8] {AfterFlush Event} id: 8, notes: test O1, customer_id: 8, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 90.0000000000  row: 0x109d79350  session: 0x109d7cf30  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,180 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10ca697b0) (sqlalchemy before_flush)			 - 2026-12-15 07:23:48,783 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 26, product_id: 2, quantity: 1, amount: None, unit_price: None  row: 0x10ca3ec50  session: 0x10ca697b0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,783 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 26, product_id: 2, quantity: 1, amount: None, unit_price: 90.0000000000  row: 0x10ca3ec50  session: 0x10ca697b0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,783 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 26, product_id: 2, quantity: 1, amount: 90.0000000000, unit_price: 90.0000000000  row: 0x10ca3ec50  session: 0x10ca697b0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,783 - logic_logger - INFO
+....Order[26] {Update - Adjusting order: amount_total} id: 26, notes: test O1, customer_id: 26, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 90.0000000000  row: 0x10ca98c50  session: 0x10ca697b0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,783 - logic_logger - INFO
+......Customer[26] {Update - Adjusting customer: balance} id: 26, name: Ann 1797348228775, balance:  [0E-10-->] 90.0000000000, credit_limit: 1000.0000000000, email: None, email_opt_out: None  row: 0x10ca99e50  session: 0x10ca697b0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,784 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10ca697b0)   										 - 2026-12-15 07:23:48,784 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10ca697b0)   										 - 2026-12-15 07:23:48,784 - logic_logger - INFO
+....Order[26] {AfterFlush Event} id: 26, notes: test O1, customer_id: 26, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 90.0000000000  row: 0x10ca98c50  session: 0x10ca697b0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,784 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109d7d040) (sqlalchemy before_flush)			 - 2026-11-22 09:08:59,183 - logic_logger - INFO
-..Order[8] {Update - client} id: 8, notes: test O1, customer_id: 8, CreatedOn: None, date_shipped:  [None-->] 2026-11-22 00:00:00, amount_total: 90.0000000000  row: 0x109d799d0  session: 0x109d7d040  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,183 - logic_logger - INFO
-....Customer[8] {Update - Adjusting customer: balance} id: 8, name: Ann 1795367339172, balance:  [90.0000000000-->] 0E-10, credit_limit: 1000.0000000000, email: None, email_opt_out: None  row: 0x109d7b6d0  session: 0x109d7d040  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,183 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109d7d040)   										 - 2026-11-22 09:08:59,183 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109d7d040)   										 - 2026-11-22 09:08:59,183 - logic_logger - INFO
-..Order[8] {AfterFlush Event} id: 8, notes: test O1, customer_id: 8, CreatedOn: None, date_shipped:  [None-->] 2026-11-22 00:00:00, amount_total: 90.0000000000  row: 0x109d799d0  session: 0x109d7d040  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,183 - logic_logger - INFO
-..Order[8] {Sending Order to Kafka topic 'order_shipping' [Note: **Kafka not enabled** ]} id: 8, notes: test O1, customer_id: 8, CreatedOn: None, date_shipped:  [None-->] 2026-11-22 00:00:00, amount_total: 90.0000000000  row: 0x109d799d0  session: 0x109d7d040  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,184 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10ca698c0) (sqlalchemy before_flush)			 - 2026-12-15 07:23:48,787 - logic_logger - INFO
+..Order[26] {Update - client} id: 26, notes: test O1, customer_id: 26, CreatedOn: None, date_shipped:  [None-->] 2026-11-22 00:00:00, amount_total: 90.0000000000  row: 0x10ca98cd0  session: 0x10ca698c0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,787 - logic_logger - INFO
+....Customer[26] {Update - Adjusting customer: balance} id: 26, name: Ann 1797348228775, balance:  [90.0000000000-->] 0E-10, credit_limit: 1000.0000000000, email: None, email_opt_out: None  row: 0x10ca9a2d0  session: 0x10ca698c0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,787 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10ca698c0)   										 - 2026-12-15 07:23:48,787 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10ca698c0)   										 - 2026-12-15 07:23:48,787 - logic_logger - INFO
+..Order[26] {AfterFlush Event} id: 26, notes: test O1, customer_id: 26, CreatedOn: None, date_shipped:  [None-->] 2026-11-22 00:00:00, amount_total: 90.0000000000  row: 0x10ca98cd0  session: 0x10ca698c0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,787 - logic_logger - INFO
+..Order[26] {Sending Order to Kafka topic 'order_shipping' [Note: **Kafka not enabled** ]} id: 26, notes: test O1, customer_id: 26, CreatedOn: None, date_shipped:  [None-->] 2026-11-22 00:00:00, amount_total: 90.0000000000  row: 0x10ca98cd0  session: 0x10ca698c0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,787 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109d7d260) (sqlalchemy before_flush)			 - 2026-11-22 09:08:59,186 - logic_logger - INFO
-..Order[8] {Update - client} id: 8, notes:  [test O1-->] edited 1795367339185, customer_id: 8, CreatedOn: None, date_shipped: 2026-11-22, amount_total: 90.0000000000  row: 0x109d79fd0  session: 0x109d7d260  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,186 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109d7d260)   										 - 2026-11-22 09:08:59,186 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109d7d260)   										 - 2026-11-22 09:08:59,186 - logic_logger - INFO
-..Order[8] {AfterFlush Event} id: 8, notes:  [test O1-->] edited 1795367339185, customer_id: 8, CreatedOn: None, date_shipped: 2026-11-22, amount_total: 90.0000000000  row: 0x109d79fd0  session: 0x109d7d260  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,186 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10ca69bf0) (sqlalchemy before_flush)			 - 2026-12-15 07:23:48,789 - logic_logger - INFO
+..Order[26] {Update - client} id: 26, notes:  [test O1-->] edited 1797348228789, customer_id: 26, CreatedOn: None, date_shipped: 2026-11-22, amount_total: 90.0000000000  row: 0x10ca98d50  session: 0x10ca69bf0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,790 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10ca69bf0)   										 - 2026-12-15 07:23:48,790 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10ca69bf0)   										 - 2026-12-15 07:23:48,790 - logic_logger - INFO
+..Order[26] {AfterFlush Event} id: 26, notes:  [test O1-->] edited 1797348228789, customer_id: 26, CreatedOn: None, date_shipped: 2026-11-22, amount_total: 90.0000000000  row: 0x10ca98d50  session: 0x10ca69bf0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,790 - logic_logger - INFO
 
 ```
 </details>
@@ -763,28 +825,28 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109d7d260)   										 - 2026-11-22 
     2. RowEvent Order.send_row_to_kafka() name: shipping_publish  
     3. Derive Order.amount_total as Sum(Item.amount Where  - None)  
   Item  
-    4. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
-    5. Derive Item.unit_price as Copy(product.unit_price)  
+    4. Derive Item.unit_price as Copy(product.unit_price)  
+    5. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
 ```
 **Logic Log** in Scenario: Order with Item is created (2 transactions)
 ```
-Logic Phase:		ROW LOGIC		(session=0x109c9f020) (sqlalchemy before_flush)			 - 2026-11-22 09:08:59,192 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, notes: test O1, customer_id: 9, CreatedOn: None, date_shipped: None, amount_total: None  row: 0x109ce0ed0  session: 0x109c9f020  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,192 - logic_logger - INFO
-..Order[None] {server aggregate_defaults: amount_total } id: None, notes: test O1, customer_id: 9, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x109ce0ed0  session: 0x109c9f020  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,192 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109c9f020)   										 - 2026-11-22 09:08:59,192 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109c9f020)   										 - 2026-11-22 09:08:59,192 - logic_logger - INFO
-..Order[9] {AfterFlush Event} id: 9, notes: test O1, customer_id: 9, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x109ce0ed0  session: 0x109c9f020  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,193 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c9778a0) (sqlalchemy before_flush)			 - 2026-12-15 07:23:48,796 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: test O1, customer_id: 27, CreatedOn: None, date_shipped: None, amount_total: None  row: 0x10ca3dc50  session: 0x10c9778a0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,796 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total } id: None, notes: test O1, customer_id: 27, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x10ca3dc50  session: 0x10c9778a0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,796 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c9778a0)   										 - 2026-12-15 07:23:48,797 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c9778a0)   										 - 2026-12-15 07:23:48,797 - logic_logger - INFO
+..Order[27] {AfterFlush Event} id: 27, notes: test O1, customer_id: 27, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x10ca3dc50  session: 0x10c9778a0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,797 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109c9ecf0) (sqlalchemy before_flush)			 - 2026-11-22 09:08:59,196 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: 9, product_id: 1, quantity: 2, amount: None, unit_price: None  row: 0x109d36bd0  session: 0x109c9ecf0  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,196 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 9, product_id: 1, quantity: 2, amount: None, unit_price: 150.0000000000  row: 0x109d36bd0  session: 0x109c9ecf0  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,196 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: 9, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x109d36bd0  session: 0x109c9ecf0  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,196 - logic_logger - INFO
-....Order[9] {Update - Adjusting order: amount_total} id: 9, notes: test O1, customer_id: 9, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000  row: 0x109d7a650  session: 0x109c9ecf0  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,196 - logic_logger - INFO
-......Customer[9] {Update - Adjusting customer: balance} id: 9, name: Ann 1795367339189, balance:  [0E-10-->] 300.0000000000, credit_limit: 1000.0000000000, email: None, email_opt_out: None  row: 0x109d7b1d0  session: 0x109c9ecf0  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,196 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109c9ecf0)   										 - 2026-11-22 09:08:59,197 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109c9ecf0)   										 - 2026-11-22 09:08:59,197 - logic_logger - INFO
-....Order[9] {AfterFlush Event} id: 9, notes: test O1, customer_id: 9, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000  row: 0x109d7a650  session: 0x109c9ecf0  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,197 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c977460) (sqlalchemy before_flush)			 - 2026-12-15 07:23:48,800 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 27, product_id: 1, quantity: 2, amount: None, unit_price: None  row: 0x10ca0ead0  session: 0x10c977460  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,800 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 27, product_id: 1, quantity: 2, amount: None, unit_price: 150.0000000000  row: 0x10ca0ead0  session: 0x10c977460  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,800 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 27, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10ca0ead0  session: 0x10c977460  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,800 - logic_logger - INFO
+....Order[27] {Update - Adjusting order: amount_total} id: 27, notes: test O1, customer_id: 27, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000  row: 0x10ca9a1d0  session: 0x10c977460  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,801 - logic_logger - INFO
+......Customer[27] {Update - Adjusting customer: balance} id: 27, name: Ann 1797348228793, balance:  [0E-10-->] 300.0000000000, credit_limit: 1000.0000000000, email: None, email_opt_out: None  row: 0x10ca99650  session: 0x10c977460  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,801 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c977460)   										 - 2026-12-15 07:23:48,801 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c977460)   										 - 2026-12-15 07:23:48,801 - logic_logger - INFO
+....Order[27] {AfterFlush Event} id: 27, notes: test O1, customer_id: 27, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000  row: 0x10ca9a1d0  session: 0x10c977460  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,801 - logic_logger - INFO
 
 ```
 </details>
@@ -817,38 +879,38 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109c9ecf0)   										 - 2026-11-22 
     2. RowEvent Order.send_row_to_kafka() name: shipping_publish  
     3. Derive Order.amount_total as Sum(Item.amount Where  - None)  
   Item  
-    4. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
-    5. Derive Item.unit_price as Copy(product.unit_price)  
+    4. Derive Item.unit_price as Copy(product.unit_price)  
+    5. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
 ```
 **Logic Log** in Scenario: Item quantity is changed (3 transactions)
 ```
-Logic Phase:		ROW LOGIC		(session=0x109c9f240) (sqlalchemy before_flush)			 - 2026-11-22 09:08:59,206 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, notes: test O1, customer_id: 10, CreatedOn: None, date_shipped: None, amount_total: None  row: 0x109d366d0  session: 0x109c9f240  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,206 - logic_logger - INFO
-..Order[None] {server aggregate_defaults: amount_total } id: None, notes: test O1, customer_id: 10, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x109d366d0  session: 0x109c9f240  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,206 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109c9f240)   										 - 2026-11-22 09:08:59,206 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109c9f240)   										 - 2026-11-22 09:08:59,206 - logic_logger - INFO
-..Order[10] {AfterFlush Event} id: 10, notes: test O1, customer_id: 10, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x109d366d0  session: 0x109c9f240  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,206 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10ca699d0) (sqlalchemy before_flush)			 - 2026-12-15 07:23:48,811 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: test O1, customer_id: 28, CreatedOn: None, date_shipped: None, amount_total: None  row: 0x10ca3fc50  session: 0x10ca699d0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,811 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total } id: None, notes: test O1, customer_id: 28, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x10ca3fc50  session: 0x10ca699d0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,811 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10ca699d0)   										 - 2026-12-15 07:23:48,812 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10ca699d0)   										 - 2026-12-15 07:23:48,812 - logic_logger - INFO
+..Order[28] {AfterFlush Event} id: 28, notes: test O1, customer_id: 28, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x10ca3fc50  session: 0x10ca699d0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,812 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109d7cf30) (sqlalchemy before_flush)			 - 2026-11-22 09:08:59,210 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: 10, product_id: 1, quantity: 2, amount: None, unit_price: None  row: 0x109ca6d50  session: 0x109d7cf30  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,210 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 10, product_id: 1, quantity: 2, amount: None, unit_price: 150.0000000000  row: 0x109ca6d50  session: 0x109d7cf30  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,210 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: 10, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x109ca6d50  session: 0x109d7cf30  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,210 - logic_logger - INFO
-....Order[10] {Update - Adjusting order: amount_total} id: 10, notes: test O1, customer_id: 10, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000  row: 0x109d79ed0  session: 0x109d7cf30  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,210 - logic_logger - INFO
-......Customer[10] {Update - Adjusting customer: balance} id: 10, name: Ann 1795367339203, balance:  [0E-10-->] 300.0000000000, credit_limit: 1000.0000000000, email: None, email_opt_out: None  row: 0x109d7a450  session: 0x109d7cf30  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,210 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109d7cf30)   										 - 2026-11-22 09:08:59,211 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109d7cf30)   										 - 2026-11-22 09:08:59,211 - logic_logger - INFO
-....Order[10] {AfterFlush Event} id: 10, notes: test O1, customer_id: 10, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000  row: 0x109d79ed0  session: 0x109d7cf30  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,211 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10ca696a0) (sqlalchemy before_flush)			 - 2026-12-15 07:23:48,815 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 28, product_id: 1, quantity: 2, amount: None, unit_price: None  row: 0x10ca3d1d0  session: 0x10ca696a0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,815 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 28, product_id: 1, quantity: 2, amount: None, unit_price: 150.0000000000  row: 0x10ca3d1d0  session: 0x10ca696a0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,815 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 28, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10ca3d1d0  session: 0x10ca696a0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,815 - logic_logger - INFO
+....Order[28] {Update - Adjusting order: amount_total} id: 28, notes: test O1, customer_id: 28, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000  row: 0x10ca99450  session: 0x10ca696a0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,815 - logic_logger - INFO
+......Customer[28] {Update - Adjusting customer: balance} id: 28, name: Ann 1797348228808, balance:  [0E-10-->] 300.0000000000, credit_limit: 1000.0000000000, email: None, email_opt_out: None  row: 0x10ca989d0  session: 0x10ca696a0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,816 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10ca696a0)   										 - 2026-12-15 07:23:48,816 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10ca696a0)   										 - 2026-12-15 07:23:48,816 - logic_logger - INFO
+....Order[28] {AfterFlush Event} id: 28, notes: test O1, customer_id: 28, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000  row: 0x10ca99450  session: 0x10ca696a0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,816 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109d7cd10) (sqlalchemy before_flush)			 - 2026-11-22 09:08:59,213 - logic_logger - INFO
-..Item[10] {Update - client} id: 10, order_id: 10, product_id: 1, quantity:  [2-->] 3, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x109d78c50  session: 0x109d7cd10  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,213 - logic_logger - INFO
-..Item[10] {Formula amount} id: 10, order_id: 10, product_id: 1, quantity:  [2-->] 3, amount:  [300.0000000000-->] 450.0000000000, unit_price: 150.0000000000  row: 0x109d78c50  session: 0x109d7cd10  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,213 - logic_logger - INFO
-....Order[10] {Update - Adjusting order: amount_total} id: 10, notes: test O1, customer_id: 10, CreatedOn: None, date_shipped: None, amount_total:  [300.0000000000-->] 450.0000000000  row: 0x109d7a7d0  session: 0x109d7cd10  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,214 - logic_logger - INFO
-......Customer[10] {Update - Adjusting customer: balance} id: 10, name: Ann 1795367339203, balance:  [300.0000000000-->] 450.0000000000, credit_limit: 1000.0000000000, email: None, email_opt_out: None  row: 0x109d7bf50  session: 0x109d7cd10  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,214 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109d7cd10)   										 - 2026-11-22 09:08:59,214 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109d7cd10)   										 - 2026-11-22 09:08:59,214 - logic_logger - INFO
-....Order[10] {AfterFlush Event} id: 10, notes: test O1, customer_id: 10, CreatedOn: None, date_shipped: None, amount_total:  [300.0000000000-->] 450.0000000000  row: 0x109d7a7d0  session: 0x109d7cd10  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,214 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10ca69370) (sqlalchemy before_flush)			 - 2026-12-15 07:23:48,819 - logic_logger - INFO
+..Item[27] {Update - client} id: 27, order_id: 28, product_id: 1, quantity:  [2-->] 3, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10ca9a3d0  session: 0x10ca69370  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,819 - logic_logger - INFO
+..Item[27] {Formula amount} id: 27, order_id: 28, product_id: 1, quantity:  [2-->] 3, amount:  [300.0000000000-->] 450.0000000000, unit_price: 150.0000000000  row: 0x10ca9a3d0  session: 0x10ca69370  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,819 - logic_logger - INFO
+....Order[28] {Update - Adjusting order: amount_total} id: 28, notes: test O1, customer_id: 28, CreatedOn: None, date_shipped: None, amount_total:  [300.0000000000-->] 450.0000000000  row: 0x10ca99750  session: 0x10ca69370  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,819 - logic_logger - INFO
+......Customer[28] {Update - Adjusting customer: balance} id: 28, name: Ann 1797348228808, balance:  [300.0000000000-->] 450.0000000000, credit_limit: 1000.0000000000, email: None, email_opt_out: None  row: 0x10ca9ab50  session: 0x10ca69370  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,819 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10ca69370)   										 - 2026-12-15 07:23:48,819 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10ca69370)   										 - 2026-12-15 07:23:48,820 - logic_logger - INFO
+....Order[28] {AfterFlush Event} id: 28, notes: test O1, customer_id: 28, CreatedOn: None, date_shipped: None, amount_total:  [300.0000000000-->] 450.0000000000  row: 0x10ca99750  session: 0x10ca69370  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,820 - logic_logger - INFO
 
 ```
 </details>
@@ -881,39 +943,39 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109d7cd10)   										 - 2026-11-22 
     2. RowEvent Order.send_row_to_kafka() name: shipping_publish  
     3. Derive Order.amount_total as Sum(Item.amount Where  - None)  
   Item  
-    4. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
-    5. Derive Item.unit_price as Copy(product.unit_price)  
+    4. Derive Item.unit_price as Copy(product.unit_price)  
+    5. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
 ```
 **Logic Log** in Scenario: Item product is changed (3 transactions)
 ```
-Logic Phase:		ROW LOGIC		(session=0x109d7c7c0) (sqlalchemy before_flush)			 - 2026-11-22 09:08:59,225 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, notes: test O1, customer_id: 11, CreatedOn: None, date_shipped: None, amount_total: None  row: 0x109ccf0d0  session: 0x109d7c7c0  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,225 - logic_logger - INFO
-..Order[None] {server aggregate_defaults: amount_total } id: None, notes: test O1, customer_id: 11, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x109ccf0d0  session: 0x109d7c7c0  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,225 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109d7c7c0)   										 - 2026-11-22 09:08:59,225 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109d7c7c0)   										 - 2026-11-22 09:08:59,226 - logic_logger - INFO
-..Order[11] {AfterFlush Event} id: 11, notes: test O1, customer_id: 11, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x109ccf0d0  session: 0x109d7c7c0  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,226 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10ca68d10) (sqlalchemy before_flush)			 - 2026-12-15 07:23:48,829 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: test O1, customer_id: 29, CreatedOn: None, date_shipped: None, amount_total: None  row: 0x10ca3e450  session: 0x10ca68d10  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,829 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total } id: None, notes: test O1, customer_id: 29, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x10ca3e450  session: 0x10ca68d10  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,829 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10ca68d10)   										 - 2026-12-15 07:23:48,830 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10ca68d10)   										 - 2026-12-15 07:23:48,830 - logic_logger - INFO
+..Order[29] {AfterFlush Event} id: 29, notes: test O1, customer_id: 29, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x10ca3e450  session: 0x10ca68d10  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,830 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109d7c160) (sqlalchemy before_flush)			 - 2026-11-22 09:08:59,229 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: 11, product_id: 1, quantity: 2, amount: None, unit_price: None  row: 0x109d7bed0  session: 0x109d7c160  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,229 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 11, product_id: 1, quantity: 2, amount: None, unit_price: 150.0000000000  row: 0x109d7bed0  session: 0x109d7c160  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,229 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: 11, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x109d7bed0  session: 0x109d7c160  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,229 - logic_logger - INFO
-....Order[11] {Update - Adjusting order: amount_total} id: 11, notes: test O1, customer_id: 11, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000  row: 0x109d784d0  session: 0x109d7c160  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,229 - logic_logger - INFO
-......Customer[11] {Update - Adjusting customer: balance} id: 11, name: Ann 1795367339221, balance:  [0E-10-->] 300.0000000000, credit_limit: 1000.0000000000, email: None, email_opt_out: None  row: 0x109dd06d0  session: 0x109d7c160  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,229 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109d7c160)   										 - 2026-11-22 09:08:59,229 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109d7c160)   										 - 2026-11-22 09:08:59,230 - logic_logger - INFO
-....Order[11] {AfterFlush Event} id: 11, notes: test O1, customer_id: 11, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000  row: 0x109d784d0  session: 0x109d7c160  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,230 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10ca68270) (sqlalchemy before_flush)			 - 2026-12-15 07:23:48,833 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 29, product_id: 1, quantity: 2, amount: None, unit_price: None  row: 0x10ca3d8d0  session: 0x10ca68270  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,833 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 29, product_id: 1, quantity: 2, amount: None, unit_price: 150.0000000000  row: 0x10ca3d8d0  session: 0x10ca68270  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,833 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 29, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10ca3d8d0  session: 0x10ca68270  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,833 - logic_logger - INFO
+....Order[29] {Update - Adjusting order: amount_total} id: 29, notes: test O1, customer_id: 29, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000  row: 0x10ca9a050  session: 0x10ca68270  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,834 - logic_logger - INFO
+......Customer[29] {Update - Adjusting customer: balance} id: 29, name: Ann 1797348228826, balance:  [0E-10-->] 300.0000000000, credit_limit: 1000.0000000000, email: None, email_opt_out: None  row: 0x10ca9b250  session: 0x10ca68270  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,834 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10ca68270)   										 - 2026-12-15 07:23:48,834 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10ca68270)   										 - 2026-12-15 07:23:48,834 - logic_logger - INFO
+....Order[29] {AfterFlush Event} id: 29, notes: test O1, customer_id: 29, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000  row: 0x10ca9a050  session: 0x10ca68270  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,834 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109d7d480) (sqlalchemy before_flush)			 - 2026-11-22 09:08:59,233 - logic_logger - INFO
-..Item[11] {Update - client} id: 11, order_id: 11, product_id:  [1-->] 2, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x109d7b850  session: 0x109d7d480  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,233 - logic_logger - INFO
-..Item[11] {copy_rules for role: product - unit_price} id: 11, order_id: 11, product_id:  [1-->] 2, quantity: 2, amount: 300.0000000000, unit_price:  [150.0000000000-->] 90.0000000000  row: 0x109d7b850  session: 0x109d7d480  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,234 - logic_logger - INFO
-..Item[11] {Formula amount} id: 11, order_id: 11, product_id:  [1-->] 2, quantity: 2, amount:  [300.0000000000-->] 180.0000000000, unit_price:  [150.0000000000-->] 90.0000000000  row: 0x109d7b850  session: 0x109d7d480  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,234 - logic_logger - INFO
-....Order[11] {Update - Adjusting order: amount_total} id: 11, notes: test O1, customer_id: 11, CreatedOn: None, date_shipped: None, amount_total:  [300.0000000000-->] 180.0000000000  row: 0x109dd08d0  session: 0x109d7d480  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,234 - logic_logger - INFO
-......Customer[11] {Update - Adjusting customer: balance} id: 11, name: Ann 1795367339221, balance:  [300.0000000000-->] 180.0000000000, credit_limit: 1000.0000000000, email: None, email_opt_out: None  row: 0x109dd1350  session: 0x109d7d480  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,234 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109d7d480)   										 - 2026-11-22 09:08:59,234 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109d7d480)   										 - 2026-11-22 09:08:59,235 - logic_logger - INFO
-....Order[11] {AfterFlush Event} id: 11, notes: test O1, customer_id: 11, CreatedOn: None, date_shipped: None, amount_total:  [300.0000000000-->] 180.0000000000  row: 0x109dd08d0  session: 0x109d7d480  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,235 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10ca69d00) (sqlalchemy before_flush)			 - 2026-12-15 07:23:48,838 - logic_logger - INFO
+..Item[28] {Update - client} id: 28, order_id: 29, product_id:  [1-->] 2, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10ca99950  session: 0x10ca69d00  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,838 - logic_logger - INFO
+..Item[28] {copy_rules for role: product - unit_price} id: 28, order_id: 29, product_id:  [1-->] 2, quantity: 2, amount: 300.0000000000, unit_price:  [150.0000000000-->] 90.0000000000  row: 0x10ca99950  session: 0x10ca69d00  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,838 - logic_logger - INFO
+..Item[28] {Formula amount} id: 28, order_id: 29, product_id:  [1-->] 2, quantity: 2, amount:  [300.0000000000-->] 180.0000000000, unit_price:  [150.0000000000-->] 90.0000000000  row: 0x10ca99950  session: 0x10ca69d00  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,839 - logic_logger - INFO
+....Order[29] {Update - Adjusting order: amount_total} id: 29, notes: test O1, customer_id: 29, CreatedOn: None, date_shipped: None, amount_total:  [300.0000000000-->] 180.0000000000  row: 0x10ca9b450  session: 0x10ca69d00  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,839 - logic_logger - INFO
+......Customer[29] {Update - Adjusting customer: balance} id: 29, name: Ann 1797348228826, balance:  [300.0000000000-->] 180.0000000000, credit_limit: 1000.0000000000, email: None, email_opt_out: None  row: 0x10ca9bed0  session: 0x10ca69d00  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,839 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10ca69d00)   										 - 2026-12-15 07:23:48,839 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10ca69d00)   										 - 2026-12-15 07:23:48,839 - logic_logger - INFO
+....Order[29] {AfterFlush Event} id: 29, notes: test O1, customer_id: 29, CreatedOn: None, date_shipped: None, amount_total:  [300.0000000000-->] 180.0000000000  row: 0x10ca9b450  session: 0x10ca69d00  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,839 - logic_logger - INFO
 
 ```
 </details>
@@ -945,37 +1007,37 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109d7d480)   										 - 2026-11-22 
     2. RowEvent Order.send_row_to_kafka() name: shipping_publish  
     3. Derive Order.amount_total as Sum(Item.amount Where  - None)  
   Item  
-    4. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
-    5. Derive Item.unit_price as Copy(product.unit_price)  
+    4. Derive Item.unit_price as Copy(product.unit_price)  
+    5. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
 ```
 **Logic Log** in Scenario: Item is deleted (3 transactions)
 ```
-Logic Phase:		ROW LOGIC		(session=0x109d7d590) (sqlalchemy before_flush)			 - 2026-11-22 09:08:59,244 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, notes: test O1, customer_id: 12, CreatedOn: None, date_shipped: None, amount_total: None  row: 0x109d7add0  session: 0x109d7d590  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,244 - logic_logger - INFO
-..Order[None] {server aggregate_defaults: amount_total } id: None, notes: test O1, customer_id: 12, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x109d7add0  session: 0x109d7d590  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,244 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109d7d590)   										 - 2026-11-22 09:08:59,244 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109d7d590)   										 - 2026-11-22 09:08:59,244 - logic_logger - INFO
-..Order[12] {AfterFlush Event} id: 12, notes: test O1, customer_id: 12, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x109d7add0  session: 0x109d7d590  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,244 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10ca69e10) (sqlalchemy before_flush)			 - 2026-12-15 07:23:48,848 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: test O1, customer_id: 30, CreatedOn: None, date_shipped: None, amount_total: None  row: 0x10ca3f1d0  session: 0x10ca69e10  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,848 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total } id: None, notes: test O1, customer_id: 30, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x10ca3f1d0  session: 0x10ca69e10  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,848 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10ca69e10)   										 - 2026-12-15 07:23:48,849 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10ca69e10)   										 - 2026-12-15 07:23:48,849 - logic_logger - INFO
+..Order[30] {AfterFlush Event} id: 30, notes: test O1, customer_id: 30, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x10ca3f1d0  session: 0x10ca69e10  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,849 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109d7e030) (sqlalchemy before_flush)			 - 2026-11-22 09:08:59,248 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: 12, product_id: 1, quantity: 2, amount: None, unit_price: None  row: 0x109d7a050  session: 0x109d7e030  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,248 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 12, product_id: 1, quantity: 2, amount: None, unit_price: 150.0000000000  row: 0x109d7a050  session: 0x109d7e030  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,248 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: 12, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x109d7a050  session: 0x109d7e030  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,248 - logic_logger - INFO
-....Order[12] {Update - Adjusting order: amount_total} id: 12, notes: test O1, customer_id: 12, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000  row: 0x109dd12d0  session: 0x109d7e030  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,248 - logic_logger - INFO
-......Customer[12] {Update - Adjusting customer: balance} id: 12, name: Ann 1795367339241, balance:  [0E-10-->] 300.0000000000, credit_limit: 1000.0000000000, email: None, email_opt_out: None  row: 0x109dd17d0  session: 0x109d7e030  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,248 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109d7e030)   										 - 2026-11-22 09:08:59,248 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109d7e030)   										 - 2026-11-22 09:08:59,249 - logic_logger - INFO
-....Order[12] {AfterFlush Event} id: 12, notes: test O1, customer_id: 12, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000  row: 0x109dd12d0  session: 0x109d7e030  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,249 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10ca6a8b0) (sqlalchemy before_flush)			 - 2026-12-15 07:23:48,852 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 30, product_id: 1, quantity: 2, amount: None, unit_price: None  row: 0x10ca9b1d0  session: 0x10ca6a8b0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,852 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 30, product_id: 1, quantity: 2, amount: None, unit_price: 150.0000000000  row: 0x10ca9b1d0  session: 0x10ca6a8b0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,853 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 30, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10ca9b1d0  session: 0x10ca6a8b0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,853 - logic_logger - INFO
+....Order[30] {Update - Adjusting order: amount_total} id: 30, notes: test O1, customer_id: 30, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000  row: 0x10ca9bcd0  session: 0x10ca6a8b0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,853 - logic_logger - INFO
+......Customer[30] {Update - Adjusting customer: balance} id: 30, name: Ann 1797348228845, balance:  [0E-10-->] 300.0000000000, credit_limit: 1000.0000000000, email: None, email_opt_out: None  row: 0x10cae83d0  session: 0x10ca6a8b0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,853 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10ca6a8b0)   										 - 2026-12-15 07:23:48,853 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10ca6a8b0)   										 - 2026-12-15 07:23:48,854 - logic_logger - INFO
+....Order[30] {AfterFlush Event} id: 30, notes: test O1, customer_id: 30, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000  row: 0x10ca9bcd0  session: 0x10ca6a8b0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,854 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109c9f570) (sqlalchemy before_flush)			 - 2026-11-22 09:08:59,251 - logic_logger - INFO
-..Item[12] {Delete - client} id: 12, order_id: 12, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x109d7a1d0  session: 0x109c9f570  ins_upd_dlt: dlt, initial: dlt - 2026-11-22 09:08:59,251 - logic_logger - INFO
-....Order[12] {Update - Adjusting order: amount_total} id: 12, notes: test O1, customer_id: 12, CreatedOn: None, date_shipped: None, amount_total:  [300.0000000000-->] 0E-10  row: 0x109d7acd0  session: 0x109c9f570  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,251 - logic_logger - INFO
-......Customer[12] {Update - Adjusting customer: balance} id: 12, name: Ann 1795367339241, balance:  [300.0000000000-->] 0E-10, credit_limit: 1000.0000000000, email: None, email_opt_out: None  row: 0x109d7abd0  session: 0x109c9f570  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,252 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109c9f570)   										 - 2026-11-22 09:08:59,252 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109c9f570)   										 - 2026-11-22 09:08:59,252 - logic_logger - INFO
-....Order[12] {AfterFlush Event} id: 12, notes: test O1, customer_id: 12, CreatedOn: None, date_shipped: None, amount_total:  [300.0000000000-->] 0E-10  row: 0x109d7acd0  session: 0x109c9f570  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,252 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c977f00) (sqlalchemy before_flush)			 - 2026-12-15 07:23:48,856 - logic_logger - INFO
+..Item[29] {Delete - client} id: 29, order_id: 30, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10ca9a550  session: 0x10c977f00  ins_upd_dlt: dlt, initial: dlt - 2026-12-15 07:23:48,856 - logic_logger - INFO
+....Order[30] {Update - Adjusting order: amount_total} id: 30, notes: test O1, customer_id: 30, CreatedOn: None, date_shipped: None, amount_total:  [300.0000000000-->] 0E-10  row: 0x10ca9bd50  session: 0x10c977f00  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,856 - logic_logger - INFO
+......Customer[30] {Update - Adjusting customer: balance} id: 30, name: Ann 1797348228845, balance:  [300.0000000000-->] 0E-10, credit_limit: 1000.0000000000, email: None, email_opt_out: None  row: 0x10ca996d0  session: 0x10c977f00  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,856 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c977f00)   										 - 2026-12-15 07:23:48,856 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c977f00)   										 - 2026-12-15 07:23:48,857 - logic_logger - INFO
+....Order[30] {AfterFlush Event} id: 30, notes: test O1, customer_id: 30, CreatedOn: None, date_shipped: None, amount_total:  [300.0000000000-->] 0E-10  row: 0x10ca9bd50  session: 0x10c977f00  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,857 - logic_logger - INFO
 
 ```
 </details>
@@ -1009,60 +1071,60 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109c9f570)   										 - 2026-11-22 
     2. RowEvent Order.send_row_to_kafka() name: shipping_publish  
     3. Derive Order.amount_total as Sum(Item.amount Where  - None)  
   Item  
-    4. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
-    5. Derive Item.unit_price as Copy(product.unit_price)  
+    4. Derive Item.unit_price as Copy(product.unit_price)  
+    5. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
 ```
 **Logic Log** in Scenario: Item is moved to another Order (5 transactions)
 ```
-Logic Phase:		ROW LOGIC		(session=0x109c9f130) (sqlalchemy before_flush)			 - 2026-11-22 09:08:59,260 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, notes: test O1, customer_id: 13, CreatedOn: None, date_shipped: None, amount_total: None  row: 0x109d377d0  session: 0x109c9f130  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,260 - logic_logger - INFO
-..Order[None] {server aggregate_defaults: amount_total } id: None, notes: test O1, customer_id: 13, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x109d377d0  session: 0x109c9f130  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,260 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109c9f130)   										 - 2026-11-22 09:08:59,261 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109c9f130)   										 - 2026-11-22 09:08:59,261 - logic_logger - INFO
-..Order[13] {AfterFlush Event} id: 13, notes: test O1, customer_id: 13, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x109d377d0  session: 0x109c9f130  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,261 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c977020) (sqlalchemy before_flush)			 - 2026-12-15 07:23:48,864 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: test O1, customer_id: 31, CreatedOn: None, date_shipped: None, amount_total: None  row: 0x10c9fc450  session: 0x10c977020  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,865 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total } id: None, notes: test O1, customer_id: 31, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x10c9fc450  session: 0x10c977020  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,865 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c977020)   										 - 2026-12-15 07:23:48,865 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c977020)   										 - 2026-12-15 07:23:48,865 - logic_logger - INFO
+..Order[31] {AfterFlush Event} id: 31, notes: test O1, customer_id: 31, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x10c9fc450  session: 0x10c977020  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,865 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109c9ee00) (sqlalchemy before_flush)			 - 2026-11-22 09:08:59,264 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: 13, product_id: 1, quantity: 2, amount: None, unit_price: None  row: 0x109d34e50  session: 0x109c9ee00  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,264 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 13, product_id: 1, quantity: 2, amount: None, unit_price: 150.0000000000  row: 0x109d34e50  session: 0x109c9ee00  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,265 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: 13, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x109d34e50  session: 0x109c9ee00  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,265 - logic_logger - INFO
-....Order[13] {Update - Adjusting order: amount_total} id: 13, notes: test O1, customer_id: 13, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000  row: 0x109d7b4d0  session: 0x109c9ee00  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,265 - logic_logger - INFO
-......Customer[13] {Update - Adjusting customer: balance} id: 13, name: Ann 1795367339257, balance:  [0E-10-->] 300.0000000000, credit_limit: 1000.0000000000, email: None, email_opt_out: None  row: 0x109d7af50  session: 0x109c9ee00  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,265 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109c9ee00)   										 - 2026-11-22 09:08:59,265 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109c9ee00)   										 - 2026-11-22 09:08:59,266 - logic_logger - INFO
-....Order[13] {AfterFlush Event} id: 13, notes: test O1, customer_id: 13, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000  row: 0x109d7b4d0  session: 0x109c9ee00  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,266 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c9779b0) (sqlalchemy before_flush)			 - 2026-12-15 07:23:48,868 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 31, product_id: 1, quantity: 2, amount: None, unit_price: None  row: 0x10ca98850  session: 0x10c9779b0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,868 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 31, product_id: 1, quantity: 2, amount: None, unit_price: 150.0000000000  row: 0x10ca98850  session: 0x10c9779b0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,869 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 31, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10ca98850  session: 0x10c9779b0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,869 - logic_logger - INFO
+....Order[31] {Update - Adjusting order: amount_total} id: 31, notes: test O1, customer_id: 31, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000  row: 0x10ca992d0  session: 0x10c9779b0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,869 - logic_logger - INFO
+......Customer[31] {Update - Adjusting customer: balance} id: 31, name: Ann 1797348228862, balance:  [0E-10-->] 300.0000000000, credit_limit: 1000.0000000000, email: None, email_opt_out: None  row: 0x10ca989d0  session: 0x10c9779b0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,869 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c9779b0)   										 - 2026-12-15 07:23:48,869 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c9779b0)   										 - 2026-12-15 07:23:48,870 - logic_logger - INFO
+....Order[31] {AfterFlush Event} id: 31, notes: test O1, customer_id: 31, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000  row: 0x10ca992d0  session: 0x10c9779b0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,870 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109c9f680) (sqlalchemy before_flush)			 - 2026-11-22 09:08:59,268 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, notes: test O2, customer_id: 13, CreatedOn: None, date_shipped: None, amount_total: None  row: 0x109d371d0  session: 0x109c9f680  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,268 - logic_logger - INFO
-..Order[None] {server aggregate_defaults: amount_total } id: None, notes: test O2, customer_id: 13, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x109d371d0  session: 0x109c9f680  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,268 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109c9f680)   										 - 2026-11-22 09:08:59,268 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109c9f680)   										 - 2026-11-22 09:08:59,269 - logic_logger - INFO
-..Order[14] {AfterFlush Event} id: 14, notes: test O2, customer_id: 13, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x109d371d0  session: 0x109c9f680  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,269 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c977460) (sqlalchemy before_flush)			 - 2026-12-15 07:23:48,872 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: test O2, customer_id: 31, CreatedOn: None, date_shipped: None, amount_total: None  row: 0x10ca994d0  session: 0x10c977460  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,872 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total } id: None, notes: test O2, customer_id: 31, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x10ca994d0  session: 0x10c977460  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,872 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c977460)   										 - 2026-12-15 07:23:48,872 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c977460)   										 - 2026-12-15 07:23:48,873 - logic_logger - INFO
+..Order[32] {AfterFlush Event} id: 32, notes: test O2, customer_id: 31, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x10ca994d0  session: 0x10c977460  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,873 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109d7d590) (sqlalchemy before_flush)			 - 2026-11-22 09:08:59,272 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: 14, product_id: 2, quantity: 1, amount: None, unit_price: None  row: 0x109d373d0  session: 0x109d7d590  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,272 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 14, product_id: 2, quantity: 1, amount: None, unit_price: 90.0000000000  row: 0x109d373d0  session: 0x109d7d590  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,272 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: 14, product_id: 2, quantity: 1, amount: 90.0000000000, unit_price: 90.0000000000  row: 0x109d373d0  session: 0x109d7d590  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,272 - logic_logger - INFO
-....Order[14] {Update - Adjusting order: amount_total} id: 14, notes: test O2, customer_id: 13, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 90.0000000000  row: 0x109d78c50  session: 0x109d7d590  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,272 - logic_logger - INFO
-......Customer[13] {Update - Adjusting customer: balance} id: 13, name: Ann 1795367339257, balance:  [300.0000000000-->] 390.0000000000, credit_limit: 1000.0000000000, email: None, email_opt_out: None  row: 0x109dd16d0  session: 0x109d7d590  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,273 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109d7d590)   										 - 2026-11-22 09:08:59,273 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109d7d590)   										 - 2026-11-22 09:08:59,273 - logic_logger - INFO
-....Order[14] {AfterFlush Event} id: 14, notes: test O2, customer_id: 13, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 90.0000000000  row: 0x109d78c50  session: 0x109d7d590  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,273 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10ca6a140) (sqlalchemy before_flush)			 - 2026-12-15 07:23:48,876 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 32, product_id: 2, quantity: 1, amount: None, unit_price: None  row: 0x10ca990d0  session: 0x10ca6a140  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,876 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 32, product_id: 2, quantity: 1, amount: None, unit_price: 90.0000000000  row: 0x10ca990d0  session: 0x10ca6a140  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,876 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 32, product_id: 2, quantity: 1, amount: 90.0000000000, unit_price: 90.0000000000  row: 0x10ca990d0  session: 0x10ca6a140  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,876 - logic_logger - INFO
+....Order[32] {Update - Adjusting order: amount_total} id: 32, notes: test O2, customer_id: 31, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 90.0000000000  row: 0x10ca9a950  session: 0x10ca6a140  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,876 - logic_logger - INFO
+......Customer[31] {Update - Adjusting customer: balance} id: 31, name: Ann 1797348228862, balance:  [300.0000000000-->] 390.0000000000, credit_limit: 1000.0000000000, email: None, email_opt_out: None  row: 0x10ca3ddd0  session: 0x10ca6a140  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,877 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10ca6a140)   										 - 2026-12-15 07:23:48,877 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10ca6a140)   										 - 2026-12-15 07:23:48,877 - logic_logger - INFO
+....Order[32] {AfterFlush Event} id: 32, notes: test O2, customer_id: 31, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 90.0000000000  row: 0x10ca9a950  session: 0x10ca6a140  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,877 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109d7d8c0) (sqlalchemy before_flush)			 - 2026-11-22 09:08:59,275 - logic_logger - INFO
-..Item[13] {Update - client} id: 13, order_id:  [13-->] 14, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x109d7a8d0  session: 0x109d7d8c0  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,275 - logic_logger - INFO
-..Item[13] {Prune Formula: amount [['quantity', 'unit_price']]} id: 13, order_id:  [13-->] 14, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x109d7a8d0  session: 0x109d7d8c0  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,275 - logic_logger - INFO
-....Order[14] {Update - Adjusting order: amount_total, amount_total} id: 14, notes: test O2, customer_id: 13, CreatedOn: None, date_shipped: None, amount_total:  [90.0000000000-->] 390.0000000000  row: 0x109dd0fd0  session: 0x109d7d8c0  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,276 - logic_logger - INFO
-......Customer[13] {Update - Adjusting customer: balance} id: 13, name: Ann 1795367339257, balance:  [390.0000000000-->] 690.0000000000, credit_limit: 1000.0000000000, email: None, email_opt_out: None  row: 0x109dd06d0  session: 0x109d7d8c0  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,276 - logic_logger - INFO
-....Order[13] {Update - Adjusting Old order} id: 13, notes: test O1, customer_id: 13, CreatedOn: None, date_shipped: None, amount_total:  [300.0000000000-->] 0E-10  row: 0x109dd1550  session: 0x109d7d8c0  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,276 - logic_logger - INFO
-......Customer[13] {Update - Adjusting customer: balance} id: 13, name: Ann 1795367339257, balance:  [690.0000000000-->] 390.0000000000, credit_limit: 1000.0000000000, email: None, email_opt_out: None  row: 0x109dd06d0  session: 0x109d7d8c0  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,276 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109d7d8c0)   										 - 2026-11-22 09:08:59,276 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109d7d8c0)   										 - 2026-11-22 09:08:59,277 - logic_logger - INFO
-....Order[14] {AfterFlush Event} id: 14, notes: test O2, customer_id: 13, CreatedOn: None, date_shipped: None, amount_total:  [90.0000000000-->] 390.0000000000  row: 0x109dd0fd0  session: 0x109d7d8c0  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,277 - logic_logger - INFO
-....Order[13] {AfterFlush Event} id: 13, notes: test O1, customer_id: 13, CreatedOn: None, date_shipped: None, amount_total:  [300.0000000000-->] 0E-10  row: 0x109dd1550  session: 0x109d7d8c0  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,277 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10ca6a250) (sqlalchemy before_flush)			 - 2026-12-15 07:23:48,879 - logic_logger - INFO
+..Item[30] {Update - client} id: 30, order_id:  [31-->] 32, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10ca9b650  session: 0x10ca6a250  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,880 - logic_logger - INFO
+..Item[30] {Prune Formula: amount [['quantity', 'unit_price']]} id: 30, order_id:  [31-->] 32, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10ca9b650  session: 0x10ca6a250  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,880 - logic_logger - INFO
+....Order[32] {Update - Adjusting order: amount_total, amount_total} id: 32, notes: test O2, customer_id: 31, CreatedOn: None, date_shipped: None, amount_total:  [90.0000000000-->] 390.0000000000  row: 0x10ca3d9d0  session: 0x10ca6a250  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,880 - logic_logger - INFO
+......Customer[31] {Update - Adjusting customer: balance} id: 31, name: Ann 1797348228862, balance:  [390.0000000000-->] 690.0000000000, credit_limit: 1000.0000000000, email: None, email_opt_out: None  row: 0x10ca3ead0  session: 0x10ca6a250  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,880 - logic_logger - INFO
+....Order[31] {Update - Adjusting Old order} id: 31, notes: test O1, customer_id: 31, CreatedOn: None, date_shipped: None, amount_total:  [300.0000000000-->] 0E-10  row: 0x10ca3f1d0  session: 0x10ca6a250  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,880 - logic_logger - INFO
+......Customer[31] {Update - Adjusting customer: balance} id: 31, name: Ann 1797348228862, balance:  [690.0000000000-->] 390.0000000000, credit_limit: 1000.0000000000, email: None, email_opt_out: None  row: 0x10ca3ead0  session: 0x10ca6a250  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,880 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10ca6a250)   										 - 2026-12-15 07:23:48,880 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10ca6a250)   										 - 2026-12-15 07:23:48,881 - logic_logger - INFO
+....Order[32] {AfterFlush Event} id: 32, notes: test O2, customer_id: 31, CreatedOn: None, date_shipped: None, amount_total:  [90.0000000000-->] 390.0000000000  row: 0x10ca3d9d0  session: 0x10ca6a250  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,881 - logic_logger - INFO
+....Order[31] {AfterFlush Event} id: 31, notes: test O1, customer_id: 31, CreatedOn: None, date_shipped: None, amount_total:  [300.0000000000-->] 0E-10  row: 0x10ca3f1d0  session: 0x10ca6a250  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,881 - logic_logger - INFO
 
 ```
 </details>
@@ -1094,55 +1156,55 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109d7d8c0)   										 - 2026-11-22 
     2. RowEvent Order.send_row_to_kafka() name: shipping_publish  
     3. Derive Order.amount_total as Sum(Item.amount Where  - None)  
   Item  
-    4. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
-    5. Derive Item.unit_price as Copy(product.unit_price)  
+    4. Derive Item.unit_price as Copy(product.unit_price)  
+    5. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
 ```
 **Logic Log** in Scenario: Order is deleted (5 transactions)
 ```
-Logic Phase:		ROW LOGIC		(session=0x109d7c160) (sqlalchemy before_flush)			 - 2026-11-22 09:08:59,286 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, notes: test O1, customer_id: 14, CreatedOn: None, date_shipped: None, amount_total: None  row: 0x109ccf0d0  session: 0x109d7c160  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,286 - logic_logger - INFO
-..Order[None] {server aggregate_defaults: amount_total } id: None, notes: test O1, customer_id: 14, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x109ccf0d0  session: 0x109d7c160  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,286 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109d7c160)   										 - 2026-11-22 09:08:59,286 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109d7c160)   										 - 2026-11-22 09:08:59,287 - logic_logger - INFO
-..Order[15] {AfterFlush Event} id: 15, notes: test O1, customer_id: 14, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x109ccf0d0  session: 0x109d7c160  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,287 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10ca689e0) (sqlalchemy before_flush)			 - 2026-12-15 07:23:48,890 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: test O1, customer_id: 32, CreatedOn: None, date_shipped: None, amount_total: None  row: 0x10c9989d0  session: 0x10ca689e0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,890 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total } id: None, notes: test O1, customer_id: 32, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x10c9989d0  session: 0x10ca689e0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,890 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10ca689e0)   										 - 2026-12-15 07:23:48,890 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10ca689e0)   										 - 2026-12-15 07:23:48,891 - logic_logger - INFO
+..Order[33] {AfterFlush Event} id: 33, notes: test O1, customer_id: 32, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x10c9989d0  session: 0x10ca689e0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,891 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109d7c7c0) (sqlalchemy before_flush)			 - 2026-11-22 09:08:59,290 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: 15, product_id: 1, quantity: 2, amount: None, unit_price: None  row: 0x109d79250  session: 0x109d7c7c0  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,290 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 15, product_id: 1, quantity: 2, amount: None, unit_price: 150.0000000000  row: 0x109d79250  session: 0x109d7c7c0  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,290 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: 15, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x109d79250  session: 0x109d7c7c0  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,290 - logic_logger - INFO
-....Order[15] {Update - Adjusting order: amount_total} id: 15, notes: test O1, customer_id: 14, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000  row: 0x109dd0950  session: 0x109d7c7c0  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,290 - logic_logger - INFO
-......Customer[14] {Update - Adjusting customer: balance} id: 14, name: Ann 1795367339283, balance:  [0E-10-->] 300.0000000000, credit_limit: 1000.0000000000, email: None, email_opt_out: None  row: 0x109dd0f50  session: 0x109d7c7c0  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,290 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109d7c7c0)   										 - 2026-11-22 09:08:59,291 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109d7c7c0)   										 - 2026-11-22 09:08:59,291 - logic_logger - INFO
-....Order[15] {AfterFlush Event} id: 15, notes: test O1, customer_id: 14, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000  row: 0x109dd0950  session: 0x109d7c7c0  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,291 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10ca69150) (sqlalchemy before_flush)			 - 2026-12-15 07:23:48,894 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 33, product_id: 1, quantity: 2, amount: None, unit_price: None  row: 0x10ca9b5d0  session: 0x10ca69150  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,894 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 33, product_id: 1, quantity: 2, amount: None, unit_price: 150.0000000000  row: 0x10ca9b5d0  session: 0x10ca69150  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,894 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 33, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10ca9b5d0  session: 0x10ca69150  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,894 - logic_logger - INFO
+....Order[33] {Update - Adjusting order: amount_total} id: 33, notes: test O1, customer_id: 32, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000  row: 0x10ca99050  session: 0x10ca69150  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,894 - logic_logger - INFO
+......Customer[32] {Update - Adjusting customer: balance} id: 32, name: Ann 1797348228887, balance:  [0E-10-->] 300.0000000000, credit_limit: 1000.0000000000, email: None, email_opt_out: None  row: 0x10cae81d0  session: 0x10ca69150  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,895 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10ca69150)   										 - 2026-12-15 07:23:48,895 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10ca69150)   										 - 2026-12-15 07:23:48,895 - logic_logger - INFO
+....Order[33] {AfterFlush Event} id: 33, notes: test O1, customer_id: 32, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000  row: 0x10ca99050  session: 0x10ca69150  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,895 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109d7cc00) (sqlalchemy before_flush)			 - 2026-11-22 09:08:59,293 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, notes: test O2, customer_id: 14, CreatedOn: None, date_shipped: None, amount_total: None  row: 0x109d7aad0  session: 0x109d7cc00  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,293 - logic_logger - INFO
-..Order[None] {server aggregate_defaults: amount_total } id: None, notes: test O2, customer_id: 14, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x109d7aad0  session: 0x109d7cc00  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,293 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109d7cc00)   										 - 2026-11-22 09:08:59,294 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109d7cc00)   										 - 2026-11-22 09:08:59,294 - logic_logger - INFO
-..Order[16] {AfterFlush Event} id: 16, notes: test O2, customer_id: 14, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x109d7aad0  session: 0x109d7cc00  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,294 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10ca69260) (sqlalchemy before_flush)			 - 2026-12-15 07:23:48,897 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: test O2, customer_id: 32, CreatedOn: None, date_shipped: None, amount_total: None  row: 0x10ca3cd50  session: 0x10ca69260  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,897 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total } id: None, notes: test O2, customer_id: 32, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x10ca3cd50  session: 0x10ca69260  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,897 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10ca69260)   										 - 2026-12-15 07:23:48,898 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10ca69260)   										 - 2026-12-15 07:23:48,898 - logic_logger - INFO
+..Order[34] {AfterFlush Event} id: 34, notes: test O2, customer_id: 32, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x10ca3cd50  session: 0x10ca69260  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,898 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109d7cd10) (sqlalchemy before_flush)			 - 2026-11-22 09:08:59,297 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: 16, product_id: 2, quantity: 1, amount: None, unit_price: None  row: 0x109d792d0  session: 0x109d7cd10  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,297 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 16, product_id: 2, quantity: 1, amount: None, unit_price: 90.0000000000  row: 0x109d792d0  session: 0x109d7cd10  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,297 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: 16, product_id: 2, quantity: 1, amount: 90.0000000000, unit_price: 90.0000000000  row: 0x109d792d0  session: 0x109d7cd10  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,297 - logic_logger - INFO
-....Order[16] {Update - Adjusting order: amount_total} id: 16, notes: test O2, customer_id: 14, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 90.0000000000  row: 0x109dd0650  session: 0x109d7cd10  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,297 - logic_logger - INFO
-......Customer[14] {Update - Adjusting customer: balance} id: 14, name: Ann 1795367339283, balance:  [300.0000000000-->] 390.0000000000, credit_limit: 1000.0000000000, email: None, email_opt_out: None  row: 0x109dd1bd0  session: 0x109d7cd10  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,298 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109d7cd10)   										 - 2026-11-22 09:08:59,298 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109d7cd10)   										 - 2026-11-22 09:08:59,298 - logic_logger - INFO
-....Order[16] {AfterFlush Event} id: 16, notes: test O2, customer_id: 14, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 90.0000000000  row: 0x109dd0650  session: 0x109d7cd10  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,298 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10ca69590) (sqlalchemy before_flush)			 - 2026-12-15 07:23:48,901 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 34, product_id: 2, quantity: 1, amount: None, unit_price: None  row: 0x10ca3d7d0  session: 0x10ca69590  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,901 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 34, product_id: 2, quantity: 1, amount: None, unit_price: 90.0000000000  row: 0x10ca3d7d0  session: 0x10ca69590  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,902 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 34, product_id: 2, quantity: 1, amount: 90.0000000000, unit_price: 90.0000000000  row: 0x10ca3d7d0  session: 0x10ca69590  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,902 - logic_logger - INFO
+....Order[34] {Update - Adjusting order: amount_total} id: 34, notes: test O2, customer_id: 32, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 90.0000000000  row: 0x10ca987d0  session: 0x10ca69590  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,902 - logic_logger - INFO
+......Customer[32] {Update - Adjusting customer: balance} id: 32, name: Ann 1797348228887, balance:  [300.0000000000-->] 390.0000000000, credit_limit: 1000.0000000000, email: None, email_opt_out: None  row: 0x10cae87d0  session: 0x10ca69590  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,902 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10ca69590)   										 - 2026-12-15 07:23:48,902 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10ca69590)   										 - 2026-12-15 07:23:48,902 - logic_logger - INFO
+....Order[34] {AfterFlush Event} id: 34, notes: test O2, customer_id: 32, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 90.0000000000  row: 0x10ca987d0  session: 0x10ca69590  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,903 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109d7cf30) (sqlalchemy before_flush)			 - 2026-11-22 09:08:59,300 - logic_logger - INFO
-..Order[15] {Delete - client} id: 15, notes: test O1, customer_id: 14, CreatedOn: None, date_shipped: None, amount_total: 300.0000000000  row: 0x109d794d0  session: 0x109d7cf30  ins_upd_dlt: dlt, initial: dlt - 2026-11-22 09:08:59,301 - logic_logger - INFO
-....Customer[14] {Update - Adjusting customer: balance} id: 14, name: Ann 1795367339283, balance:  [390.0000000000-->] 90.0000000000, credit_limit: 1000.0000000000, email: None, email_opt_out: None  row: 0x109dd03d0  session: 0x109d7cf30  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,301 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109d7cf30)   										 - 2026-11-22 09:08:59,301 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109d7cf30)   										 - 2026-11-22 09:08:59,302 - logic_logger - INFO
-..Order[15] {AfterFlush Event} id: 15, notes: test O1, customer_id: 14, CreatedOn: None, date_shipped: None, amount_total: 300.0000000000  row: 0x109d794d0  session: 0x109d7cf30  ins_upd_dlt: dlt, initial: dlt - 2026-11-22 09:08:59,302 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10ca697b0) (sqlalchemy before_flush)			 - 2026-12-15 07:23:48,905 - logic_logger - INFO
+..Order[33] {Delete - client} id: 33, notes: test O1, customer_id: 32, CreatedOn: None, date_shipped: None, amount_total: 300.0000000000  row: 0x10ca99650  session: 0x10ca697b0  ins_upd_dlt: dlt, initial: dlt - 2026-12-15 07:23:48,905 - logic_logger - INFO
+....Customer[32] {Update - Adjusting customer: balance} id: 32, name: Ann 1797348228887, balance:  [390.0000000000-->] 90.0000000000, credit_limit: 1000.0000000000, email: None, email_opt_out: None  row: 0x10cae8450  session: 0x10ca697b0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,905 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10ca697b0)   										 - 2026-12-15 07:23:48,905 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10ca697b0)   										 - 2026-12-15 07:23:48,906 - logic_logger - INFO
+..Order[33] {AfterFlush Event} id: 33, notes: test O1, customer_id: 32, CreatedOn: None, date_shipped: None, amount_total: 300.0000000000  row: 0x10ca99650  session: 0x10ca697b0  ins_upd_dlt: dlt, initial: dlt - 2026-12-15 07:23:48,906 - logic_logger - INFO
 
 ```
 </details>
@@ -1173,37 +1235,37 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109d7cf30)   										 - 2026-11-22 
     2. RowEvent Order.send_row_to_kafka() name: shipping_publish  
     3. Derive Order.amount_total as Sum(Item.amount Where  - None)  
   Item  
-    4. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
-    5. Derive Item.unit_price as Copy(product.unit_price)  
+    4. Derive Item.unit_price as Copy(product.unit_price)  
+    5. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
 ```
 **Logic Log** in Scenario: Shipped Order leaves the balance (3 transactions)
 ```
-Logic Phase:		ROW LOGIC		(session=0x109d7de10) (sqlalchemy before_flush)			 - 2026-11-22 09:08:59,308 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, notes: test O1, customer_id: 15, CreatedOn: None, date_shipped: None, amount_total: None  row: 0x109d7b6d0  session: 0x109d7de10  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,308 - logic_logger - INFO
-..Order[None] {server aggregate_defaults: amount_total } id: None, notes: test O1, customer_id: 15, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x109d7b6d0  session: 0x109d7de10  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,308 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109d7de10)   										 - 2026-11-22 09:08:59,308 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109d7de10)   										 - 2026-11-22 09:08:59,309 - logic_logger - INFO
-..Order[17] {AfterFlush Event} id: 17, notes: test O1, customer_id: 15, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x109d7b6d0  session: 0x109d7de10  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,309 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10ca6a690) (sqlalchemy before_flush)			 - 2026-12-15 07:23:48,912 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: test O1, customer_id: 33, CreatedOn: None, date_shipped: None, amount_total: None  row: 0x10ca0d3d0  session: 0x10ca6a690  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,912 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total } id: None, notes: test O1, customer_id: 33, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x10ca0d3d0  session: 0x10ca6a690  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,912 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10ca6a690)   										 - 2026-12-15 07:23:48,913 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10ca6a690)   										 - 2026-12-15 07:23:48,913 - logic_logger - INFO
+..Order[35] {AfterFlush Event} id: 35, notes: test O1, customer_id: 33, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x10ca0d3d0  session: 0x10ca6a690  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,913 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109d7e250) (sqlalchemy before_flush)			 - 2026-11-22 09:08:59,312 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: 17, product_id: 1, quantity: 2, amount: None, unit_price: None  row: 0x109d79050  session: 0x109d7e250  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,312 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 17, product_id: 1, quantity: 2, amount: None, unit_price: 150.0000000000  row: 0x109d79050  session: 0x109d7e250  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,312 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: 17, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x109d79050  session: 0x109d7e250  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,312 - logic_logger - INFO
-....Order[17] {Update - Adjusting order: amount_total} id: 17, notes: test O1, customer_id: 15, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000  row: 0x109dd02d0  session: 0x109d7e250  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,313 - logic_logger - INFO
-......Customer[15] {Update - Adjusting customer: balance} id: 15, name: Ann 1795367339305, balance:  [0E-10-->] 300.0000000000, credit_limit: 1000.0000000000, email: None, email_opt_out: None  row: 0x109dd2ed0  session: 0x109d7e250  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,313 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109d7e250)   										 - 2026-11-22 09:08:59,313 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109d7e250)   										 - 2026-11-22 09:08:59,313 - logic_logger - INFO
-....Order[17] {AfterFlush Event} id: 17, notes: test O1, customer_id: 15, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000  row: 0x109dd02d0  session: 0x109d7e250  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,313 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10ca6aad0) (sqlalchemy before_flush)			 - 2026-12-15 07:23:48,916 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 35, product_id: 1, quantity: 2, amount: None, unit_price: None  row: 0x10ca9b550  session: 0x10ca6aad0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,916 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 35, product_id: 1, quantity: 2, amount: None, unit_price: 150.0000000000  row: 0x10ca9b550  session: 0x10ca6aad0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,917 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 35, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10ca9b550  session: 0x10ca6aad0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,917 - logic_logger - INFO
+....Order[35] {Update - Adjusting order: amount_total} id: 35, notes: test O1, customer_id: 33, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000  row: 0x10cae9150  session: 0x10ca6aad0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,917 - logic_logger - INFO
+......Customer[33] {Update - Adjusting customer: balance} id: 33, name: Ann 1797348228909, balance:  [0E-10-->] 300.0000000000, credit_limit: 1000.0000000000, email: None, email_opt_out: None  row: 0x10cae9ad0  session: 0x10ca6aad0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,917 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10ca6aad0)   										 - 2026-12-15 07:23:48,917 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10ca6aad0)   										 - 2026-12-15 07:23:48,918 - logic_logger - INFO
+....Order[35] {AfterFlush Event} id: 35, notes: test O1, customer_id: 33, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000  row: 0x10cae9150  session: 0x10ca6aad0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,918 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109d7e470) (sqlalchemy before_flush)			 - 2026-11-22 09:08:59,315 - logic_logger - INFO
-..Order[17] {Update - client} id: 17, notes: test O1, customer_id: 15, CreatedOn: None, date_shipped:  [None-->] 2026-11-22 00:00:00, amount_total: 300.0000000000  row: 0x109dd27d0  session: 0x109d7e470  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,315 - logic_logger - INFO
-....Customer[15] {Update - Adjusting customer: balance} id: 15, name: Ann 1795367339305, balance:  [300.0000000000-->] 0E-10, credit_limit: 1000.0000000000, email: None, email_opt_out: None  row: 0x109dd3350  session: 0x109d7e470  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,316 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109d7e470)   										 - 2026-11-22 09:08:59,316 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109d7e470)   										 - 2026-11-22 09:08:59,316 - logic_logger - INFO
-..Order[17] {AfterFlush Event} id: 17, notes: test O1, customer_id: 15, CreatedOn: None, date_shipped:  [None-->] 2026-11-22 00:00:00, amount_total: 300.0000000000  row: 0x109dd27d0  session: 0x109d7e470  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,316 - logic_logger - INFO
-..Order[17] {Sending Order to Kafka topic 'order_shipping' [Note: **Kafka not enabled** ]} id: 17, notes: test O1, customer_id: 15, CreatedOn: None, date_shipped:  [None-->] 2026-11-22 00:00:00, amount_total: 300.0000000000  row: 0x109dd27d0  session: 0x109d7e470  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,316 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c9779b0) (sqlalchemy before_flush)			 - 2026-12-15 07:23:48,920 - logic_logger - INFO
+..Order[35] {Update - client} id: 35, notes: test O1, customer_id: 33, CreatedOn: None, date_shipped:  [None-->] 2026-11-22 00:00:00, amount_total: 300.0000000000  row: 0x10ca9ab50  session: 0x10c9779b0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,920 - logic_logger - INFO
+....Customer[33] {Update - Adjusting customer: balance} id: 33, name: Ann 1797348228909, balance:  [300.0000000000-->] 0E-10, credit_limit: 1000.0000000000, email: None, email_opt_out: None  row: 0x10ca9a1d0  session: 0x10c9779b0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,920 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c9779b0)   										 - 2026-12-15 07:23:48,920 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c9779b0)   										 - 2026-12-15 07:23:48,921 - logic_logger - INFO
+..Order[35] {AfterFlush Event} id: 35, notes: test O1, customer_id: 33, CreatedOn: None, date_shipped:  [None-->] 2026-11-22 00:00:00, amount_total: 300.0000000000  row: 0x10ca9ab50  session: 0x10c9779b0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,921 - logic_logger - INFO
+..Order[35] {Sending Order to Kafka topic 'order_shipping' [Note: **Kafka not enabled** ]} id: 35, notes: test O1, customer_id: 33, CreatedOn: None, date_shipped:  [None-->] 2026-11-22 00:00:00, amount_total: 300.0000000000  row: 0x10ca9ab50  session: 0x10c9779b0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,921 - logic_logger - INFO
 
 ```
 </details>
@@ -1235,45 +1297,45 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109d7e470)   										 - 2026-11-22 
     2. RowEvent Order.send_row_to_kafka() name: shipping_publish  
     3. Derive Order.amount_total as Sum(Item.amount Where  - None)  
   Item  
-    4. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
-    5. Derive Item.unit_price as Copy(product.unit_price)  
+    4. Derive Item.unit_price as Copy(product.unit_price)  
+    5. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
 ```
 **Logic Log** in Scenario: Unshipped Order re-enters the balance (4 transactions)
 ```
-Logic Phase:		ROW LOGIC		(session=0x109c9f130) (sqlalchemy before_flush)			 - 2026-11-22 09:08:59,323 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, notes: test O1, customer_id: 16, CreatedOn: None, date_shipped: None, amount_total: None  row: 0x109d373d0  session: 0x109c9f130  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,323 - logic_logger - INFO
-..Order[None] {server aggregate_defaults: amount_total } id: None, notes: test O1, customer_id: 16, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x109d373d0  session: 0x109c9f130  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,323 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109c9f130)   										 - 2026-11-22 09:08:59,323 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109c9f130)   										 - 2026-11-22 09:08:59,323 - logic_logger - INFO
-..Order[18] {AfterFlush Event} id: 18, notes: test O1, customer_id: 16, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x109d373d0  session: 0x109c9f130  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,323 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c9778a0) (sqlalchemy before_flush)			 - 2026-12-15 07:23:48,927 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: test O1, customer_id: 34, CreatedOn: None, date_shipped: None, amount_total: None  row: 0x10ca3d9d0  session: 0x10c9778a0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,928 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total } id: None, notes: test O1, customer_id: 34, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x10ca3d9d0  session: 0x10c9778a0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,928 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c9778a0)   										 - 2026-12-15 07:23:48,928 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c9778a0)   										 - 2026-12-15 07:23:48,928 - logic_logger - INFO
+..Order[36] {AfterFlush Event} id: 36, notes: test O1, customer_id: 34, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x10ca3d9d0  session: 0x10c9778a0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,928 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109c9ecf0) (sqlalchemy before_flush)			 - 2026-11-22 09:08:59,327 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: 18, product_id: 1, quantity: 2, amount: None, unit_price: None  row: 0x109d377d0  session: 0x109c9ecf0  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,327 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 18, product_id: 1, quantity: 2, amount: None, unit_price: 150.0000000000  row: 0x109d377d0  session: 0x109c9ecf0  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,327 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: 18, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x109d377d0  session: 0x109c9ecf0  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,327 - logic_logger - INFO
-....Order[18] {Update - Adjusting order: amount_total} id: 18, notes: test O1, customer_id: 16, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000  row: 0x109d79350  session: 0x109c9ecf0  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,327 - logic_logger - INFO
-......Customer[16] {Update - Adjusting customer: balance} id: 16, name: Ann 1795367339320, balance:  [0E-10-->] 300.0000000000, credit_limit: 1000.0000000000, email: None, email_opt_out: None  row: 0x109d7ad50  session: 0x109c9ecf0  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,327 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109c9ecf0)   										 - 2026-11-22 09:08:59,327 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109c9ecf0)   										 - 2026-11-22 09:08:59,328 - logic_logger - INFO
-....Order[18] {AfterFlush Event} id: 18, notes: test O1, customer_id: 16, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000  row: 0x109d79350  session: 0x109c9ecf0  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,328 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c977df0) (sqlalchemy before_flush)			 - 2026-12-15 07:23:48,931 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 36, product_id: 1, quantity: 2, amount: None, unit_price: None  row: 0x10ca3dc50  session: 0x10c977df0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,931 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 36, product_id: 1, quantity: 2, amount: None, unit_price: 150.0000000000  row: 0x10ca3dc50  session: 0x10c977df0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,932 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 36, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10ca3dc50  session: 0x10c977df0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,932 - logic_logger - INFO
+....Order[36] {Update - Adjusting order: amount_total} id: 36, notes: test O1, customer_id: 34, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000  row: 0x10ca999d0  session: 0x10c977df0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,932 - logic_logger - INFO
+......Customer[34] {Update - Adjusting customer: balance} id: 34, name: Ann 1797348228924, balance:  [0E-10-->] 300.0000000000, credit_limit: 1000.0000000000, email: None, email_opt_out: None  row: 0x10ca9add0  session: 0x10c977df0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,932 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c977df0)   										 - 2026-12-15 07:23:48,932 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c977df0)   										 - 2026-12-15 07:23:48,932 - logic_logger - INFO
+....Order[36] {AfterFlush Event} id: 36, notes: test O1, customer_id: 34, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000  row: 0x10ca999d0  session: 0x10c977df0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,933 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109c9f570) (sqlalchemy before_flush)			 - 2026-11-22 09:08:59,330 - logic_logger - INFO
-..Order[18] {Update - client} id: 18, notes: test O1, customer_id: 16, CreatedOn: None, date_shipped:  [None-->] 2026-11-22 00:00:00, amount_total: 300.0000000000  row: 0x109d79250  session: 0x109c9f570  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,330 - logic_logger - INFO
-....Customer[16] {Update - Adjusting customer: balance} id: 16, name: Ann 1795367339320, balance:  [300.0000000000-->] 0E-10, credit_limit: 1000.0000000000, email: None, email_opt_out: None  row: 0x109d7ba50  session: 0x109c9f570  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,330 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109c9f570)   										 - 2026-11-22 09:08:59,330 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109c9f570)   										 - 2026-11-22 09:08:59,331 - logic_logger - INFO
-..Order[18] {AfterFlush Event} id: 18, notes: test O1, customer_id: 16, CreatedOn: None, date_shipped:  [None-->] 2026-11-22 00:00:00, amount_total: 300.0000000000  row: 0x109d79250  session: 0x109c9f570  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,331 - logic_logger - INFO
-..Order[18] {Sending Order to Kafka topic 'order_shipping' [Note: **Kafka not enabled** ]} id: 18, notes: test O1, customer_id: 16, CreatedOn: None, date_shipped:  [None-->] 2026-11-22 00:00:00, amount_total: 300.0000000000  row: 0x109d79250  session: 0x109c9f570  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,331 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10ca698c0) (sqlalchemy before_flush)			 - 2026-12-15 07:23:48,935 - logic_logger - INFO
+..Order[36] {Update - client} id: 36, notes: test O1, customer_id: 34, CreatedOn: None, date_shipped:  [None-->] 2026-11-22 00:00:00, amount_total: 300.0000000000  row: 0x10ca9a850  session: 0x10ca698c0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,935 - logic_logger - INFO
+....Customer[34] {Update - Adjusting customer: balance} id: 34, name: Ann 1797348228924, balance:  [300.0000000000-->] 0E-10, credit_limit: 1000.0000000000, email: None, email_opt_out: None  row: 0x10ca9b8d0  session: 0x10ca698c0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,935 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10ca698c0)   										 - 2026-12-15 07:23:48,935 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10ca698c0)   										 - 2026-12-15 07:23:48,935 - logic_logger - INFO
+..Order[36] {AfterFlush Event} id: 36, notes: test O1, customer_id: 34, CreatedOn: None, date_shipped:  [None-->] 2026-11-22 00:00:00, amount_total: 300.0000000000  row: 0x10ca9a850  session: 0x10ca698c0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,936 - logic_logger - INFO
+..Order[36] {Sending Order to Kafka topic 'order_shipping' [Note: **Kafka not enabled** ]} id: 36, notes: test O1, customer_id: 34, CreatedOn: None, date_shipped:  [None-->] 2026-11-22 00:00:00, amount_total: 300.0000000000  row: 0x10ca9a850  session: 0x10ca698c0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,936 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109c9f240) (sqlalchemy before_flush)			 - 2026-11-22 09:08:59,333 - logic_logger - INFO
-..Order[18] {Update - client} id: 18, notes: test O1, customer_id: 16, CreatedOn: None, date_shipped:  [2026-11-22-->] None, amount_total: 300.0000000000  row: 0x109d7a950  session: 0x109c9f240  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,333 - logic_logger - INFO
-....Customer[16] {Update - Adjusting customer: balance} id: 16, name: Ann 1795367339320, balance:  [0E-10-->] 300.0000000000, credit_limit: 1000.0000000000, email: None, email_opt_out: None  row: 0x109d7bdd0  session: 0x109c9f240  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,333 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109c9f240)   										 - 2026-11-22 09:08:59,333 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109c9f240)   										 - 2026-11-22 09:08:59,333 - logic_logger - INFO
-..Order[18] {AfterFlush Event} id: 18, notes: test O1, customer_id: 16, CreatedOn: None, date_shipped:  [2026-11-22-->] None, amount_total: 300.0000000000  row: 0x109d7a950  session: 0x109c9f240  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,333 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10ca6a470) (sqlalchemy before_flush)			 - 2026-12-15 07:23:48,938 - logic_logger - INFO
+..Order[36] {Update - client} id: 36, notes: test O1, customer_id: 34, CreatedOn: None, date_shipped:  [2026-11-22-->] None, amount_total: 300.0000000000  row: 0x10ca98f50  session: 0x10ca6a470  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,938 - logic_logger - INFO
+....Customer[34] {Update - Adjusting customer: balance} id: 34, name: Ann 1797348228924, balance:  [0E-10-->] 300.0000000000, credit_limit: 1000.0000000000, email: None, email_opt_out: None  row: 0x10ca98050  session: 0x10ca6a470  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,938 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10ca6a470)   										 - 2026-12-15 07:23:48,938 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10ca6a470)   										 - 2026-12-15 07:23:48,938 - logic_logger - INFO
+..Order[36] {AfterFlush Event} id: 36, notes: test O1, customer_id: 34, CreatedOn: None, date_shipped:  [2026-11-22-->] None, amount_total: 300.0000000000  row: 0x10ca98f50  session: 0x10ca6a470  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,938 - logic_logger - INFO
 
 ```
 </details>
@@ -1304,28 +1366,28 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109c9f240)   										 - 2026-11-22 
     2. RowEvent Order.send_row_to_kafka() name: shipping_publish  
     3. Derive Order.amount_total as Sum(Item.amount Where  - None)  
   Item  
-    4. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
-    5. Derive Item.unit_price as Copy(product.unit_price)  
+    4. Derive Item.unit_price as Copy(product.unit_price)  
+    5. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
 ```
 **Logic Log** in Scenario: Order within the credit limit is accepted (2 transactions)
 ```
-Logic Phase:		ROW LOGIC		(session=0x109d7dbf0) (sqlalchemy before_flush)			 - 2026-11-22 09:08:59,340 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, notes: test O1, customer_id: 17, CreatedOn: None, date_shipped: None, amount_total: None  row: 0x109d371d0  session: 0x109d7dbf0  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,340 - logic_logger - INFO
-..Order[None] {server aggregate_defaults: amount_total } id: None, notes: test O1, customer_id: 17, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x109d371d0  session: 0x109d7dbf0  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,340 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109d7dbf0)   										 - 2026-11-22 09:08:59,340 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109d7dbf0)   										 - 2026-11-22 09:08:59,340 - logic_logger - INFO
-..Order[19] {AfterFlush Event} id: 19, notes: test O1, customer_id: 17, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x109d371d0  session: 0x109d7dbf0  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,340 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10ca69370) (sqlalchemy before_flush)			 - 2026-12-15 07:23:48,945 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: test O1, customer_id: 35, CreatedOn: None, date_shipped: None, amount_total: None  row: 0x10ca3efd0  session: 0x10ca69370  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,945 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total } id: None, notes: test O1, customer_id: 35, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x10ca3efd0  session: 0x10ca69370  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,945 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10ca69370)   										 - 2026-12-15 07:23:48,945 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10ca69370)   										 - 2026-12-15 07:23:48,946 - logic_logger - INFO
+..Order[37] {AfterFlush Event} id: 37, notes: test O1, customer_id: 35, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x10ca3efd0  session: 0x10ca69370  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,946 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109d7cf30) (sqlalchemy before_flush)			 - 2026-11-22 09:08:59,344 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: 19, product_id: 1, quantity: 3, amount: None, unit_price: None  row: 0x109d359d0  session: 0x109d7cf30  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,344 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 19, product_id: 1, quantity: 3, amount: None, unit_price: 150.0000000000  row: 0x109d359d0  session: 0x109d7cf30  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,344 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: 19, product_id: 1, quantity: 3, amount: 450.0000000000, unit_price: 150.0000000000  row: 0x109d359d0  session: 0x109d7cf30  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,344 - logic_logger - INFO
-....Order[19] {Update - Adjusting order: amount_total} id: 19, notes: test O1, customer_id: 17, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 450.0000000000  row: 0x109d7b950  session: 0x109d7cf30  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,344 - logic_logger - INFO
-......Customer[17] {Update - Adjusting customer: balance} id: 17, name: Ann 1795367339337, balance:  [0E-10-->] 450.0000000000, credit_limit: 1000.0000000000, email: None, email_opt_out: None  row: 0x109dd2a50  session: 0x109d7cf30  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,344 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109d7cf30)   										 - 2026-11-22 09:08:59,345 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109d7cf30)   										 - 2026-11-22 09:08:59,345 - logic_logger - INFO
-....Order[19] {AfterFlush Event} id: 19, notes: test O1, customer_id: 17, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 450.0000000000  row: 0x109d7b950  session: 0x109d7cf30  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,345 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10ca69040) (sqlalchemy before_flush)			 - 2026-12-15 07:23:48,949 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 37, product_id: 1, quantity: 3, amount: None, unit_price: None  row: 0x10ca3fe50  session: 0x10ca69040  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,949 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 37, product_id: 1, quantity: 3, amount: None, unit_price: 150.0000000000  row: 0x10ca3fe50  session: 0x10ca69040  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,949 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 37, product_id: 1, quantity: 3, amount: 450.0000000000, unit_price: 150.0000000000  row: 0x10ca3fe50  session: 0x10ca69040  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,949 - logic_logger - INFO
+....Order[37] {Update - Adjusting order: amount_total} id: 37, notes: test O1, customer_id: 35, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 450.0000000000  row: 0x10ca99050  session: 0x10ca69040  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,949 - logic_logger - INFO
+......Customer[35] {Update - Adjusting customer: balance} id: 35, name: Ann 1797348228942, balance:  [0E-10-->] 450.0000000000, credit_limit: 1000.0000000000, email: None, email_opt_out: None  row: 0x10ca98250  session: 0x10ca69040  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,950 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10ca69040)   										 - 2026-12-15 07:23:48,950 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10ca69040)   										 - 2026-12-15 07:23:48,950 - logic_logger - INFO
+....Order[37] {AfterFlush Event} id: 37, notes: test O1, customer_id: 35, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 450.0000000000  row: 0x10ca99050  session: 0x10ca69040  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,950 - logic_logger - INFO
 
 ```
 </details>
@@ -1356,28 +1418,28 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109d7cf30)   										 - 2026-11-22 
     2. RowEvent Order.send_row_to_kafka() name: shipping_publish  
     3. Derive Order.amount_total as Sum(Item.amount Where  - None)  
   Item  
-    4. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
-    5. Derive Item.unit_price as Copy(product.unit_price)  
+    4. Derive Item.unit_price as Copy(product.unit_price)  
+    5. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
 ```
 **Logic Log** in Scenario: Order exactly at the credit limit is accepted (2 transactions)
 ```
-Logic Phase:		ROW LOGIC		(session=0x109d7cc00) (sqlalchemy before_flush)			 - 2026-11-22 09:08:59,352 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, notes: test O1, customer_id: 18, CreatedOn: None, date_shipped: None, amount_total: None  row: 0x109d7bed0  session: 0x109d7cc00  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,352 - logic_logger - INFO
-..Order[None] {server aggregate_defaults: amount_total } id: None, notes: test O1, customer_id: 18, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x109d7bed0  session: 0x109d7cc00  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,352 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109d7cc00)   										 - 2026-11-22 09:08:59,352 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109d7cc00)   										 - 2026-11-22 09:08:59,353 - logic_logger - INFO
-..Order[20] {AfterFlush Event} id: 20, notes: test O1, customer_id: 18, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x109d7bed0  session: 0x109d7cc00  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,353 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10ca6a580) (sqlalchemy before_flush)			 - 2026-12-15 07:23:48,957 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: test O1, customer_id: 36, CreatedOn: None, date_shipped: None, amount_total: None  row: 0x10ca3f2d0  session: 0x10ca6a580  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,957 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total } id: None, notes: test O1, customer_id: 36, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x10ca3f2d0  session: 0x10ca6a580  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,957 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10ca6a580)   										 - 2026-12-15 07:23:48,957 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10ca6a580)   										 - 2026-12-15 07:23:48,958 - logic_logger - INFO
+..Order[38] {AfterFlush Event} id: 38, notes: test O1, customer_id: 36, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x10ca3f2d0  session: 0x10ca6a580  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,958 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109d7c7c0) (sqlalchemy before_flush)			 - 2026-11-22 09:08:59,356 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: 20, product_id: 1, quantity: 2, amount: None, unit_price: None  row: 0x109d7bbd0  session: 0x109d7c7c0  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,356 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 20, product_id: 1, quantity: 2, amount: None, unit_price: 150.0000000000  row: 0x109d7bbd0  session: 0x109d7c7c0  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,356 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: 20, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x109d7bbd0  session: 0x109d7c7c0  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,356 - logic_logger - INFO
-....Order[20] {Update - Adjusting order: amount_total} id: 20, notes: test O1, customer_id: 18, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000  row: 0x109dd2c50  session: 0x109d7c7c0  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,356 - logic_logger - INFO
-......Customer[18] {Update - Adjusting customer: balance} id: 18, name: Ann 1795367339349, balance:  [0E-10-->] 300.0000000000, credit_limit: 300.0000000000, email: None, email_opt_out: None  row: 0x109dd2bd0  session: 0x109d7c7c0  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,356 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109d7c7c0)   										 - 2026-11-22 09:08:59,357 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109d7c7c0)   										 - 2026-11-22 09:08:59,357 - logic_logger - INFO
-....Order[20] {AfterFlush Event} id: 20, notes: test O1, customer_id: 18, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000  row: 0x109dd2c50  session: 0x109d7c7c0  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,357 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10ca68270) (sqlalchemy before_flush)			 - 2026-12-15 07:23:48,961 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 38, product_id: 1, quantity: 2, amount: None, unit_price: None  row: 0x10c9dedd0  session: 0x10ca68270  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,961 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 38, product_id: 1, quantity: 2, amount: None, unit_price: 150.0000000000  row: 0x10c9dedd0  session: 0x10ca68270  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,961 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 38, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10c9dedd0  session: 0x10ca68270  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,961 - logic_logger - INFO
+....Order[38] {Update - Adjusting order: amount_total} id: 38, notes: test O1, customer_id: 36, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000  row: 0x10ca98850  session: 0x10ca68270  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,961 - logic_logger - INFO
+......Customer[36] {Update - Adjusting customer: balance} id: 36, name: Ann 1797348228954, balance:  [0E-10-->] 300.0000000000, credit_limit: 300.0000000000, email: None, email_opt_out: None  row: 0x10cae88d0  session: 0x10ca68270  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,962 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10ca68270)   										 - 2026-12-15 07:23:48,962 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10ca68270)   										 - 2026-12-15 07:23:48,962 - logic_logger - INFO
+....Order[38] {AfterFlush Event} id: 38, notes: test O1, customer_id: 36, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000  row: 0x10ca98850  session: 0x10ca68270  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,962 - logic_logger - INFO
 
 ```
 </details>
@@ -1385,7 +1447,7 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109d7c7c0)   										 - 2026-11-22 
 &nbsp;
 &nbsp;
 
-#### Scenario: Order over the credit limit is rejected ✅ (0.02 s)
+#### Scenario: Order over the credit limit is rejected ✅ (0.01 s)
 &emsp;  Scenario: Order over the credit limit is rejected  
 &emsp;&emsp;    Given Customer "Ann" with credit limit 200  
 &emsp;&emsp;    When Order "O1" is created for "Ann" with 2 Gadget  
@@ -1409,26 +1471,26 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109d7c7c0)   										 - 2026-11-22 
     3. RowEvent Order.send_row_to_kafka() name: shipping_publish  
     4. Derive Order.amount_total as Sum(Item.amount Where  - None)  
   Item  
-    5. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
-    6. Derive Item.unit_price as Copy(product.unit_price)  
+    5. Derive Item.unit_price as Copy(product.unit_price)  
+    6. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
 ```
 **Logic Log** in Scenario: Order over the credit limit is rejected (2 transactions)
 ```
-Logic Phase:		ROW LOGIC		(session=0x109d7d9d0) (sqlalchemy before_flush)			 - 2026-11-22 09:08:59,364 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, notes: test O1, customer_id: 19, CreatedOn: None, date_shipped: None, amount_total: None  row: 0x109d7a350  session: 0x109d7d9d0  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,365 - logic_logger - INFO
-..Order[None] {server aggregate_defaults: amount_total } id: None, notes: test O1, customer_id: 19, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x109d7a350  session: 0x109d7d9d0  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,365 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109d7d9d0)   										 - 2026-11-22 09:08:59,365 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109d7d9d0)   										 - 2026-11-22 09:08:59,365 - logic_logger - INFO
-..Order[21] {AfterFlush Event} id: 21, notes: test O1, customer_id: 19, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x109d7a350  session: 0x109d7d9d0  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,365 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10ca6a360) (sqlalchemy before_flush)			 - 2026-12-15 07:23:48,969 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: test O1, customer_id: 37, CreatedOn: None, date_shipped: None, amount_total: None  row: 0x10ca3ddd0  session: 0x10ca6a360  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,969 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total } id: None, notes: test O1, customer_id: 37, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x10ca3ddd0  session: 0x10ca6a360  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,969 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10ca6a360)   										 - 2026-12-15 07:23:48,969 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10ca6a360)   										 - 2026-12-15 07:23:48,969 - logic_logger - INFO
+..Order[39] {AfterFlush Event} id: 39, notes: test O1, customer_id: 37, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x10ca3ddd0  session: 0x10ca6a360  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,969 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109d7d8c0) (sqlalchemy before_flush)			 - 2026-11-22 09:08:59,369 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: 21, product_id: 1, quantity: 2, amount: None, unit_price: None  row: 0x109d7b550  session: 0x109d7d8c0  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,369 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 21, product_id: 1, quantity: 2, amount: None, unit_price: 150.0000000000  row: 0x109d7b550  session: 0x109d7d8c0  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,369 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: 21, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x109d7b550  session: 0x109d7d8c0  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,369 - logic_logger - INFO
-....Order[21] {Update - Adjusting order: amount_total} id: 21, notes: test O1, customer_id: 19, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000  row: 0x109dd2050  session: 0x109d7d8c0  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,369 - logic_logger - INFO
-......Customer[19] {Update - Adjusting customer: balance} id: 19, name: Ann 1795367339361, balance:  [0E-10-->] 300.0000000000, credit_limit: 200.0000000000, email: None, email_opt_out: None  row: 0x109dd2ed0  session: 0x109d7d8c0  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,369 - logic_logger - INFO
-......Customer[19] {Constraint Failure (Customer.credit_limit_check): Customer balance (300.0000000000) exceeds credit limit (200.0000000000)} id: 19, name: Ann 1795367339361, balance:  [0E-10-->] 300.0000000000, credit_limit: 200.0000000000, email: None, email_opt_out: None  row: 0x109dd2ed0  session: 0x109d7d8c0  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,369 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10ca69f20) (sqlalchemy before_flush)			 - 2026-12-15 07:23:48,973 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 39, product_id: 1, quantity: 2, amount: None, unit_price: None  row: 0x10ca9b750  session: 0x10ca69f20  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,973 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 39, product_id: 1, quantity: 2, amount: None, unit_price: 150.0000000000  row: 0x10ca9b750  session: 0x10ca69f20  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,973 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 39, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10ca9b750  session: 0x10ca69f20  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,973 - logic_logger - INFO
+....Order[39] {Update - Adjusting order: amount_total} id: 39, notes: test O1, customer_id: 37, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000  row: 0x10cae86d0  session: 0x10ca69f20  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,973 - logic_logger - INFO
+......Customer[37] {Update - Adjusting customer: balance} id: 37, name: Ann 1797348228966, balance:  [0E-10-->] 300.0000000000, credit_limit: 200.0000000000, email: None, email_opt_out: None  row: 0x10cae81d0  session: 0x10ca69f20  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,973 - logic_logger - INFO
+......Customer[37] {Constraint Failure (Customer.credit_limit_check): Customer balance (300.0000000000) exceeds credit limit (200.0000000000)} id: 37, name: Ann 1797348228966, balance:  [0E-10-->] 300.0000000000, credit_limit: 200.0000000000, email: None, email_opt_out: None  row: 0x10cae81d0  session: 0x10ca69f20  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,973 - logic_logger - INFO
 
 ```
 </details>
@@ -1467,37 +1529,37 @@ Logic Phase:		ROW LOGIC		(session=0x109d7d8c0) (sqlalchemy before_flush)			 - 20
     2. RowEvent Order.send_row_to_kafka() name: shipping_publish  
     3. Derive Order.amount_total as Sum(Item.amount Where  - None)  
   Item  
-    4. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
-    5. Derive Item.unit_price as Copy(product.unit_price)  
+    4. Derive Item.unit_price as Copy(product.unit_price)  
+    5. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
 ```
 **Logic Log** in Scenario: Moving an Order adjusts both balances (3 transactions)
 ```
-Logic Phase:		ROW LOGIC		(session=0x109d7e8b0) (sqlalchemy before_flush)			 - 2026-11-22 09:08:59,384 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, notes: test O1, customer_id: 20, CreatedOn: None, date_shipped: None, amount_total: None  row: 0x109dd2fd0  session: 0x109d7e8b0  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,384 - logic_logger - INFO
-..Order[None] {server aggregate_defaults: amount_total } id: None, notes: test O1, customer_id: 20, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x109dd2fd0  session: 0x109d7e8b0  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,384 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109d7e8b0)   										 - 2026-11-22 09:08:59,384 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109d7e8b0)   										 - 2026-11-22 09:08:59,384 - logic_logger - INFO
-..Order[22] {AfterFlush Event} id: 22, notes: test O1, customer_id: 20, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x109dd2fd0  session: 0x109d7e8b0  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,384 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10ca6b460) (sqlalchemy before_flush)			 - 2026-12-15 07:23:48,984 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: test O1, customer_id: 38, CreatedOn: None, date_shipped: None, amount_total: None  row: 0x10cae9550  session: 0x10ca6b460  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,984 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total } id: None, notes: test O1, customer_id: 38, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x10cae9550  session: 0x10ca6b460  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,984 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10ca6b460)   										 - 2026-12-15 07:23:48,985 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10ca6b460)   										 - 2026-12-15 07:23:48,985 - logic_logger - INFO
+..Order[40] {AfterFlush Event} id: 40, notes: test O1, customer_id: 38, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x10cae9550  session: 0x10ca6b460  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,985 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109d7ecf0) (sqlalchemy before_flush)			 - 2026-11-22 09:08:59,388 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: 22, product_id: 1, quantity: 2, amount: None, unit_price: None  row: 0x109dd3250  session: 0x109d7ecf0  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,388 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 22, product_id: 1, quantity: 2, amount: None, unit_price: 150.0000000000  row: 0x109dd3250  session: 0x109d7ecf0  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,388 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: 22, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x109dd3250  session: 0x109d7ecf0  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,388 - logic_logger - INFO
-....Order[22] {Update - Adjusting order: amount_total} id: 22, notes: test O1, customer_id: 20, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000  row: 0x109f14750  session: 0x109d7ecf0  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,388 - logic_logger - INFO
-......Customer[20] {Update - Adjusting customer: balance} id: 20, name: Ann 1795367339378, balance:  [0E-10-->] 300.0000000000, credit_limit: 1000.0000000000, email: None, email_opt_out: None  row: 0x109f15850  session: 0x109d7ecf0  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,389 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109d7ecf0)   										 - 2026-11-22 09:08:59,389 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109d7ecf0)   										 - 2026-11-22 09:08:59,389 - logic_logger - INFO
-....Order[22] {AfterFlush Event} id: 22, notes: test O1, customer_id: 20, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000  row: 0x109f14750  session: 0x109d7ecf0  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,389 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10ca6b8a0) (sqlalchemy before_flush)			 - 2026-12-15 07:23:48,988 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 40, product_id: 1, quantity: 2, amount: None, unit_price: None  row: 0x10cae8dd0  session: 0x10ca6b8a0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,988 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 40, product_id: 1, quantity: 2, amount: None, unit_price: 150.0000000000  row: 0x10cae8dd0  session: 0x10ca6b8a0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,989 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 40, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10cae8dd0  session: 0x10ca6b8a0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:48,989 - logic_logger - INFO
+....Order[40] {Update - Adjusting order: amount_total} id: 40, notes: test O1, customer_id: 38, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000  row: 0x10cc184d0  session: 0x10ca6b8a0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,989 - logic_logger - INFO
+......Customer[38] {Update - Adjusting customer: balance} id: 38, name: Ann 1797348228979, balance:  [0E-10-->] 300.0000000000, credit_limit: 1000.0000000000, email: None, email_opt_out: None  row: 0x10cc18cd0  session: 0x10ca6b8a0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,989 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10ca6b8a0)   										 - 2026-12-15 07:23:48,989 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10ca6b8a0)   										 - 2026-12-15 07:23:48,990 - logic_logger - INFO
+....Order[40] {AfterFlush Event} id: 40, notes: test O1, customer_id: 38, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000  row: 0x10cc184d0  session: 0x10ca6b8a0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,990 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109d7ef10) (sqlalchemy before_flush)			 - 2026-11-22 09:08:59,391 - logic_logger - INFO
-..Order[22] {Update - client} id: 22, notes: test O1, customer_id:  [20-->] 21, CreatedOn: None, date_shipped: None, amount_total: 300.0000000000  row: 0x109f157d0  session: 0x109d7ef10  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,392 - logic_logger - INFO
-....Customer[21] {Update - Adjusting customer: balance, balance} id: 21, name: Bob 1795367339380, balance:  [0E-10-->] 300.0000000000, credit_limit: 1000.0000000000, email: None, email_opt_out: None  row: 0x109f15bd0  session: 0x109d7ef10  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,392 - logic_logger - INFO
-....Customer[20] {Update - Adjusting Old customer} id: 20, name: Ann 1795367339378, balance:  [300.0000000000-->] 0E-10, credit_limit: 1000.0000000000, email: None, email_opt_out: None  row: 0x109f15dd0  session: 0x109d7ef10  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,392 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109d7ef10)   										 - 2026-11-22 09:08:59,392 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109d7ef10)   										 - 2026-11-22 09:08:59,393 - logic_logger - INFO
-..Order[22] {AfterFlush Event} id: 22, notes: test O1, customer_id:  [20-->] 21, CreatedOn: None, date_shipped: None, amount_total: 300.0000000000  row: 0x109f157d0  session: 0x109d7ef10  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,393 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10ca6bac0) (sqlalchemy before_flush)			 - 2026-12-15 07:23:48,992 - logic_logger - INFO
+..Order[40] {Update - client} id: 40, notes: test O1, customer_id:  [38-->] 39, CreatedOn: None, date_shipped: None, amount_total: 300.0000000000  row: 0x10cc187d0  session: 0x10ca6bac0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,992 - logic_logger - INFO
+....Customer[39] {Update - Adjusting customer: balance, balance} id: 39, name: Bob 1797348228981, balance:  [0E-10-->] 300.0000000000, credit_limit: 1000.0000000000, email: None, email_opt_out: None  row: 0x10cc19050  session: 0x10ca6bac0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,992 - logic_logger - INFO
+....Customer[38] {Update - Adjusting Old customer} id: 38, name: Ann 1797348228979, balance:  [300.0000000000-->] 0E-10, credit_limit: 1000.0000000000, email: None, email_opt_out: None  row: 0x10cc19250  session: 0x10ca6bac0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,992 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10ca6bac0)   										 - 2026-12-15 07:23:48,992 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10ca6bac0)   										 - 2026-12-15 07:23:48,993 - logic_logger - INFO
+..Order[40] {AfterFlush Event} id: 40, notes: test O1, customer_id:  [38-->] 39, CreatedOn: None, date_shipped: None, amount_total: 300.0000000000  row: 0x10cc187d0  session: 0x10ca6bac0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:48,993 - logic_logger - INFO
 
 ```
 </details>
@@ -1532,41 +1594,44 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109d7ef10)   										 - 2026-11-22 
     3. RowEvent Order.send_row_to_kafka() name: shipping_publish  
     4. Derive Order.amount_total as Sum(Item.amount Where  - None)  
   Item  
-    5. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
-    6. Derive Item.unit_price as Copy(product.unit_price)  
+    5. Derive Item.unit_price as Copy(product.unit_price)  
+    6. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
 ```
 **Logic Log** in Scenario: Moving an Order over the new Customer's limit is rejected (3 transactions)
 ```
-Logic Phase:		ROW LOGIC		(session=0x109c9ecf0) (sqlalchemy before_flush)			 - 2026-11-22 09:08:59,403 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, notes: test O1, customer_id: 22, CreatedOn: None, date_shipped: None, amount_total: None  row: 0x109dd2bd0  session: 0x109c9ecf0  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,403 - logic_logger - INFO
-..Order[None] {server aggregate_defaults: amount_total } id: None, notes: test O1, customer_id: 22, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x109dd2bd0  session: 0x109c9ecf0  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,403 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109c9ecf0)   										 - 2026-11-22 09:08:59,404 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109c9ecf0)   										 - 2026-11-22 09:08:59,404 - logic_logger - INFO
-..Order[23] {AfterFlush Event} id: 23, notes: test O1, customer_id: 22, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x109dd2bd0  session: 0x109c9ecf0  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,404 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c9779b0) (sqlalchemy before_flush)			 - 2026-12-15 07:23:49,004 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: test O1, customer_id: 40, CreatedOn: None, date_shipped: None, amount_total: None  row: 0x10cc07750  session: 0x10c9779b0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:49,004 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total } id: None, notes: test O1, customer_id: 40, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x10cc07750  session: 0x10c9779b0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:49,004 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c9779b0)   										 - 2026-12-15 07:23:49,004 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c9779b0)   										 - 2026-12-15 07:23:49,004 - logic_logger - INFO
+..Order[41] {AfterFlush Event} id: 41, notes: test O1, customer_id: 40, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x10cc07750  session: 0x10c9779b0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:49,004 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109c9f130) (sqlalchemy before_flush)			 - 2026-11-22 09:08:59,407 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: 23, product_id: 1, quantity: 2, amount: None, unit_price: None  row: 0x109cfbcd0  session: 0x109c9f130  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,407 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 23, product_id: 1, quantity: 2, amount: None, unit_price: 150.0000000000  row: 0x109cfbcd0  session: 0x109c9f130  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,408 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: 23, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x109cfbcd0  session: 0x109c9f130  ins_upd_dlt: ins, initial: ins - 2026-11-22 09:08:59,408 - logic_logger - INFO
-....Order[23] {Update - Adjusting order: amount_total} id: 23, notes: test O1, customer_id: 22, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000  row: 0x109dd2050  session: 0x109c9f130  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,408 - logic_logger - INFO
-......Customer[22] {Update - Adjusting customer: balance} id: 22, name: Ann 1795367339397, balance:  [0E-10-->] 300.0000000000, credit_limit: 1000.0000000000, email: None, email_opt_out: None  row: 0x109d7b4d0  session: 0x109c9f130  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,408 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109c9f130)   										 - 2026-11-22 09:08:59,408 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109c9f130)   										 - 2026-11-22 09:08:59,409 - logic_logger - INFO
-....Order[23] {AfterFlush Event} id: 23, notes: test O1, customer_id: 22, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000  row: 0x109dd2050  session: 0x109c9f130  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,409 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c977460) (sqlalchemy before_flush)			 - 2026-12-15 07:23:49,007 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 41, product_id: 1, quantity: 2, amount: None, unit_price: None  row: 0x10cc07cd0  session: 0x10c977460  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:49,008 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 41, product_id: 1, quantity: 2, amount: None, unit_price: 150.0000000000  row: 0x10cc07cd0  session: 0x10c977460  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:49,008 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 41, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10cc07cd0  session: 0x10c977460  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:23:49,008 - logic_logger - INFO
+....Order[41] {Update - Adjusting order: amount_total} id: 41, notes: test O1, customer_id: 40, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000  row: 0x10cae99d0  session: 0x10c977460  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:49,008 - logic_logger - INFO
+......Customer[40] {Update - Adjusting customer: balance} id: 40, name: Ann 1797348228998, balance:  [0E-10-->] 300.0000000000, credit_limit: 1000.0000000000, email: None, email_opt_out: None  row: 0x10ca3fed0  session: 0x10c977460  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:49,008 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c977460)   										 - 2026-12-15 07:23:49,008 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c977460)   										 - 2026-12-15 07:23:49,009 - logic_logger - INFO
+....Order[41] {AfterFlush Event} id: 41, notes: test O1, customer_id: 40, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000  row: 0x10cae99d0  session: 0x10c977460  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:49,009 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109c9f680) (sqlalchemy before_flush)			 - 2026-11-22 09:08:59,411 - logic_logger - INFO
-..Order[23] {Update - client} id: 23, notes: test O1, customer_id:  [22-->] 23, CreatedOn: None, date_shipped: None, amount_total: 300.0000000000  row: 0x109d792d0  session: 0x109c9f680  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,411 - logic_logger - INFO
-....Customer[23] {Update - Adjusting customer: balance, balance} id: 23, name: Bob 1795367339400, balance:  [0E-10-->] 300.0000000000, credit_limit: 200.0000000000, email: None, email_opt_out: None  row: 0x109d7bbd0  session: 0x109c9f680  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,411 - logic_logger - INFO
-....Customer[23] {Constraint Failure (Customer.credit_limit_check): Customer balance (300.0000000000) exceeds credit limit (200.0000000000)} id: 23, name: Bob 1795367339400, balance:  [0E-10-->] 300.0000000000, credit_limit: 200.0000000000, email: None, email_opt_out: None  row: 0x109d7bbd0  session: 0x109c9f680  ins_upd_dlt: upd, initial: upd - 2026-11-22 09:08:59,411 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10ca6b460) (sqlalchemy before_flush)			 - 2026-12-15 07:23:49,011 - logic_logger - INFO
+..Order[41] {Update - client} id: 41, notes: test O1, customer_id:  [40-->] 41, CreatedOn: None, date_shipped: None, amount_total: 300.0000000000  row: 0x10ca3dd50  session: 0x10ca6b460  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:49,011 - logic_logger - INFO
+....Customer[41] {Update - Adjusting customer: balance, balance} id: 41, name: Bob 1797348229000, balance:  [0E-10-->] 300.0000000000, credit_limit: 200.0000000000, email: None, email_opt_out: None  row: 0x10ca9a4d0  session: 0x10ca6b460  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:49,012 - logic_logger - INFO
+....Customer[41] {Constraint Failure (Customer.credit_limit_check): Customer balance (300.0000000000) exceeds credit limit (200.0000000000)} id: 41, name: Bob 1797348229000, balance:  [0E-10-->] 300.0000000000, credit_limit: 200.0000000000, email: None, email_opt_out: None  row: 0x10ca9a4d0  session: 0x10ca6b460  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:23:49,012 - logic_logger - INFO
 
 ```
 </details>
 
 &nbsp;&nbsp;  
-/Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/basic_demo_rule_reuse/test/api_logic_server_behave/behave_run.py completed at November 22, 2026 09:08:59  
-Behave run time: 0.347 s  
+/Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/samples/basic_demo_rule_reuse/test/api_logic_server_behave/behave_run.py completed at December 15, 2026 07:23:49  
+Behave run time: 0.339 s  
+
+</details>
+
 
 
 &nbsp;
@@ -1574,14 +1639,14 @@ Behave run time: 0.347 s
 
 ## Provenance
 
-| | |
+| Item | Value |
 |---|---|
-| Generated | November 22, 2026 17:17 |
-| Generator | `requirements_traceability_report.py` 2.17 |
-| Report text from | reports/Requirements Traceability Report Template.md (sha256 a19673a13fa0) |
-| Tests last ran | November 22, 2026 09:08 |
+| Generated | December 15, 2026 07:24 |
+| Generator | `requirements_traceability_report.py` 2.40 |
+| Report text from | reports/Requirements Traceability Report Template.md (sha256 9f849c17dd9f) |
+| Tests last ran | December 15, 2026 07:23 |
 | Project | basic_demo_rule_reuse |
-| Source commit | b02aa153 (uncommitted changes) |
+| Source commit | bc91eaa4 (uncommitted changes) |
 | Project created | November 22, 2026 08:49:56 |
 | Requirement files read | `docs/requirements/app_integration/requirements.md` (sha256 1c1f2680)<br>`docs/requirements/basic_demo_rule_reuse/requirements.md` (sha256 76bcf59f)<br>`docs/requirements/check_credit/requirements.md` (sha256 1fe2fc99)<br>`docs/requirements/move_order_check_credit/requirements.md` (sha256 4d29c76e) |
 | Regenerate | `python requirements_traceability_report.py run`, from `test/api_logic_server_behave` |

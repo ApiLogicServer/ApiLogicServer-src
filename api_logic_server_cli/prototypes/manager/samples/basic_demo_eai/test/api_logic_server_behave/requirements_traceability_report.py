@@ -42,6 +42,12 @@ Tips
 * for tab: & emsp;
 
 Changelog:
+  2.40 - A requirement folder's context-free excerpt merges into the full prompt's block of the same name (no
+         duplicate rows); a helper subfolder (place_order/ai_requests/) no longer makes its parent a process.
+         'files changed since the last run' skips framework files (system/ folders, auto_discovery.py), which product
+         upgrades refresh: a sample upgraded after its test run no longer shows ⚠ for them.
+  2.39 - Subtitle: generated from the running system, so it cannot drift; each requirement traced to rules you can
+         read and trust are enforced on every update, and to the tests that prove it (Val, Dec 15 2026).
   2.38 - Drift check by content, not file times: .rtr_state.json records each requirement's and its logic's hash;
          a requirement is flagged when its text changed and its logic did not (a build writes requirements.md
          after the logic, so times flagged every fresh build).
@@ -202,7 +208,7 @@ Changelog:
 
 """
 
-__version__ = "2.38"
+__version__ = "2.40"
 
 tab = "&emsp;"
 behave_debug_info = " # "
@@ -854,8 +860,15 @@ def _is_process_folder(rel_folder: Path) -> bool:
     """ a folder of use-case folders is a process (process > use case > requirement): it holds a subfolder with logic """
     root = PROJECT_ROOT["path"]
     folder = (root / rel_folder) if root else rel_folder
-    return folder.is_dir() and any(sub.is_dir() and sub.name != "__pycache__" and any(sub.glob("*.py"))
-                                   for sub in folder.iterdir())
+    if not folder.is_dir():
+        return False
+    req_base = (root / "docs" / "requirements") if root else Path("docs/requirements")
+    req_folders = {r.parent.name for r in req_base.rglob("requirements.md")} if req_base.is_dir() else set()   # not diagram-only folders
+    # a subfolder is a use case when its requirements are filed under its name, or under one of its logic files' names;
+    # a helper folder (eg place_order/ai_requests/) is not, so it does not make its parent a process (2.40)
+    return any(sub.is_dir() and sub.name != "__pycache__" and any(sub.glob("*.py"))
+               and (sub.name in req_folders or any(py.stem in req_folders for py in sub.glob("*.py")))
+               for sub in folder.iterdir())
 
 
 def _use_case_of(files: list):
@@ -936,6 +949,16 @@ def parse_requirements(root: Path) -> list:
         if not item.get("text"):
             item["text"] = _requirement_text(text)
         item["sources"].append(rel)
+    # A requirement folder's excerpt with no context ('Requirement Check Credit:') is the same requirement as the full
+    # prompt's block of that name ('On Placing Orders: ... Requirement Check Credit:'): merge it, when there is exactly one (2.40)
+    for key in [k for k in items if len(k) == 3 and k[1] == ""]:
+        same = [k for k in items if len(k) == 3 and k[1] != "" and k[2] == key[2]]
+        if len(same) == 1:
+            excerpt, spec = items.pop(key), items[same[0]]
+            spec["sources"] += [x for x in excerpt["sources"] if x not in spec["sources"]]
+            spec["folders"] |= excerpt["folders"]
+            spec["headings"] = spec.get("headings", set()) | excerpt.get("headings", set())
+            spec["uses"] = list(dict.fromkeys(spec.get("uses", []) + excerpt.get("uses", [])))
     # A use-case folder's requirements.md is the verbatim excerpt that anchors its logic file; when its Feature lines are
     # all in a numbered section, it is the same requirement, not another one (it would be counted twice).
     numbered_features = set()
@@ -2899,7 +2922,7 @@ DEFAULT_TEMPLATE = '''<!-- Text for the report, laid out in the report's own ord
 
 # Requirements Traceability Report (RTR)
 
-*Unlike most requirements documents, this one cannot drift from what the system actually does: it is generated from the running system. Each requirement below is implemented by the rules shown beside it, and proven by tests, each with the log of the rules it ran.*
+*Unlike most requirements documents, this one is generated from the running system, so it cannot drift from what the system does. Each requirement is traced to the rules that implement it, rules you can read and trust are enforced on every update, and to the tests that prove it.*
 
 <!-- text: cover -->
 This report is generated from the project's own files: its requirements, the rules and integrations built from them, and the tests that check them. Nothing in it is written by hand. Open **Background** (below the summary) for what the terms mean, how to read the report, and what it does and does not establish.
@@ -3437,7 +3460,9 @@ def _run_info(root: Path, behave_log: str):
                          ("integration", "*.py"), ("api", "*.py"), ("security", "*.py")):
         folder = root / sub
         if folder.is_dir():
-            watched += [p for p in folder.rglob(pattern) if p.is_file() and "__pycache__" not in p.parts]
+            watched += [p for p in folder.rglob(pattern) if p.is_file() and "__pycache__" not in p.parts
+                        and "system" not in p.relative_to(folder).parts[:-1] and p.name != "auto_discovery.py"]
+    # framework files (any system/ folder, auto_discovery.py) are refreshed by product upgrades: not the project's logic
     newer = sorted({_rel(p, root) for p in watched if p.stat().st_mtime > log.stat().st_mtime})
     return ran, ago, newer
 

@@ -1,0 +1,26 @@
+{
+  "\u00a72 Place Order: Item Pricing": {
+    "logic": "57ce33d2811a83a5",
+    "requirement": "688ae3c44976b703"
+  },
+  "\u00a73 Place Order: Order Total": {
+    "logic": "ff070c255abbc3f8",
+    "requirement": "3ec3d761fd6b93a8"
+  },
+  "\u00a74 Check Credit": {
+    "logic": "2d8149ecb387410a",
+    "requirement": "18bfe11938906ea5"
+  },
+  "\u00a75 Ship Order: Shipping Message": {
+    "logic": "ae87d8ad0cf78488",
+    "requirement": "0fd1f48b9ac8919c"
+  },
+  "\u00a76 B2B Order Intake": {
+    "logic": "1d79e01853c3ecfa",
+    "requirement": "464e1f40d78d1b5e"
+  },
+  "\u00a77 System: Security": {
+    "logic": "4244b208a39bc869",
+    "requirement": "a6a58a382bbced37"
+  }
+}

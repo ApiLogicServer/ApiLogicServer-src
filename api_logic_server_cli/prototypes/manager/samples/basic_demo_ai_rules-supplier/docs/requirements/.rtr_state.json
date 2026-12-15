@@ -1,0 +1,10 @@
+{
+  "App Integration": {
+    "logic": "22ed0465989c84b4",
+    "requirement": "cb84ec9978631fa9"
+  },
+  "Check Credit": {
+    "logic": "dd00d1832386bc5a",
+    "requirement": "52b4936ab9d29262"
+  }
+}

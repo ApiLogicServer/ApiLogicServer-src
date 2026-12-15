@@ -1,0 +1,45 @@
+   Second_group_row_for_the_ - starting test   - 2026-12-15 07:24:26,153 - logic_logger - INFO
+
+Logic Phase:		ROW LOGIC		(session=0x1188a49e0) (sqlalchemy before_flush)			 - 2026-12-15 07:24:26,155 - logic_logger - INFO
+..Company[None] {Insert - client} id: None, name: Acme 1797348266154, credit_limit: 0  row: 0x118a067b0  session: 0x1188a49e0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:24:26,155 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x1188a49e0)   										 - 2026-12-15 07:24:26,155 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x1188a49e0)   										 - 2026-12-15 07:24:26,156 - logic_logger - INFO
+
+These Rules Fired (see Logic Phases, above, for actual order):		## - 2026-12-15 07:24:26,156 - logic_logger - INFO
+
+Logic Phase:		COMPLETE(session=0x1188a49e0))       	 - 2026-12-15 07:24:26,156 - logic_logger - INFO
+
+Logic Phase:		ROW LOGIC		(session=0x1188a4e20) (sqlalchemy before_flush)			 - 2026-12-15 07:24:26,159 - logic_logger - INFO
+..CustomerGroup[None] {Insert - client} id: None, name: Commercial 1797348266154  row: 0x118a72630  session: 0x1188a4e20  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:24:26,159 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x1188a4e20)   										 - 2026-12-15 07:24:26,159 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x1188a4e20)   										 - 2026-12-15 07:24:26,159 - logic_logger - INFO
+
+These Rules Fired (see Logic Phases, above, for actual order):		## - 2026-12-15 07:24:26,159 - logic_logger - INFO
+
+Logic Phase:		COMPLETE(session=0x1188a4e20))       	 - 2026-12-15 07:24:26,159 - logic_logger - INFO
+
+Logic Phase:		ROW LOGIC		(session=0x1188a5040) (sqlalchemy before_flush)			 - 2026-12-15 07:24:26,162 - logic_logger - INFO
+..Customer[None] {Insert - client} id: None, name: Alice 1797348266154, customer_group_id: 153  row: 0x118a06ac0  session: 0x1188a5040  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:24:26,162 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x1188a5040)   										 - 2026-12-15 07:24:26,162 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x1188a5040)   										 - 2026-12-15 07:24:26,163 - logic_logger - INFO
+
+These Rules Fired (see Logic Phases, above, for actual order):		## - 2026-12-15 07:24:26,163 - logic_logger - INFO
+
+Logic Phase:		COMPLETE(session=0x1188a5040))       	 - 2026-12-15 07:24:26,163 - logic_logger - INFO
+
+Logic Phase:		ROW LOGIC		(session=0x1188a5370) (sqlalchemy before_flush)			 - 2026-12-15 07:24:26,165 - logic_logger - INFO
+..CustomerGroupCreditLimit[None] {Insert - client} id: None, customer_group_id: 153, company_id: 157, credit_limit: 1000, bypass_credit_limit_check: 0  row: 0x118a266d0  session: 0x1188a5370  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:24:26,165 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x1188a5370)   										 - 2026-12-15 07:24:26,166 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x1188a5370)   										 - 2026-12-15 07:24:26,166 - logic_logger - INFO
+
+These Rules Fired (see Logic Phases, above, for actual order):		## - 2026-12-15 07:24:26,166 - logic_logger - INFO
+
+Logic Phase:		COMPLETE(session=0x1188a5370))       	 - 2026-12-15 07:24:26,166 - logic_logger - INFO
+
+Logic Phase:		ROW LOGIC		(session=0x1188a5590) (sqlalchemy before_flush)			 - 2026-12-15 07:24:26,169 - logic_logger - INFO
+..CustomerGroupCreditLimit[None] {Insert - client} id: None, customer_group_id: 153, company_id: 157, credit_limit: 2000, bypass_credit_limit_check: 0  row: 0x118a24b50  session: 0x1188a5590  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:24:26,169 - logic_logger - INFO
+..CustomerGroupCreditLimit[None] {Constraint Failure (CustomerGroupCreditLimit._group_row_unique): Customer Group 153 already has a credit-limit row for company 157} id: None, customer_group_id: 153, company_id: 157, credit_limit: 2000, bypass_credit_limit_check: 0  row: 0x118a24b50  session: 0x1188a5590  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:24:26,170 - logic_logger - INFO
+
+These Rules Fired (see Logic Phases, above, for actual order):		## - 2026-12-15 07:24:26,170 - logic_logger - INFO
+  CustomerGroupCreditLimit		## - 2026-12-15 07:24:26,170 - logic_logger - INFO
+    1. Constraint CustomerGroupCreditLimit._group_row_unique Function: _group_row_unique 		## - 2026-12-15 07:24:26,170 - logic_logger - INFO

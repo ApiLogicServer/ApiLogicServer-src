@@ -1,17 +1,11 @@
-# Requirements Traceability Report
+# Requirements Traceability Report (RTR)
 
-This report shows requirements, the rules created from them, and the tests created from those rules.
-
-This project began as natural-language requirements, fleshed out by AI into a running system of business rules that are *executable documentation*. This report is how you govern the result.
-
-A governable system is one you can **read**, **trust**, and **maintain**: each requirement is listed beside the rules that implement it (*read*); the tests and logic logs show those rules running (*trust*); re-run it after any change and it flags the gaps — an untested requirement, an untraced rule, a channel no test checks (*maintain*).
-
-It is generated from the project's own files, nothing written by hand, so it is as current as the last run and covers the whole project, not a sample. Open **Background** (below the summary) for what the terms mean, how to read the report, and what it can and can't tell you.
+*Unlike most requirements documents, this one is generated from the running system, so it cannot drift from what the system does. Each requirement is traced to the rules that implement it, rules you can read and trust are enforced on every update, and to the tests that prove it.*
 
 
-**Project:** demo_ai_rules_supplier &nbsp;|&nbsp; **Generated:** November 10, 2026 17:42 &nbsp;|&nbsp; **Rules:** 9 &nbsp;|&nbsp; **Test scenarios:** 12 &nbsp;|&nbsp; **Generator:** requirements_traceability_report.py 2.15
+**Project:** basic_demo_ai_rules-supplier &nbsp;|&nbsp; **Generated:** December 15, 2026 07:27 &nbsp;|&nbsp; **Rules:** 9 &nbsp;|&nbsp; **Test scenarios:** 12 &nbsp;|&nbsp; **Generator:** requirements_traceability_report.py 2.40
 
-**Last test run:** November 10, 2026 17:42, took 15.6 s (0m before this report; test results and logic logs below are from that run)
+**Last test run:** December 15, 2026 07:27, took 0.32 s (0m before this report; test results and logic logs below are from that run)
 
 
 &nbsp;
@@ -19,23 +13,49 @@ It is generated from the project's own files, nothing written by hand, so it is 
 
 ## At a Glance
 
-**✅ 2 requirement(s), all implemented; 2 tested; 12 of 12 scenarios passed; last run 0m ago.**
 
-| | |
+&nbsp;
+
+### Executive Summary
+
+**✅ all 2 requirements implemented; all tested; all 12 scenarios pass.**
+
+| Item | Status |
 |---|---|
-| Requirements | 2 (2 implemented) |
-| Tested | 2 of 2 |
-| Last test run | ✅ 12 passed, 0 failed (November 10, 2026 17:42, 0m ago); took 15.6 s |
-| Rules | 9 (5 declarative, 0 Python functions, 4 Python events) |
-| Rules shown running in a test log | 6 of 9 |
-| Security | not enabled; 10 role(s), 0 row-level grant(s) |
-| Messages and APIs | 0 Kafka topic(s) in, 1 out; 0 HTTP endpoint(s) |
+| Last test run | ✅ 12 passed, 0 failed (December 15, 2026 07:27, 0m ago); took 0.32 s |
+| Rules | 9 (5 declarative, 4 Python events) |
+| Rule coverage | 8 of 9 rules ran in tests; 1 cannot be checked from the log (see [Rule coverage by tests](#rule-coverage-by-tests)) |
+| AI judgment calls | **2 to review** 🔴, 5 FYI 🟡: the assumptions the AI made beyond the requirements ([demo_ai_rules_supplier/ad-libs.md](demo_ai_rules_supplier/ad-libs.md)) |
+| Security | not enabled; 10 roles, 0 row-level grants |
+| Messages and APIs | 0 Kafka topics in, 1 out; 0 HTTP endpoints |
 | Kafka | simulated, no broker: messages are tested through /consume_debug; live delivery not verified |
 
 _Status: ✅ every requirement is implemented and tested, all scenarios pass, and the results are current. ⚠ a requirement is untested or unimplemented, there is no test run, or files changed since the last run. ❌ a scenario failed. This reports what was traced and tested, not that the system is correct._
 
+
+
+&nbsp;
+
+### What flows in and out
+
+```mermaid
+flowchart LR
+    sys[["basic_demo_ai_rules-supplier<br/>9 rules, enforced at every commit"]]
+    app("Admin App, JSON:API, agents") --> sys
+    sys --> kout0[/"Kafka: order_shipping"/]
+```
+
+_Each arrow is a row of [Messages and APIs](#messages-and-apis) (dotted: data read on request). Every path in goes through the same rules._
+
 <details markdown>
 <summary>Background: what this report is, and how to read it</summary>
+
+This project began as natural-language requirements, fleshed out by AI into a running system of business rules that are *executable documentation*. This report is how you govern the result.
+
+A governable system is one you can **read**, **trust**, and **maintain**: each requirement is listed beside the rules that implement it (*read*); the tests and logic logs show those rules running (*trust*); re-run it after any change and it flags the gaps — an untested requirement, an untraced rule, a channel no test checks (*maintain*).
+
+It is generated from the project's own files, nothing written by hand, so it is as current as the last run and covers the whole project, not a sample.
+
 
 &nbsp;
 
@@ -222,11 +242,11 @@ Every requirement should have rules that implement it, and tests that prove it. 
 | Implemented (at least one file) | 2 of 2 |
 | Tested (at least one scenario) | 2 of 2 |
 | Use cases | 1: Place Order |
-| Implementation not traced to a requirement | `security/declare_security.py`, `logic/logic_discovery/system/all_classes_stamping.py` |
+| Implementation not traced to a requirement | `security/declare_security.py` |
 | Tests not traced to a requirement | none |
-| Test results (last run) | ✅ 12 passed, 0 failed; took 15.6 s |
-| Scenarios with a logic log | 0 of 12 (plus the scaffold's shared log, which is included) |
-| Rules seen in at least one scenario's log | 6 of 9 - not seen: `Customer: balance <= credit_limit`, `Product.count_suppliers = count(ProductSupplier)` (1 not counted: the engine's log does not name `all classes.early_row_event → handle_all()`, so it cannot be matched) |
+| Test results (last run) | ✅ 12 passed, 0 failed; took 0.32 s |
+| Scenarios with a logic log | 12 of 12 |
+| Rules seen in at least one scenario's log | 8 of 9 (1 not counted: the engine's log does not name `all classes.early_row_event → handle_all()`, so it cannot be matched) |
 
 _Test results are as current as the last run (see the header). A gap is any requirement with no implementation or no test._
 
@@ -243,27 +263,45 @@ Test results are read from `logs/behave.log`, so they are only as current as tha
 
 ### Traceability matrix
 
+This is the requirements traceability matrix (RTM) that auditors expect: each requirement, what implements it, and the tests that cover it. The sections that follow go further, with the logs that show the rules ran.
+
+
+<details markdown>
+<summary>Show the matrix: 2 requirements, the files that implement them, and their tests</summary>
+
 | Use case | Requirement | Implemented by | Rules | Tests |
 |---|---|---|---|---|
-| Place Order | Check Credit | [logic/logic_discovery/place_order/check_credit.py](../../logic/logic_discovery/place_order/check_credit.py)<br>[logic/logic_discovery/place_order/ai_requests/supplier_selection.py](../../logic/logic_discovery/place_order/ai_requests/supplier_selection.py) | 7 | ✅ 10 scenario(s): 10 passed |
-| Place Order | App Integration | [logic/logic_discovery/place_order/app_integration.py](../../logic/logic_discovery/place_order/app_integration.py) | 1 | ✅ 2 scenario(s): 2 passed |
+| Place Order | Check Credit | [logic/logic_discovery/place_order/check_credit.py](../../logic/logic_discovery/place_order/check_credit.py)<br>[logic/logic_discovery/place_order/ai_requests/supplier_selection.py](../../logic/logic_discovery/place_order/ai_requests/supplier_selection.py) | 7 | ✅ 10 scenarios: 10 passed |
+| Place Order | App Integration | [logic/logic_discovery/place_order/app_integration.py](../../logic/logic_discovery/place_order/app_integration.py) | 1 | ✅ 2 scenarios: 2 passed |
+
+</details>
+
 
 
 &nbsp;
 
 ### Rule coverage by tests
 
+**8 of 9 rules** shown running in a test's logic log.
+
+
+<details markdown>
+<summary>Show each rule, its requirement, and the scenarios where it ran</summary>
+
 | Rule | Requirement | Seen in |
 |---|---|---|
-| `SysSupplierReq.early_row_event → select_supplier_via_ai()` | Check Credit | 1: Transaction Processing (shared log) |
-| `Order.after_flush_row_event → send_order_to_kafka()` | App Integration | 1: Transaction Processing (shared log) |
-| `Customer: balance <= credit_limit` | Check Credit | ⚠ not seen in any scenario's log |
-| `Customer.balance = sum(Order.amount_total) where date_shipped is None` | Check Credit | 1: Transaction Processing (shared log) |
-| `Order.amount_total = sum(Item.amount)` | Check Credit | 1: Transaction Processing (shared log) |
-| `Item.amount = quantity * unit_price` | Check Credit | 1: Transaction Processing (shared log) |
-| `Product.count_suppliers = count(ProductSupplier)` | Check Credit | ⚠ not seen in any scenario's log |
-| `Item.early_row_event → set_item_unit_price_from_supplier()` | Check Credit | 1: Transaction Processing (shared log) |
+| `SysSupplierReq.early_row_event → select_supplier_via_ai()` | Check Credit | 10: Shipping an Order Publishes to Kafka; Unshipped Order Does Not Publish; Good Order with AI supplier selection; +7 more |
+| `Order.after_flush_row_event → send_order_to_kafka()` | App Integration | 11: Shipping an Order Publishes to Kafka; Unshipped Order Does Not Publish; Good Order with AI supplier selection; +8 more |
+| `Customer: balance <= credit_limit` | Check Credit | 1: Exceed Credit Rejected |
+| `Customer.balance = sum(Order.amount_total) where date_shipped is None` | Check Credit | 11: Shipping an Order Publishes to Kafka; Unshipped Order Does Not Publish; Good Order with AI supplier selection; +8 more |
+| `Order.amount_total = sum(Item.amount)` | Check Credit | 11: Shipping an Order Publishes to Kafka; Unshipped Order Does Not Publish; Good Order with AI supplier selection; +8 more |
+| `Item.amount = quantity * unit_price` | Check Credit | 11: Shipping an Order Publishes to Kafka; Unshipped Order Does Not Publish; Good Order with AI supplier selection; +8 more |
+| `Product.count_suppliers = count(ProductSupplier)` | Check Credit | 1: Supplier Count Adjusts |
+| `Item.early_row_event → set_item_unit_price_from_supplier()` | Check Credit | 11: Shipping an Order Publishes to Kafka; Unshipped Order Does Not Publish; Good Order with AI supplier selection; +8 more |
 | `all classes.early_row_event → handle_all()` | (none) | n/a - cannot be matched to the engine's log |
+
+</details>
+
 
 _"Seen" means the engine's log shows the rule ran, not proof that it took effect._
 
@@ -280,11 +318,11 @@ _"Seen" means the engine's log shows the rule ran, not proof that it took effect
 
 ### Requirements in detail
 
-**9 rules** in 4 files: 5 declarative (sum, count, copy, formula and constraint expressions), 0 backed by a Python function, 4 events (Python).
+**9 rules implement these requirements** (5 declarative, 4 Python events).
 
-_Declarative rules are read straight from their declarations. Functions and events are Python code, so for those the report shows the docstring — it does not analyze the code._
+Each requirement below is shown with the rules that implement it. **The rules are what runs:** the engine enforces them on every change to the data, from every source (Admin App, API, messages), so they cannot be skipped. Read a requirement beside its rules, and you have traced it from business policy to the running system.
 
-Each requirement is followed by the rules and handlers in the files that implement it. Logic diagrams are shown (click to expand) where they exist.
+_Declarative rules are shown exactly as declared. Events are Python code: the report shows what each one says it does (its docstring), not an analysis of the code. Where a logic diagram is shown, click it to see how the rules connect._
 
 <details markdown>
 <summary>How to create or refresh the logic diagrams</summary>
@@ -295,10 +333,10 @@ Needs Graphviz (`brew install graphviz`). Tell your AI assistant:
 create logic diagram for each requirement
 ```
 
-or run this from the Manager root (`genai-logic`):
+or run this from the Manager root (`manager`):
 
 ```
-python system/ApiLogicServer-Internal-Dev/logic_diagram_gv.py demo_ai_rules_supplier --each
+python system/ApiLogicServer-Internal-Dev/logic_diagram_gv.py samples/basic_demo_ai_rules-supplier --each
 ```
 
 Each diagram is saved under `docs/requirements/<name>/logic_diagrams/`. Then regenerate this report (`python requirements_traceability_report.py run`, from `test/api_logic_server_behave`).
@@ -312,15 +350,15 @@ Each diagram is saved under `docs/requirements/<name>/logic_diagrams/`. Then reg
 
 Use case: Place Order
 
-Tests: ✅ 10 scenario(s): 10 passed
+Tests: ✅ 10 scenarios: 10 passed
 
 ```
-1. The Customer's balance is less than the credit limit
-2. The Customer's balance is the sum of the Order amount_total where date_shipped is null
-3. The Order's amount_total is the sum of the Item amount
-4. The Item amount is the quantity * unit_price
-5. The Product count suppliers is the sum of the Product Suppliers
-6. Use AI to Set Item field unit_price by finding the optimal Product Supplier based on cost, lead time, and world conditions
+    1. The Customer's balance is less than the credit limit
+    2. The Customer's balance is the sum of the Order amount_total where date_shipped is null
+    3. The Order's amount_total is the sum of the Item amount
+    4. The Item amount is the quantity * unit_price
+    5. The Product count suppliers is the sum of the Product Suppliers
+    6. Use AI to Set Item field unit_price by finding the optimal Product Supplier based on cost, lead time, and world conditions
 ```
 
 | Rule / item | Type | Logic | Description | Where |
@@ -336,14 +374,51 @@ Tests: ✅ 10 scenario(s): 10 passed
 <details markdown>
 <summary>Logic diagram: check_credit</summary>
 
+<table><tr valign="top">
+<td width="65%">
+
 ![logic diagram: check_credit](check_credit/logic_diagrams/logic_diagram_check_credit.svg)
+
+</td>
+<td width="35%">
+
+**Rules**
+
+1. `amount = quantity * unit_price`<br>
+2. `amount_total = sum(amount)`<br>
+3. `balance = sum(amount_total where date_shipped)`<br>
+4. `count_suppliers = count(ProductSupplier)`<br>
+5. constraint: `Customer`<br>
+6. `Item` → `set_item_unit_price_from_supplier` (early) — Item event: sets unit_price by asking the AI (Request Pattern, audited in SysSupplierReq) to pick the<br>
+1. The Customer's balance is less than the credit limit<br>
+2. The Customer's balance is the sum of the Order amount_total where date_shipped is null<br>
+3. The Order's amount_total is the sum of the Item amount<br>
+4. The Item amount is the quantity * unit_price<br>
+5. The Product count suppliers is the sum of the Product Suppliers<br>
+6. Use AI to Set Item field unit_price by finding the optimal Product Supplier based on cost, lead time, and world conditions
+
+</td>
+</tr></table>
 
 </details>
 
 <details markdown>
 <summary>Logic diagram: supplier_selection</summary>
 
+<table><tr valign="top">
+<td width="65%">
+
 ![logic diagram: supplier_selection](supplier_selection/logic_diagrams/logic_diagram_supplier_selection.svg)
+
+</td>
+<td width="35%">
+
+**Rules**
+
+1. `SysSupplierReq` → `select_supplier_via_ai` (early) — SysSupplierReq event: picks the optimal supplier via the LLM (world conditions from the test context),
+
+</td>
+</tr></table>
 
 </details>
 
@@ -351,10 +426,10 @@ Tests: ✅ 10 scenario(s): 10 passed
 
 Use case: Place Order
 
-Tests: ✅ 2 scenario(s): 2 passed
+Tests: ✅ 2 scenarios: 2 passed
 
 ```
-1. Publish the Order to Kafka topic 'order_shipping' if the date_shipped is not None
+    1. Publish the Order to Kafka topic 'order_shipping' if the date_shipped is not None
 ```
 
 | Rule / item | Type | Logic | Description | Where |
@@ -364,15 +439,23 @@ Tests: ✅ 2 scenario(s): 2 passed
 <details markdown>
 <summary>Logic diagram: app_integration</summary>
 
+<table><tr valign="top">
+<td width="65%">
+
 ![logic diagram: app_integration](app_integration/logic_diagrams/logic_diagram_app_integration.svg)
 
+</td>
+<td width="35%">
+
+**Rules**
+
+1. `Order` → `send_order_to_kafka` (after_flush) — Order publish: sends the Order to Kafka topic order_shipping when date_shipped is set<br>
+1. Publish the Order to Kafka topic 'order_shipping' if the date_shipped is not None
+
+</td>
+</tr></table>
+
 </details>
-
-#### Rules not traced to a requirement
-
-| Rule / item | Type | Logic | Description | Where |
-|---|---|---|---|---|
-| `all classes.early_row_event → handle_all()` | early_row_event_all_classes | event (Python) | Generic handler - executed for every row update across all classes. | [all_classes_stamping.py](../../logic/logic_discovery/system/all_classes_stamping.py) |
 
 
 &nbsp;
@@ -392,12 +475,32 @@ _Generated from `docs/db.dbml` (parents above children; shaded rows are derived 
 
 ### Derived columns
 
+
+<details markdown>
+<summary>Show the 4 derived columns and their rules</summary>
+
 | Table | Column | Rule | Definition |
 |---|---|---|---|
 | Customer | balance | sum | `Customer.balance = sum(Order.amount_total) where date_shipped is None` |
 | Order | amount_total | sum | `Order.amount_total = sum(Item.amount)` |
 | Item | amount | formula | `Item.amount = quantity * unit_price` |
 | Product | count_suppliers | count | `Product.count_suppliers = count(ProductSupplier)` |
+
+</details>
+
+
+
+&nbsp;
+
+### Ontology and Lineage
+
+The ontology describes this system's data for other tools, in the W3C standards OWL and SHACL: the classes, their subtypes and properties, every rule, and column-level lineage (which columns each value is computed from). It is generated from the models, rules and requirements, so it cannot drift from them. It describes; the rules engine enforces.
+
+
+Not created yet for this project. To create it, ask your AI assistant: *create the ontology*. It writes `docs/ontology/` (the OWL ontology, SHACL shapes, lineage as CSV and JSON, and a readable page).
+
+**Heads-up: lineage for your data catalog.** Export of this lineage to [OpenLineage](https://openlineage.io), the open standard that data catalogs import (for example Google Cloud Knowledge Catalog, Atlan and Marquez), is planned. **Why you might want it:** a catalog usually infers lineage from SQL and pipelines, while rules declare it, so the catalog's impact analysis ("what is affected if this column changes?") becomes exact.
+
 
 
 &nbsp;
@@ -471,7 +574,7 @@ Topics and endpoints are read from the discovery folders. The condition that tri
 
 ## Tests and Results
 
-**✅ 12 scenario(s): 12 passed, 0 failed; took 15.6 s** (from the last run, `logs/behave.log`).
+**✅ 12 scenarios: 12 passed, 0 failed; took 0.32 s** (from the last run, `logs/behave.log`).
 
 Each test drives the running system the way any client would — create an order, change a quantity, ship it — and checks the result.
 
@@ -541,6 +644,10 @@ python requirements_traceability_report.py run
 
 </details>
 
+<details markdown>
+<summary>Show the 12 scenarios, each with the rules it ran and its logic log</summary>
+
+
 &nbsp;
 &nbsp;
 
@@ -549,27 +656,128 @@ python requirements_traceability_report.py run
 &nbsp;
 &nbsp;
 
-#### Scenario: Shipping an Order Publishes to Kafka ✅ (1.6 s)
+#### Scenario: Shipping an Order Publishes to Kafka ✅ (0.04 s)
 &emsp;  Scenario: Shipping an Order Publishes to Kafka  
 &emsp;&emsp;    Given a customer with credit limit 5000  
 &emsp;&emsp;    And an order is placed with 2 Egyptian Cotton Sheets  
-&emsp;&emsp;    And the scenario logic log is started for "Order Publishes on Ship"  
 &emsp;&emsp;    When the order is shipped  
 &emsp;&emsp;    Then the logic log shows a publish to topic order_shipping  
 
-_No logic log for this scenario: the test does not open one, so no rules are shown for it (see "How to add more tests")._
+<details markdown>
+<summary>Rules exercised and logic log (3 transactions)</summary>
+
 
 &nbsp;
 &nbsp;
 
-#### Scenario: Unshipped Order Does Not Publish ✅ (1.6 s)
+
+**Rules Used** in Scenario: Shipping an Order Publishes to Kafka
+```
+  Customer  
+    1. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None))  
+  Order  
+    2. RowEvent Order.send_order_to_kafka()  
+    3. Derive Order.amount_total as Sum(Item.amount Where  - None)  
+  Item  
+    4. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
+    5. RowEvent Item.set_item_unit_price_from_supplier()  
+  SysSupplierReq  
+    6. RowEvent SysSupplierReq.select_supplier_via_ai()  
+```
+**Logic Log** in Scenario: Shipping an Order Publishes to Kafka (3 transactions)
+```
+Logic Phase:		ROW LOGIC		(session=0x10a7bf890) (sqlalchemy before_flush)			 - 2026-12-15 07:27:31,990 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: behave, customer_id: 18, CreatedOn: None, date_shipped: None, amount_total: None  row: 0x10aa0a050  session: 0x10a7bf890  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:31,990 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total } id: None, notes: behave, customer_id: 18, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x10aa0a050  session: 0x10a7bf890  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:31,990 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a7bf890)   										 - 2026-12-15 07:27:31,990 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a7bf890)   										 - 2026-12-15 07:27:31,991 - logic_logger - INFO
+..Order[18] {AfterFlush Event} id: 18, notes: behave, customer_id: 18, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x10aa0a050  session: 0x10a7bf890  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:31,991 - logic_logger - INFO
+
+
+Logic Phase:		ROW LOGIC		(session=0x10a852ea0) (sqlalchemy before_flush)			 - 2026-12-15 07:27:31,997 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 18, product_id: 6, quantity: 2, amount: None, unit_price: None  row: 0x10aa0a6d0  session: 0x10a852ea0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:31,997 - logic_logger - INFO
+..Item[None] {Product Egyptian Cotton Sheets has 2 suppliers, requesting AI selection} id: None, order_id: 18, product_id: 6, quantity: 2, amount: None, unit_price: None  row: 0x10aa0a6d0  session: 0x10a852ea0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:31,999 - logic_logger - INFO
+....SysSupplierReq[None] {Insert - AI supplier selection request} id: None, request: None, reason: None, created_on: None, fallback_used: None, item_id: None, product_id: 6, chosen_supplier_id: None, chosen_unit_price: None  row: 0x10aa57b10  session: 0x10a852ea0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:31,999 - logic_logger - INFO
+....SysSupplierReq[None] {Calling LLM (no LLM configured) with 2 candidates, world conditions: Suez Canal blocked - use alternate shipping routes} id: None, request: Select supplier for Egyptian Cotton Sheets: Candidates=[Sheets for Less of NJ($205.0, New Jersey, 2days), Genuine Sheets of Cairo($105.0, Near East, 1days)], World=Suez Canal blocked - use alternate shipping routes, reason: None, created_on: 2026-12-15T07:27:31, fallback_used: None, item_id: None, product_id: 6, chosen_supplier_id: None, chosen_unit_price: None  row: 0x10aa57b10  session: 0x10a852ea0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,010 - logic_logger - INFO
+....SysSupplierReq[None] {Using fallback (minimum cost): no LLM configured} id: None, request: Select supplier for Egyptian Cotton Sheets: Candidates=[Sheets for Less of NJ($205.0, New Jersey, 2days), Genuine Sheets of Cairo($105.0, Near East, 1days)], World=Suez Canal blocked - use alternate shipping routes, reason: None, created_on: 2026-12-15T07:27:31, fallback_used: None, item_id: None, product_id: 6, chosen_supplier_id: None, chosen_unit_price: None  row: 0x10aa57b10  session: 0x10a852ea0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,010 - logic_logger - INFO
+..Item[None] {AI Request: Select supplier for Egyptian Cotton Sheets: Candidates=[Sheets for Less of NJ($205.0, New Jersey, 2days), Genuine Sheets of Cairo($105.0, Near East, 1days)], World=Suez Canal blocked - use alternate shipping routes} id: None, order_id: 18, product_id: 6, quantity: 2, amount: None, unit_price: None  row: 0x10aa0a6d0  session: 0x10a852ea0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,011 - logic_logger - INFO
+..Item[None] {AI Results: supplier_id=1, price=105.0000000000, reason=Fallback: Genuine Sheets of Cairo ($105.0000000000) - minimum cost (no LLM configured)} id: None, order_id: 18, product_id: 6, quantity: 2, amount: None, unit_price: None  row: 0x10aa0a6d0  session: 0x10a852ea0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,011 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 18, product_id: 6, quantity: 2, amount: 210.0000000000, unit_price: 105.0000000000  row: 0x10aa0a6d0  session: 0x10a852ea0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,011 - logic_logger - INFO
+....Order[18] {Update - Adjusting order: amount_total} id: 18, notes: behave, customer_id: 18, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 210.0000000000  row: 0x10aa3dc50  session: 0x10a852ea0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:27:32,011 - logic_logger - INFO
+......Customer[18] {Update - Adjusting customer: balance} id: 18, name: Test Cust 1797348451984, balance:  [0E-10-->] 210.0000000000, credit_limit: 5000.0000000000, email: None, email_opt_out: None  row: 0x10aa3ff50  session: 0x10a852ea0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:27:32,011 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a852ea0)   										 - 2026-12-15 07:27:32,011 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a852ea0)   										 - 2026-12-15 07:27:32,013 - logic_logger - INFO
+....Order[18] {AfterFlush Event} id: 18, notes: behave, customer_id: 18, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 210.0000000000  row: 0x10aa3dc50  session: 0x10a852ea0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:27:32,013 - logic_logger - INFO
+
+
+Logic Phase:		ROW LOGIC		(session=0x10aa4bbf0) (sqlalchemy before_flush)			 - 2026-12-15 07:27:32,017 - logic_logger - INFO
+..Order[18] {Update - client} id: 18, notes: behave, customer_id: 18, CreatedOn: None, date_shipped:  [None-->] 2026-11-10 00:00:00, amount_total: 210.0000000000  row: 0x10aaad450  session: 0x10aa4bbf0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:27:32,017 - logic_logger - INFO
+....Customer[18] {Update - Adjusting customer: balance} id: 18, name: Test Cust 1797348451984, balance:  [210.0000000000-->] 0E-10, credit_limit: 5000.0000000000, email: None, email_opt_out: None  row: 0x10aaae250  session: 0x10aa4bbf0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:27:32,017 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10aa4bbf0)   										 - 2026-12-15 07:27:32,018 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10aa4bbf0)   										 - 2026-12-15 07:27:32,018 - logic_logger - INFO
+..Order[18] {AfterFlush Event} id: 18, notes: behave, customer_id: 18, CreatedOn: None, date_shipped:  [None-->] 2026-11-10 00:00:00, amount_total: 210.0000000000  row: 0x10aaad450  session: 0x10aa4bbf0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:27:32,018 - logic_logger - INFO
+..Order[18] {publish_kafka_message: topic='order_shipping', key={'id': 18} [Note: **Kafka not enabled**]} id: 18, notes: behave, customer_id: 18, CreatedOn: None, date_shipped:  [None-->] 2026-11-10 00:00:00, amount_total: 210.0000000000  row: 0x10aaad450  session: 0x10aa4bbf0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:27:32,018 - logic_logger - INFO
+
+```
+</details>
+
+&nbsp;
+&nbsp;
+
+#### Scenario: Unshipped Order Does Not Publish ✅ (0.01 s)
 &emsp;  Scenario: Unshipped Order Does Not Publish  
 &emsp;&emsp;    Given a customer with credit limit 5000  
-&emsp;&emsp;    And the scenario logic log is started for "Order Not Shipped No Publish"  
 &emsp;&emsp;    When an order is placed with 2 Egyptian Cotton Sheets  
 &emsp;&emsp;    Then the logic log shows no publish to topic order_shipping  
 
-_No logic log for this scenario: the test does not open one, so no rules are shown for it (see "How to add more tests")._
+<details markdown>
+<summary>Rules exercised and logic log (2 transactions)</summary>
+
+
+&nbsp;
+&nbsp;
+
+
+**Rules Used** in Scenario: Unshipped Order Does Not Publish
+```
+  Customer  
+    1. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None))  
+  Order  
+    2. RowEvent Order.send_order_to_kafka()  
+    3. Derive Order.amount_total as Sum(Item.amount Where  - None)  
+  Item  
+    4. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
+    5. RowEvent Item.set_item_unit_price_from_supplier()  
+  SysSupplierReq  
+    6. RowEvent SysSupplierReq.select_supplier_via_ai()  
+```
+**Logic Log** in Scenario: Unshipped Order Does Not Publish (2 transactions)
+```
+Logic Phase:		ROW LOGIC		(session=0x10aa07240) (sqlalchemy before_flush)			 - 2026-12-15 07:27:32,024 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: behave, customer_id: 19, CreatedOn: None, date_shipped: None, amount_total: None  row: 0x10aa3e2d0  session: 0x10aa07240  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,024 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total } id: None, notes: behave, customer_id: 19, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x10aa3e2d0  session: 0x10aa07240  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,025 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10aa07240)   										 - 2026-12-15 07:27:32,025 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10aa07240)   										 - 2026-12-15 07:27:32,025 - logic_logger - INFO
+..Order[19] {AfterFlush Event} id: 19, notes: behave, customer_id: 19, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x10aa3e2d0  session: 0x10aa07240  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,025 - logic_logger - INFO
+
+
+Logic Phase:		ROW LOGIC		(session=0x10aa06e00) (sqlalchemy before_flush)			 - 2026-12-15 07:27:32,029 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 19, product_id: 6, quantity: 2, amount: None, unit_price: None  row: 0x10aa0bad0  session: 0x10aa06e00  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,029 - logic_logger - INFO
+..Item[None] {Product Egyptian Cotton Sheets has 2 suppliers, requesting AI selection} id: None, order_id: 19, product_id: 6, quantity: 2, amount: None, unit_price: None  row: 0x10aa0bad0  session: 0x10aa06e00  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,030 - logic_logger - INFO
+....SysSupplierReq[None] {Insert - AI supplier selection request} id: None, request: None, reason: None, created_on: None, fallback_used: None, item_id: None, product_id: 6, chosen_supplier_id: None, chosen_unit_price: None  row: 0x10aad5e50  session: 0x10aa06e00  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,030 - logic_logger - INFO
+....SysSupplierReq[None] {Calling LLM (no LLM configured) with 2 candidates, world conditions: Suez Canal blocked - use alternate shipping routes} id: None, request: Select supplier for Egyptian Cotton Sheets: Candidates=[Sheets for Less of NJ($205.0, New Jersey, 2days), Genuine Sheets of Cairo($105.0, Near East, 1days)], World=Suez Canal blocked - use alternate shipping routes, reason: None, created_on: 2026-12-15T07:27:32, fallback_used: None, item_id: None, product_id: 6, chosen_supplier_id: None, chosen_unit_price: None  row: 0x10aad5e50  session: 0x10aa06e00  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,031 - logic_logger - INFO
+....SysSupplierReq[None] {Using fallback (minimum cost): no LLM configured} id: None, request: Select supplier for Egyptian Cotton Sheets: Candidates=[Sheets for Less of NJ($205.0, New Jersey, 2days), Genuine Sheets of Cairo($105.0, Near East, 1days)], World=Suez Canal blocked - use alternate shipping routes, reason: None, created_on: 2026-12-15T07:27:32, fallback_used: None, item_id: None, product_id: 6, chosen_supplier_id: None, chosen_unit_price: None  row: 0x10aad5e50  session: 0x10aa06e00  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,031 - logic_logger - INFO
+..Item[None] {AI Request: Select supplier for Egyptian Cotton Sheets: Candidates=[Sheets for Less of NJ($205.0, New Jersey, 2days), Genuine Sheets of Cairo($105.0, Near East, 1days)], World=Suez Canal blocked - use alternate shipping routes} id: None, order_id: 19, product_id: 6, quantity: 2, amount: None, unit_price: None  row: 0x10aa0bad0  session: 0x10aa06e00  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,031 - logic_logger - INFO
+..Item[None] {AI Results: supplier_id=1, price=105.0000000000, reason=Fallback: Genuine Sheets of Cairo ($105.0000000000) - minimum cost (no LLM configured)} id: None, order_id: 19, product_id: 6, quantity: 2, amount: None, unit_price: None  row: 0x10aa0bad0  session: 0x10aa06e00  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,031 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 19, product_id: 6, quantity: 2, amount: 210.0000000000, unit_price: 105.0000000000  row: 0x10aa0bad0  session: 0x10aa06e00  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,031 - logic_logger - INFO
+....Order[19] {Update - Adjusting order: amount_total} id: 19, notes: behave, customer_id: 19, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 210.0000000000  row: 0x10aaadf50  session: 0x10aa06e00  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:27:32,031 - logic_logger - INFO
+......Customer[19] {Update - Adjusting customer: balance} id: 19, name: Test Cust 1797348452021, balance:  [0E-10-->] 210.0000000000, credit_limit: 5000.0000000000, email: None, email_opt_out: None  row: 0x10aaae8d0  session: 0x10aa06e00  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:27:32,031 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10aa06e00)   										 - 2026-12-15 07:27:32,031 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10aa06e00)   										 - 2026-12-15 07:27:32,032 - logic_logger - INFO
+....Order[19] {AfterFlush Event} id: 19, notes: behave, customer_id: 19, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 210.0000000000  row: 0x10aaadf50  session: 0x10aa06e00  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:27:32,032 - logic_logger - INFO
+
+```
+</details>
 
 &nbsp;
 &nbsp;
@@ -579,7 +787,7 @@ _No logic log for this scenario: the test does not open one, so no rules are sho
 &nbsp;
 &nbsp;
 
-#### Scenario: Good Order with AI supplier selection ✅ (1.8 s)
+#### Scenario: Good Order with AI supplier selection ✅ (0.03 s)
 &emsp;  Scenario: Good Order with AI supplier selection  
 &emsp;&emsp;    Given a customer with credit limit 5000  
 &emsp;&emsp;    When an order is placed with 2 Egyptian Cotton Sheets  
@@ -588,12 +796,59 @@ _No logic log for this scenario: the test does not open one, so no rules are sho
 &emsp;&emsp;    And the order amount_total is quantity times unit_price  
 &emsp;&emsp;    And the customer balance equals the order amount_total  
 
-_No logic log for this scenario: the test does not open one, so no rules are shown for it (see "How to add more tests")._
+<details markdown>
+<summary>Rules exercised and logic log (2 transactions)</summary>
+
 
 &nbsp;
 &nbsp;
 
-#### Scenario: Item Quantity Change ✅ (1.1 s)
+
+**Rules Used** in Scenario: Good Order with AI supplier selection
+```
+  Customer  
+    1. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None))  
+  Order  
+    2. RowEvent Order.send_order_to_kafka()  
+    3. Derive Order.amount_total as Sum(Item.amount Where  - None)  
+  Item  
+    4. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
+    5. RowEvent Item.set_item_unit_price_from_supplier()  
+  SysSupplierReq  
+    6. RowEvent SysSupplierReq.select_supplier_via_ai()  
+```
+**Logic Log** in Scenario: Good Order with AI supplier selection (2 transactions)
+```
+Logic Phase:		ROW LOGIC		(session=0x10aa07570) (sqlalchemy before_flush)			 - 2026-12-15 07:27:32,039 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: behave, customer_id: 20, CreatedOn: None, date_shipped: None, amount_total: None  row: 0x10aa099d0  session: 0x10aa07570  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,039 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total } id: None, notes: behave, customer_id: 20, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x10aa099d0  session: 0x10aa07570  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,039 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10aa07570)   										 - 2026-12-15 07:27:32,039 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10aa07570)   										 - 2026-12-15 07:27:32,039 - logic_logger - INFO
+..Order[20] {AfterFlush Event} id: 20, notes: behave, customer_id: 20, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x10aa099d0  session: 0x10aa07570  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,039 - logic_logger - INFO
+
+
+Logic Phase:		ROW LOGIC		(session=0x10aa07680) (sqlalchemy before_flush)			 - 2026-12-15 07:27:32,043 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 20, product_id: 6, quantity: 2, amount: None, unit_price: None  row: 0x10aa0b950  session: 0x10aa07680  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,043 - logic_logger - INFO
+..Item[None] {Product Egyptian Cotton Sheets has 2 suppliers, requesting AI selection} id: None, order_id: 20, product_id: 6, quantity: 2, amount: None, unit_price: None  row: 0x10aa0b950  session: 0x10aa07680  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,044 - logic_logger - INFO
+....SysSupplierReq[None] {Insert - AI supplier selection request} id: None, request: None, reason: None, created_on: None, fallback_used: None, item_id: None, product_id: 6, chosen_supplier_id: None, chosen_unit_price: None  row: 0x10aad6990  session: 0x10aa07680  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,044 - logic_logger - INFO
+....SysSupplierReq[None] {Calling LLM (no LLM configured) with 2 candidates, world conditions: Suez Canal blocked - use alternate shipping routes} id: None, request: Select supplier for Egyptian Cotton Sheets: Candidates=[Sheets for Less of NJ($205.0, New Jersey, 2days), Genuine Sheets of Cairo($105.0, Near East, 1days)], World=Suez Canal blocked - use alternate shipping routes, reason: None, created_on: 2026-12-15T07:27:32, fallback_used: None, item_id: None, product_id: 6, chosen_supplier_id: None, chosen_unit_price: None  row: 0x10aad6990  session: 0x10aa07680  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,045 - logic_logger - INFO
+....SysSupplierReq[None] {Using fallback (minimum cost): no LLM configured} id: None, request: Select supplier for Egyptian Cotton Sheets: Candidates=[Sheets for Less of NJ($205.0, New Jersey, 2days), Genuine Sheets of Cairo($105.0, Near East, 1days)], World=Suez Canal blocked - use alternate shipping routes, reason: None, created_on: 2026-12-15T07:27:32, fallback_used: None, item_id: None, product_id: 6, chosen_supplier_id: None, chosen_unit_price: None  row: 0x10aad6990  session: 0x10aa07680  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,045 - logic_logger - INFO
+..Item[None] {AI Request: Select supplier for Egyptian Cotton Sheets: Candidates=[Sheets for Less of NJ($205.0, New Jersey, 2days), Genuine Sheets of Cairo($105.0, Near East, 1days)], World=Suez Canal blocked - use alternate shipping routes} id: None, order_id: 20, product_id: 6, quantity: 2, amount: None, unit_price: None  row: 0x10aa0b950  session: 0x10aa07680  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,045 - logic_logger - INFO
+..Item[None] {AI Results: supplier_id=1, price=105.0000000000, reason=Fallback: Genuine Sheets of Cairo ($105.0000000000) - minimum cost (no LLM configured)} id: None, order_id: 20, product_id: 6, quantity: 2, amount: None, unit_price: None  row: 0x10aa0b950  session: 0x10aa07680  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,045 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 20, product_id: 6, quantity: 2, amount: 210.0000000000, unit_price: 105.0000000000  row: 0x10aa0b950  session: 0x10aa07680  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,045 - logic_logger - INFO
+....Order[20] {Update - Adjusting order: amount_total} id: 20, notes: behave, customer_id: 20, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 210.0000000000  row: 0x10aaad5d0  session: 0x10aa07680  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:27:32,045 - logic_logger - INFO
+......Customer[20] {Update - Adjusting customer: balance} id: 20, name: Test Cust 1797348452035, balance:  [0E-10-->] 210.0000000000, credit_limit: 5000.0000000000, email: None, email_opt_out: None  row: 0x10aaaf0d0  session: 0x10aa07680  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:27:32,045 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10aa07680)   										 - 2026-12-15 07:27:32,045 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10aa07680)   										 - 2026-12-15 07:27:32,046 - logic_logger - INFO
+....Order[20] {AfterFlush Event} id: 20, notes: behave, customer_id: 20, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 210.0000000000  row: 0x10aaad5d0  session: 0x10aa07680  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:27:32,046 - logic_logger - INFO
+
+```
+</details>
+
+&nbsp;
+&nbsp;
+
+#### Scenario: Item Quantity Change ✅ (0.04 s)
 &emsp;  Scenario: Item Quantity Change  
 &emsp;&emsp;    Given a customer with credit limit 5000  
 &emsp;&emsp;    And an order is placed with 2 Egyptian Cotton Sheets  
@@ -601,12 +856,69 @@ _No logic log for this scenario: the test does not open one, so no rules are sho
 &emsp;&emsp;    Then the order amount_total is quantity times unit_price  
 &emsp;&emsp;    And the customer balance equals the order amount_total  
 
-_No logic log for this scenario: the test does not open one, so no rules are shown for it (see "How to add more tests")._
+<details markdown>
+<summary>Rules exercised and logic log (3 transactions)</summary>
+
 
 &nbsp;
 &nbsp;
 
-#### Scenario: Delete Item ✅ (2.3 s)
+
+**Rules Used** in Scenario: Item Quantity Change
+```
+  Customer  
+    1. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None))  
+  Order  
+    2. RowEvent Order.send_order_to_kafka()  
+    3. Derive Order.amount_total as Sum(Item.amount Where  - None)  
+  Item  
+    4. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
+    5. RowEvent Item.set_item_unit_price_from_supplier()  
+  SysSupplierReq  
+    6. RowEvent SysSupplierReq.select_supplier_via_ai()  
+```
+**Logic Log** in Scenario: Item Quantity Change (3 transactions)
+```
+Logic Phase:		ROW LOGIC		(session=0x10aa07350) (sqlalchemy before_flush)			 - 2026-12-15 07:27:32,070 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: behave, customer_id: 21, CreatedOn: None, date_shipped: None, amount_total: None  row: 0x10aa09ed0  session: 0x10aa07350  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,070 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total } id: None, notes: behave, customer_id: 21, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x10aa09ed0  session: 0x10aa07350  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,071 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10aa07350)   										 - 2026-12-15 07:27:32,071 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10aa07350)   										 - 2026-12-15 07:27:32,072 - logic_logger - INFO
+..Order[21] {AfterFlush Event} id: 21, notes: behave, customer_id: 21, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x10aa09ed0  session: 0x10aa07350  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,072 - logic_logger - INFO
+
+
+Logic Phase:		ROW LOGIC		(session=0x10aa07460) (sqlalchemy before_flush)			 - 2026-12-15 07:27:32,079 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 21, product_id: 6, quantity: 2, amount: None, unit_price: None  row: 0x10aa09bd0  session: 0x10aa07460  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,079 - logic_logger - INFO
+..Item[None] {Product Egyptian Cotton Sheets has 2 suppliers, requesting AI selection} id: None, order_id: 21, product_id: 6, quantity: 2, amount: None, unit_price: None  row: 0x10aa09bd0  session: 0x10aa07460  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,080 - logic_logger - INFO
+....SysSupplierReq[None] {Insert - AI supplier selection request} id: None, request: None, reason: None, created_on: None, fallback_used: None, item_id: None, product_id: 6, chosen_supplier_id: None, chosen_unit_price: None  row: 0x10ab14550  session: 0x10aa07460  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,080 - logic_logger - INFO
+....SysSupplierReq[None] {Calling LLM (no LLM configured) with 2 candidates, world conditions: Suez Canal blocked - use alternate shipping routes} id: None, request: Select supplier for Egyptian Cotton Sheets: Candidates=[Sheets for Less of NJ($205.0, New Jersey, 2days), Genuine Sheets of Cairo($105.0, Near East, 1days)], World=Suez Canal blocked - use alternate shipping routes, reason: None, created_on: 2026-12-15T07:27:32, fallback_used: None, item_id: None, product_id: 6, chosen_supplier_id: None, chosen_unit_price: None  row: 0x10ab14550  session: 0x10aa07460  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,082 - logic_logger - INFO
+....SysSupplierReq[None] {Using fallback (minimum cost): no LLM configured} id: None, request: Select supplier for Egyptian Cotton Sheets: Candidates=[Sheets for Less of NJ($205.0, New Jersey, 2days), Genuine Sheets of Cairo($105.0, Near East, 1days)], World=Suez Canal blocked - use alternate shipping routes, reason: None, created_on: 2026-12-15T07:27:32, fallback_used: None, item_id: None, product_id: 6, chosen_supplier_id: None, chosen_unit_price: None  row: 0x10ab14550  session: 0x10aa07460  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,082 - logic_logger - INFO
+..Item[None] {AI Request: Select supplier for Egyptian Cotton Sheets: Candidates=[Sheets for Less of NJ($205.0, New Jersey, 2days), Genuine Sheets of Cairo($105.0, Near East, 1days)], World=Suez Canal blocked - use alternate shipping routes} id: None, order_id: 21, product_id: 6, quantity: 2, amount: None, unit_price: None  row: 0x10aa09bd0  session: 0x10aa07460  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,083 - logic_logger - INFO
+..Item[None] {AI Results: supplier_id=1, price=105.0000000000, reason=Fallback: Genuine Sheets of Cairo ($105.0000000000) - minimum cost (no LLM configured)} id: None, order_id: 21, product_id: 6, quantity: 2, amount: None, unit_price: None  row: 0x10aa09bd0  session: 0x10aa07460  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,083 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 21, product_id: 6, quantity: 2, amount: 210.0000000000, unit_price: 105.0000000000  row: 0x10aa09bd0  session: 0x10aa07460  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,083 - logic_logger - INFO
+....Order[21] {Update - Adjusting order: amount_total} id: 21, notes: behave, customer_id: 21, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 210.0000000000  row: 0x10aaaef50  session: 0x10aa07460  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:27:32,083 - logic_logger - INFO
+......Customer[21] {Update - Adjusting customer: balance} id: 21, name: Test Cust 1797348452064, balance:  [0E-10-->] 210.0000000000, credit_limit: 5000.0000000000, email: None, email_opt_out: None  row: 0x10ab24150  session: 0x10aa07460  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:27:32,083 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10aa07460)   										 - 2026-12-15 07:27:32,083 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10aa07460)   										 - 2026-12-15 07:27:32,084 - logic_logger - INFO
+....Order[21] {AfterFlush Event} id: 21, notes: behave, customer_id: 21, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 210.0000000000  row: 0x10aaaef50  session: 0x10aa07460  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:27:32,084 - logic_logger - INFO
+
+
+Logic Phase:		ROW LOGIC		(session=0x10aa06e00) (sqlalchemy before_flush)			 - 2026-12-15 07:27:32,089 - logic_logger - INFO
+..Item[19] {Update - client} id: 19, order_id: 21, product_id: 6, quantity:  [2-->] 3, amount: 210.0000000000, unit_price: 105.0000000000  row: 0x10aaafcd0  session: 0x10aa06e00  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:27:32,089 - logic_logger - INFO
+..Item[19] {Formula amount} id: 19, order_id: 21, product_id: 6, quantity:  [2-->] 3, amount:  [210.0000000000-->] 315.0000000000, unit_price: 105.0000000000  row: 0x10aaafcd0  session: 0x10aa06e00  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:27:32,089 - logic_logger - INFO
+....Order[21] {Update - Adjusting order: amount_total} id: 21, notes: behave, customer_id: 21, CreatedOn: None, date_shipped: None, amount_total:  [210.0000000000-->] 315.0000000000  row: 0x10aaaedd0  session: 0x10aa06e00  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:27:32,089 - logic_logger - INFO
+......Customer[21] {Update - Adjusting customer: balance} id: 21, name: Test Cust 1797348452064, balance:  [210.0000000000-->] 315.0000000000, credit_limit: 5000.0000000000, email: None, email_opt_out: None  row: 0x10ab24cd0  session: 0x10aa06e00  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:27:32,090 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10aa06e00)   										 - 2026-12-15 07:27:32,090 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10aa06e00)   										 - 2026-12-15 07:27:32,091 - logic_logger - INFO
+....Order[21] {AfterFlush Event} id: 21, notes: behave, customer_id: 21, CreatedOn: None, date_shipped: None, amount_total:  [210.0000000000-->] 315.0000000000  row: 0x10aaaedd0  session: 0x10aa06e00  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:27:32,091 - logic_logger - INFO
+
+```
+</details>
+
+&nbsp;
+&nbsp;
+
+#### Scenario: Delete Item ✅ (0.02 s)
 &emsp;  Scenario: Delete Item  
 &emsp;&emsp;    Given a customer with credit limit 5000  
 &emsp;&emsp;    And an order is placed with 2 Egyptian Cotton Sheets  
@@ -614,12 +926,68 @@ _No logic log for this scenario: the test does not open one, so no rules are sho
 &emsp;&emsp;    Then the order amount_total is 0  
 &emsp;&emsp;    And the customer balance is 0  
 
-_No logic log for this scenario: the test does not open one, so no rules are shown for it (see "How to add more tests")._
+<details markdown>
+<summary>Rules exercised and logic log (3 transactions)</summary>
+
 
 &nbsp;
 &nbsp;
 
-#### Scenario: Move Item to Another Order ✅ (1.2 s)
+
+**Rules Used** in Scenario: Delete Item
+```
+  Customer  
+    1. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None))  
+  Order  
+    2. RowEvent Order.send_order_to_kafka()  
+    3. Derive Order.amount_total as Sum(Item.amount Where  - None)  
+  Item  
+    4. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
+    5. RowEvent Item.set_item_unit_price_from_supplier()  
+  SysSupplierReq  
+    6. RowEvent SysSupplierReq.select_supplier_via_ai()  
+```
+**Logic Log** in Scenario: Delete Item (3 transactions)
+```
+Logic Phase:		ROW LOGIC		(session=0x10aa058c0) (sqlalchemy before_flush)			 - 2026-12-15 07:27:32,102 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: behave, customer_id: 22, CreatedOn: None, date_shipped: None, amount_total: None  row: 0x10aa0aed0  session: 0x10aa058c0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,102 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total } id: None, notes: behave, customer_id: 22, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x10aa0aed0  session: 0x10aa058c0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,102 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10aa058c0)   										 - 2026-12-15 07:27:32,103 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10aa058c0)   										 - 2026-12-15 07:27:32,103 - logic_logger - INFO
+..Order[22] {AfterFlush Event} id: 22, notes: behave, customer_id: 22, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x10aa0aed0  session: 0x10aa058c0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,103 - logic_logger - INFO
+
+
+Logic Phase:		ROW LOGIC		(session=0x10aa05ae0) (sqlalchemy before_flush)			 - 2026-12-15 07:27:32,106 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 22, product_id: 6, quantity: 2, amount: None, unit_price: None  row: 0x10aaafb50  session: 0x10aa05ae0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,107 - logic_logger - INFO
+..Item[None] {Product Egyptian Cotton Sheets has 2 suppliers, requesting AI selection} id: None, order_id: 22, product_id: 6, quantity: 2, amount: None, unit_price: None  row: 0x10aaafb50  session: 0x10aa05ae0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,107 - logic_logger - INFO
+....SysSupplierReq[None] {Insert - AI supplier selection request} id: None, request: None, reason: None, created_on: None, fallback_used: None, item_id: None, product_id: 6, chosen_supplier_id: None, chosen_unit_price: None  row: 0x10ab15b30  session: 0x10aa05ae0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,107 - logic_logger - INFO
+....SysSupplierReq[None] {Calling LLM (no LLM configured) with 2 candidates, world conditions: Suez Canal blocked - use alternate shipping routes} id: None, request: Select supplier for Egyptian Cotton Sheets: Candidates=[Sheets for Less of NJ($205.0, New Jersey, 2days), Genuine Sheets of Cairo($105.0, Near East, 1days)], World=Suez Canal blocked - use alternate shipping routes, reason: None, created_on: 2026-12-15T07:27:32, fallback_used: None, item_id: None, product_id: 6, chosen_supplier_id: None, chosen_unit_price: None  row: 0x10ab15b30  session: 0x10aa05ae0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,108 - logic_logger - INFO
+....SysSupplierReq[None] {Using fallback (minimum cost): no LLM configured} id: None, request: Select supplier for Egyptian Cotton Sheets: Candidates=[Sheets for Less of NJ($205.0, New Jersey, 2days), Genuine Sheets of Cairo($105.0, Near East, 1days)], World=Suez Canal blocked - use alternate shipping routes, reason: None, created_on: 2026-12-15T07:27:32, fallback_used: None, item_id: None, product_id: 6, chosen_supplier_id: None, chosen_unit_price: None  row: 0x10ab15b30  session: 0x10aa05ae0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,108 - logic_logger - INFO
+..Item[None] {AI Request: Select supplier for Egyptian Cotton Sheets: Candidates=[Sheets for Less of NJ($205.0, New Jersey, 2days), Genuine Sheets of Cairo($105.0, Near East, 1days)], World=Suez Canal blocked - use alternate shipping routes} id: None, order_id: 22, product_id: 6, quantity: 2, amount: None, unit_price: None  row: 0x10aaafb50  session: 0x10aa05ae0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,108 - logic_logger - INFO
+..Item[None] {AI Results: supplier_id=1, price=105.0000000000, reason=Fallback: Genuine Sheets of Cairo ($105.0000000000) - minimum cost (no LLM configured)} id: None, order_id: 22, product_id: 6, quantity: 2, amount: None, unit_price: None  row: 0x10aaafb50  session: 0x10aa05ae0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,108 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 22, product_id: 6, quantity: 2, amount: 210.0000000000, unit_price: 105.0000000000  row: 0x10aaafb50  session: 0x10aa05ae0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,108 - logic_logger - INFO
+....Order[22] {Update - Adjusting order: amount_total} id: 22, notes: behave, customer_id: 22, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 210.0000000000  row: 0x10ab24bd0  session: 0x10aa05ae0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:27:32,109 - logic_logger - INFO
+......Customer[22] {Update - Adjusting customer: balance} id: 22, name: Test Cust 1797348452099, balance:  [0E-10-->] 210.0000000000, credit_limit: 5000.0000000000, email: None, email_opt_out: None  row: 0x10ab252d0  session: 0x10aa05ae0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:27:32,109 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10aa05ae0)   										 - 2026-12-15 07:27:32,109 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10aa05ae0)   										 - 2026-12-15 07:27:32,110 - logic_logger - INFO
+....Order[22] {AfterFlush Event} id: 22, notes: behave, customer_id: 22, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 210.0000000000  row: 0x10ab24bd0  session: 0x10aa05ae0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:27:32,110 - logic_logger - INFO
+
+
+Logic Phase:		ROW LOGIC		(session=0x10aa07240) (sqlalchemy before_flush)			 - 2026-12-15 07:27:32,112 - logic_logger - INFO
+..Item[20] {Delete - client} id: 20, order_id: 22, product_id: 6, quantity: 2, amount: 210.0000000000, unit_price: 105.0000000000  row: 0x10aaada50  session: 0x10aa07240  ins_upd_dlt: dlt, initial: dlt - 2026-12-15 07:27:32,112 - logic_logger - INFO
+....Order[22] {Update - Adjusting order: amount_total} id: 22, notes: behave, customer_id: 22, CreatedOn: None, date_shipped: None, amount_total:  [210.0000000000-->] 0E-10  row: 0x10aaae950  session: 0x10aa07240  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:27:32,112 - logic_logger - INFO
+......Customer[22] {Update - Adjusting customer: balance} id: 22, name: Test Cust 1797348452099, balance:  [210.0000000000-->] 0E-10, credit_limit: 5000.0000000000, email: None, email_opt_out: None  row: 0x10aaae350  session: 0x10aa07240  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:27:32,113 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10aa07240)   										 - 2026-12-15 07:27:32,113 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10aa07240)   										 - 2026-12-15 07:27:32,114 - logic_logger - INFO
+....Order[22] {AfterFlush Event} id: 22, notes: behave, customer_id: 22, CreatedOn: None, date_shipped: None, amount_total:  [210.0000000000-->] 0E-10  row: 0x10aaae950  session: 0x10aa07240  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:27:32,114 - logic_logger - INFO
+
+```
+</details>
+
+&nbsp;
+&nbsp;
+
+#### Scenario: Move Item to Another Order ✅ (0.03 s)
 &emsp;  Scenario: Move Item to Another Order  
 &emsp;&emsp;    Given a customer with credit limit 5000  
 &emsp;&emsp;    And an order is placed with 2 Egyptian Cotton Sheets  
@@ -628,24 +996,148 @@ _No logic log for this scenario: the test does not open one, so no rules are sho
 &emsp;&emsp;    Then the first order amount_total is 0 and the first customer balance is 0  
 &emsp;&emsp;    And the second customer balance equals the item amount  
 
-_No logic log for this scenario: the test does not open one, so no rules are shown for it (see "How to add more tests")._
+<details markdown>
+<summary>Rules exercised and logic log (4 transactions)</summary>
+
 
 &nbsp;
 &nbsp;
 
-#### Scenario: Ship Order Leaves Balance ✅ (1.1 s)
+
+**Rules Used** in Scenario: Move Item to Another Order
+```
+  Customer  
+    1. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None))  
+  Order  
+    2. RowEvent Order.send_order_to_kafka()  
+    3. Derive Order.amount_total as Sum(Item.amount Where  - None)  
+  Item  
+    4. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
+    5. RowEvent Item.set_item_unit_price_from_supplier()  
+  SysSupplierReq  
+    6. RowEvent SysSupplierReq.select_supplier_via_ai()  
+```
+**Logic Log** in Scenario: Move Item to Another Order (4 transactions)
+```
+Logic Phase:		ROW LOGIC		(session=0x10aa07460) (sqlalchemy before_flush)			 - 2026-12-15 07:27:32,122 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: behave, customer_id: 23, CreatedOn: None, date_shipped: None, amount_total: None  row: 0x10aaad450  session: 0x10aa07460  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,122 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total } id: None, notes: behave, customer_id: 23, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x10aaad450  session: 0x10aa07460  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,122 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10aa07460)   										 - 2026-12-15 07:27:32,122 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10aa07460)   										 - 2026-12-15 07:27:32,123 - logic_logger - INFO
+..Order[23] {AfterFlush Event} id: 23, notes: behave, customer_id: 23, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x10aaad450  session: 0x10aa07460  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,123 - logic_logger - INFO
+
+
+Logic Phase:		ROW LOGIC		(session=0x10aa07570) (sqlalchemy before_flush)			 - 2026-12-15 07:27:32,126 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 23, product_id: 6, quantity: 2, amount: None, unit_price: None  row: 0x10aaafa50  session: 0x10aa07570  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,126 - logic_logger - INFO
+..Item[None] {Product Egyptian Cotton Sheets has 2 suppliers, requesting AI selection} id: None, order_id: 23, product_id: 6, quantity: 2, amount: None, unit_price: None  row: 0x10aaafa50  session: 0x10aa07570  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,127 - logic_logger - INFO
+....SysSupplierReq[None] {Insert - AI supplier selection request} id: None, request: None, reason: None, created_on: None, fallback_used: None, item_id: None, product_id: 6, chosen_supplier_id: None, chosen_unit_price: None  row: 0x10ab14e10  session: 0x10aa07570  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,127 - logic_logger - INFO
+....SysSupplierReq[None] {Calling LLM (no LLM configured) with 2 candidates, world conditions: Suez Canal blocked - use alternate shipping routes} id: None, request: Select supplier for Egyptian Cotton Sheets: Candidates=[Sheets for Less of NJ($205.0, New Jersey, 2days), Genuine Sheets of Cairo($105.0, Near East, 1days)], World=Suez Canal blocked - use alternate shipping routes, reason: None, created_on: 2026-12-15T07:27:32, fallback_used: None, item_id: None, product_id: 6, chosen_supplier_id: None, chosen_unit_price: None  row: 0x10ab14e10  session: 0x10aa07570  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,128 - logic_logger - INFO
+....SysSupplierReq[None] {Using fallback (minimum cost): no LLM configured} id: None, request: Select supplier for Egyptian Cotton Sheets: Candidates=[Sheets for Less of NJ($205.0, New Jersey, 2days), Genuine Sheets of Cairo($105.0, Near East, 1days)], World=Suez Canal blocked - use alternate shipping routes, reason: None, created_on: 2026-12-15T07:27:32, fallback_used: None, item_id: None, product_id: 6, chosen_supplier_id: None, chosen_unit_price: None  row: 0x10ab14e10  session: 0x10aa07570  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,128 - logic_logger - INFO
+..Item[None] {AI Request: Select supplier for Egyptian Cotton Sheets: Candidates=[Sheets for Less of NJ($205.0, New Jersey, 2days), Genuine Sheets of Cairo($105.0, Near East, 1days)], World=Suez Canal blocked - use alternate shipping routes} id: None, order_id: 23, product_id: 6, quantity: 2, amount: None, unit_price: None  row: 0x10aaafa50  session: 0x10aa07570  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,128 - logic_logger - INFO
+..Item[None] {AI Results: supplier_id=1, price=105.0000000000, reason=Fallback: Genuine Sheets of Cairo ($105.0000000000) - minimum cost (no LLM configured)} id: None, order_id: 23, product_id: 6, quantity: 2, amount: None, unit_price: None  row: 0x10aaafa50  session: 0x10aa07570  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,128 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 23, product_id: 6, quantity: 2, amount: 210.0000000000, unit_price: 105.0000000000  row: 0x10aaafa50  session: 0x10aa07570  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,128 - logic_logger - INFO
+....Order[23] {Update - Adjusting order: amount_total} id: 23, notes: behave, customer_id: 23, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 210.0000000000  row: 0x10ab24ad0  session: 0x10aa07570  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:27:32,128 - logic_logger - INFO
+......Customer[23] {Update - Adjusting customer: balance} id: 23, name: Test Cust 1797348452119, balance:  [0E-10-->] 210.0000000000, credit_limit: 5000.0000000000, email: None, email_opt_out: None  row: 0x10ab255d0  session: 0x10aa07570  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:27:32,128 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10aa07570)   										 - 2026-12-15 07:27:32,128 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10aa07570)   										 - 2026-12-15 07:27:32,129 - logic_logger - INFO
+....Order[23] {AfterFlush Event} id: 23, notes: behave, customer_id: 23, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 210.0000000000  row: 0x10ab24ad0  session: 0x10aa07570  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:27:32,129 - logic_logger - INFO
+
+
+Logic Phase:		ROW LOGIC		(session=0x10aa07ce0) (sqlalchemy before_flush)			 - 2026-12-15 07:27:32,133 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: behave, customer_id: 24, CreatedOn: None, date_shipped: None, amount_total: None  row: 0x10aaadcd0  session: 0x10aa07ce0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,134 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total } id: None, notes: behave, customer_id: 24, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x10aaadcd0  session: 0x10aa07ce0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,134 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10aa07ce0)   										 - 2026-12-15 07:27:32,134 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10aa07ce0)   										 - 2026-12-15 07:27:32,134 - logic_logger - INFO
+..Order[24] {AfterFlush Event} id: 24, notes: behave, customer_id: 24, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x10aaadcd0  session: 0x10aa07ce0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,134 - logic_logger - INFO
+
+
+Logic Phase:		ROW LOGIC		(session=0x10aa07df0) (sqlalchemy before_flush)			 - 2026-12-15 07:27:32,138 - logic_logger - INFO
+..Item[21] {Update - client} id: 21, order_id:  [23-->] 24, product_id: 6, quantity: 2, amount: 210.0000000000, unit_price: 105.0000000000  row: 0x10ab24e50  session: 0x10aa07df0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:27:32,138 - logic_logger - INFO
+..Item[21] {Prune Formula: amount [['quantity', 'unit_price']]} id: 21, order_id:  [23-->] 24, product_id: 6, quantity: 2, amount: 210.0000000000, unit_price: 105.0000000000  row: 0x10ab24e50  session: 0x10aa07df0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:27:32,138 - logic_logger - INFO
+....Order[24] {Update - Adjusting order: amount_total, amount_total} id: 24, notes: behave, customer_id: 24, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 210.0000000000  row: 0x10ab262d0  session: 0x10aa07df0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:27:32,138 - logic_logger - INFO
+......Customer[24] {Update - Adjusting customer: balance} id: 24, name: Test Cust 1797348452130, balance:  [0E-10-->] 210.0000000000, credit_limit: 5000.0000000000, email: None, email_opt_out: None  row: 0x10ab26850  session: 0x10aa07df0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:27:32,138 - logic_logger - INFO
+....Order[23] {Update - Adjusting Old order} id: 23, notes: behave, customer_id: 23, CreatedOn: None, date_shipped: None, amount_total:  [210.0000000000-->] 0E-10  row: 0x10ab24c50  session: 0x10aa07df0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:27:32,138 - logic_logger - INFO
+......Customer[23] {Update - Adjusting customer: balance} id: 23, name: Test Cust 1797348452119, balance:  [210.0000000000-->] 0E-10, credit_limit: 5000.0000000000, email: None, email_opt_out: None  row: 0x10ab26ad0  session: 0x10aa07df0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:27:32,139 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10aa07df0)   										 - 2026-12-15 07:27:32,139 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10aa07df0)   										 - 2026-12-15 07:27:32,139 - logic_logger - INFO
+....Order[24] {AfterFlush Event} id: 24, notes: behave, customer_id: 24, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 210.0000000000  row: 0x10ab262d0  session: 0x10aa07df0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:27:32,139 - logic_logger - INFO
+....Order[23] {AfterFlush Event} id: 23, notes: behave, customer_id: 23, CreatedOn: None, date_shipped: None, amount_total:  [210.0000000000-->] 0E-10  row: 0x10ab24c50  session: 0x10aa07df0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:27:32,139 - logic_logger - INFO
+
+```
+</details>
+
+&nbsp;
+&nbsp;
+
+#### Scenario: Ship Order Leaves Balance ✅ (0.02 s)
 &emsp;  Scenario: Ship Order Leaves Balance  
 &emsp;&emsp;    Given a customer with credit limit 5000  
 &emsp;&emsp;    And an order is placed with 2 Egyptian Cotton Sheets  
 &emsp;&emsp;    When the order is shipped  
 &emsp;&emsp;    Then the customer balance is 0  
 
-_No logic log for this scenario: the test does not open one, so no rules are shown for it (see "How to add more tests")._
+<details markdown>
+<summary>Rules exercised and logic log (3 transactions)</summary>
+
 
 &nbsp;
 &nbsp;
 
-#### Scenario: Unship Order Enters Balance ✅ (1.4 s)
+
+**Rules Used** in Scenario: Ship Order Leaves Balance
+```
+  Customer  
+    1. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None))  
+  Order  
+    2. RowEvent Order.send_order_to_kafka()  
+    3. Derive Order.amount_total as Sum(Item.amount Where  - None)  
+  Item  
+    4. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
+    5. RowEvent Item.set_item_unit_price_from_supplier()  
+  SysSupplierReq  
+    6. RowEvent SysSupplierReq.select_supplier_via_ai()  
+```
+**Logic Log** in Scenario: Ship Order Leaves Balance (3 transactions)
+```
+Logic Phase:		ROW LOGIC		(session=0x10ab54270) (sqlalchemy before_flush)			 - 2026-12-15 07:27:32,148 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: behave, customer_id: 25, CreatedOn: None, date_shipped: None, amount_total: None  row: 0x10aa3ef50  session: 0x10ab54270  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,148 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total } id: None, notes: behave, customer_id: 25, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x10aa3ef50  session: 0x10ab54270  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,149 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10ab54270)   										 - 2026-12-15 07:27:32,149 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10ab54270)   										 - 2026-12-15 07:27:32,149 - logic_logger - INFO
+..Order[25] {AfterFlush Event} id: 25, notes: behave, customer_id: 25, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x10aa3ef50  session: 0x10ab54270  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,149 - logic_logger - INFO
+
+
+Logic Phase:		ROW LOGIC		(session=0x10ab54490) (sqlalchemy before_flush)			 - 2026-12-15 07:27:32,152 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 25, product_id: 6, quantity: 2, amount: None, unit_price: None  row: 0x10aaac050  session: 0x10ab54490  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,152 - logic_logger - INFO
+..Item[None] {Product Egyptian Cotton Sheets has 2 suppliers, requesting AI selection} id: None, order_id: 25, product_id: 6, quantity: 2, amount: None, unit_price: None  row: 0x10aaac050  session: 0x10ab54490  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,153 - logic_logger - INFO
+....SysSupplierReq[None] {Insert - AI supplier selection request} id: None, request: None, reason: None, created_on: None, fallback_used: None, item_id: None, product_id: 6, chosen_supplier_id: None, chosen_unit_price: None  row: 0x10ab500f0  session: 0x10ab54490  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,153 - logic_logger - INFO
+....SysSupplierReq[None] {Calling LLM (no LLM configured) with 2 candidates, world conditions: Suez Canal blocked - use alternate shipping routes} id: None, request: Select supplier for Egyptian Cotton Sheets: Candidates=[Sheets for Less of NJ($205.0, New Jersey, 2days), Genuine Sheets of Cairo($105.0, Near East, 1days)], World=Suez Canal blocked - use alternate shipping routes, reason: None, created_on: 2026-12-15T07:27:32, fallback_used: None, item_id: None, product_id: 6, chosen_supplier_id: None, chosen_unit_price: None  row: 0x10ab500f0  session: 0x10ab54490  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,154 - logic_logger - INFO
+....SysSupplierReq[None] {Using fallback (minimum cost): no LLM configured} id: None, request: Select supplier for Egyptian Cotton Sheets: Candidates=[Sheets for Less of NJ($205.0, New Jersey, 2days), Genuine Sheets of Cairo($105.0, Near East, 1days)], World=Suez Canal blocked - use alternate shipping routes, reason: None, created_on: 2026-12-15T07:27:32, fallback_used: None, item_id: None, product_id: 6, chosen_supplier_id: None, chosen_unit_price: None  row: 0x10ab500f0  session: 0x10ab54490  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,154 - logic_logger - INFO
+..Item[None] {AI Request: Select supplier for Egyptian Cotton Sheets: Candidates=[Sheets for Less of NJ($205.0, New Jersey, 2days), Genuine Sheets of Cairo($105.0, Near East, 1days)], World=Suez Canal blocked - use alternate shipping routes} id: None, order_id: 25, product_id: 6, quantity: 2, amount: None, unit_price: None  row: 0x10aaac050  session: 0x10ab54490  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,154 - logic_logger - INFO
+..Item[None] {AI Results: supplier_id=1, price=105.0000000000, reason=Fallback: Genuine Sheets of Cairo ($105.0000000000) - minimum cost (no LLM configured)} id: None, order_id: 25, product_id: 6, quantity: 2, amount: None, unit_price: None  row: 0x10aaac050  session: 0x10ab54490  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,154 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 25, product_id: 6, quantity: 2, amount: 210.0000000000, unit_price: 105.0000000000  row: 0x10aaac050  session: 0x10ab54490  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,154 - logic_logger - INFO
+....Order[25] {Update - Adjusting order: amount_total} id: 25, notes: behave, customer_id: 25, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 210.0000000000  row: 0x10ab26150  session: 0x10ab54490  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:27:32,154 - logic_logger - INFO
+......Customer[25] {Update - Adjusting customer: balance} id: 25, name: Test Cust 1797348452145, balance:  [0E-10-->] 210.0000000000, credit_limit: 5000.0000000000, email: None, email_opt_out: None  row: 0x10ab26f50  session: 0x10ab54490  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:27:32,154 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10ab54490)   										 - 2026-12-15 07:27:32,154 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10ab54490)   										 - 2026-12-15 07:27:32,155 - logic_logger - INFO
+....Order[25] {AfterFlush Event} id: 25, notes: behave, customer_id: 25, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 210.0000000000  row: 0x10ab26150  session: 0x10ab54490  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:27:32,155 - logic_logger - INFO
+
+
+Logic Phase:		ROW LOGIC		(session=0x10ab547c0) (sqlalchemy before_flush)			 - 2026-12-15 07:27:32,157 - logic_logger - INFO
+..Order[25] {Update - client} id: 25, notes: behave, customer_id: 25, CreatedOn: None, date_shipped:  [None-->] 2026-11-10 00:00:00, amount_total: 210.0000000000  row: 0x10ab25cd0  session: 0x10ab547c0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:27:32,158 - logic_logger - INFO
+....Customer[25] {Update - Adjusting customer: balance} id: 25, name: Test Cust 1797348452145, balance:  [210.0000000000-->] 0E-10, credit_limit: 5000.0000000000, email: None, email_opt_out: None  row: 0x10ab273d0  session: 0x10ab547c0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:27:32,158 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10ab547c0)   										 - 2026-12-15 07:27:32,158 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10ab547c0)   										 - 2026-12-15 07:27:32,158 - logic_logger - INFO
+..Order[25] {AfterFlush Event} id: 25, notes: behave, customer_id: 25, CreatedOn: None, date_shipped:  [None-->] 2026-11-10 00:00:00, amount_total: 210.0000000000  row: 0x10ab25cd0  session: 0x10ab547c0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:27:32,158 - logic_logger - INFO
+..Order[25] {publish_kafka_message: topic='order_shipping', key={'id': 25} [Note: **Kafka not enabled**]} id: 25, notes: behave, customer_id: 25, CreatedOn: None, date_shipped:  [None-->] 2026-11-10 00:00:00, amount_total: 210.0000000000  row: 0x10ab25cd0  session: 0x10ab547c0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:27:32,158 - logic_logger - INFO
+
+```
+</details>
+
+&nbsp;
+&nbsp;
+
+#### Scenario: Unship Order Enters Balance ✅ (0.02 s)
 &emsp;  Scenario: Unship Order Enters Balance  
 &emsp;&emsp;    Given a customer with credit limit 5000  
 &emsp;&emsp;    And an order is placed with 2 Egyptian Cotton Sheets  
@@ -653,56 +1145,286 @@ _No logic log for this scenario: the test does not open one, so no rules are sho
 &emsp;&emsp;    When the order is unshipped  
 &emsp;&emsp;    Then the customer balance equals the order amount_total  
 
-_No logic log for this scenario: the test does not open one, so no rules are shown for it (see "How to add more tests")._
+<details markdown>
+<summary>Rules exercised and logic log (4 transactions)</summary>
+
 
 &nbsp;
 &nbsp;
 
-#### Scenario: Credit Limit Boundary Accepted ✅ (1.5 s)
+
+**Rules Used** in Scenario: Unship Order Enters Balance
+```
+  Customer  
+    1. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None))  
+  Order  
+    2. RowEvent Order.send_order_to_kafka()  
+    3. Derive Order.amount_total as Sum(Item.amount Where  - None)  
+  Item  
+    4. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
+    5. RowEvent Item.set_item_unit_price_from_supplier()  
+  SysSupplierReq  
+    6. RowEvent SysSupplierReq.select_supplier_via_ai()  
+```
+**Logic Log** in Scenario: Unship Order Enters Balance (4 transactions)
+```
+Logic Phase:		ROW LOGIC		(session=0x10ab548d0) (sqlalchemy before_flush)			 - 2026-12-15 07:27:32,165 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: behave, customer_id: 26, CreatedOn: None, date_shipped: None, amount_total: None  row: 0x10aa09bd0  session: 0x10ab548d0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,165 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total } id: None, notes: behave, customer_id: 26, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x10aa09bd0  session: 0x10ab548d0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,165 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10ab548d0)   										 - 2026-12-15 07:27:32,165 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10ab548d0)   										 - 2026-12-15 07:27:32,166 - logic_logger - INFO
+..Order[26] {AfterFlush Event} id: 26, notes: behave, customer_id: 26, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x10aa09bd0  session: 0x10ab548d0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,166 - logic_logger - INFO
+
+
+Logic Phase:		ROW LOGIC		(session=0x10ab549e0) (sqlalchemy before_flush)			 - 2026-12-15 07:27:32,169 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 26, product_id: 6, quantity: 2, amount: None, unit_price: None  row: 0x10ab24450  session: 0x10ab549e0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,169 - logic_logger - INFO
+..Item[None] {Product Egyptian Cotton Sheets has 2 suppliers, requesting AI selection} id: None, order_id: 26, product_id: 6, quantity: 2, amount: None, unit_price: None  row: 0x10ab24450  session: 0x10ab549e0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,169 - logic_logger - INFO
+....SysSupplierReq[None] {Insert - AI supplier selection request} id: None, request: None, reason: None, created_on: None, fallback_used: None, item_id: None, product_id: 6, chosen_supplier_id: None, chosen_unit_price: None  row: 0x10ab520d0  session: 0x10ab549e0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,170 - logic_logger - INFO
+....SysSupplierReq[None] {Calling LLM (no LLM configured) with 2 candidates, world conditions: Suez Canal blocked - use alternate shipping routes} id: None, request: Select supplier for Egyptian Cotton Sheets: Candidates=[Sheets for Less of NJ($205.0, New Jersey, 2days), Genuine Sheets of Cairo($105.0, Near East, 1days)], World=Suez Canal blocked - use alternate shipping routes, reason: None, created_on: 2026-12-15T07:27:32, fallback_used: None, item_id: None, product_id: 6, chosen_supplier_id: None, chosen_unit_price: None  row: 0x10ab520d0  session: 0x10ab549e0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,171 - logic_logger - INFO
+....SysSupplierReq[None] {Using fallback (minimum cost): no LLM configured} id: None, request: Select supplier for Egyptian Cotton Sheets: Candidates=[Sheets for Less of NJ($205.0, New Jersey, 2days), Genuine Sheets of Cairo($105.0, Near East, 1days)], World=Suez Canal blocked - use alternate shipping routes, reason: None, created_on: 2026-12-15T07:27:32, fallback_used: None, item_id: None, product_id: 6, chosen_supplier_id: None, chosen_unit_price: None  row: 0x10ab520d0  session: 0x10ab549e0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,171 - logic_logger - INFO
+..Item[None] {AI Request: Select supplier for Egyptian Cotton Sheets: Candidates=[Sheets for Less of NJ($205.0, New Jersey, 2days), Genuine Sheets of Cairo($105.0, Near East, 1days)], World=Suez Canal blocked - use alternate shipping routes} id: None, order_id: 26, product_id: 6, quantity: 2, amount: None, unit_price: None  row: 0x10ab24450  session: 0x10ab549e0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,171 - logic_logger - INFO
+..Item[None] {AI Results: supplier_id=1, price=105.0000000000, reason=Fallback: Genuine Sheets of Cairo ($105.0000000000) - minimum cost (no LLM configured)} id: None, order_id: 26, product_id: 6, quantity: 2, amount: None, unit_price: None  row: 0x10ab24450  session: 0x10ab549e0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,171 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 26, product_id: 6, quantity: 2, amount: 210.0000000000, unit_price: 105.0000000000  row: 0x10ab24450  session: 0x10ab549e0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,171 - logic_logger - INFO
+....Order[26] {Update - Adjusting order: amount_total} id: 26, notes: behave, customer_id: 26, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 210.0000000000  row: 0x10ab26cd0  session: 0x10ab549e0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:27:32,171 - logic_logger - INFO
+......Customer[26] {Update - Adjusting customer: balance} id: 26, name: Test Cust 1797348452162, balance:  [0E-10-->] 210.0000000000, credit_limit: 5000.0000000000, email: None, email_opt_out: None  row: 0x10aaaf950  session: 0x10ab549e0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:27:32,171 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10ab549e0)   										 - 2026-12-15 07:27:32,171 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10ab549e0)   										 - 2026-12-15 07:27:32,172 - logic_logger - INFO
+....Order[26] {AfterFlush Event} id: 26, notes: behave, customer_id: 26, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 210.0000000000  row: 0x10ab26cd0  session: 0x10ab549e0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:27:32,172 - logic_logger - INFO
+
+
+Logic Phase:		ROW LOGIC		(session=0x10aa07ac0) (sqlalchemy before_flush)			 - 2026-12-15 07:27:32,174 - logic_logger - INFO
+..Order[26] {Update - client} id: 26, notes: behave, customer_id: 26, CreatedOn: None, date_shipped:  [None-->] 2026-11-10 00:00:00, amount_total: 210.0000000000  row: 0x10aaae4d0  session: 0x10aa07ac0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:27:32,174 - logic_logger - INFO
+....Customer[26] {Update - Adjusting customer: balance} id: 26, name: Test Cust 1797348452162, balance:  [210.0000000000-->] 0E-10, credit_limit: 5000.0000000000, email: None, email_opt_out: None  row: 0x10ab26c50  session: 0x10aa07ac0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:27:32,174 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10aa07ac0)   										 - 2026-12-15 07:27:32,175 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10aa07ac0)   										 - 2026-12-15 07:27:32,175 - logic_logger - INFO
+..Order[26] {AfterFlush Event} id: 26, notes: behave, customer_id: 26, CreatedOn: None, date_shipped:  [None-->] 2026-11-10 00:00:00, amount_total: 210.0000000000  row: 0x10aaae4d0  session: 0x10aa07ac0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:27:32,175 - logic_logger - INFO
+..Order[26] {publish_kafka_message: topic='order_shipping', key={'id': 26} [Note: **Kafka not enabled**]} id: 26, notes: behave, customer_id: 26, CreatedOn: None, date_shipped:  [None-->] 2026-11-10 00:00:00, amount_total: 210.0000000000  row: 0x10aaae4d0  session: 0x10aa07ac0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:27:32,175 - logic_logger - INFO
+
+
+Logic Phase:		ROW LOGIC		(session=0x10aa07130) (sqlalchemy before_flush)			 - 2026-12-15 07:27:32,177 - logic_logger - INFO
+..Order[26] {Update - client} id: 26, notes: behave, customer_id: 26, CreatedOn: None, date_shipped:  [2026-11-10-->] None, amount_total: 210.0000000000  row: 0x10aaae350  session: 0x10aa07130  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:27:32,177 - logic_logger - INFO
+....Customer[26] {Update - Adjusting customer: balance} id: 26, name: Test Cust 1797348452162, balance:  [0E-10-->] 210.0000000000, credit_limit: 5000.0000000000, email: None, email_opt_out: None  row: 0x10ab24150  session: 0x10aa07130  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:27:32,177 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10aa07130)   										 - 2026-12-15 07:27:32,177 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10aa07130)   										 - 2026-12-15 07:27:32,178 - logic_logger - INFO
+..Order[26] {AfterFlush Event} id: 26, notes: behave, customer_id: 26, CreatedOn: None, date_shipped:  [2026-11-10-->] None, amount_total: 210.0000000000  row: 0x10aaae350  session: 0x10aa07130  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:27:32,178 - logic_logger - INFO
+
+```
+</details>
+
+&nbsp;
+&nbsp;
+
+#### Scenario: Credit Limit Boundary Accepted ✅ (0.02 s)
 &emsp;  Scenario: Credit Limit Boundary Accepted  
 &emsp;&emsp;    Given a customer whose credit limit equals the cost of 2 Egyptian Cotton Sheets  
 &emsp;&emsp;    When an order is placed with 2 Egyptian Cotton Sheets  
 &emsp;&emsp;    Then the order is accepted  
 
-_No logic log for this scenario: the test does not open one, so no rules are shown for it (see "How to add more tests")._
+<details markdown>
+<summary>Rules exercised and logic log (2 transactions)</summary>
+
 
 &nbsp;
 &nbsp;
 
-#### Scenario: Exceed Credit Rejected ✅ (1.8 s)
+
+**Rules Used** in Scenario: Credit Limit Boundary Accepted
+```
+  Customer  
+    1. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None))  
+  Order  
+    2. RowEvent Order.send_order_to_kafka()  
+    3. Derive Order.amount_total as Sum(Item.amount Where  - None)  
+  Item  
+    4. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
+    5. RowEvent Item.set_item_unit_price_from_supplier()  
+  SysSupplierReq  
+    6. RowEvent SysSupplierReq.select_supplier_via_ai()  
+```
+**Logic Log** in Scenario: Credit Limit Boundary Accepted (2 transactions)
+```
+Logic Phase:		ROW LOGIC		(session=0x10aa07350) (sqlalchemy before_flush)			 - 2026-12-15 07:27:32,188 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: behave, customer_id: 27, CreatedOn: None, date_shipped: None, amount_total: None  row: 0x10aa0a150  session: 0x10aa07350  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,188 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total } id: None, notes: behave, customer_id: 27, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x10aa0a150  session: 0x10aa07350  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,188 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10aa07350)   										 - 2026-12-15 07:27:32,188 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10aa07350)   										 - 2026-12-15 07:27:32,189 - logic_logger - INFO
+..Order[27] {AfterFlush Event} id: 27, notes: behave, customer_id: 27, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x10aa0a150  session: 0x10aa07350  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,189 - logic_logger - INFO
+
+
+Logic Phase:		ROW LOGIC		(session=0x10aa07570) (sqlalchemy before_flush)			 - 2026-12-15 07:27:32,192 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 27, product_id: 6, quantity: 2, amount: None, unit_price: None  row: 0x10aa3e650  session: 0x10aa07570  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,192 - logic_logger - INFO
+..Item[None] {Product Egyptian Cotton Sheets has 2 suppliers, requesting AI selection} id: None, order_id: 27, product_id: 6, quantity: 2, amount: None, unit_price: None  row: 0x10aa3e650  session: 0x10aa07570  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,193 - logic_logger - INFO
+....SysSupplierReq[None] {Insert - AI supplier selection request} id: None, request: None, reason: None, created_on: None, fallback_used: None, item_id: None, product_id: 6, chosen_supplier_id: None, chosen_unit_price: None  row: 0x10aad5c70  session: 0x10aa07570  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,193 - logic_logger - INFO
+....SysSupplierReq[None] {Calling LLM (no LLM configured) with 2 candidates, world conditions: Suez Canal blocked - use alternate shipping routes} id: None, request: Select supplier for Egyptian Cotton Sheets: Candidates=[Sheets for Less of NJ($205.0, New Jersey, 2days), Genuine Sheets of Cairo($105.0, Near East, 1days)], World=Suez Canal blocked - use alternate shipping routes, reason: None, created_on: 2026-12-15T07:27:32, fallback_used: None, item_id: None, product_id: 6, chosen_supplier_id: None, chosen_unit_price: None  row: 0x10aad5c70  session: 0x10aa07570  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,194 - logic_logger - INFO
+....SysSupplierReq[None] {Using fallback (minimum cost): no LLM configured} id: None, request: Select supplier for Egyptian Cotton Sheets: Candidates=[Sheets for Less of NJ($205.0, New Jersey, 2days), Genuine Sheets of Cairo($105.0, Near East, 1days)], World=Suez Canal blocked - use alternate shipping routes, reason: None, created_on: 2026-12-15T07:27:32, fallback_used: None, item_id: None, product_id: 6, chosen_supplier_id: None, chosen_unit_price: None  row: 0x10aad5c70  session: 0x10aa07570  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,194 - logic_logger - INFO
+..Item[None] {AI Request: Select supplier for Egyptian Cotton Sheets: Candidates=[Sheets for Less of NJ($205.0, New Jersey, 2days), Genuine Sheets of Cairo($105.0, Near East, 1days)], World=Suez Canal blocked - use alternate shipping routes} id: None, order_id: 27, product_id: 6, quantity: 2, amount: None, unit_price: None  row: 0x10aa3e650  session: 0x10aa07570  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,194 - logic_logger - INFO
+..Item[None] {AI Results: supplier_id=1, price=105.0000000000, reason=Fallback: Genuine Sheets of Cairo ($105.0000000000) - minimum cost (no LLM configured)} id: None, order_id: 27, product_id: 6, quantity: 2, amount: None, unit_price: None  row: 0x10aa3e650  session: 0x10aa07570  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,194 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 27, product_id: 6, quantity: 2, amount: 210.0000000000, unit_price: 105.0000000000  row: 0x10aa3e650  session: 0x10aa07570  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,194 - logic_logger - INFO
+....Order[27] {Update - Adjusting order: amount_total} id: 27, notes: behave, customer_id: 27, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 210.0000000000  row: 0x10ab272d0  session: 0x10aa07570  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:27:32,194 - logic_logger - INFO
+......Customer[27] {Update - Adjusting customer: balance} id: 27, name: Test Cust 1797348452185, balance:  [0E-10-->] 210.0000000000, credit_limit: 410.0000000000, email: None, email_opt_out: None  row: 0x10ab25f50  session: 0x10aa07570  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:27:32,194 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10aa07570)   										 - 2026-12-15 07:27:32,194 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10aa07570)   										 - 2026-12-15 07:27:32,195 - logic_logger - INFO
+....Order[27] {AfterFlush Event} id: 27, notes: behave, customer_id: 27, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 210.0000000000  row: 0x10ab272d0  session: 0x10aa07570  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:27:32,195 - logic_logger - INFO
+
+```
+</details>
+
+&nbsp;
+&nbsp;
+
+#### Scenario: Exceed Credit Rejected ✅ (0.01 s)
 &emsp;  Scenario: Exceed Credit Rejected  
 &emsp;&emsp;    Given a customer with credit limit 1  
 &emsp;&emsp;    When an order is placed with 2 Egyptian Cotton Sheets  
 &emsp;&emsp;    Then the item is rejected with "exceeds credit limit"  
 
-_No logic log for this scenario: the test does not open one, so no rules are shown for it (see "How to add more tests")._
+<details markdown>
+<summary>Rules exercised and logic log (2 transactions)</summary>
+
 
 &nbsp;
 &nbsp;
 
-#### Scenario: Product Without Suppliers Uses Product Price ✅ (0.03 s)
+
+**Rules Used** in Scenario: Exceed Credit Rejected
+```
+  Customer  
+    1. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None))  
+    2. Constraint Function: None  
+  Order  
+    3. RowEvent Order.send_order_to_kafka()  
+    4. Derive Order.amount_total as Sum(Item.amount Where  - None)  
+  Item  
+    5. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
+    6. RowEvent Item.set_item_unit_price_from_supplier()  
+  SysSupplierReq  
+    7. RowEvent SysSupplierReq.select_supplier_via_ai()  
+```
+**Logic Log** in Scenario: Exceed Credit Rejected (2 transactions)
+```
+Logic Phase:		ROW LOGIC		(session=0x10aa06cf0) (sqlalchemy before_flush)			 - 2026-12-15 07:27:32,202 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: behave, customer_id: 28, CreatedOn: None, date_shipped: None, amount_total: None  row: 0x10aaafcd0  session: 0x10aa06cf0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,202 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total } id: None, notes: behave, customer_id: 28, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x10aaafcd0  session: 0x10aa06cf0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,202 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10aa06cf0)   										 - 2026-12-15 07:27:32,202 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10aa06cf0)   										 - 2026-12-15 07:27:32,203 - logic_logger - INFO
+..Order[28] {AfterFlush Event} id: 28, notes: behave, customer_id: 28, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x10aaafcd0  session: 0x10aa06cf0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,203 - logic_logger - INFO
+
+
+Logic Phase:		ROW LOGIC		(session=0x10aa07240) (sqlalchemy before_flush)			 - 2026-12-15 07:27:32,206 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 28, product_id: 6, quantity: 2, amount: None, unit_price: None  row: 0x10aaafdd0  session: 0x10aa07240  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,206 - logic_logger - INFO
+..Item[None] {Product Egyptian Cotton Sheets has 2 suppliers, requesting AI selection} id: None, order_id: 28, product_id: 6, quantity: 2, amount: None, unit_price: None  row: 0x10aaafdd0  session: 0x10aa07240  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,207 - logic_logger - INFO
+....SysSupplierReq[None] {Insert - AI supplier selection request} id: None, request: None, reason: None, created_on: None, fallback_used: None, item_id: None, product_id: 6, chosen_supplier_id: None, chosen_unit_price: None  row: 0x10ab507d0  session: 0x10aa07240  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,207 - logic_logger - INFO
+....SysSupplierReq[None] {Calling LLM (no LLM configured) with 2 candidates, world conditions: Suez Canal blocked - use alternate shipping routes} id: None, request: Select supplier for Egyptian Cotton Sheets: Candidates=[Sheets for Less of NJ($205.0, New Jersey, 2days), Genuine Sheets of Cairo($105.0, Near East, 1days)], World=Suez Canal blocked - use alternate shipping routes, reason: None, created_on: 2026-12-15T07:27:32, fallback_used: None, item_id: None, product_id: 6, chosen_supplier_id: None, chosen_unit_price: None  row: 0x10ab507d0  session: 0x10aa07240  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,208 - logic_logger - INFO
+....SysSupplierReq[None] {Using fallback (minimum cost): no LLM configured} id: None, request: Select supplier for Egyptian Cotton Sheets: Candidates=[Sheets for Less of NJ($205.0, New Jersey, 2days), Genuine Sheets of Cairo($105.0, Near East, 1days)], World=Suez Canal blocked - use alternate shipping routes, reason: None, created_on: 2026-12-15T07:27:32, fallback_used: None, item_id: None, product_id: 6, chosen_supplier_id: None, chosen_unit_price: None  row: 0x10ab507d0  session: 0x10aa07240  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,208 - logic_logger - INFO
+..Item[None] {AI Request: Select supplier for Egyptian Cotton Sheets: Candidates=[Sheets for Less of NJ($205.0, New Jersey, 2days), Genuine Sheets of Cairo($105.0, Near East, 1days)], World=Suez Canal blocked - use alternate shipping routes} id: None, order_id: 28, product_id: 6, quantity: 2, amount: None, unit_price: None  row: 0x10aaafdd0  session: 0x10aa07240  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,208 - logic_logger - INFO
+..Item[None] {AI Results: supplier_id=1, price=105.0000000000, reason=Fallback: Genuine Sheets of Cairo ($105.0000000000) - minimum cost (no LLM configured)} id: None, order_id: 28, product_id: 6, quantity: 2, amount: None, unit_price: None  row: 0x10aaafdd0  session: 0x10aa07240  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,208 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 28, product_id: 6, quantity: 2, amount: 210.0000000000, unit_price: 105.0000000000  row: 0x10aaafdd0  session: 0x10aa07240  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,208 - logic_logger - INFO
+....Order[28] {Update - Adjusting order: amount_total} id: 28, notes: behave, customer_id: 28, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 210.0000000000  row: 0x10ab24d50  session: 0x10aa07240  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:27:32,208 - logic_logger - INFO
+......Customer[28] {Update - Adjusting customer: balance} id: 28, name: Test Cust 1797348452199, balance:  [0E-10-->] 210.0000000000, credit_limit: 1.0000000000, email: None, email_opt_out: None  row: 0x10ab25bd0  session: 0x10aa07240  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:27:32,208 - logic_logger - INFO
+......Customer[28] {Constraint Failure: balance (210.0000000000) exceeds credit limit (1.0000000000)} id: 28, name: Test Cust 1797348452199, balance:  [0E-10-->] 210.0000000000, credit_limit: 1.0000000000, email: None, email_opt_out: None  row: 0x10ab25bd0  session: 0x10aa07240  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:27:32,208 - logic_logger - INFO
+
+```
+</details>
+
+&nbsp;
+&nbsp;
+
+#### Scenario: Product Without Suppliers Uses Product Price ✅ (0.02 s)
 &emsp;  Scenario: Product Without Suppliers Uses Product Price  
 &emsp;&emsp;    Given a customer with credit limit 5000  
 &emsp;&emsp;    When an order is placed with 2 Widget  
 &emsp;&emsp;    Then the item unit_price equals the Widget product price  
 &emsp;&emsp;    And no audit row exists for the item  
 
-_No logic log for this scenario: the test does not open one, so no rules are shown for it (see "How to add more tests")._
+<details markdown>
+<summary>Rules exercised and logic log (2 transactions)</summary>
+
 
 &nbsp;
 &nbsp;
 
-#### Scenario: Supplier Count Adjusts ✅ (0.02 s)
+
+**Rules Used** in Scenario: Product Without Suppliers Uses Product Price
+```
+  Customer  
+    1. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None))  
+  Order  
+    2. RowEvent Order.send_order_to_kafka()  
+    3. Derive Order.amount_total as Sum(Item.amount Where  - None)  
+  Item  
+    4. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
+    5. RowEvent Item.set_item_unit_price_from_supplier()  
+```
+**Logic Log** in Scenario: Product Without Suppliers Uses Product Price (2 transactions)
+```
+Logic Phase:		ROW LOGIC		(session=0x10ab54270) (sqlalchemy before_flush)			 - 2026-12-15 07:27:32,216 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: behave, customer_id: 29, CreatedOn: None, date_shipped: None, amount_total: None  row: 0x10ab271d0  session: 0x10ab54270  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,216 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total } id: None, notes: behave, customer_id: 29, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x10ab271d0  session: 0x10ab54270  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,216 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10ab54270)   										 - 2026-12-15 07:27:32,216 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10ab54270)   										 - 2026-12-15 07:27:32,216 - logic_logger - INFO
+..Order[29] {AfterFlush Event} id: 29, notes: behave, customer_id: 29, CreatedOn: None, date_shipped: None, amount_total: 0  row: 0x10ab271d0  session: 0x10ab54270  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,216 - logic_logger - INFO
+
+
+Logic Phase:		ROW LOGIC		(session=0x10ab54160) (sqlalchemy before_flush)			 - 2026-12-15 07:27:32,220 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 29, product_id: 2, quantity: 2, amount: None, unit_price: None  row: 0x10ab257d0  session: 0x10ab54160  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,220 - logic_logger - INFO
+..Item[None] {No suppliers for Widget, using product default price} id: None, order_id: 29, product_id: 2, quantity: 2, amount: None, unit_price: None  row: 0x10ab257d0  session: 0x10ab54160  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,220 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 29, product_id: 2, quantity: 2, amount: 180.0000000000, unit_price: 90.0000000000  row: 0x10ab257d0  session: 0x10ab54160  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,220 - logic_logger - INFO
+....Order[29] {Update - Adjusting order: amount_total} id: 29, notes: behave, customer_id: 29, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 180.0000000000  row: 0x10ac61350  session: 0x10ab54160  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:27:32,220 - logic_logger - INFO
+......Customer[29] {Update - Adjusting customer: balance} id: 29, name: Test Cust 1797348452212, balance:  [0E-10-->] 180.0000000000, credit_limit: 5000.0000000000, email: None, email_opt_out: None  row: 0x10ac62050  session: 0x10ab54160  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:27:32,220 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10ab54160)   										 - 2026-12-15 07:27:32,221 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10ab54160)   										 - 2026-12-15 07:27:32,221 - logic_logger - INFO
+....Order[29] {AfterFlush Event} id: 29, notes: behave, customer_id: 29, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 180.0000000000  row: 0x10ac61350  session: 0x10ab54160  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:27:32,221 - logic_logger - INFO
+
+```
+</details>
+
+&nbsp;
+&nbsp;
+
+#### Scenario: Supplier Count Adjusts ✅ (0.01 s)
 &emsp;  Scenario: Supplier Count Adjusts  
 &emsp;&emsp;    Given a new product with no suppliers  
 &emsp;&emsp;    When a supplier is added to the new product  
 &emsp;&emsp;    Then the product count_suppliers is 1  
 &emsp;&emsp;    And when the product supplier is deleted the product count_suppliers is 0  
 
-_No logic log for this scenario: the test does not open one, so no rules are shown for it (see "How to add more tests")._
+<details markdown>
+<summary>Rules exercised and logic log (2 transactions)</summary>
+
+
+&nbsp;
+&nbsp;
+
+
+**Rules Used** in Scenario: Supplier Count Adjusts
+```
+  Product  
+    1. Derive Product.count_suppliers as Count(ProductSupplier Where  - None)  
+```
+**Logic Log** in Scenario: Supplier Count Adjusts (2 transactions)
+```
+Logic Phase:		ROW LOGIC		(session=0x10aa07240) (sqlalchemy before_flush)			 - 2026-12-15 07:27:32,235 - logic_logger - INFO
+..ProductSupplier[None] {Insert - client} id: None, product_id: 8, supplier_id: 1, supplier_part_number: None, unit_cost: 5, lead_time_days: 3  row: 0x10aa3c350  session: 0x10aa07240  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:27:32,235 - logic_logger - INFO
+....Product[8] {Update - Adjusting product: count_suppliers} id: 8, name: Test Product 1797348452229, count_suppliers:  [0-->] 1, unit_price: 10.0000000000  row: 0x10ab20910  session: 0x10aa07240  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:27:32,235 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10aa07240)   										 - 2026-12-15 07:27:32,235 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10aa07240)   										 - 2026-12-15 07:27:32,236 - logic_logger - INFO
+
+
+Logic Phase:		ROW LOGIC		(session=0x10aa05480) (sqlalchemy before_flush)			 - 2026-12-15 07:27:32,240 - logic_logger - INFO
+..ProductSupplier[3] {Delete - client} id: 3, product_id: 8, supplier_id: 1, supplier_part_number: None, unit_cost: 5.0000000000, lead_time_days: 3  row: 0x10aaadcd0  session: 0x10aa05480  ins_upd_dlt: dlt, initial: dlt - 2026-12-15 07:27:32,240 - logic_logger - INFO
+....Product[8] {Update - Adjusting product: count_suppliers} id: 8, name: Test Product 1797348452229, count_suppliers:  [1-->] 0, unit_price: 10.0000000000  row: 0x10ab20830  session: 0x10aa05480  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:27:32,240 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10aa05480)   										 - 2026-12-15 07:27:32,240 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10aa05480)   										 - 2026-12-15 07:27:32,240 - logic_logger - INFO
+
+```
+</details>
+
 &nbsp;&nbsp;  
-/Users/val/dev/ApiLogicServer/ApiLogicServer-dev/build_and_test/genai-logic/demo_ai_rules_supplier/test/api_logic_server_behave/behave_run.py completed at November 10, 2026 17:42:05  
-Behave run time: 15.572 s  
+/Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/samples/basic_demo_ai_rules-supplier/test/api_logic_server_behave/behave_run.py completed at December 15, 2026 07:27:32  
+Behave run time: 0.316 s  
+
+</details>
+
 
 
 &nbsp;
@@ -710,13 +1432,14 @@ Behave run time: 15.572 s
 
 ## Provenance
 
-| | |
+| Item | Value |
 |---|---|
-| Generated | November 10, 2026 17:42 |
-| Generator | `requirements_traceability_report.py` 2.15 |
-| Report text from | reports/Requirements Traceability Report Template.md (sha256 a19673a13fa0) |
-| Tests last ran | November 10, 2026 17:42 |
-| Project | demo_ai_rules_supplier |
+| Generated | December 15, 2026 07:27 |
+| Generator | `requirements_traceability_report.py` 2.40 |
+| Report text from | reports/Requirements Traceability Report Template.md (sha256 9f849c17dd9f) |
+| Tests last ran | December 15, 2026 07:27 |
+| Project | basic_demo_ai_rules-supplier |
+| Source commit | bc91eaa4 (uncommitted changes) |
 | Project created | November 10, 2026 17:33:44 |
 | Requirement files read | `docs/requirements/app_integration/requirements.md` (sha256 f1ca8662)<br>`docs/requirements/check_credit/requirements.md` (sha256 965d672e)<br>`docs/requirements/demo_ai_rules_supplier/requirements.md` (sha256 f3a7037e) |
 | Regenerate | `python requirements_traceability_report.py run`, from `test/api_logic_server_behave` |

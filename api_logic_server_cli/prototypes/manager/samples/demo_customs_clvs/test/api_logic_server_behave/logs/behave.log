@@ -176,5 +176,5 @@ Feature: Subscribe to Kafka and persist shipments # features/subscribe_to_kafka_
     Then the blob stays unprocessed with error text                                         # features/steps/customs_steps.py:258
 
 &nbsp;&nbsp;
-/Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/demo_customs_clvs/test/api_logic_server_behave/behave_run.py completed at November 01, 2026 17:31:58
-Behave run time: 15.699 s
+/Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/samples/demo_customs_clvs/test/api_logic_server_behave/behave_run.py completed at December 15, 2026 07:23:40
+Behave run time: 15.035 s

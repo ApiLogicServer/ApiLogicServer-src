@@ -1,0 +1,102 @@
+   Sales_Order_is_checked_wh - starting test   - 2026-12-15 07:24:25,393 - logic_logger - INFO
+
+Logic Phase:		ROW LOGIC		(session=0x10f5b2f10) (sqlalchemy before_flush)			 - 2026-12-15 07:24:25,395 - logic_logger - INFO
+..Company[None] {Insert - client} id: None, name: Acme 1797348265393, credit_limit: 1000  row: 0x10f6bc130  session: 0x10f5b2f10  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:24:25,395 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10f5b2f10)   										 - 2026-12-15 07:24:25,395 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10f5b2f10)   										 - 2026-12-15 07:24:25,395 - logic_logger - INFO
+
+These Rules Fired (see Logic Phases, above, for actual order):		## - 2026-12-15 07:24:25,395 - logic_logger - INFO
+
+Logic Phase:		COMPLETE(session=0x10f5b2f10))       	 - 2026-12-15 07:24:25,395 - logic_logger - INFO
+
+Logic Phase:		ROW LOGIC		(session=0x10f5b28b0) (sqlalchemy before_flush)			 - 2026-12-15 07:24:25,399 - logic_logger - INFO
+..CustomerGroup[None] {Insert - client} id: None, name: Commercial 1797348265393  row: 0x11885a030  session: 0x10f5b28b0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:24:25,399 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10f5b28b0)   										 - 2026-12-15 07:24:25,399 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10f5b28b0)   										 - 2026-12-15 07:24:25,399 - logic_logger - INFO
+
+These Rules Fired (see Logic Phases, above, for actual order):		## - 2026-12-15 07:24:25,399 - logic_logger - INFO
+
+Logic Phase:		COMPLETE(session=0x10f5b28b0))       	 - 2026-12-15 07:24:25,399 - logic_logger - INFO
+
+Logic Phase:		ROW LOGIC		(session=0x10f5b38a0) (sqlalchemy before_flush)			 - 2026-12-15 07:24:25,402 - logic_logger - INFO
+..Customer[None] {Insert - client} id: None, name: Alice 1797348265393, customer_group_id: 132  row: 0x10f6bdd30  session: 0x10f5b38a0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:24:25,402 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10f5b38a0)   										 - 2026-12-15 07:24:25,402 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10f5b38a0)   										 - 2026-12-15 07:24:25,403 - logic_logger - INFO
+
+These Rules Fired (see Logic Phases, above, for actual order):		## - 2026-12-15 07:24:25,403 - logic_logger - INFO
+
+Logic Phase:		COMPLETE(session=0x10f5b38a0))       	 - 2026-12-15 07:24:25,403 - logic_logger - INFO
+
+Logic Phase:		ROW LOGIC		(session=0x10f5b2470) (sqlalchemy before_flush)			 - 2026-12-15 07:24:25,406 - logic_logger - INFO
+..SalesOrder[None] {Insert - client} id: None, customer_id: 194, company_id: 135, customer_company_id: None, grand_total: 900, per_billed: 0, status: To Deliver and Bill, docstatus: 1, open_amount: None  row: 0x10f66f250  session: 0x10f5b2470  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:24:25,406 - logic_logger - INFO
+..SalesOrder[None] {server_defaults: open_amount } id: None, customer_id: 194, company_id: 135, customer_company_id: None, grand_total: 900, per_billed: 0, status: To Deliver and Bill, docstatus: 1, open_amount: 0  row: 0x10f66f250  session: 0x10f5b2470  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:24:25,406 - logic_logger - INFO
+..SalesOrder[None] {created CustomerCompany 133 for customer 194 / company 135} id: None, customer_id: 194, company_id: 135, customer_company_id: None, grand_total: 900, per_billed: 0, status: To Deliver and Bill, docstatus: 1, open_amount: 0  row: 0x10f66f250  session: 0x10f5b2470  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:24:25,407 - logic_logger - INFO
+..SalesOrder[None] {Formula open_amount} id: None, customer_id: 194, company_id: 135, customer_company_id: 133, grand_total: 900, per_billed: 0, status: To Deliver and Bill, docstatus: 1, open_amount: 900  row: 0x10f66f250  session: 0x10f5b2470  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:24:25,407 - logic_logger - INFO
+....CustomerCompany[133] {Update - Adjusting customer_company: open_sales_order_amount} id: 133, customer_id: 194, company_id: 135, ledger_balance: 0.00, open_sales_order_amount:  [0.00-->] 900.00, unbilled_delivery_amount: 0.00, outstanding: 0.00, outstanding_ignoring_sales_orders: 0.00, customer_credit_limit: 0.00, bypass_credit_limit_check: 0  row: 0x10e70db20  session: 0x10f5b2470  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:24:25,407 - logic_logger - INFO
+....CustomerCompany[133] {Formula outstanding} id: 133, customer_id: 194, company_id: 135, ledger_balance: 0.00, open_sales_order_amount:  [0.00-->] 900.00, unbilled_delivery_amount: 0.00, outstanding:  [0.00-->] 900.00, outstanding_ignoring_sales_orders: 0.00, customer_credit_limit: 0.00, bypass_credit_limit_check: 0  row: 0x10e70db20  session: 0x10f5b2470  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:24:25,407 - logic_logger - INFO
+....CustomerCompany[133] {Prune Formula: outstanding_ignoring_sales_orders [['ledger_balance', 'unbilled_delivery_amount']]} id: 133, customer_id: 194, company_id: 135, ledger_balance: 0.00, open_sales_order_amount:  [0.00-->] 900.00, unbilled_delivery_amount: 0.00, outstanding:  [0.00-->] 900.00, outstanding_ignoring_sales_orders: 0.00, customer_credit_limit: 0.00, bypass_credit_limit_check: 0  row: 0x10e70db20  session: 0x10f5b2470  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:24:25,407 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10f5b2470)   										 - 2026-12-15 07:24:25,408 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10f5b2470)   										 - 2026-12-15 07:24:25,408 - logic_logger - INFO
+..SalesOrder[60] {Commit Constraint} id: 60, customer_id: 194, company_id: 135, customer_company_id: 133, grand_total: 900, per_billed: 0, status: To Deliver and Bill, docstatus: 1, open_amount: 900  row: 0x10f66f250  session: 0x10f5b2470  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:24:25,408 - logic_logger - INFO
+..SalesOrder[60] {credit check passed: outstanding 900.00 <= limit 1000.00} id: 60, customer_id: 194, company_id: 135, customer_company_id: 133, grand_total: 900, per_billed: 0, status: To Deliver and Bill, docstatus: 1, open_amount: 900  row: 0x10f66f250  session: 0x10f5b2470  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:24:25,409 - logic_logger - INFO
+
+These Rules Fired (see Logic Phases, above, for actual order):		## - 2026-12-15 07:24:25,409 - logic_logger - INFO
+  CustomerCompany		## - 2026-12-15 07:24:25,409 - logic_logger - INFO
+    1. Derive <class 'database.models.CustomerCompany'>.open_sales_order_amount as Sum(SalesOrder.open_amount Where  - None)		## - 2026-12-15 07:24:25,409 - logic_logger - INFO
+    2. Derive <class 'database.models.CustomerCompany'>.outstanding as Formula (1): Rule.formula(derive=models.CustomerCompany.outsta [...]		## - 2026-12-15 07:24:25,409 - logic_logger - INFO
+  SalesOrder		## - 2026-12-15 07:24:25,409 - logic_logger - INFO
+    3. Derive <class 'database.models.SalesOrder'>.open_amount as Formula (1): <function>		## - 2026-12-15 07:24:25,409 - logic_logger - INFO
+    4. RowEvent SalesOrder._link_customer_company() 		## - 2026-12-15 07:24:25,409 - logic_logger - INFO
+
+Logic Phase:		COMPLETE(session=0x10f5b2470))       	 - 2026-12-15 07:24:25,409 - logic_logger - INFO
+
+Logic Phase:		ROW LOGIC		(session=0x10f5b3460) (sqlalchemy before_flush)			 - 2026-12-15 07:24:25,413 - logic_logger - INFO
+..SalesOrder[60] {Update - client} id: 60, customer_id: 194, company_id: 135, customer_company_id: 133, grand_total: 900.00, per_billed: 0.0000, status:  [To Deliver and Bill-->] Closed, docstatus: 1, open_amount: 900.00  row: 0x118888d70  session: 0x10f5b3460  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:24:25,413 - logic_logger - INFO
+..SalesOrder[60] {Formula open_amount} id: 60, customer_id: 194, company_id: 135, customer_company_id: 133, grand_total: 900.00, per_billed: 0.0000, status:  [To Deliver and Bill-->] Closed, docstatus: 1, open_amount:  [900.00-->] 0  row: 0x118888d70  session: 0x10f5b3460  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:24:25,413 - logic_logger - INFO
+....CustomerCompany[133] {Update - Adjusting customer_company: open_sales_order_amount} id: 133, customer_id: 194, company_id: 135, ledger_balance: 0.00, open_sales_order_amount:  [900.00-->] 0.00, unbilled_delivery_amount: 0.00, outstanding: 900.00, outstanding_ignoring_sales_orders: 0.00, customer_credit_limit: 0.00, bypass_credit_limit_check: 0  row: 0x10e70cec0  session: 0x10f5b3460  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:24:25,413 - logic_logger - INFO
+....CustomerCompany[133] {Formula outstanding} id: 133, customer_id: 194, company_id: 135, ledger_balance: 0.00, open_sales_order_amount:  [900.00-->] 0.00, unbilled_delivery_amount: 0.00, outstanding:  [900.00-->] 0, outstanding_ignoring_sales_orders: 0.00, customer_credit_limit: 0.00, bypass_credit_limit_check: 0  row: 0x10e70cec0  session: 0x10f5b3460  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:24:25,413 - logic_logger - INFO
+....CustomerCompany[133] {Prune Formula: outstanding_ignoring_sales_orders [['ledger_balance', 'unbilled_delivery_amount']]} id: 133, customer_id: 194, company_id: 135, ledger_balance: 0.00, open_sales_order_amount:  [900.00-->] 0.00, unbilled_delivery_amount: 0.00, outstanding:  [900.00-->] 0, outstanding_ignoring_sales_orders: 0.00, customer_credit_limit: 0.00, bypass_credit_limit_check: 0  row: 0x10e70cec0  session: 0x10f5b3460  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:24:25,413 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10f5b3460)   										 - 2026-12-15 07:24:25,414 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10f5b3460)   										 - 2026-12-15 07:24:25,414 - logic_logger - INFO
+..SalesOrder[60] {Commit Constraint} id: 60, customer_id: 194, company_id: 135, customer_company_id: 133, grand_total: 900.00, per_billed: 0.0000, status:  [To Deliver and Bill-->] Closed, docstatus: 1, open_amount:  [900.00-->] 0  row: 0x118888d70  session: 0x10f5b3460  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:24:25,414 - logic_logger - INFO
+
+These Rules Fired (see Logic Phases, above, for actual order):		## - 2026-12-15 07:24:25,414 - logic_logger - INFO
+  CustomerCompany		## - 2026-12-15 07:24:25,414 - logic_logger - INFO
+    1. Derive <class 'database.models.CustomerCompany'>.open_sales_order_amount as Sum(SalesOrder.open_amount Where  - None)		## - 2026-12-15 07:24:25,414 - logic_logger - INFO
+    2. Derive <class 'database.models.CustomerCompany'>.outstanding as Formula (1): Rule.formula(derive=models.CustomerCompany.outsta [...]		## - 2026-12-15 07:24:25,414 - logic_logger - INFO
+  SalesOrder		## - 2026-12-15 07:24:25,414 - logic_logger - INFO
+    3. Derive <class 'database.models.SalesOrder'>.open_amount as Formula (1): <function>		## - 2026-12-15 07:24:25,414 - logic_logger - INFO
+    4. RowEvent SalesOrder._link_customer_company() 		## - 2026-12-15 07:24:25,414 - logic_logger - INFO
+
+Logic Phase:		COMPLETE(session=0x10f5b3460))       	 - 2026-12-15 07:24:25,414 - logic_logger - INFO
+
+Logic Phase:		ROW LOGIC		(session=0x10f5b17b0) (sqlalchemy before_flush)			 - 2026-12-15 07:24:25,418 - logic_logger - INFO
+..LedgerEntry[None] {Insert - client} id: None, customer_id: 194, company_id: 135, customer_company_id: None, debit: 500, credit: 0, is_cancelled: 0, amount: None, sales_invoice_id: None, journal_entry_account_id: None  row: 0x10e70de90  session: 0x10f5b17b0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:24:25,418 - logic_logger - INFO
+..LedgerEntry[None] {server_defaults: amount } id: None, customer_id: 194, company_id: 135, customer_company_id: None, debit: 500, credit: 0, is_cancelled: 0, amount: 0, sales_invoice_id: None, journal_entry_account_id: None  row: 0x10e70de90  session: 0x10f5b17b0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:24:25,418 - logic_logger - INFO
+..LedgerEntry[None] {Formula amount} id: None, customer_id: 194, company_id: 135, customer_company_id: 133, debit: 500, credit: 0, is_cancelled: 0, amount: 500, sales_invoice_id: None, journal_entry_account_id: None  row: 0x10e70de90  session: 0x10f5b17b0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:24:25,419 - logic_logger - INFO
+....CustomerCompany[133] {Update - Adjusting customer_company: ledger_balance} id: 133, customer_id: 194, company_id: 135, ledger_balance:  [0.00-->] 500.00, open_sales_order_amount: 0.00, unbilled_delivery_amount: 0.00, outstanding: 0.00, outstanding_ignoring_sales_orders: 0.00, customer_credit_limit: 0.00, bypass_credit_limit_check: 0  row: 0x10e70d650  session: 0x10f5b17b0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:24:25,419 - logic_logger - INFO
+....CustomerCompany[133] {Formula outstanding} id: 133, customer_id: 194, company_id: 135, ledger_balance:  [0.00-->] 500.00, open_sales_order_amount: 0.00, unbilled_delivery_amount: 0.00, outstanding:  [0.00-->] 500.00, outstanding_ignoring_sales_orders: 0.00, customer_credit_limit: 0.00, bypass_credit_limit_check: 0  row: 0x10e70d650  session: 0x10f5b17b0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:24:25,419 - logic_logger - INFO
+....CustomerCompany[133] {Formula outstanding_ignoring_sales_orders} id: 133, customer_id: 194, company_id: 135, ledger_balance:  [0.00-->] 500.00, open_sales_order_amount: 0.00, unbilled_delivery_amount: 0.00, outstanding:  [0.00-->] 500.00, outstanding_ignoring_sales_orders:  [0.00-->] 500.00, customer_credit_limit: 0.00, bypass_credit_limit_check: 0  row: 0x10e70d650  session: 0x10f5b17b0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:24:25,419 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10f5b17b0)   										 - 2026-12-15 07:24:25,419 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10f5b17b0)   										 - 2026-12-15 07:24:25,420 - logic_logger - INFO
+
+These Rules Fired (see Logic Phases, above, for actual order):		## - 2026-12-15 07:24:25,420 - logic_logger - INFO
+  CustomerCompany		## - 2026-12-15 07:24:25,420 - logic_logger - INFO
+    1. Derive <class 'database.models.CustomerCompany'>.outstanding as Formula (1): Rule.formula(derive=models.CustomerCompany.outsta [...]		## - 2026-12-15 07:24:25,420 - logic_logger - INFO
+    2. Derive <class 'database.models.CustomerCompany'>.outstanding_ignoring_sales_orders as Formula (2): Rule.formula(derive=models.CustomerCompany.outsta [...]		## - 2026-12-15 07:24:25,420 - logic_logger - INFO
+    3. Derive <class 'database.models.CustomerCompany'>.ledger_balance as Sum(LedgerEntry.amount Where Rule.sum(derive=models.CustomerCompany.ledger_balance, as_sum_of=models.LedgerEntry.amount, where=lambda row: row.is_cancelled != 1) - <function declare_logic.<locals>.<lambda> at 0x10e6e6b60>)		## - 2026-12-15 07:24:25,420 - logic_logger - INFO
+  LedgerEntry		## - 2026-12-15 07:24:25,420 - logic_logger - INFO
+    4. Derive <class 'database.models.LedgerEntry'>.amount as Formula (1): Rule.formula(derive=models.LedgerEntry.amount, as [...]		## - 2026-12-15 07:24:25,420 - logic_logger - INFO
+    5. RowEvent LedgerEntry._link_customer_company() 		## - 2026-12-15 07:24:25,420 - logic_logger - INFO
+
+Logic Phase:		COMPLETE(session=0x10f5b17b0))       	 - 2026-12-15 07:24:25,420 - logic_logger - INFO
+
+Logic Phase:		ROW LOGIC		(session=0x10f5b3680) (sqlalchemy before_flush)			 - 2026-12-15 07:24:25,423 - logic_logger - INFO
+..SalesOrder[60] {Update - client} id: 60, customer_id: 194, company_id: 135, customer_company_id: 133, grand_total: 900.00, per_billed: 0.0000, status:  [Closed-->] To Deliver and Bill, docstatus: 1, open_amount: 0.00  row: 0x118a125d0  session: 0x10f5b3680  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:24:25,424 - logic_logger - INFO
+..SalesOrder[60] {Formula open_amount} id: 60, customer_id: 194, company_id: 135, customer_company_id: 133, grand_total: 900.00, per_billed: 0.0000, status:  [Closed-->] To Deliver and Bill, docstatus: 1, open_amount:  [0.00-->] 900.000000  row: 0x118a125d0  session: 0x10f5b3680  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:24:25,424 - logic_logger - INFO
+....CustomerCompany[133] {Update - Adjusting customer_company: open_sales_order_amount} id: 133, customer_id: 194, company_id: 135, ledger_balance: 500.00, open_sales_order_amount:  [0.00-->] 900.000000, unbilled_delivery_amount: 0.00, outstanding: 500.00, outstanding_ignoring_sales_orders: 500.00, customer_credit_limit: 0.00, bypass_credit_limit_check: 0  row: 0x10e70f1d0  session: 0x10f5b3680  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:24:25,424 - logic_logger - INFO
+....CustomerCompany[133] {Formula outstanding} id: 133, customer_id: 194, company_id: 135, ledger_balance: 500.00, open_sales_order_amount:  [0.00-->] 900.000000, unbilled_delivery_amount: 0.00, outstanding:  [500.00-->] 1400.000000, outstanding_ignoring_sales_orders: 500.00, customer_credit_limit: 0.00, bypass_credit_limit_check: 0  row: 0x10e70f1d0  session: 0x10f5b3680  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:24:25,424 - logic_logger - INFO
+....CustomerCompany[133] {Prune Formula: outstanding_ignoring_sales_orders [['ledger_balance', 'unbilled_delivery_amount']]} id: 133, customer_id: 194, company_id: 135, ledger_balance: 500.00, open_sales_order_amount:  [0.00-->] 900.000000, unbilled_delivery_amount: 0.00, outstanding:  [500.00-->] 1400.000000, outstanding_ignoring_sales_orders: 500.00, customer_credit_limit: 0.00, bypass_credit_limit_check: 0  row: 0x10e70f1d0  session: 0x10f5b3680  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:24:25,424 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10f5b3680)   										 - 2026-12-15 07:24:25,424 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10f5b3680)   										 - 2026-12-15 07:24:25,425 - logic_logger - INFO
+..SalesOrder[60] {Commit Constraint} id: 60, customer_id: 194, company_id: 135, customer_company_id: 133, grand_total: 900.00, per_billed: 0.0000, status:  [Closed-->] To Deliver and Bill, docstatus: 1, open_amount:  [0.00-->] 900.000000  row: 0x118a125d0  session: 0x10f5b3680  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:24:25,425 - logic_logger - INFO

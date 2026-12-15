@@ -1,0 +1,14 @@
+{
+  "\u00a71 Subscribe to Kafka and persist shipments": {
+    "logic": "11cefbef6ed6cf74",
+    "requirement": "c6fadcf074aa9c07"
+  },
+  "\u00a72 Importer matching": {
+    "logic": "ffca294b16b17699",
+    "requirement": "dc7c17a73ac5d887"
+  },
+  "\u00a73 CVLS Eligibility": {
+    "logic": "a41e59fb769ef7de",
+    "requirement": "ca1f8f277f5dfaa4"
+  }
+}

@@ -1,17 +1,11 @@
-# Requirements Traceability Report
+# Requirements Traceability Report (RTR)
 
-This report shows requirements, the rules created from them, and the tests created from those rules.
-
-This project began as natural-language requirements, fleshed out by AI into a running system of business rules that are *executable documentation*. This report is how you govern the result.
-
-A governable system is one you can **read**, **trust**, and **maintain**: each requirement is listed beside the rules that implement it (*read*); the tests and logic logs show those rules running (*trust*); re-run it after any change and it flags the gaps — an untested requirement, an untraced rule, a channel no test checks (*maintain*).
-
-It is generated from the project's own files, nothing written by hand, so it is as current as the last run and covers the whole project, not a sample. Open **Background** (below the summary) for what the terms mean, how to read the report, and what it can and can't tell you.
+*Unlike most requirements documents, this one is generated from the running system, so it cannot drift from what the system does. Each requirement is traced to the rules that implement it, rules you can read and trust are enforced on every update, and to the tests that prove it.*
 
 
-**Project:** demo_eai_modernized &nbsp;|&nbsp; **Generated:** December 01, 2026 17:50 &nbsp;|&nbsp; **Rules:** 11 &nbsp;|&nbsp; **Test scenarios:** 36 &nbsp;|&nbsp; **Generator:** requirements_traceability_report.py 2.18
+**Project:** demo_eai_modernized &nbsp;|&nbsp; **Generated:** December 15, 2026 07:22 &nbsp;|&nbsp; **Rules:** 11 &nbsp;|&nbsp; **Test scenarios:** 36 &nbsp;|&nbsp; **Generator:** requirements_traceability_report.py 2.40
 
-**Last test run:** December 01, 2026 17:50, took 2.1 s (0m before this report; test results and logic logs below are from that run)
+**Last test run:** December 01, 2026 17:50, took 2.1 s (325h 32m before this report; test results and logic logs below are from that run)
 
 
 &nbsp;
@@ -19,23 +13,65 @@ It is generated from the project's own files, nothing written by hand, so it is 
 
 ## At a Glance
 
-**✅ 6 requirement(s), all implemented; 6 tested; 36 of 36 scenarios passed; last run 0m ago.**
 
-| | |
+&nbsp;
+
+### Executive Summary
+
+**✅ all 6 requirements implemented; all tested; all 36 scenarios pass.**
+
+| Item | Status |
 |---|---|
-| Requirements | 6 (6 implemented) |
-| Tested | 6 of 6 |
-| Last test run | ✅ 36 passed, 0 failed (December 01, 2026 17:50, 0m ago); took 2.1 s |
-| Rules | 11 (7 declarative, 0 Python functions, 4 Python events) |
-| Rules shown running in a test log | 10 of 11 |
-| Security | enabled (Keycloak provider); 1 role(s), 2 row-level grant(s) |
-| Messages and APIs | 2 Kafka topic(s) in, 1 out; 5 HTTP endpoint(s) |
+| Last test run | ✅ 36 passed, 0 failed (December 01, 2026 17:50, 325h 32m ago); took 2.1 s |
+| Rules | 11 (7 declarative, 4 Python events) |
+| Modernization | built from legacy code: see [Modernization Report.md](Modernization%20Report.md) for what was read, what was built, and the declarative share |
+| Rule coverage | 10 of 11 rules ran in tests; 1 cannot be checked from the log (see [Rule coverage by tests](#rule-coverage-by-tests)) |
+| AI judgment calls | **4 to review** 🔴, 9 FYI 🟡: the assumptions the AI made beyond the requirements ([order_entry/ad-libs.md](order_entry/ad-libs.md)) |
+| Security | enabled (Keycloak provider); 1 role, 2 row-level grants |
+| Messages and APIs | 2 Kafka topics in, 1 out; 5 HTTP endpoints |
 | Kafka | live (localhost:9092): subscribe tested through the broker; outbound messages checked in the log |
 
 _Status: ✅ every requirement is implemented and tested, all scenarios pass, and the results are current. ⚠ a requirement is untested or unimplemented, there is no test run, or files changed since the last run. ❌ a scenario failed. This reports what was traced and tested, not that the system is correct._
 
+
+
+&nbsp;
+
+### What flows in and out
+
+```mermaid
+flowchart LR
+    sys[["demo_eai_modernized<br/>11 rules, enforced at every commit"]]
+    app("Admin App, JSON:API, agents") --> sys
+    kin0[/"Kafka: order_b2b"/] --> sys
+    hin0("POST /OrderB2B") --> sys
+    sys -.-> hget0("Order b2b: /health, /kafka_log")
+```
+
+_Not drawn: `order_b2b_processed`, which the system both publishes and consumes (an internal step; see the table)._
+
+_Each arrow is a row of [Messages and APIs](#messages-and-apis) (dotted: data read on request). Every path in goes through the same rules._
+
+**About this project** _(from [readme_standard.md](../../readme_standard.md))_
+
+This is the modernized demo_eai order-entry system, rebuilt from the legacy Flask application's own database: customers,
+products, suppliers, orders and items. Eleven declarative rules replace the legacy session listeners: item prices are
+copied from products, item amounts and order totals are derived, a customer's balance is the sum of unshipped orders and
+may not exceed the credit limit, and product supplier counts are maintained. Partner orders arrive by Kafka (topic
+`order_b2b`) or `POST /OrderB2B` and pass through the same rules; shipped orders are published to Kafka topic
+`order_shipping`. Keycloak secures the API, and sales users see only qualifying customers.
+
+See [project_creation_report.md](../../docs/requirements/project_creation_report.md) for how this was built.
+
 <details markdown>
 <summary>Background: what this report is, and how to read it</summary>
+
+This project began as natural-language requirements, fleshed out by AI into a running system of business rules that are *executable documentation*. This report is how you govern the result.
+
+A governable system is one you can **read**, **trust**, and **maintain**: each requirement is listed beside the rules that implement it (*read*); the tests and logic logs show those rules running (*trust*); re-run it after any change and it flags the gaps — an untested requirement, an untraced rule, a channel no test checks (*maintain*).
+
+It is generated from the project's own files, nothing written by hand, so it is as current as the last run and covers the whole project, not a sample.
+
 
 &nbsp;
 
@@ -222,7 +258,7 @@ Every requirement should have rules that implement it, and tests that prove it. 
 | Implemented (at least one file) | 6 of 6 |
 | Tested (at least one scenario) | 6 of 6 |
 | Processes | 1: Order Entry |
-| Use cases | 3: Place Order, Order Entry, Ship Order |
+| Use cases | 2: Place Order, Ship Order |
 | Implementation not traced to a requirement | none |
 | Tests not traced to a requirement | none |
 | Test results (last run) | ✅ 36 passed, 0 failed; took 2.1 s |
@@ -244,19 +280,34 @@ Test results are read from `logs/behave.log`, so they are only as current as tha
 
 ### Traceability matrix
 
+This is the requirements traceability matrix (RTM) that auditors expect: each requirement, what implements it, and the tests that cover it. The sections that follow go further, with the logs that show the rules ran.
+
+
+<details markdown>
+<summary>Show the matrix: 6 requirements, the files that implement them, and their tests</summary>
+
 | Process | Use case | Requirement | Implemented by | Rules | Tests |
 |---|---|---|---|---|---|
-| Order Entry | Place Order | §2 Place Order: Item Pricing | [logic/logic_discovery/order_entry/place_order/item_pricing.py](../../logic/logic_discovery/order_entry/place_order/item_pricing.py) | 2 | ✅ 4 scenario(s): 4 passed |
-| Order Entry | Place Order | §3 Place Order: Order Total | [logic/logic_discovery/order_entry/place_order/order_total.py](../../logic/logic_discovery/order_entry/place_order/order_total.py) | 2 | ✅ 6 scenario(s): 6 passed |
-| Order Entry | Ship Order | §5 Ship Order: Shipping Message | [logic/logic_discovery/order_entry/ship_order/shipping_message.py](../../logic/logic_discovery/order_entry/ship_order/shipping_message.py)<br>[integration/kafka/kafka_publish_discovery/order_shipping.py](../../integration/kafka/kafka_publish_discovery/order_shipping.py)<br>[api/api_discovery/order_b2b_service.py](../../api/api_discovery/order_b2b_service.py) | 1 | ✅ 4 scenario(s): 4 passed |
-| - | Order Entry | §4 Check Credit | [logic/logic_discovery/order_entry/check_credit.py](../../logic/logic_discovery/order_entry/check_credit.py) | 2 | ✅ 8 scenario(s): 8 passed |
-| - | Order Entry | §6 B2B Order Intake | [logic/logic_discovery/order_entry/b2b_order_intake.py](../../logic/logic_discovery/order_entry/b2b_order_intake.py)<br>[integration/kafka/kafka_subscribe_discovery/order_b2b.py](../../integration/kafka/kafka_subscribe_discovery/order_b2b.py)<br>[integration/OrderB2BMapper.py](../../integration/OrderB2BMapper.py)<br>[api/api_discovery/order_b2b_kafka_consume_debug.py](../../api/api_discovery/order_b2b_kafka_consume_debug.py)<br>[api/api_discovery/order_b2b_service.py](../../api/api_discovery/order_b2b_service.py) | 3 | ✅ 11 scenario(s): 11 passed |
-| - | - | §7 System: Security | [api/api_discovery/order_b2b_service.py](../../api/api_discovery/order_b2b_service.py)<br>[security/declare_security.py](../../security/declare_security.py) | 0 | ✅ 3 scenario(s): 3 passed |
+| Order Entry | Place Order | §2 Place Order: Item Pricing | [logic/logic_discovery/order_entry/place_order/item_pricing.py](../../logic/logic_discovery/order_entry/place_order/item_pricing.py) | 2 | ✅ 4 scenarios: 4 passed |
+| Order Entry | Place Order | §3 Place Order: Order Total | [logic/logic_discovery/order_entry/place_order/order_total.py](../../logic/logic_discovery/order_entry/place_order/order_total.py) | 2 | ✅ 6 scenarios: 6 passed |
+| Order Entry | Ship Order | §5 Ship Order: Shipping Message | [logic/logic_discovery/order_entry/ship_order/shipping_message.py](../../logic/logic_discovery/order_entry/ship_order/shipping_message.py)<br>[integration/kafka/kafka_publish_discovery/order_shipping.py](../../integration/kafka/kafka_publish_discovery/order_shipping.py)<br>[api/api_discovery/order_b2b_service.py](../../api/api_discovery/order_b2b_service.py) | 1 | ✅ 4 scenarios: 4 passed |
+| Order Entry | - | §4 Check Credit | [logic/logic_discovery/order_entry/check_credit.py](../../logic/logic_discovery/order_entry/check_credit.py) | 2 | ✅ 8 scenarios: 8 passed |
+| Order Entry | - | §6 B2B Order Intake | [logic/logic_discovery/order_entry/b2b_order_intake.py](../../logic/logic_discovery/order_entry/b2b_order_intake.py)<br>[integration/kafka/kafka_subscribe_discovery/order_b2b.py](../../integration/kafka/kafka_subscribe_discovery/order_b2b.py)<br>[integration/OrderB2BMapper.py](../../integration/OrderB2BMapper.py)<br>[api/api_discovery/order_b2b_kafka_consume_debug.py](../../api/api_discovery/order_b2b_kafka_consume_debug.py)<br>[api/api_discovery/order_b2b_service.py](../../api/api_discovery/order_b2b_service.py) | 3 | ✅ 11 scenarios: 11 passed |
+| - | - | §7 System: Security | [api/api_discovery/order_b2b_service.py](../../api/api_discovery/order_b2b_service.py)<br>[security/declare_security.py](../../security/declare_security.py) | 0 | ✅ 3 scenarios: 3 passed |
+
+</details>
+
 
 
 &nbsp;
 
 ### Rule coverage by tests
+
+**10 of 11 rules** shown running in a test's logic log.
+
+
+<details markdown>
+<summary>Show each rule, its requirement, and the scenarios where it ran</summary>
 
 | Rule | Requirement | Seen in |
 |---|---|---|
@@ -269,8 +320,11 @@ Test results are read from `logs/behave.log`, so they are only as current as tha
 | `Item.amount = D(quantity) * D(unit_price)` | §2 Place Order: Item Pricing | 22: A partner order posted to /OrderB2B is created and priced; A partner order over the credit limit is rejected; An inbound order message delivered to topic order_b2b creates the order; +19 more |
 | `Order.amount_total = sum(Item.amount)` | §3 Place Order: Order Total | 22: A partner order posted to /OrderB2B is created and priced; A partner order over the credit limit is rejected; An inbound order message delivered to topic order_b2b creates the order; +19 more |
 | `Product.count_suppliers = count(ProductSupplier)` | §3 Place Order: Order Total | 1: Product supplier count follows its supplier links |
-| `Order.after_flush_row_event → _publish_order_shipping()` | §5 Ship Order: Shipping Message | 22: A partner order posted to /OrderB2B is created and priced; An inbound order message delivered to topic order_b2b creates the order; A REST item with zero quantity is rejected; +19 more |
+| `Order.after_flush_row_event → _publish_order_shipping() [when date_shipped is not None]` | §5 Ship Order: Shipping Message | 22: A partner order posted to /OrderB2B is created and priced; An inbound order message delivered to topic order_b2b creates the order; A REST item with zero quantity is rejected; +19 more |
 | `all classes.early_row_event → handle_all()` | (none) | n/a - cannot be matched to the engine's log |
+
+</details>
+
 
 _"Seen" means the engine's log shows the rule ran, not proof that it took effect._
 
@@ -287,11 +341,11 @@ _"Seen" means the engine's log shows the rule ran, not proof that it took effect
 
 ### Requirements in detail
 
-**11 rules** in 6 files: 7 declarative (sum, count, copy, formula and constraint expressions), 0 backed by a Python function, 4 events (Python).
+**11 rules implement these requirements** (7 declarative, 4 Python events).
 
-_Declarative rules are read straight from their declarations. Functions and events are Python code, so for those the report shows the docstring — it does not analyze the code._
+Each requirement below is shown with the rules that implement it. **The rules are what runs:** the engine enforces them on every change to the data, from every source (Admin App, API, messages), so they cannot be skipped. Read a requirement beside its rules, and you have traced it from business policy to the running system.
 
-Each requirement is followed by the rules and handlers in the files that implement it. Logic diagrams are shown (click to expand) where they exist.
+_Declarative rules are shown exactly as declared. Events are Python code: the report shows what each one says it does (its docstring), not an analysis of the code. Where a logic diagram is shown, click it to see how the rules connect._
 
 <details markdown>
 <summary>How to create or refresh the logic diagrams</summary>
@@ -302,10 +356,10 @@ Needs Graphviz (`brew install graphviz`). Tell your AI assistant:
 create logic diagram for each requirement
 ```
 
-or run this from the Manager root (`genai-logic`):
+or run this from the Manager root (`manager`):
 
 ```
-python system/ApiLogicServer-Internal-Dev/logic_diagram_gv.py demo_eai_modernized --each
+python system/ApiLogicServer-Internal-Dev/logic_diagram_gv.py samples/modernization/projects/demo_eai_modernized --each
 ```
 
 Each diagram is saved under `docs/requirements/<name>/logic_diagrams/`. Then regenerate this report (`python requirements_traceability_report.py run`, from `test/api_logic_server_behave`).
@@ -321,7 +375,7 @@ Process: Order Entry
 
 Use case: Place Order
 
-Tests: ✅ 4 scenario(s): 4 passed
+Tests: ✅ 4 scenarios: 4 passed
 
 ```
 Feature: Item Pricing
@@ -367,7 +421,7 @@ Process: Order Entry
 
 Use case: Place Order
 
-Tests: ✅ 6 scenario(s): 6 passed
+Tests: ✅ 6 scenarios: 6 passed
 
 ```
 Feature: Order Total
@@ -421,7 +475,7 @@ Process: Order Entry
 
 Use case: Ship Order
 
-Tests: ✅ 4 scenario(s): 4 passed
+Tests: ✅ 4 scenarios: 4 passed
 
 ```
 Feature: Shipping Message
@@ -442,7 +496,7 @@ Feature: Shipping Message
 
 | Rule / item | Type | Logic | Description | Where |
 |---|---|---|---|---|
-| `Order.after_flush_row_event → _publish_order_shipping()` | after_flush_row_event | event (Python) | Order publish: sends the shipped Order to Kafka topic order_shipping, shaped as message_formats/order_shipping.json; with no broker it is recorded for GET /kafka_log (simulated). | [shipping_message.py](../../logic/logic_discovery/order_entry/ship_order/shipping_message.py) |
+| `Order.after_flush_row_event → _publish_order_shipping() [when date_shipped is not None]` | after_flush_row_event | event (Python) | Order publish: sends the shipped Order to Kafka topic order_shipping, shaped as message_formats/order_shipping.json; with no broker it is recorded for GET /kafka_log (simulated). | [shipping_message.py](../../logic/logic_discovery/order_entry/ship_order/shipping_message.py) |
 | `order_shipping.py` | module |  | Feature: Shipping Message | [order_shipping.py](../../integration/kafka/kafka_publish_discovery/order_shipping.py) |
 | `HTTP in: POST /OrderB2B` | http | handler (Python) | API service OrderB2B: maps the partner order to an Order with Items and saves it; the rules price it and check credit. Answers 201 with the order id, 400/422 for a rejected message (nothing saved). | [order_b2b_service.py](../../api/api_discovery/order_b2b_service.py) |
 | `HTTP in: GET /health` | http | handler (Python) | API service health: open liveness check (R13). | [order_b2b_service.py](../../api/api_discovery/order_b2b_service.py) |
@@ -470,9 +524,9 @@ Feature: Shipping Message
 
 #### §4 Check Credit
 
-Use case: Order Entry
+Process: Order Entry
 
-Tests: ✅ 8 scenario(s): 8 passed
+Tests: ✅ 8 scenarios: 8 passed
 
 ```
 Feature: Check Credit
@@ -520,9 +574,9 @@ Feature: Check Credit
 
 #### §6 B2B Order Intake
 
-Use case: Order Entry
+Process: Order Entry
 
-Tests: ✅ 11 scenario(s): 11 passed
+Tests: ✅ 11 scenarios: 11 passed
 
 ```
 Feature: B2B Order Intake
@@ -598,7 +652,7 @@ Prices, amounts, totals, balance and the credit check then follow from R1–R7: 
 
 #### §7 System: Security
 
-Tests: ✅ 3 scenario(s): 3 passed
+Tests: ✅ 3 scenarios: 3 passed
 
 ```
 Feature: Security
@@ -645,6 +699,10 @@ _Generated from `docs/db.dbml` (parents above children; shaded rows are derived 
 
 ### Derived columns
 
+
+<details markdown>
+<summary>Show the 5 derived columns and their rules</summary>
+
 | Table | Column | Rule | Definition |
 |---|---|---|---|
 | Customer | balance | sum | `Customer.balance = sum(Order.amount_total) where date_shipped is None` |
@@ -652,6 +710,22 @@ _Generated from `docs/db.dbml` (parents above children; shaded rows are derived 
 | Item | amount | formula | `Item.amount = D(quantity) * D(unit_price)` |
 | Order | amount_total | sum | `Order.amount_total = sum(Item.amount)` |
 | Product | count_suppliers | count | `Product.count_suppliers = count(ProductSupplier)` |
+
+</details>
+
+
+
+&nbsp;
+
+### Ontology and Lineage
+
+The ontology describes this system's data for other tools, in the W3C standards OWL and SHACL: the classes, their subtypes and properties, every rule, and column-level lineage (which columns each value is computed from). It is generated from the models, rules and requirements, so it cannot drift from them. It describes; the rules engine enforces.
+
+
+Not created yet for this project. To create it, ask your AI assistant: *create the ontology*. It writes `docs/ontology/` (the OWL ontology, SHACL shapes, lineage as CSV and JSON, and a readable page).
+
+**Heads-up: lineage for your data catalog.** Export of this lineage to [OpenLineage](https://openlineage.io), the open standard that data catalogs import (for example Google Cloud Knowledge Catalog, Atlan and Marquez), is planned. **Why you might want it:** a catalog usually infers lineage from SQL and pipelines, while rules declare it, so the catalog's impact analysis ("what is affected if this column changes?") becomes exact.
+
 
 
 &nbsp;
@@ -741,7 +815,7 @@ Topics and endpoints are read from the discovery folders. The condition that tri
 
 ## Tests and Results
 
-**✅ 36 scenario(s): 36 passed, 0 failed; took 2.1 s** (from the last run, `logs/behave.log`).
+**✅ 36 scenarios: 36 passed, 0 failed; took 2.1 s** (from the last run, `logs/behave.log`).
 
 Each test drives the running system the way any client would — create an order, change a quantity, ship it — and checks the result.
 
@@ -814,6 +888,10 @@ python requirements_traceability_report.py run
 ```
 
 </details>
+
+<details markdown>
+<summary>Show the 36 scenarios, each with the rules it ran and its logic log</summary>
+
 
 &nbsp;
 &nbsp;
@@ -2547,19 +2625,23 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10ec34f30)   										 - 2026-12-01 
 /Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/demo_eai_modernized/test/api_logic_server_behave/behave_run.py completed at December 01, 2026 17:50:24  
 Behave run time: 2.111 s  
 
+</details>
+
+
 
 &nbsp;
 &nbsp;
 
 ## Provenance
 
-| | |
+| Item | Value |
 |---|---|
-| Generated | December 01, 2026 17:50 |
-| Generator | `requirements_traceability_report.py` 2.18 |
-| Report text from | reports/Requirements Traceability Report Template.md (sha256 a19673a13fa0) |
+| Generated | December 15, 2026 07:22 |
+| Generator | `requirements_traceability_report.py` 2.40 |
+| Report text from | reports/Requirements Traceability Report Template.md (sha256 9f849c17dd9f) |
 | Tests last ran | December 01, 2026 17:50 |
 | Project | demo_eai_modernized |
+| Source commit | bc91eaa4 (uncommitted changes) |
 | Project created | December 01, 2026 17:38:37 |
 | Requirement files read | `docs/requirements/b2b_order_intake/requirements.md` (sha256 0b5e9d84)<br>`docs/requirements/check_credit/requirements.md` (sha256 606fd540)<br>`docs/requirements/item_pricing/requirements.md` (sha256 ac2348ad)<br>`docs/requirements/order_entry/requirements.md` (sha256 a6a58a38)<br>`docs/requirements/order_total/requirements.md` (sha256 9a706f09)<br>`docs/requirements/shipping_message/requirements.md` (sha256 98c0aa74) |
 | Regenerate | `python requirements_traceability_report.py run`, from `test/api_logic_server_behave` |
