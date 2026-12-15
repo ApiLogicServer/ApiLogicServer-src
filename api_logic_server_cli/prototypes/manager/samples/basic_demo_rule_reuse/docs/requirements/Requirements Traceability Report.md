@@ -1,11 +1,11 @@
 # Requirements Traceability Report (RTR)
 
-*Unlike most requirements documents, this one is generated from the running system, so it cannot drift from what the system does. Each requirement is traced to the rules that implement it, rules you can read and trust are enforced on every update, and to the tests that prove it.*
+*Unlike most requirements documents, this one is derived from the running system, so it cannot drift from what the system does. That is possible because the logic is rules, not code: declarations you can read, enforced on every update. Each requirement is shown with the rules that implement it and the tests that prove it.*
 
 
-**Project:** basic_demo_rule_reuse &nbsp;|&nbsp; **Generated:** December 15, 2026 07:24 &nbsp;|&nbsp; **Rules:** 7 &nbsp;|&nbsp; **Test scenarios:** 16 &nbsp;|&nbsp; **Generator:** requirements_traceability_report.py 2.40
+**Project:** basic_demo_rule_reuse &nbsp;|&nbsp; **Generated:** December 15, 2026 09:44 &nbsp;|&nbsp; **Rules:** 7 &nbsp;|&nbsp; **Test scenarios:** 16 &nbsp;|&nbsp; **Generator:** requirements_traceability_report.py 2.41
 
-**Last test run:** December 15, 2026 07:23, took 0.34 s (0m before this report; test results and logic logs below are from that run)
+**Last test run:** December 15, 2026 07:23, took 0.34 s (2h 20m before this report; test results and logic logs below are from that run)
 
 
 &nbsp;
@@ -22,7 +22,7 @@
 
 | Item | Status |
 |---|---|
-| Last test run | ✅ 16 passed, 0 failed (December 15, 2026 07:23, 0m ago); took 0.34 s |
+| Last test run | ✅ 16 passed, 0 failed (December 15, 2026 07:23, 2h 20m ago); took 0.34 s |
 | Rules | 7 (5 declarative, 2 Python events) |
 | Rule coverage | 6 of 7 rules ran in tests; 1 cannot be checked from the log (see [Rule coverage by tests](#rule-coverage-by-tests)) |
 | AI judgment calls | **3 to review** 🔴, 6 FYI 🟡: the assumptions the AI made beyond the requirements ([basic_demo_rule_reuse/ad-libs.md](basic_demo_rule_reuse/ad-libs.md)) |
@@ -1641,12 +1641,12 @@ Behave run time: 0.339 s
 
 | Item | Value |
 |---|---|
-| Generated | December 15, 2026 07:24 |
-| Generator | `requirements_traceability_report.py` 2.40 |
-| Report text from | reports/Requirements Traceability Report Template.md (sha256 9f849c17dd9f) |
+| Generated | December 15, 2026 09:44 |
+| Generator | `requirements_traceability_report.py` 2.41 |
+| Report text from | reports/Requirements Traceability Report Template.md (sha256 41a5610aa4f5) |
 | Tests last ran | December 15, 2026 07:23 |
 | Project | basic_demo_rule_reuse |
-| Source commit | bc91eaa4 (uncommitted changes) |
+| Source commit | d0273b60 (uncommitted changes) |
 | Project created | November 22, 2026 08:49:56 |
 | Requirement files read | `docs/requirements/app_integration/requirements.md` (sha256 1c1f2680)<br>`docs/requirements/basic_demo_rule_reuse/requirements.md` (sha256 76bcf59f)<br>`docs/requirements/check_credit/requirements.md` (sha256 1fe2fc99)<br>`docs/requirements/move_order_check_credit/requirements.md` (sha256 4d29c76e) |
 | Regenerate | `python requirements_traceability_report.py run`, from `test/api_logic_server_behave` |

@@ -1,6 +1,6 @@
 # Requirements Traceability Report (RTR)
 
-*Unlike most requirements documents, this one is generated from the running system, so it cannot drift from what the system does. Each requirement is traced to the rules that implement it, rules you can read and trust are enforced on every update, and to the tests that prove it.*
+*Unlike most requirements documents, this one is derived from the running system, so it cannot drift from what the system does. That is possible because the logic is rules, not code: declarations you can read, enforced on every update. Each requirement is shown with the rules that implement it and the tests that prove it.*
 
 <blockquote>
 
@@ -23,9 +23,9 @@
 &nbsp;
 
 
-**Project:** basic_demo_eai &nbsp;|&nbsp; **Generated:** December 15, 2026 07:24 &nbsp;|&nbsp; **Rules:** 18 &nbsp;|&nbsp; **Test scenarios:** 35 &nbsp;|&nbsp; **Generator:** requirements_traceability_report.py 2.40
+**Project:** basic_demo_eai &nbsp;|&nbsp; **Generated:** December 15, 2026 09:44 &nbsp;|&nbsp; **Rules:** 18 &nbsp;|&nbsp; **Test scenarios:** 35 &nbsp;|&nbsp; **Generator:** requirements_traceability_report.py 2.41
 
-**Last test run:** December 15, 2026 07:23, took 7.4 s (0m before this report; test results and logic logs below are from that run)
+**Last test run:** December 15, 2026 07:23, took 7.4 s (2h 21m before this report; test results and logic logs below are from that run)
 
 
 &nbsp;
@@ -42,7 +42,7 @@
 
 | Item | Status |
 |---|---|
-| Last test run | ✅ 35 passed, 0 failed (December 15, 2026 07:23, 0m ago); took 7.4 s |
+| Last test run | ✅ 35 passed, 0 failed (December 15, 2026 07:23, 2h 21m ago); took 7.4 s |
 | Rules | 18 (15 declarative, 3 Python events) |
 | Rule coverage | 17 of 18 rules ran in tests; 1 cannot be checked from the log (see [Rule coverage by tests](#rule-coverage-by-tests)) |
 | AI judgment calls | **9 to review** 🔴, 13 FYI 🟡: the assumptions the AI made beyond the requirements ([demo_eai/ad-libs.md](demo_eai/ad-libs.md)) |
@@ -3495,12 +3495,12 @@ Behave run time: 7.422 s
 
 | Item | Value |
 |---|---|
-| Generated | December 15, 2026 07:24 |
-| Generator | `requirements_traceability_report.py` 2.40 |
-| Report text from | reports/Requirements Traceability Report Template.md (sha256 9f849c17dd9f) |
+| Generated | December 15, 2026 09:44 |
+| Generator | `requirements_traceability_report.py` 2.41 |
+| Report text from | reports/Requirements Traceability Report Template.md (sha256 41a5610aa4f5) |
 | Tests last ran | December 15, 2026 07:23 |
 | Project | basic_demo_eai |
-| Source commit | bc91eaa4 (uncommitted changes) |
+| Source commit | d0273b60 (uncommitted changes) |
 | Project created | November 19, 2026 18:49:15 |
 | Requirement files read | `docs/requirements/check_credit/requirements.md` (sha256 4d3a83e5)<br>`docs/requirements/demo_eai/requirements.md` (sha256 b3365025)<br>`docs/requirements/order_b2b_consume/requirements.md` (sha256 7010d39b)<br>`docs/requirements/order_flow_dashboard/requirements.md` (sha256 fbc96932)<br>`docs/requirements/shipping_notification/requirements.md` (sha256 01e19ed5) |
 | Regenerate | `python requirements_traceability_report.py run`, from `test/api_logic_server_behave` |

@@ -42,6 +42,7 @@ Tips
 * for tab: & emsp;
 
 Changelog:
+  2.41 - Subtitle: 'rules, not code: declarations you can read, enforced on every update' as its own sentence (Val, Dec 15 2026).
   2.40 - A requirement folder's context-free excerpt merges into the full prompt's block of the same name (no
          duplicate rows); a helper subfolder (place_order/ai_requests/) no longer makes its parent a process.
          'files changed since the last run' skips framework files (system/ folders, auto_discovery.py), which product
@@ -208,7 +209,7 @@ Changelog:
 
 """
 
-__version__ = "2.40"
+__version__ = "2.41"
 
 tab = "&emsp;"
 behave_debug_info = " # "
@@ -2922,7 +2923,7 @@ DEFAULT_TEMPLATE = '''<!-- Text for the report, laid out in the report's own ord
 
 # Requirements Traceability Report (RTR)
 
-*Unlike most requirements documents, this one is generated from the running system, so it cannot drift from what the system does. Each requirement is traced to the rules that implement it, rules you can read and trust are enforced on every update, and to the tests that prove it.*
+*Unlike most requirements documents, this one is derived from the running system, so it cannot drift from what the system does. That is possible because the logic is rules, not code: declarations you can read, enforced on every update. Each requirement is shown with the rules that implement it and the tests that prove it.*
 
 <!-- text: cover -->
 This report is generated from the project's own files: its requirements, the rules and integrations built from them, and the tests that check them. Nothing in it is written by hand. Open **Background** (below the summary) for what the terms mean, how to read the report, and what it does and does not establish.

@@ -1,11 +1,11 @@
 # Requirements Traceability Report (RTR)
 
-*Unlike most requirements documents, this one is generated from the running system, so it cannot drift from what the system does. Each requirement is traced to the rules that implement it, rules you can read and trust are enforced on every update, and to the tests that prove it.*
+*Unlike most requirements documents, this one is derived from the running system, so it cannot drift from what the system does. That is possible because the logic is rules, not code: declarations you can read, enforced on every update. Each requirement is shown with the rules that implement it and the tests that prove it.*
 
 
-**Project:** demo_customs_clvs &nbsp;|&nbsp; **Generated:** December 15, 2026 07:24 &nbsp;|&nbsp; **Rules:** 12 &nbsp;|&nbsp; **Test scenarios:** 25 &nbsp;|&nbsp; **Generator:** requirements_traceability_report.py 2.40
+**Project:** demo_customs_clvs &nbsp;|&nbsp; **Generated:** December 15, 2026 09:44 &nbsp;|&nbsp; **Rules:** 12 &nbsp;|&nbsp; **Test scenarios:** 25 &nbsp;|&nbsp; **Generator:** requirements_traceability_report.py 2.41
 
-**Last test run:** December 15, 2026 07:23, took 15.0 s (0m before this report; test results and logic logs below are from that run)
+**Last test run:** December 15, 2026 07:23, took 15.0 s (2h 20m before this report; test results and logic logs below are from that run)
 
 
 &nbsp;
@@ -22,7 +22,7 @@
 
 | Item | Status |
 |---|---|
-| Last test run | ✅ 25 passed, 0 failed (December 15, 2026 07:23, 0m ago); took 15.0 s |
+| Last test run | ✅ 25 passed, 0 failed (December 15, 2026 07:23, 2h 20m ago); took 15.0 s |
 | Rules | 12 (6 declarative, 1 Python function, 5 Python events) |
 | Rule coverage | 11 of 12 rules ran in tests; 1 cannot be checked from the log (see [Rule coverage by tests](#rule-coverage-by-tests)) |
 | AI judgment calls | **10 to review** 🔴, 9 FYI 🟡: the assumptions the AI made beyond the requirements ([customs_demo/ad-libs.md](customs_demo/ad-libs.md)) |
@@ -2894,12 +2894,12 @@ Behave run time: 15.035 s
 
 | Item | Value |
 |---|---|
-| Generated | December 15, 2026 07:24 |
-| Generator | `requirements_traceability_report.py` 2.40 |
-| Report text from | reports/Requirements Traceability Report Template.md (sha256 9f849c17dd9f) |
+| Generated | December 15, 2026 09:44 |
+| Generator | `requirements_traceability_report.py` 2.41 |
+| Report text from | reports/Requirements Traceability Report Template.md (sha256 41a5610aa4f5) |
 | Tests last ran | December 15, 2026 07:23 |
 | Project | demo_customs_clvs |
-| Source commit | bc91eaa4 (uncommitted changes) |
+| Source commit | d0273b60 (uncommitted changes) |
 | Project created | November 01, 2026 17:22:14 |
 | Requirement files read | `docs/requirements/clvs_eligibility/requirements.md` (sha256 90d9a9a7)<br>`docs/requirements/customs_demo/requirements.md` (sha256 83a127fa)<br>`docs/requirements/isdc_consume/requirements.md` (sha256 415b2871)<br>`docs/requirements/shipment_matching/requirements.md` (sha256 91b95f38) |
 | Regenerate | `python requirements_traceability_report.py run`, from `test/api_logic_server_behave` |

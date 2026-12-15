@@ -1,11 +1,11 @@
 # Requirements Traceability Report (RTR)
 
-*Unlike most requirements documents, this one is generated from the running system, so it cannot drift from what the system does. Each requirement is traced to the rules that implement it, rules you can read and trust are enforced on every update, and to the tests that prove it.*
+*Unlike most requirements documents, this one is derived from the running system, so it cannot drift from what the system does. That is possible because the logic is rules, not code: declarations you can read, enforced on every update. Each requirement is shown with the rules that implement it and the tests that prove it.*
 
 
-**Project:** erpnext_credit_modernized &nbsp;|&nbsp; **Generated:** December 15, 2026 07:24 &nbsp;|&nbsp; **Rules:** 32 &nbsp;|&nbsp; **Test scenarios:** 52 &nbsp;|&nbsp; **Generator:** requirements_traceability_report.py 2.40
+**Project:** erpnext_credit_modernized &nbsp;|&nbsp; **Generated:** December 15, 2026 09:44 &nbsp;|&nbsp; **Rules:** 32 &nbsp;|&nbsp; **Test scenarios:** 52 &nbsp;|&nbsp; **Generator:** requirements_traceability_report.py 2.41
 
-**Last test run:** December 15, 2026 07:24, took 2.2 s (0m before this report; test results and logic logs below are from that run)
+**Last test run:** December 15, 2026 07:24, took 2.2 s (2h 20m before this report; test results and logic logs below are from that run)
 
 
 &nbsp;
@@ -22,7 +22,7 @@
 
 | Item | Status |
 |---|---|
-| Last test run | ✅ 52 passed, 0 failed (December 15, 2026 07:24, 0m ago); took 2.2 s |
+| Last test run | ✅ 52 passed, 0 failed (December 15, 2026 07:24, 2h 20m ago); took 2.2 s |
 | Rules | 32 (15 declarative, 13 Python functions, 4 Python events) |
 | Rule coverage | 26 of 32 rules ran in tests - not run: §2 The credit limit that applies (5 rules), §4 The credit check (5 rules), §5 Where the check runs (5 rules), §6 Maintaining limits; 1 cannot be checked from the log (see [Rule coverage by tests](#rule-coverage-by-tests)) |
 | AI judgment calls | **12 to review** 🔴, 12 FYI 🟡: the assumptions the AI made beyond the requirements ([erpnext_credit/ad-libs.md](erpnext_credit/ad-libs.md)) |
@@ -5105,12 +5105,12 @@ Behave run time: 2.187 s
 
 | Item | Value |
 |---|---|
-| Generated | December 15, 2026 07:24 |
-| Generator | `requirements_traceability_report.py` 2.40 |
-| Report text from | reports/Requirements Traceability Report Template.md (sha256 9f849c17dd9f) |
+| Generated | December 15, 2026 09:44 |
+| Generator | `requirements_traceability_report.py` 2.41 |
+| Report text from | reports/Requirements Traceability Report Template.md (sha256 41a5610aa4f5) |
 | Tests last ran | December 15, 2026 07:24 |
 | Project | erpnext_credit_modernized |
-| Source commit | bc91eaa4 (uncommitted changes) |
+| Source commit | d0273b60 (uncommitted changes) |
 | Project created | October 29, 2026 18:10:36 |
 | Requirement files read | `docs/requirements/credit_check/requirements.md` (sha256 620589c6)<br>`docs/requirements/credit_limit_maintenance/requirements.md` (sha256 75484867)<br>`docs/requirements/erpnext_credit/requirements.md` (sha256 b3f2c531)<br>`docs/requirements/ledger_posting/requirements.md` (sha256 8b66e5af)<br>`docs/requirements/outstanding_amount/requirements.md` (sha256 2e4ffc46) |
 | Regenerate | `python requirements_traceability_report.py run`, from `test/api_logic_server_behave` |
