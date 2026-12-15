@@ -1,260 +1,273 @@
 """
-Steps for the Order to Cash features: Check Credit, Order Fulfillment, Order Payment, App Integration.
+Steps for the Order to Cash features: Check Credit, Order Fulfillment, Order Payment, Notify Shipping.
 
-Every scenario creates its own customer (and orders), so runs are repeatable.
-Security is Keycloak: sam is a manager, s1 is a sales user (test_utils.login).
-Steps use @step (not given/when/then) so any step can follow any keyword; specific patterns come before general ones.
+Each scenario makes its own Customers (named with a timestamp) and uses three Products made once per run:
+    Part (100.00), Other Part (50.00), Green Part (10.00, green)
+so the tests repeat on the same database.
+
+Labels: Customers and Orders are named in the scenario ("C1", "O1"); Items are "<order>-<n>", in the order added.
+Users: admin (role sa, not a manager) does the work; u2 is the manager.
 """
 import re
 import time
+from decimal import Decimal
 from pathlib import Path
+
 import requests
-from behave import step
+from behave import given, when, then
+
 import test_utils
 
-API = "http://localhost:5656/api"
-LOG_DIR = Path(__file__).parent.parent.parent / "logs" / "scenario_logic_logs"
+API = 'http://localhost:5656/api'
+LOGS = Path(__file__).resolve().parent.parent.parent / 'logs' / 'scenario_logic_logs'
+RUN = time.strftime('%H%M%S')
+
 _headers = {}
 _products = {}
 
 
-def headers(user: str = "sam") -> dict:
-    """JSON:API headers with the user's token (cached per user)."""
+# ---------------------------------------------------------------------------------------------------------------------
+# API helpers
+# ---------------------------------------------------------------------------------------------------------------------
+
+def headers(user: str = 'admin') -> dict:
+    """Bearer token for user (logged in once per run)."""
     if user not in _headers:
-        _headers[user] = {**test_utils.login(user), "Content-Type": "application/vnd.api+json"}
+        _headers[user] = test_utils.login(user)
     return _headers[user]
 
 
-def product_id(name: str) -> int:
-    """Product id by name, from the sample data (Gadget 150, Widget 90, Green 109 and green)."""
-    if not _products:
-        r = requests.get(f"{API}/Product/?page[limit]=100", headers=headers())
-        for each in r.json()["data"]:
-            _products[each["attributes"]["name"]] = int(each["id"])
-    return _products[name]
+def post(resource: str, attributes: dict, user: str = 'admin') -> requests.Response:
+    body = {"data": {"type": resource, "attributes": attributes}}
+    return requests.post(f'{API}/{resource}/', json=body, headers=headers(user))
 
 
-def post(context, resource: str, attributes: dict, user: str = "sam"):
-    context.response = requests.post(f"{API}/{resource}/", headers=headers(user),
-                                     json={"data": {"type": resource, "attributes": attributes}})
-    return context.response
-
-
-def patch(context, resource: str, id: int, attributes: dict, user: str = "sam"):
-    context.response = requests.patch(f"{API}/{resource}/{id}/", headers=headers(user),
-                                      json={"data": {"type": resource, "id": str(id), "attributes": attributes}})
-    return context.response
+def patch(resource: str, id: int, attributes: dict, user: str = 'admin') -> requests.Response:
+    body = {"data": {"type": resource, "id": str(id), "attributes": attributes}}
+    return requests.patch(f'{API}/{resource}/{id}/', json=body, headers=headers(user))
 
 
 def get(resource: str, id: int) -> dict:
-    r = requests.get(f"{API}/{resource}/{id}/", headers=headers())
-    assert r.status_code == 200, f"GET {resource}/{id} failed: {r.text[:200]}"
-    return r.json()["data"]["attributes"]
+    r = requests.get(f'{API}/{resource}/{id}/', headers=headers())
+    assert r.status_code == 200, f'GET {resource}/{id}: {r.status_code} {r.text}'
+    return r.json()['data']['attributes']
 
 
-def created_id(response) -> int:
-    assert response.status_code < 300, f"insert failed: {response.status_code} {response.text[:300]}"
-    return int(response.json()["data"]["id"])
+def action(order_id: int, name: str, user: str = 'admin') -> requests.Response:
+    """The button: POST /api/Order/<id>/<action>."""
+    return requests.post(f'{API}/Order/{order_id}/{name}', json={"meta": {"args": {}}}, headers=headers(user))
 
 
-def act(context, order_id: int, action: str, user: str = "sam"):
-    """POST an Order action (the button): /api/Order/<id>/<action>."""
-    context.response = requests.post(f"{API}/Order/{order_id}/{action}", headers=headers(user), json={"meta": {"args": {}}})
-    return context.response
+def created_id(r: requests.Response, what: str) -> int:
+    assert r.status_code in (200, 201), f'{what}: {r.status_code} {r.text}'
+    return int(r.json()['data']['id'])
 
 
-def log_file(context) -> Path:
-    """The scenario's logic log (named by the scenario name, truncated by the server)."""
-    found = sorted(LOG_DIR.glob(re.sub(r"[^A-Za-z0-9]", "_", context.scenario_name)[:25] + "*.log"))
-    assert found, f"no logic log for {context.scenario_name} in {LOG_DIR}"
-    return found[0]
+def product_id(name: str) -> int:
+    if not _products:
+        for each_name, price, green in (('Part', 100, False), ('Other Part', 50, False), ('Green Part', 10, True)):
+            r = post('Product', {"name": f'{each_name} {RUN}', "unit_price": price, "green": green})
+            _products[each_name] = created_id(r, f'Product {each_name}')
+    return _products[name]
 
 
-def close(actual, expected) -> bool:
-    return abs(float(actual or 0) - float(expected)) < 0.005
+def log_scenario(context):
+    """Logic log for this scenario: once, before its first API call."""
+    if not getattr(context, 'logged', False):
+        context.logged = True
+        context.customers, context.orders, context.items = {}, {}, {}
+        test_utils.prt(f'\n{context.scenario.name}\n', context.scenario.name)
 
 
-# ---------- setup ----------
-
-@step('a new customer with credit limit {limit:d}')
-def step_new_customer(context, limit):
-    context.scenario_name = context.scenario.name
-    test_utils.prt(f"\n\n{context.scenario.name} - starting\n", context.scenario.name)   # once per scenario: opens the logic log
-    context.items = {}
-    context.customer_id = created_id(post(context, "Customer", {"name": f"Test {time.time_ns()}", "credit_limit": limit, "balance": 0}))
+def add_item(context, order: str, quantity: int, product: str) -> requests.Response:
+    r = post('Item', {"order_id": context.orders[order], "product_id": product_id(product), "quantity": quantity})
+    if r.status_code in (200, 201):
+        label = f'{order}-{1 + sum(1 for each in context.items if each.startswith(f"{order}-"))}'
+        context.items[label] = int(r.json()['data']['id'])
+    return r
 
 
-@step('a second customer with credit limit {limit:d}')
-def step_second_customer(context, limit):
-    context.customer2_id = created_id(post(context, "Customer", {"name": f"Test2 {time.time_ns()}", "credit_limit": limit, "balance": 0}))
+def add_order(context, order: str, customer: str):
+    r = post('Order', {"customer_id": context.customers[customer], "notes": f'{context.scenario.name}'})
+    context.orders[order] = created_id(r, f'Order {order}')
 
 
-@step('a new order for the customer')
-def step_new_order(context):
-    context.order_id = created_id(post(context, "Order", {"customer_id": context.customer_id, "notes": "test"}))
+def expected(value: str):
+    """A Then value: "text", set, not set, True, False, or a number."""
+    value = value.strip()
+    if value.startswith('"'):
+        return value.strip('"')
+    if value in ('True', 'False'):
+        return value == 'True'
+    return Decimal(value)
 
 
-@step('a second order for the customer')
-def step_second_order(context):
-    context.order2_id = created_id(post(context, "Order", {"customer_id": context.customer_id, "notes": "test 2"}))
+def check(actual, value: str, what: str):
+    if value == 'set':
+        assert actual is not None, f'{what} is not set'
+    elif value == 'not set':
+        assert actual is None, f'{what} is set: {actual}'
+    else:
+        want = expected(value)
+        if isinstance(want, Decimal):
+            assert Decimal(str(actual or 0)) == want, f'{what} is {actual}, expected {want}'
+        elif isinstance(want, bool):
+            assert bool(actual) == want, f'{what} is {actual}, expected {want}'
+        else:
+            assert actual == want, f'{what} is {actual!r}, expected {want!r}'
 
 
-@step('the order has {qty:d} {product}')
-def step_add_item(context, qty, product):
-    r = post(context, "Item", {"order_id": context.order_id, "product_id": product_id(product), "quantity": qty})
-    if r.status_code < 300:
-        context.items[product] = int(r.json()["data"]["id"])
+def literal(value: str):
+    value = value.strip()
+    return value.strip('"') if value.startswith('"') else Decimal(value)
 
 
-# ---------- actions and changes ----------
-
-@step('the order is submitted, invoiced, paid and shipped')
-def step_full_cycle(context):
-    for each in ("submit", "invoice", "pay", "ship"):
-        r = act(context, context.order_id, each)
-        assert r.status_code < 300, f"{each} failed: {r.text[:300]}"
+def log_text(context) -> str:
+    name = re.sub(r'[^\w.-]', '_', context.scenario.name[:25]).lstrip('.')
+    path = LOGS / f'{name}.log'
+    return path.read_text(encoding='utf-8') if path.is_file() else ''
 
 
-@step('{user} performs {action} on the order')
-def step_action(context, user, action):
-    act(context, context.order_id, action, user)
+# ---------------------------------------------------------------------------------------------------------------------
+# Given
+# ---------------------------------------------------------------------------------------------------------------------
+
+@given('a Customer "{customer}" with credit limit {limit:d}')
+def step_customer(context, customer, limit):
+    log_scenario(context)
+    r = post('Customer', {"name": f'{customer} {context.scenario.name[:30]} {time.time_ns()}', "credit_limit": limit, "balance": 0})
+    context.customers[customer] = created_id(r, f'Customer {customer}')
 
 
-@step('{user} sets the order {attribute} to {action}')
-def step_action_by_patch(context, user, attribute, action):
-    """The same action, sent as an attribute: PATCH /api/Order/<id> with {"fulfillment_action": "submit"}."""
-    patch(context, "Order", context.order_id, {attribute: action}, user)
+@given('an Order "{order}" for "{customer}" with {quantity:d} "{product}"')
+def step_order_with(context, order, customer, quantity, product):
+    add_order(context, order, customer)
+    r = add_item(context, order, quantity, product)
+    assert r.status_code in (200, 201), f'Item for {order}: {r.status_code} {r.text}'
 
 
-@step('the {product} quantity is changed to {qty:d}')
-def step_change_qty(context, product, qty):
-    patch(context, "Item", context.items[product], {"quantity": qty})
+@given('an Order "{order}" for "{customer}"')
+def step_order(context, order, customer):
+    add_order(context, order, customer)
 
 
-@step('the {product} item product is changed to {product2}')
-def step_change_product(context, product, product2):
-    patch(context, "Item", context.items[product], {"product_id": product_id(product2)})
+@given('Order "{order}" gets {quantity:d} "{product}"')
+def step_given_add_item(context, order, quantity, product):
+    r = add_item(context, order, quantity, product)
+    assert r.status_code in (200, 201), f'Item for {order}: {r.status_code} {r.text}'
 
 
-@step('the {product} item is deleted')
-def step_delete_item(context, product):
-    # managers have no delete permission (security/declare_security.py); admin (role sa) does
-    context.response = requests.delete(f"{API}/Item/{context.items[product]}/", headers=headers("admin"))
+@given('Order "{order}" went through "{actions}"')
+def step_went_through(context, order, actions):
+    for each in [a.strip() for a in actions.split(',')]:
+        r = action(context.orders[order], each)
+        assert r.status_code == 200, f'{each} on {order}: {r.status_code} {r.text}'
 
 
-@step('the {product} item is moved to the second order')
-def step_move_item(context, product):
-    patch(context, "Item", context.items[product], {"order_id": context.order2_id})
+# ---------------------------------------------------------------------------------------------------------------------
+# When
+# ---------------------------------------------------------------------------------------------------------------------
+
+@when('an Order "{order}" for "{customer}" gets {quantity:d} "{product}"')
+def step_when_order_with(context, order, customer, quantity, product):
+    add_order(context, order, customer)
+    context.response = add_item(context, order, quantity, product)
 
 
-@step('the order is moved to the second customer')
-def step_move_order(context):
-    patch(context, "Order", context.order_id, {"customer_id": context.customer2_id})
+@when('Order "{order}" gets {quantity:d} "{product}"')
+def step_when_add_item(context, order, quantity, product):
+    context.response = add_item(context, order, quantity, product)
 
 
-@step('the order notes are changed')
-def step_change_notes(context):
-    patch(context, "Order", context.order_id, {"notes": f"changed {time.time_ns()}"})
+@when('"{name}" is done on Order "{order}"')
+def step_action(context, name, order):
+    context.response = action(context.orders[order], name)
 
 
-@step('the order fulfillment_status is set directly to {state}')
-def step_set_state(context, state):
-    patch(context, "Order", context.order_id, {"fulfillment_status": state})
+@when('user "{user}" does "{name}" on Order "{order}"')
+def step_user_action(context, user, name, order):
+    context.response = action(context.orders[order], name, user)
 
 
-@step('sam changes the {product} item {attr} to {value}')
-def step_change_item_attr(context, product, attr, value):
-    patch(context, "Item", context.items[product], {attr: float(value)})
+@when('the quantity of Item "{item}" is changed to {quantity:d}')
+def step_quantity(context, item, quantity):
+    context.response = patch('Item', context.items[item], {"quantity": quantity})
 
 
-# ---------- checks ----------
+@when('the Product of Item "{item}" is changed to "{product}"')
+def step_product(context, item, product):
+    context.response = patch('Item', context.items[item], {"product_id": product_id(product)})
 
-@step('the request succeeds')
-def step_succeeds(context):
+
+@when('Item "{item}" is deleted')
+def step_delete_item(context, item):
+    context.response = requests.delete(f'{API}/Item/{context.items[item]}/', headers=headers())
+
+
+@when('Item "{item}" is moved to Order "{order}"')
+def step_move_item(context, item, order):
+    context.response = patch('Item', context.items[item], {"order_id": context.orders[order]})
+
+
+@when('Order "{order}" is moved to Customer "{customer}"')
+def step_move_order(context, order, customer):
+    context.response = patch('Order', context.orders[order], {"customer_id": context.customers[customer]})
+
+
+@when('Order "{order}" {attribute} is set directly to {value}')
+def step_set_order(context, order, attribute, value):
+    context.response = patch('Order', context.orders[order], {attribute: str(literal(value)) if attribute != 'discount_percent' else float(literal(value))})
+
+
+@when('Item "{item}" {attribute} is set directly to {value}')
+def step_set_item(context, item, attribute, value):
+    context.response = patch('Item', context.items[item], {attribute: float(literal(value))})
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Then
+# ---------------------------------------------------------------------------------------------------------------------
+
+@then('the change is accepted')
+def step_accepted(context):
     r = context.response
-    assert r.status_code < 300, f"expected success, got {r.status_code}: {r.text[:300]}"
+    assert r.status_code in (200, 201, 204), f'expected accepted, got {r.status_code} {r.text}'
 
 
-@step('the request is rejected with "{message}"')
-def step_rejected(context, message):
+@then('the change is rejected')
+def step_rejected(context):
     r = context.response
-    assert 400 <= r.status_code < 500, f"expected a 4xx rejection, got {r.status_code}"
-    assert message in r.text, f"expected '{message}' in: {r.text[:300]}"
+    assert r.status_code >= 400, f'expected rejected, got {r.status_code} {r.text}'
 
 
-@step('the logic log contains "{text}"')
-def step_log_contains(context, text):
-    path = log_file(context)
-    assert test_utils.does_file_contain(text, str(path)), f"'{text}' not in {path}"
+@then('the change is rejected with "{message}"')
+def step_rejected_with(context, message):
+    r = context.response
+    assert r.status_code >= 400, f'expected rejected, got {r.status_code} {r.text}'
+    assert message in r.text, f'expected "{message}" in {r.text}'
 
 
-@step('the logic log does not contain "{text}"')
-def step_log_not_contains(context, text):
-    path = log_file(context)
-    assert not test_utils.does_file_contain(text, str(path)), f"'{text}' unexpectedly in {path}"
+@then('Customer "{customer}" {attribute} is {value}')
+def step_customer_is(context, customer, attribute, value):
+    check(get('Customer', context.customers[customer]).get(attribute), value, f'Customer {customer} {attribute}')
 
 
-@step('the customer balance is {amount}')
-def step_balance(context, amount):
-    actual = get("Customer", context.customer_id)["balance"]
-    assert close(actual, amount), f"customer balance {actual}, expected {amount}"
+@then('Order "{order}" {attribute} is {value}')
+def step_order_is(context, order, attribute, value):
+    check(get('Order', context.orders[order]).get(attribute), value, f'Order {order} {attribute}')
 
 
-@step('the second customer balance is {amount}')
-def step_balance2(context, amount):
-    actual = get("Customer", context.customer2_id)["balance"]
-    assert close(actual, amount), f"second customer balance {actual}, expected {amount}"
+@then('Item "{item}" {attribute} is {value}')
+def step_item_is(context, item, attribute, value):
+    check(get('Item', context.items[item]).get(attribute), value, f'Item {item} {attribute}')
 
 
-@step('the order {attr} is not set')
-def step_order_not_set(context, attr):
-    actual = get("Order", context.order_id)[attr]
-    assert not actual, f"order {attr} is {actual}, expected not set"
+@then('the logic log shows "{text}" once')
+def step_log_once(context, text):
+    count = log_text(context).count(text)
+    assert count == 1, f'"{text}" appears {count} times in the logic log'
 
 
-@step('the order {attr} is remembered')
-def step_order_remember(context, attr):
-    context.remembered = get("Order", context.order_id)[attr]
-    assert context.remembered, f"order {attr} is not set"
-
-
-@step('the order {attr} is unchanged')
-def step_order_unchanged(context, attr):
-    actual = get("Order", context.order_id)[attr]
-    assert actual == context.remembered, f"order {attr} changed from {context.remembered} to {actual}"
-
-
-@step('the order {attr} is set')
-def step_order_set(context, attr):
-    actual = get("Order", context.order_id)[attr]
-    assert actual, f"order {attr} is not set"
-
-
-@step('the order {attr} is "{value}"')
-def step_order_text(context, attr, value):
-    actual = get("Order", context.order_id)[attr]
-    assert actual == value, f"order {attr} is {actual}, expected {value}"
-
-
-@step('the order {attr} is {value}')
-def step_order_number(context, attr, value):
-    actual = get("Order", context.order_id)[attr]
-    assert close(actual, value), f"order {attr} is {actual}, expected {value}"
-
-
-@step('the second order {attr} is {value}')
-def step_order2_number(context, attr, value):
-    actual = get("Order", context.order2_id)[attr]
-    assert close(actual, value), f"second order {attr} is {actual}, expected {value}"
-
-
-@step('the {product} item green is {value}')
-def step_item_green(context, product, value):
-    actual = get("Item", context.items[product])["green"]
-    assert bool(actual) == (value == "true"), f"{product} item green is {actual}, expected {value}"
-
-
-@step('the {product} item {attr} is {value}')
-def step_item_number(context, product, attr, value):
-    actual = get("Item", context.items[product])[attr]
-    assert close(actual, value), f"{product} item {attr} is {actual}, expected {value}"
+@then('the logic log does not show "{text}"')
+def step_log_not(context, text):
+    assert text not in log_text(context), f'"{text}" is in the logic log'

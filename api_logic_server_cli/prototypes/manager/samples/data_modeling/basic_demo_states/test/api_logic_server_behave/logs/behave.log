@@ -1,0 +1,352 @@
+Feature: About Sample # features/about.feature:6
+
+  Scenario: Transaction Processing                           # features/about.feature:8
+    Given Sample Database                                    # features/steps/about.py:8
+    When Transactions are submitted                          # features/steps/about.py:12
+    Then Enforce business policies with Logic (rules + code) # features/steps/about.py:16
+
+Feature: Check Credit # features/check_credit.feature:1
+
+  Scenario: Order within credit is accepted      # features/check_credit.feature:3
+    Given a Customer "C1" with credit limit 1000 # features/steps/order_to_cash_steps.py:135
+    When an Order "O1" for "C1" gets 5 "Part"    # features/steps/order_to_cash_steps.py:171
+    Then the change is accepted                  # features/steps/order_to_cash_steps.py:231
+    And Order "O1" amount_total is 500.00        # features/steps/order_to_cash_steps.py:255
+    And Customer "C1" balance is 500.00          # features/steps/order_to_cash_steps.py:250
+
+  Scenario: Balance equal to credit limit is accepted  # features/check_credit.feature:10
+    Given a Customer "C1" with credit limit 1000       # features/steps/order_to_cash_steps.py:135
+    When an Order "O1" for "C1" gets 10 "Part"         # features/steps/order_to_cash_steps.py:171
+    Then the change is accepted                        # features/steps/order_to_cash_steps.py:231
+    And Customer "C1" balance is 1000.00               # features/steps/order_to_cash_steps.py:250
+
+  Scenario: Order over credit is rejected                   # features/check_credit.feature:16
+    Given a Customer "C1" with credit limit 1000            # features/steps/order_to_cash_steps.py:135
+    When an Order "O1" for "C1" gets 11 "Part"              # features/steps/order_to_cash_steps.py:171
+    Then the change is rejected with "exceeds credit limit" # features/steps/order_to_cash_steps.py:243
+    And Customer "C1" balance is 0                          # features/steps/order_to_cash_steps.py:250
+
+  Scenario: Quantity raised over credit is rejected         # features/check_credit.feature:22
+    Given a Customer "C1" with credit limit 1000            # features/steps/order_to_cash_steps.py:135
+    And an Order "O1" for "C1" with 5 "Part"                # features/steps/order_to_cash_steps.py:142
+    When the quantity of Item "O1-1" is changed to 11       # features/steps/order_to_cash_steps.py:192
+    Then the change is rejected with "exceeds credit limit" # features/steps/order_to_cash_steps.py:243
+    And Customer "C1" balance is 500.00                     # features/steps/order_to_cash_steps.py:250
+
+  Scenario: Quantity change adjusts amount, total and balance  # features/check_credit.feature:29
+    Given a Customer "C1" with credit limit 1000               # features/steps/order_to_cash_steps.py:135
+    And an Order "O1" for "C1" with 5 "Part"                   # features/steps/order_to_cash_steps.py:142
+    When the quantity of Item "O1-1" is changed to 3           # features/steps/order_to_cash_steps.py:192
+    Then the change is accepted                                # features/steps/order_to_cash_steps.py:231
+    And Item "O1-1" amount is 300.00                           # features/steps/order_to_cash_steps.py:260
+    And Order "O1" amount_total is 300.00                      # features/steps/order_to_cash_steps.py:255
+    And Customer "C1" balance is 300.00                        # features/steps/order_to_cash_steps.py:250
+
+  Scenario: Deleting an Item reduces total and balance  # features/check_credit.feature:38
+    Given a Customer "C1" with credit limit 1000        # features/steps/order_to_cash_steps.py:135
+    And an Order "O1" for "C1" with 5 "Part"            # features/steps/order_to_cash_steps.py:142
+    And Order "O1" gets 2 "Other Part"                  # features/steps/order_to_cash_steps.py:154
+    When Item "O1-2" is deleted                         # features/steps/order_to_cash_steps.py:202
+    Then the change is accepted                         # features/steps/order_to_cash_steps.py:231
+    And Order "O1" amount_total is 500.00               # features/steps/order_to_cash_steps.py:255
+    And Customer "C1" balance is 500.00                 # features/steps/order_to_cash_steps.py:250
+
+  Scenario: Moving an Order to another Customer adjusts both balances  # features/check_credit.feature:47
+    Given a Customer "C1" with credit limit 1000                       # features/steps/order_to_cash_steps.py:135
+    And a Customer "C2" with credit limit 1000                         # features/steps/order_to_cash_steps.py:135
+    And an Order "O1" for "C1" with 4 "Part"                           # features/steps/order_to_cash_steps.py:142
+    When Order "O1" is moved to Customer "C2"                          # features/steps/order_to_cash_steps.py:212
+    Then the change is accepted                                        # features/steps/order_to_cash_steps.py:231
+    And Customer "C1" balance is 0                                     # features/steps/order_to_cash_steps.py:250
+    And Customer "C2" balance is 400.00                                # features/steps/order_to_cash_steps.py:250
+
+  Scenario: Moving an Item to another Order adjusts both totals  # features/check_credit.feature:56
+    Given a Customer "C1" with credit limit 1000                 # features/steps/order_to_cash_steps.py:135
+    And an Order "O1" for "C1" with 4 "Part"                     # features/steps/order_to_cash_steps.py:142
+    And an Order "O2" for "C1" with 1 "Part"                     # features/steps/order_to_cash_steps.py:142
+    When Item "O1-1" is moved to Order "O2"                      # features/steps/order_to_cash_steps.py:207
+    Then the change is accepted                                  # features/steps/order_to_cash_steps.py:231
+    And Order "O1" amount_total is 0                             # features/steps/order_to_cash_steps.py:255
+    And Order "O2" amount_total is 500.00                        # features/steps/order_to_cash_steps.py:255
+    And Customer "C1" balance is 500.00                          # features/steps/order_to_cash_steps.py:250
+
+  Scenario: Cancelling an Order removes it from the balance  # features/check_credit.feature:66
+    Given a Customer "C1" with credit limit 1000             # features/steps/order_to_cash_steps.py:135
+    And an Order "O1" for "C1" with 4 "Part"                 # features/steps/order_to_cash_steps.py:142
+    When "cancel" is done on Order "O1"                      # features/steps/order_to_cash_steps.py:182
+    Then the change is accepted                              # features/steps/order_to_cash_steps.py:231
+    And Order "O1" fulfillment_status is "Cancelled"         # features/steps/order_to_cash_steps.py:255
+    And Customer "C1" balance is 0                           # features/steps/order_to_cash_steps.py:250
+
+  Scenario: Shipping an Order removes it from the balance  # features/check_credit.feature:74
+    Given a Customer "C1" with credit limit 1000           # features/steps/order_to_cash_steps.py:135
+    And an Order "O1" for "C1" with 4 "Part"               # features/steps/order_to_cash_steps.py:142
+    And Order "O1" went through "submit, invoice, pay"     # features/steps/order_to_cash_steps.py:160
+    When "ship" is done on Order "O1"                      # features/steps/order_to_cash_steps.py:182
+    Then the change is accepted                            # features/steps/order_to_cash_steps.py:231
+    And Customer "C1" balance is 0                         # features/steps/order_to_cash_steps.py:250
+
+  Scenario: Unit price is copied from the Product   # features/check_credit.feature:82
+    Given a Customer "C1" with credit limit 1000    # features/steps/order_to_cash_steps.py:135
+    When an Order "O1" for "C1" gets 2 "Other Part" # features/steps/order_to_cash_steps.py:171
+    Then Item "O1-1" unit_price is 50.00            # features/steps/order_to_cash_steps.py:260
+    And Item "O1-1" amount is 100.00                # features/steps/order_to_cash_steps.py:260
+
+  Scenario: Changing the Product re-copies the unit price  # features/check_credit.feature:88
+    Given a Customer "C1" with credit limit 1000           # features/steps/order_to_cash_steps.py:135
+    And an Order "O1" for "C1" with 2 "Other Part"         # features/steps/order_to_cash_steps.py:142
+    When the Product of Item "O1-1" is changed to "Part"   # features/steps/order_to_cash_steps.py:197
+    Then the change is accepted                            # features/steps/order_to_cash_steps.py:231
+    And Item "O1-1" unit_price is 100.00                   # features/steps/order_to_cash_steps.py:260
+    And Order "O1" amount_total is 200.00                  # features/steps/order_to_cash_steps.py:255
+    And Customer "C1" balance is 200.00                    # features/steps/order_to_cash_steps.py:250
+
+Feature: Notify Shipping # features/notify_shipping.feature:1
+
+  Scenario: Shipping an Order publishes it                                       # features/notify_shipping.feature:3
+    Given a Customer "C1" with credit limit 1000                                 # features/steps/order_to_cash_steps.py:135
+    And an Order "O1" for "C1" with 2 "Part"                                     # features/steps/order_to_cash_steps.py:142
+    And Order "O1" went through "submit, invoice, pay"                           # features/steps/order_to_cash_steps.py:160
+    When "ship" is done on Order "O1"                                            # features/steps/order_to_cash_steps.py:182
+    Then the change is accepted                                                  # features/steps/order_to_cash_steps.py:231
+    And the logic log shows "Sending Order to Kafka topic 'order_shipping'" once # features/steps/order_to_cash_steps.py:265
+
+  Scenario: Submitting an Order does not publish                   # features/notify_shipping.feature:11
+    Given a Customer "C1" with credit limit 1000                   # features/steps/order_to_cash_steps.py:135
+    And an Order "O1" for "C1" with 2 "Part"                       # features/steps/order_to_cash_steps.py:142
+    When "submit" is done on Order "O1"                            # features/steps/order_to_cash_steps.py:182
+    Then the change is accepted                                    # features/steps/order_to_cash_steps.py:231
+    And the logic log does not show "Sending Order to Kafka topic" # features/steps/order_to_cash_steps.py:271
+
+  Scenario: A shipped Order is not published again                               # features/notify_shipping.feature:18
+    Given a Customer "C1" with credit limit 1000                                 # features/steps/order_to_cash_steps.py:135
+    And an Order "O1" for "C1" with 2 "Part"                                     # features/steps/order_to_cash_steps.py:142
+    And Order "O1" went through "submit, invoice, pay, ship"                     # features/steps/order_to_cash_steps.py:160
+    When Order "O1" notes is set directly to "late note"                         # features/steps/order_to_cash_steps.py:217
+    Then the change is rejected with "can be changed only by its actions"        # features/steps/order_to_cash_steps.py:243
+    And the logic log shows "Sending Order to Kafka topic 'order_shipping'" once # features/steps/order_to_cash_steps.py:265
+
+Feature: Order Fulfillment # features/order_fulfillment.feature:1
+
+  Scenario: New Order is Started                    # features/order_fulfillment.feature:3
+    Given a Customer "C1" with credit limit 1000    # features/steps/order_to_cash_steps.py:135
+    When an Order "O1" for "C1" gets 1 "Part"       # features/steps/order_to_cash_steps.py:171
+    Then Order "O1" fulfillment_status is "Started" # features/steps/order_to_cash_steps.py:255
+
+  Scenario: Submit without green goes to Submitted   # features/order_fulfillment.feature:8
+    Given a Customer "C1" with credit limit 1000     # features/steps/order_to_cash_steps.py:135
+    And an Order "O1" for "C1" with 2 "Part"         # features/steps/order_to_cash_steps.py:142
+    When "submit" is done on Order "O1"              # features/steps/order_to_cash_steps.py:182
+    Then the change is accepted                      # features/steps/order_to_cash_steps.py:231
+    And Order "O1" fulfillment_status is "Submitted" # features/steps/order_to_cash_steps.py:255
+    And Order "O1" date_submitted is set             # features/steps/order_to_cash_steps.py:255
+
+  Scenario: Submit with over 10 green goes to Discount Review  # features/order_fulfillment.feature:16
+    Given a Customer "C1" with credit limit 1000               # features/steps/order_to_cash_steps.py:135
+    And an Order "O1" for "C1" with 11 "Green Part"            # features/steps/order_to_cash_steps.py:142
+    When "submit" is done on Order "O1"                        # features/steps/order_to_cash_steps.py:182
+    Then the change is accepted                                # features/steps/order_to_cash_steps.py:231
+    And Order "O1" fulfillment_status is "Discount Review"     # features/steps/order_to_cash_steps.py:255
+
+  Scenario: Exactly 10 green units go to Submitted    # features/order_fulfillment.feature:23
+    Given a Customer "C1" with credit limit 1000      # features/steps/order_to_cash_steps.py:135
+    And an Order "O1" for "C1" with 10 "Green Part"   # features/steps/order_to_cash_steps.py:142
+    When "submit" is done on Order "O1"               # features/steps/order_to_cash_steps.py:182
+    Then Order "O1" fulfillment_status is "Submitted" # features/steps/order_to_cash_steps.py:255
+
+  Scenario: Submit without Items is rejected                       # features/order_fulfillment.feature:29
+    Given a Customer "C1" with credit limit 1000                   # features/steps/order_to_cash_steps.py:135
+    And an Order "O1" for "C1"                                     # features/steps/order_to_cash_steps.py:149
+    When "submit" is done on Order "O1"                            # features/steps/order_to_cash_steps.py:182
+    Then the change is rejected with "must have at least one Item" # features/steps/order_to_cash_steps.py:243
+    And Order "O1" fulfillment_status is "Started"                 # features/steps/order_to_cash_steps.py:255
+
+  Scenario: Manager approves the discount                # features/order_fulfillment.feature:36
+    Given a Customer "C1" with credit limit 1000         # features/steps/order_to_cash_steps.py:135
+    And an Order "O1" for "C1" with 11 "Green Part"      # features/steps/order_to_cash_steps.py:142
+    And Order "O1" gets 1 "Part"                         # features/steps/order_to_cash_steps.py:154
+    And Order "O1" went through "submit"                 # features/steps/order_to_cash_steps.py:160
+    When user "u2" does "approve_discount" on Order "O1" # features/steps/order_to_cash_steps.py:187
+    Then the change is accepted                          # features/steps/order_to_cash_steps.py:231
+    And Order "O1" fulfillment_status is "Submitted"     # features/steps/order_to_cash_steps.py:255
+    And Order "O1" approved_by is "u2"                   # features/steps/order_to_cash_steps.py:255
+    And Order "O1" date_approved is set                  # features/steps/order_to_cash_steps.py:255
+    And Order "O1" discount_percent is 10                # features/steps/order_to_cash_steps.py:255
+    And Item "O1-1" discount_percent is 10               # features/steps/order_to_cash_steps.py:260
+    And Item "O1-1" amount is 99.00                      # features/steps/order_to_cash_steps.py:260
+    And Item "O1-2" discount_percent is 0                # features/steps/order_to_cash_steps.py:260
+    And Order "O1" amount_total is 199.00                # features/steps/order_to_cash_steps.py:255
+    And Customer "C1" balance is 199.00                  # features/steps/order_to_cash_steps.py:250
+
+  Scenario: Manager rejects the discount at full price  # features/order_fulfillment.feature:53
+    Given a Customer "C1" with credit limit 1000        # features/steps/order_to_cash_steps.py:135
+    And an Order "O1" for "C1" with 11 "Green Part"     # features/steps/order_to_cash_steps.py:142
+    And Order "O1" went through "submit"                # features/steps/order_to_cash_steps.py:160
+    When user "u2" does "reject_discount" on Order "O1" # features/steps/order_to_cash_steps.py:187
+    Then the change is accepted                         # features/steps/order_to_cash_steps.py:231
+    And Order "O1" fulfillment_status is "Submitted"    # features/steps/order_to_cash_steps.py:255
+    And Order "O1" approved_by is not set               # features/steps/order_to_cash_steps.py:255
+    And Order "O1" discount_percent is 0                # features/steps/order_to_cash_steps.py:255
+    And Order "O1" amount_total is 110.00               # features/steps/order_to_cash_steps.py:255
+
+  Scenario: Non-manager approval is rejected                # features/order_fulfillment.feature:64
+    Given a Customer "C1" with credit limit 1000            # features/steps/order_to_cash_steps.py:135
+    And an Order "O1" for "C1" with 11 "Green Part"         # features/steps/order_to_cash_steps.py:142
+    And Order "O1" went through "submit"                    # features/steps/order_to_cash_steps.py:160
+    When user "admin" does "approve_discount" on Order "O1" # features/steps/order_to_cash_steps.py:187
+    Then the change is rejected with "Only a manager"       # features/steps/order_to_cash_steps.py:243
+    And Order "O1" fulfillment_status is "Discount Review"  # features/steps/order_to_cash_steps.py:255
+
+  Scenario: Non-manager rejection is rejected              # features/order_fulfillment.feature:72
+    Given a Customer "C1" with credit limit 1000           # features/steps/order_to_cash_steps.py:135
+    And an Order "O1" for "C1" with 11 "Green Part"        # features/steps/order_to_cash_steps.py:142
+    And Order "O1" went through "submit"                   # features/steps/order_to_cash_steps.py:160
+    When user "admin" does "reject_discount" on Order "O1" # features/steps/order_to_cash_steps.py:187
+    Then the change is rejected with "Only a manager"      # features/steps/order_to_cash_steps.py:243
+
+  Scenario: Ship before payment is rejected                         # features/order_fulfillment.feature:79
+    Given a Customer "C1" with credit limit 1000                    # features/steps/order_to_cash_steps.py:135
+    And an Order "O1" for "C1" with 2 "Part"                        # features/steps/order_to_cash_steps.py:142
+    And Order "O1" went through "submit"                            # features/steps/order_to_cash_steps.py:160
+    When "ship" is done on Order "O1"                               # features/steps/order_to_cash_steps.py:182
+    Then the change is rejected with "must be Paid before it ships" # features/steps/order_to_cash_steps.py:243
+    And Order "O1" fulfillment_status is "Submitted"                # features/steps/order_to_cash_steps.py:255
+
+  Scenario: Ship after payment sets date_shipped       # features/order_fulfillment.feature:87
+    Given a Customer "C1" with credit limit 1000       # features/steps/order_to_cash_steps.py:135
+    And an Order "O1" for "C1" with 2 "Part"           # features/steps/order_to_cash_steps.py:142
+    And Order "O1" went through "submit, invoice, pay" # features/steps/order_to_cash_steps.py:160
+    When "ship" is done on Order "O1"                  # features/steps/order_to_cash_steps.py:182
+    Then the change is accepted                        # features/steps/order_to_cash_steps.py:231
+    And Order "O1" fulfillment_status is "Shipped"     # features/steps/order_to_cash_steps.py:255
+    And Order "O1" date_shipped is set                 # features/steps/order_to_cash_steps.py:255
+
+  Scenario: Ship from Started is not allowed       # features/order_fulfillment.feature:96
+    Given a Customer "C1" with credit limit 1000   # features/steps/order_to_cash_steps.py:135
+    And an Order "O1" for "C1" with 2 "Part"       # features/steps/order_to_cash_steps.py:142
+    When "ship" is done on Order "O1"              # features/steps/order_to_cash_steps.py:182
+    Then the change is rejected                    # features/steps/order_to_cash_steps.py:237
+    And Order "O1" fulfillment_status is "Started" # features/steps/order_to_cash_steps.py:255
+
+  Scenario: Cancel a Started Order                    # features/order_fulfillment.feature:103
+    Given a Customer "C1" with credit limit 1000      # features/steps/order_to_cash_steps.py:135
+    And an Order "O1" for "C1" with 2 "Part"          # features/steps/order_to_cash_steps.py:142
+    When "cancel" is done on Order "O1"               # features/steps/order_to_cash_steps.py:182
+    Then Order "O1" fulfillment_status is "Cancelled" # features/steps/order_to_cash_steps.py:255
+
+  Scenario: Setting the state directly is rejected                  # features/order_fulfillment.feature:109
+    Given a Customer "C1" with credit limit 1000                    # features/steps/order_to_cash_steps.py:135
+    And an Order "O1" for "C1" with 2 "Part"                        # features/steps/order_to_cash_steps.py:142
+    When Order "O1" fulfillment_status is set directly to "Shipped" # features/steps/order_to_cash_steps.py:217
+    Then the change is rejected                                     # features/steps/order_to_cash_steps.py:237
+    And Order "O1" fulfillment_status is "Started"                  # features/steps/order_to_cash_steps.py:255
+
+  Scenario: Green quantity counts green Items only   # features/order_fulfillment.feature:116
+    Given a Customer "C1" with credit limit 1000     # features/steps/order_to_cash_steps.py:135
+    And an Order "O1" for "C1" with 4 "Green Part"   # features/steps/order_to_cash_steps.py:142
+    And Order "O1" gets 3 "Part"                     # features/steps/order_to_cash_steps.py:154
+    Then Order "O1" green_quantity is 4              # features/steps/order_to_cash_steps.py:255
+    And Item "O1-1" green is True                    # features/steps/order_to_cash_steps.py:260
+    When the quantity of Item "O1-1" is changed to 6 # features/steps/order_to_cash_steps.py:192
+    Then Order "O1" green_quantity is 6              # features/steps/order_to_cash_steps.py:255
+    When Item "O1-1" is deleted                      # features/steps/order_to_cash_steps.py:202
+    Then Order "O1" green_quantity is 0              # features/steps/order_to_cash_steps.py:255
+
+  Scenario: Green quantity follows a Product change      # features/order_fulfillment.feature:127
+    Given a Customer "C1" with credit limit 1000         # features/steps/order_to_cash_steps.py:135
+    And an Order "O1" for "C1" with 4 "Green Part"       # features/steps/order_to_cash_steps.py:142
+    When the Product of Item "O1-1" is changed to "Part" # features/steps/order_to_cash_steps.py:197
+    Then the change is accepted                          # features/steps/order_to_cash_steps.py:231
+    And Item "O1-1" green is False                       # features/steps/order_to_cash_steps.py:260
+    And Order "O1" green_quantity is 0                   # features/steps/order_to_cash_steps.py:255
+
+  Scenario: Item count follows inserts and deletes  # features/order_fulfillment.feature:135
+    Given a Customer "C1" with credit limit 1000    # features/steps/order_to_cash_steps.py:135
+    And an Order "O1" for "C1" with 1 "Part"        # features/steps/order_to_cash_steps.py:142
+    And Order "O1" gets 1 "Other Part"              # features/steps/order_to_cash_steps.py:154
+    Then Order "O1" item_count is 2                 # features/steps/order_to_cash_steps.py:255
+    When Item "O1-2" is deleted                     # features/steps/order_to_cash_steps.py:202
+    Then Order "O1" item_count is 1                 # features/steps/order_to_cash_steps.py:255
+
+  Scenario: Order discount set directly is rejected                 # features/order_fulfillment.feature:143
+    Given a Customer "C1" with credit limit 1000                    # features/steps/order_to_cash_steps.py:135
+    And an Order "O1" for "C1" with 2 "Green Part"                  # features/steps/order_to_cash_steps.py:142
+    When Order "O1" discount_percent is set directly to 10          # features/steps/order_to_cash_steps.py:217
+    Then the change is rejected with "set only by Approve Discount" # features/steps/order_to_cash_steps.py:243
+
+  Scenario: Item discount set directly is rejected          # features/order_fulfillment.feature:149
+    Given a Customer "C1" with credit limit 1000            # features/steps/order_to_cash_steps.py:135
+    And an Order "O1" for "C1" with 2 "Green Part"          # features/steps/order_to_cash_steps.py:142
+    When Item "O1-1" discount_percent is set directly to 10 # features/steps/order_to_cash_steps.py:222
+    Then the change is rejected with "follows its Order"    # features/steps/order_to_cash_steps.py:243
+
+  Scenario: date_shipped set directly is rejected                # features/order_fulfillment.feature:155
+    Given a Customer "C1" with credit limit 1000                 # features/steps/order_to_cash_steps.py:135
+    And an Order "O1" for "C1" with 2 "Part"                     # features/steps/order_to_cash_steps.py:142
+    When Order "O1" date_shipped is set directly to "2026-12-01" # features/steps/order_to_cash_steps.py:217
+    Then the change is rejected with "set only by Ship"          # features/steps/order_to_cash_steps.py:243
+
+  Scenario: Notes change while Started is accepted  # features/order_fulfillment.feature:161
+    Given a Customer "C1" with credit limit 1000    # features/steps/order_to_cash_steps.py:135
+    And an Order "O1" for "C1" with 2 "Part"        # features/steps/order_to_cash_steps.py:142
+    When Order "O1" notes is set directly to "rush" # features/steps/order_to_cash_steps.py:217
+    Then the change is accepted                     # features/steps/order_to_cash_steps.py:231
+
+  Scenario: Notes change after Submit is rejected                         # features/order_fulfillment.feature:167
+    Given a Customer "C1" with credit limit 1000                          # features/steps/order_to_cash_steps.py:135
+    And an Order "O1" for "C1" with 2 "Part"                              # features/steps/order_to_cash_steps.py:142
+    And Order "O1" went through "submit"                                  # features/steps/order_to_cash_steps.py:160
+    When Order "O1" notes is set directly to "rush"                       # features/steps/order_to_cash_steps.py:217
+    Then the change is rejected with "can be changed only by its actions" # features/steps/order_to_cash_steps.py:243
+
+  Scenario: Item quantity after Submit is rejected       # features/order_fulfillment.feature:174
+    Given a Customer "C1" with credit limit 1000         # features/steps/order_to_cash_steps.py:135
+    And an Order "O1" for "C1" with 2 "Part"             # features/steps/order_to_cash_steps.py:142
+    And Order "O1" went through "submit"                 # features/steps/order_to_cash_steps.py:160
+    When the quantity of Item "O1-1" is changed to 3     # features/steps/order_to_cash_steps.py:192
+    Then the change is rejected with "no longer Started" # features/steps/order_to_cash_steps.py:243
+
+  Scenario: Adding an Item after Submit is rejected           # features/order_fulfillment.feature:181
+    Given a Customer "C1" with credit limit 1000              # features/steps/order_to_cash_steps.py:135
+    And an Order "O1" for "C1" with 2 "Part"                  # features/steps/order_to_cash_steps.py:142
+    And Order "O1" went through "submit"                      # features/steps/order_to_cash_steps.py:160
+    When Order "O1" gets 1 "Part"                             # features/steps/order_to_cash_steps.py:177
+    Then the change is rejected with "can be changed only by" # features/steps/order_to_cash_steps.py:243
+    And Order "O1" amount_total is 200.00                     # features/steps/order_to_cash_steps.py:255
+
+Feature: Order Payment # features/order_payment.feature:1
+
+  Scenario: New Order is Unpaid                  # features/order_payment.feature:3
+    Given a Customer "C1" with credit limit 1000 # features/steps/order_to_cash_steps.py:135
+    When an Order "O1" for "C1" gets 1 "Part"    # features/steps/order_to_cash_steps.py:171
+    Then Order "O1" payment_status is "Unpaid"   # features/steps/order_to_cash_steps.py:255
+
+  Scenario: Invoice a Submitted Order, then pay it  # features/order_payment.feature:8
+    Given a Customer "C1" with credit limit 1000    # features/steps/order_to_cash_steps.py:135
+    And an Order "O1" for "C1" with 2 "Part"        # features/steps/order_to_cash_steps.py:142
+    And Order "O1" went through "submit"            # features/steps/order_to_cash_steps.py:160
+    When "invoice" is done on Order "O1"            # features/steps/order_to_cash_steps.py:182
+    Then the change is accepted                     # features/steps/order_to_cash_steps.py:231
+    And Order "O1" payment_status is "Invoiced"     # features/steps/order_to_cash_steps.py:255
+    When "pay" is done on Order "O1"                # features/steps/order_to_cash_steps.py:182
+    Then the change is accepted                     # features/steps/order_to_cash_steps.py:231
+    And Order "O1" payment_status is "Paid"         # features/steps/order_to_cash_steps.py:255
+
+  Scenario: Invoice before Submit is rejected                                  # features/order_payment.feature:19
+    Given a Customer "C1" with credit limit 1000                               # features/steps/order_to_cash_steps.py:135
+    And an Order "O1" for "C1" with 2 "Part"                                   # features/steps/order_to_cash_steps.py:142
+    When "invoice" is done on Order "O1"                                       # features/steps/order_to_cash_steps.py:182
+    Then the change is rejected with "must be Submitted before it is invoiced" # features/steps/order_to_cash_steps.py:243
+    And Order "O1" payment_status is "Unpaid"                                  # features/steps/order_to_cash_steps.py:255
+
+  Scenario: Pay before Invoice is rejected       # features/order_payment.feature:26
+    Given a Customer "C1" with credit limit 1000 # features/steps/order_to_cash_steps.py:135
+    And an Order "O1" for "C1" with 2 "Part"     # features/steps/order_to_cash_steps.py:142
+    And Order "O1" went through "submit"         # features/steps/order_to_cash_steps.py:160
+    When "pay" is done on Order "O1"             # features/steps/order_to_cash_steps.py:182
+    Then the change is rejected                  # features/steps/order_to_cash_steps.py:237
+    And Order "O1" payment_status is "Unpaid"    # features/steps/order_to_cash_steps.py:255
+
+&nbsp;&nbsp;
+/Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/basic_demo_states/test/api_logic_server_behave/behave_run.py completed at December 14, 2026 20:56:35
+Behave run time: 1.319 s

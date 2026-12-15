@@ -1,23 +1,5 @@
-// Executable Requirements - basic_demo_states:
-//   an Order transitions through states, by actions (buttons)
-
-// Paste this entire text into your Coding Assistant
-// Or, paste just this:
-//   Create basic_demo_states from samples/prompts/basic_demo_states.prompt
-
-// The requirements name the states and actions; they do not design the tables.
-// Recognizing the states, and adding them to the schema,
-//   is part of what this sample shows.
-// The process heading groups the logic:
-//   expect logic/logic_discovery/order_to_cash/, with the use cases beneath it.
-// Deliberate conflict, for testing: Check Credit 4 (Item amount)
-//   vs Approve Discount (green Items get 10% off).
-//   Resolution, once we have seen what a build does with it:
-//     Check Credit 4:   The Item amount is the quantity * unit_price,
-//                       less the Item's discount percent
-//     Approve Discount: ... and its green Items get a discount percent of 10.
-//   The transition sets an input (discount percent);
-//   the existing formula derives the amount.
+// basic_demo_states: an Order transitions through states, by actions (buttons)
+// Paste this file into your coding assistant, or just:  Create basic_demo_states from samples/prompts/basic_demo_states.prompt
 
 Create basic_demo_states from samples/dbs/basic_demo.sqlite, and add security.
 
@@ -57,5 +39,7 @@ by actions (buttons on the Order form)
        It must be Submitted (fulfillment) first.
     3. Pay: an Invoiced Order goes to Paid.
 
-Use case: App Integration
+Notify Shipping:
     1. Publish the Order to Kafka topic 'order_shipping' when it is Shipped.
+
+// Notes for the reader: see the Docs page Sample-Basic-States.

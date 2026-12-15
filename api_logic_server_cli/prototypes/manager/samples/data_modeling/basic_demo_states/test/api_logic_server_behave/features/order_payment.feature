@@ -1,28 +1,32 @@
 Feature: Order Payment
 
-  Scenario: Invoice before submit is rejected
-    Given a new customer with credit limit 5000
-    And a new order for the customer
-    And the order has 1 Gadget
-    When sam performs invoice on the order
-    Then the request is rejected with "must be Submitted before it is Invoiced"
-    And the order payment_status is "Unpaid"
+  Scenario: New Order is Unpaid
+    Given a Customer "C1" with credit limit 1000
+    When an Order "O1" for "C1" gets 1 "Part"
+    Then Order "O1" payment_status is "Unpaid"
 
-  Scenario: Pay before invoice is rejected
-    Given a new customer with credit limit 5000
-    And a new order for the customer
-    And the order has 1 Gadget
-    And sam performs submit on the order
-    When sam performs pay on the order
-    Then the request is rejected with "not allowed in payment_status Unpaid"
+  Scenario: Invoice a Submitted Order, then pay it
+    Given a Customer "C1" with credit limit 1000
+    And an Order "O1" for "C1" with 2 "Part"
+    And Order "O1" went through "submit"
+    When "invoice" is done on Order "O1"
+    Then the change is accepted
+    And Order "O1" payment_status is "Invoiced"
+    When "pay" is done on Order "O1"
+    Then the change is accepted
+    And Order "O1" payment_status is "Paid"
 
-  Scenario: Submitted order is invoiced and paid
-    Given a new customer with credit limit 5000
-    And a new order for the customer
-    And the order has 1 Gadget
-    And sam performs submit on the order
-    When sam performs invoice on the order
-    Then the request succeeds
-    And the order payment_status is "Invoiced"
-    And sam performs pay on the order
-    And the order payment_status is "Paid"
+  Scenario: Invoice before Submit is rejected
+    Given a Customer "C1" with credit limit 1000
+    And an Order "O1" for "C1" with 2 "Part"
+    When "invoice" is done on Order "O1"
+    Then the change is rejected with "must be Submitted before it is invoiced"
+    And Order "O1" payment_status is "Unpaid"
+
+  Scenario: Pay before Invoice is rejected
+    Given a Customer "C1" with credit limit 1000
+    And an Order "O1" for "C1" with 2 "Part"
+    And Order "O1" went through "submit"
+    When "pay" is done on Order "O1"
+    Then the change is rejected
+    And Order "O1" payment_status is "Unpaid"

@@ -1,5 +1,5 @@
 about:
-  date: December 11, 2026 15:00:03
+  date: December 14, 2026 20:38:08
   recent_changes: works with modified safrs-react-admin
   version: 0.0.0
 api_root: '{http_type}://{swagger_host}:{port}/{api}'
@@ -63,29 +63,6 @@ resources:
     type: Item
     user_key: id
   Order:
-    info_show: <h1>Tour - States and Actions</h1>
-          <h3>The buttons follow the state</h3>
-          <ul>
-            <li> Open a Started Order (eg, 2). The buttons (top right) are <strong>Submit</strong> and <strong>Cancel</strong>.</li>
-            <li> Click <strong>Submit</strong>. The fulfillment status is now Submitted, and the buttons change to
-              <strong>Invoice</strong>, <strong>Ship</strong> and <strong>Cancel</strong>.
-              <ul>
-                <li> Each button is declared in <span style="font-family:'Courier New'">admin.yaml</span>
-                  (<span style="font-family:'Courier New'">actions&#58;</span>), shown when its
-                  <span style="font-family:'Courier New'">show_when</span> is true, and calls a method on the Order.</li>
-                <li> The allowed transitions are rows in the SysFulfillmentTransition and SysPaymentTransition tables
-                  (see the menu), not code. One rule checks each action and computes the next state.</li>
-              </ul>
-            </li>
-          </ul>
-          <h3>Rules check every action</h3>
-          <ul>
-            <li> Click <strong>Ship</strong> before the Order is paid. The rule's own message appears
-              ("must be Paid before it is Shipped"), and nothing changes.</li>
-            <li> Click <strong>Invoice</strong>, then <strong>Pay</strong>, then <strong>Ship</strong>.
-              The Order is Shipped, its ship date is set, and no buttons are left.</li>
-            <li> An Order with enough green items goes to Discount Review on Submit, and only a manager can approve the discount.</li>
-          </ul>
     actions:
     - name: submit
       label: Submit
@@ -96,18 +73,18 @@ resources:
     - name: reject_discount
       label: Reject Discount
       show_when: 'record["fulfillment_status"] == "Discount Review"'
-    - name: invoice
-      label: Invoice
-      show_when: 'record["payment_status"] == "Unpaid" && record["fulfillment_status"] == "Submitted"'
-    - name: pay
-      label: Pay
-      show_when: 'record["payment_status"] == "Invoiced"'
     - name: ship
       label: Ship
       show_when: 'record["fulfillment_status"] == "Submitted"'
     - name: cancel
       label: Cancel
       show_when: '["Started", "Discount Review", "Submitted"].includes(record["fulfillment_status"])'
+    - name: invoice
+      label: Invoice
+      show_when: 'record["payment_status"] == "Unpaid"'
+    - name: pay
+      label: Pay
+      show_when: 'record["payment_status"] == "Invoiced"'
     attributes:
     - label: ' id*'
       name: id
@@ -122,10 +99,10 @@ resources:
       type: DATE
     - name: amount_total
       type: DECIMAL
-    - name: approved_by
-    - name: discount_percent
     - name: item_count
     - name: green_quantity
+    - name: approved_by
+    - name: discount_percent
     - name: date_shipped
       type: DATE
     - name: date_submitted
@@ -341,6 +318,7 @@ settings:
   HomeJS: /admin-app/home.js
   max_list_columns: 8
   style_guide:
+    admin_theme: forest
     applicationLocales:
     - en
     - es

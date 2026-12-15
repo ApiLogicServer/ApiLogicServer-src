@@ -1,4 +1,5 @@
 ---
+version: 3.93 - 12/14/26 - Requirement folders mirror the logic path, process included (docs/requirements/<process>/<use_case>/requirements.md); STEP 4: a colon-terminated phrase is a requirement (a file), not a use case. See logic_bank_api.md 1.0.50 (use case = one sitting; rule = the executable declaration).
 version: 3.92 - 12/14/26 - New on-demand trigger "write the admin tour": the Admin App's info text, from the requirements, scenarios and seed data; recipe in docs/training/admin_tour.md (read only then).
 version: 3.91 - 12/14/26 - project_creation_prompt.md: a prompt copied there goes inside a ```text fence after a line naming its source (verbatim and readable; Manager CE 2.54).
 version: 3.90 - 12/14/26 - Before-you're-done scan: no uncalled logic. Every logic_discovery file either declares Rule.* (rules and events register when discovery loads it) or is imported by the project's own code outside test/ (an API, an event, another logic file). A file only tests import never runs in the system. From a modernization trial: a 1,100-line lifecycle service was called only by its unit tests, so the tests passed and the system did nothing. The traceability report (2.31) flags it.
@@ -2672,7 +2673,7 @@ STEP 4: Parse the prompt following logic_bank_api.md instructions:
    - Identify a process ("HR process", "Order to Cash", "Payroll module", "Subsystem: Procurement"; also system,
      business process, application area, domain, department) → creates the top directory (see "Directory Structure")
    - Identify context phrase ("When X", "For Y", "On Z") → creates directory
-   - Identify colon-terminated use cases → creates files
+   - Identify colon-terminated requirements → creates files (a requirement is a file; a use case is a folder)
    - Follow directory structure rules EXACTLY as specified
 
    **IF NO CONTEXT PHRASE IS PRESENT** (raw rules only, no "When X" / "On Y" framing):
@@ -2692,6 +2693,10 @@ STEP 4: Parse the prompt following logic_bank_api.md instructions:
 STEP 4: Create the directory structure and logic files as instructed
 
 STEP 5: ⛔ Create `docs/requirements/<use_case_name>/requirements.md` — MANDATORY, NO EXCEPTIONS
+   `<use_case_name>` is the logic folder's path below logic/logic_discovery/, process included:
+   logic/logic_discovery/order_to_cash/place_order/ → docs/requirements/order_to_cash/place_order/requirements.md.
+   No use case (a requirement file directly in a process folder, or no folders at all): name the folder for the
+   requirement, under its process if there is one (docs/requirements/order_to_cash/order_payment/).
    Use YAML front matter for traceability, then copy the user's prompt verbatim. Do NOT paraphrase.
    Format:
    ```
@@ -2705,7 +2710,7 @@ STEP 5: ⛔ Create `docs/requirements/<use_case_name>/requirements.md` — MANDA
    ```
    This is the anchor for the logic diagram and requirements traceability chain:
      requirements.md → logic file → logic diagram → behave tests → execution trace
-   Use the same directory name as the logic discovery directory.
+   Use the same path as the logic discovery directory (the process folder too), so requirements and logic line up.
    If the use case name is unknown, use `docs/requirements/unknown_use_case/requirements.md`.
 
 STEP 6: Implement the rules following the training patterns

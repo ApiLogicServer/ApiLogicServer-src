@@ -4,7 +4,9 @@ This project was created by `genai-logic create`.
 
 - **Project name:** basic_demo_states
 - **Database:** `sqlite:///samples/dbs/basic_demo.sqlite`
-- **Created:** December 11, 2026 14:57:21
+- **Prompt:** `samples/prompts/basic_demo_states.prompt` (verbatim copy: [project_creation_prompt.md](project_creation_prompt.md))
+- **Model:** claude-opus-5-5 (Claude Code)
+- **Created:** December 14, 2026 20:36:44
 
 ## Scaffold
 
@@ -13,7 +15,6 @@ This project's scaffold:
 
 - **Base template:** `/Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/venv/lib/python3.13/site-packages/api_logic_server_cli/prototypes/base` (always the foundation - every project starts here)
 - **Overlay:** none - this project is the unmodified base template
-- **Overlay (Project Context Engineering):** `/Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/system/project_context_engineering` (training file additions/overrides copied into `docs/training/` - see this project's `docs/training/$readme.md` for the exact overlay timestamp/version)
 
 The scaffold provides, out of the box:
 
@@ -32,6 +33,23 @@ on top of base at creation time - see
 [github.com/ApiLogicServer/scaffold-sample](https://github.com/ApiLogicServer/scaffold-sample)
 for a minimal example you can clone and extend.
 
+## Creation Steps (commands run, from the Manager root unless noted)
+
+1. `genai-logic create --project_name=basic_demo_states --db_url=sqlite:///samples/dbs/basic_demo.sqlite`
+2. (project) `sqlite3 database/db.sqlite < database/ddl/states_schema_changes.sql`
+3. (project) `genai-logic rebuild-from-database --db_url=sqlite:///database/db.sqlite`
+4. (project) `genai-logic add-auth --provider-type=keycloak --db-url=localhost` (Keycloak already running: compose up skipped)
+5. Logic files in `logic/logic_discovery/order_to_cash/`; action attributes and methods in `database/customize_models.py`; buttons in `ui/admin/admin.yaml`
+6. Server started, 25 API checks passed, database restored to its pre-check state, server stopped
+
+## Schema Decisions
+
+- Two state columns on Order (`fulfillment_status`, `payment_status`), each a foreign key to a `sys_<col>_state` table, with transitions as rows of `sys_<col>_transition` (Rule.state)
+- `sys_config` (new): discount_review_quantity = 10, green_discount_percent = 10
+- `Product.green` (new): which Products are green
+- Order: item_count, green_quantity (derived); date_submitted, approved_by, date_approved, discount_percent (set by actions)
+- Item: green (copied from Product), discount_percent (from the Order, when green)
+
 ## Next steps
 
 See `project_creation_prompt.md` in this folder for what was requested (inferred from
@@ -44,23 +62,14 @@ You can still add business logic at any time - say **"implement requirements"** 
 
 *(each `impl req` run appends a link here to its `docs/requirements/<use_case>/ad-libs.md`)*
 
-- [basic_demo_states](ad-libs.md) — Order to Cash: fulfillment and payment states (Rule.state), check credit, Kafka; 8 items to review, 2026-12-11
-
-## Build Details (Method 4)
-
-- **Source prompt:** `samples/prompts/basic_demo_states.prompt`, copied verbatim to [project_creation_prompt.md](project_creation_prompt.md)
-- **Date / model:** 2026-12-11, claude-opus-5-5 (Claude Code)
-- **Commands:**
-  1. `genai-logic create --project_name=basic_demo_states --db_url=sqlite:///samples/dbs/basic_demo.sqlite`
-  2. `genai-logic add-auth --provider-type=keycloak --db-url=localhost` (Keycloak container already running; not restarted)
-  3. SQL DDL (sys_config, state and transition tables, Order/Product/Item columns, data backfill), then `genai-logic rebuild-from-database --db_url=sqlite:///database/db.sqlite`
-  4. Logic: `logic/logic_discovery/order_to_cash/` (place_order/check_credit.py, order_fulfillment.py, order_payment.py, app_integration.py); actions in `database/customize_models.py`; buttons in `ui/admin/admin.yaml`
-- **Schema decisions:** states as `sys_<column>_state` / `sys_<column>_transition` tables, the Order state columns foreign keys to them; constants in `sys_config`; `green` flag on Product. Judgment calls: [ad-libs.md](ad-libs.md).
+- [order_to_cash](ad-libs.md) — Check Credit, Order Fulfillment and Order Payment states (Rule.state), Notify Shipping, 2026-12-14
 
 ## CE/Training Files Read
 
 1. `.github/copilot-instructions.md` (Manager) — in context at start
-2. `basic_demo_states/.github/copilot-instructions.md` — Executable Requirements and System Creation Services sections, ~260 KB file
-3. `docs/training/logic_bank_api.md` — loaded via the project CLAUDE.md, ~150 KB
-4. `docs/training/logic_patterns.md` — ~8 KB
-5. `docs/training/implement_requirements.md` — complete, ~75 KB
+2. `basic_demo_states/.github/copilot-instructions.md` — sections: Executable Requirements, EAI Publish (STEP 2.6), Security (~270 KB file; not read whole)
+3. `docs/training/logic_bank_api.md` — loaded via the project's CLAUDE.md, ~163 KB
+4. `docs/training/logic_patterns.md` — Phase 1, ~10 KB
+5. `docs/training/implement_requirements.md` — Phase 1, ~76 KB
+6. `docs/training/security.md` — before add-auth, ~14 KB
+Not read: logic_bank_patterns.md, RequestObjectPattern.md (no events beyond the publish, no Request Pattern).

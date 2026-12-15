@@ -31,12 +31,12 @@ Table Order {
     amount_total DECIMAL 
     fulfillment_status TEXT 
     payment_status TEXT 
-    date_submitted DATETIME 
-    approved_by TEXT 
-    date_approved DATETIME 
-    discount_percent NUMERIC(7, 4) 
     item_count INTEGER 
     green_quantity INTEGER 
+    date_submitted DATETIME 
+    approved_by VARCHAR 
+    date_approved DATETIME 
+    discount_percent NUMERIC(7, 4) 
     }
 
 Table Product {

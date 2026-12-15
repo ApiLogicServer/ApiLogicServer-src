@@ -1,215 +1,187 @@
 Feature: Order Fulfillment
 
-  Scenario: New order starts Started and Unpaid
-    Given a new customer with credit limit 5000
-    When a new order for the customer
-    Then the order fulfillment_status is "Started"
-    And the order payment_status is "Unpaid"
+  Scenario: New Order is Started
+    Given a Customer "C1" with credit limit 1000
+    When an Order "O1" for "C1" gets 1 "Part"
+    Then Order "O1" fulfillment_status is "Started"
 
-  Scenario: Submit needs at least one item
-    Given a new customer with credit limit 5000
-    And a new order for the customer
-    When sam performs submit on the order
-    Then the request is rejected with "must have at least one Item"
-    And the order fulfillment_status is "Started"
+  Scenario: Submit without green goes to Submitted
+    Given a Customer "C1" with credit limit 1000
+    And an Order "O1" for "C1" with 2 "Part"
+    When "submit" is done on Order "O1"
+    Then the change is accepted
+    And Order "O1" fulfillment_status is "Submitted"
+    And Order "O1" date_submitted is set
 
-  Scenario: Submitting with 10 green units goes to Submitted
-    Given a new customer with credit limit 5000
-    And a new order for the customer
-    And the order has 10 Green
-    When sam performs submit on the order
-    Then the request succeeds
-    And the order green_quantity is 10
-    And the order fulfillment_status is "Submitted"
-    And the order date_submitted is set
+  Scenario: Submit with over 10 green goes to Discount Review
+    Given a Customer "C1" with credit limit 1000
+    And an Order "O1" for "C1" with 11 "Green Part"
+    When "submit" is done on Order "O1"
+    Then the change is accepted
+    And Order "O1" fulfillment_status is "Discount Review"
 
-  Scenario: Submitting with more than 10 green units goes to Discount Review
-    Given a new customer with credit limit 5000
-    And a new order for the customer
-    And the order has 11 Green
-    When sam performs submit on the order
-    Then the request succeeds
-    And the Green item green is true
-    And the order green_quantity is 11
-    And the order fulfillment_status is "Discount Review"
-    And the logic log contains "fulfillment_status"
+  Scenario: Exactly 10 green units go to Submitted
+    Given a Customer "C1" with credit limit 1000
+    And an Order "O1" for "C1" with 10 "Green Part"
+    When "submit" is done on Order "O1"
+    Then Order "O1" fulfillment_status is "Submitted"
 
-  Scenario: Green quantity follows quantity changes and deletes
-    Given a new customer with credit limit 5000
-    And a new order for the customer
-    And the order has 5 Green
-    And the order has 1 Gadget
-    When the Green quantity is changed to 8
-    Then the order green_quantity is 8
-    And the Green item is deleted
-    And the order green_quantity is 0
+  Scenario: Submit without Items is rejected
+    Given a Customer "C1" with credit limit 1000
+    And an Order "O1" for "C1"
+    When "submit" is done on Order "O1"
+    Then the change is rejected with "must have at least one Item"
+    And Order "O1" fulfillment_status is "Started"
 
-  Scenario: Changing an item to a green product counts its green units
-    Given a new customer with credit limit 5000
-    And a new order for the customer
-    And the order has 4 Widget
-    When the Widget item product is changed to Green
-    Then the request succeeds
-    And the Widget item green is true
-    And the order green_quantity is 4
+  Scenario: Manager approves the discount
+    Given a Customer "C1" with credit limit 1000
+    And an Order "O1" for "C1" with 11 "Green Part"
+    And Order "O1" gets 1 "Part"
+    And Order "O1" went through "submit"
+    When user "u2" does "approve_discount" on Order "O1"
+    Then the change is accepted
+    And Order "O1" fulfillment_status is "Submitted"
+    And Order "O1" approved_by is "u2"
+    And Order "O1" date_approved is set
+    And Order "O1" discount_percent is 10
+    And Item "O1-1" discount_percent is 10
+    And Item "O1-1" amount is 99.00
+    And Item "O1-2" discount_percent is 0
+    And Order "O1" amount_total is 199.00
+    And Customer "C1" balance is 199.00
 
-  Scenario: Changing a green item to a non-green product
-    Given a new customer with credit limit 5000
-    And a new order for the customer
-    And the order has 4 Green
-    When the Green item product is changed to Widget
-    Then the request succeeds
-    And the Green item green is false
-    And the order green_quantity is 0
+  Scenario: Manager rejects the discount at full price
+    Given a Customer "C1" with credit limit 1000
+    And an Order "O1" for "C1" with 11 "Green Part"
+    And Order "O1" went through "submit"
+    When user "u2" does "reject_discount" on Order "O1"
+    Then the change is accepted
+    And Order "O1" fulfillment_status is "Submitted"
+    And Order "O1" approved_by is not set
+    And Order "O1" discount_percent is 0
+    And Order "O1" amount_total is 110.00
 
-  Scenario: Only a manager may approve the discount
-    Given a new customer with credit limit 5000
-    And a new order for the customer
-    And the order has 12 Green
-    And sam performs submit on the order
-    When s1 performs approve_discount on the order
-    Then the request is rejected with "Only a manager may approve or reject a discount"
-    And the order fulfillment_status is "Discount Review"
-    And the order approved_by is not set
-    And the order discount_percent is 0
+  Scenario: Non-manager approval is rejected
+    Given a Customer "C1" with credit limit 1000
+    And an Order "O1" for "C1" with 11 "Green Part"
+    And Order "O1" went through "submit"
+    When user "admin" does "approve_discount" on Order "O1"
+    Then the change is rejected with "Only a manager"
+    And Order "O1" fulfillment_status is "Discount Review"
 
-  Scenario: Approving the discount reduces green items by 10%
-    Given a new customer with credit limit 5000
-    And a new order for the customer
-    And the order has 12 Green
-    And the order has 1 Gadget
-    And sam performs submit on the order
-    When sam performs approve_discount on the order
-    Then the request succeeds
-    And the order fulfillment_status is "Submitted"
-    And the order approved_by is "sam"
-    And the order date_approved is set
-    And the order discount_percent is 10
-    And the Green item discount_percent is 10
-    And the Green item amount is 1177.2
-    And the Gadget item amount is 150
-    And the order amount_total is 1327.2
-    And the customer balance is 1327.2
+  Scenario: Non-manager rejection is rejected
+    Given a Customer "C1" with credit limit 1000
+    And an Order "O1" for "C1" with 11 "Green Part"
+    And Order "O1" went through "submit"
+    When user "admin" does "reject_discount" on Order "O1"
+    Then the change is rejected with "Only a manager"
 
-  Scenario: Approving keeps the submit time
-    Given a new customer with credit limit 5000
-    And a new order for the customer
-    And the order has 12 Green
-    And sam performs submit on the order
-    And the order date_submitted is remembered
-    When sam performs approve_discount on the order
-    Then the request succeeds
-    And the order date_submitted is unchanged
-    And the order date_approved is set
+  Scenario: Ship before payment is rejected
+    Given a Customer "C1" with credit limit 1000
+    And an Order "O1" for "C1" with 2 "Part"
+    And Order "O1" went through "submit"
+    When "ship" is done on Order "O1"
+    Then the change is rejected with "must be Paid before it ships"
+    And Order "O1" fulfillment_status is "Submitted"
 
-  Scenario: Rejecting the discount keeps full price
-    Given a new customer with credit limit 5000
-    And a new order for the customer
-    And the order has 12 Green
-    And sam performs submit on the order
-    When sam performs reject_discount on the order
-    Then the request succeeds
-    And the order fulfillment_status is "Submitted"
-    And the order approved_by is not set
-    And the order discount_percent is 0
-    And the Green item discount_percent is 0
-    And the order amount_total is 1308
+  Scenario: Ship after payment sets date_shipped
+    Given a Customer "C1" with credit limit 1000
+    And an Order "O1" for "C1" with 2 "Part"
+    And Order "O1" went through "submit, invoice, pay"
+    When "ship" is done on Order "O1"
+    Then the change is accepted
+    And Order "O1" fulfillment_status is "Shipped"
+    And Order "O1" date_shipped is set
 
-  Scenario: Shipping before payment is rejected
-    Given a new customer with credit limit 5000
-    And a new order for the customer
-    And the order has 1 Gadget
-    And sam performs submit on the order
-    When sam performs ship on the order
-    Then the request is rejected with "must be Paid before it is Shipped"
-    And the order fulfillment_status is "Submitted"
+  Scenario: Ship from Started is not allowed
+    Given a Customer "C1" with credit limit 1000
+    And an Order "O1" for "C1" with 2 "Part"
+    When "ship" is done on Order "O1"
+    Then the change is rejected
+    And Order "O1" fulfillment_status is "Started"
 
-  Scenario: Paid order ships
-    Given a new customer with credit limit 5000
-    And a new order for the customer
-    And the order has 1 Gadget
-    When the order is submitted, invoiced, paid and shipped
-    Then the request succeeds
-    And the order fulfillment_status is "Shipped"
-    And the order date_shipped is set
+  Scenario: Cancel a Started Order
+    Given a Customer "C1" with credit limit 1000
+    And an Order "O1" for "C1" with 2 "Part"
+    When "cancel" is done on Order "O1"
+    Then Order "O1" fulfillment_status is "Cancelled"
 
-  Scenario: Cancelling a Started order
-    Given a new customer with credit limit 5000
-    And a new order for the customer
-    And the order has 1 Gadget
-    When sam performs cancel on the order
-    Then the request succeeds
-    And the order fulfillment_status is "Cancelled"
-    And the customer balance is 0
+  Scenario: Setting the state directly is rejected
+    Given a Customer "C1" with credit limit 1000
+    And an Order "O1" for "C1" with 2 "Part"
+    When Order "O1" fulfillment_status is set directly to "Shipped"
+    Then the change is rejected
+    And Order "O1" fulfillment_status is "Started"
 
-  Scenario: The ship date is set only by Ship
-    Given a new customer with credit limit 5000
-    And a new order for the customer
-    And the order has 1 Gadget
-    When sam sets the order date_shipped to 2026-01-01
-    Then the request is rejected with "date_shipped is set only by Ship"
+  Scenario: Green quantity counts green Items only
+    Given a Customer "C1" with credit limit 1000
+    And an Order "O1" for "C1" with 4 "Green Part"
+    And Order "O1" gets 3 "Part"
+    Then Order "O1" green_quantity is 4
+    And Item "O1-1" green is True
+    When the quantity of Item "O1-1" is changed to 6
+    Then Order "O1" green_quantity is 6
+    When Item "O1-1" is deleted
+    Then Order "O1" green_quantity is 0
 
-  Scenario: Cancel is not allowed once Shipped
-    Given a new customer with credit limit 5000
-    And a new order for the customer
-    And the order has 1 Gadget
-    And the order is submitted, invoiced, paid and shipped
-    When sam performs cancel on the order
-    Then the request is rejected with "not allowed in fulfillment_status Shipped"
+  Scenario: Green quantity follows a Product change
+    Given a Customer "C1" with credit limit 1000
+    And an Order "O1" for "C1" with 4 "Green Part"
+    When the Product of Item "O1-1" is changed to "Part"
+    Then the change is accepted
+    And Item "O1-1" green is False
+    And Order "O1" green_quantity is 0
 
-  Scenario: An action sent by PATCH (the action attribute)
-    Given a new customer with credit limit 5000
-    And a new order for the customer
-    And the order has 1 Gadget
-    When sam sets the order fulfillment_action to submit
-    Then the request succeeds
-    And the order fulfillment_status is "Submitted"
+  Scenario: Item count follows inserts and deletes
+    Given a Customer "C1" with credit limit 1000
+    And an Order "O1" for "C1" with 1 "Part"
+    And Order "O1" gets 1 "Other Part"
+    Then Order "O1" item_count is 2
+    When Item "O1-2" is deleted
+    Then Order "O1" item_count is 1
 
-  Scenario: A rejected action sent by PATCH is a 400 with the reason
-    Given a new customer with credit limit 5000
-    And a new order for the customer
-    And the order has 1 Gadget
-    When sam sets the order fulfillment_action to ship
-    Then the request is rejected with "action ship is not allowed"
-    And the order fulfillment_status is "Started"
+  Scenario: Order discount set directly is rejected
+    Given a Customer "C1" with credit limit 1000
+    And an Order "O1" for "C1" with 2 "Green Part"
+    When Order "O1" discount_percent is set directly to 10
+    Then the change is rejected with "set only by Approve Discount"
 
-  Scenario: The discount is set only by Approve Discount
-    Given a new customer with credit limit 5000
-    And a new order for the customer
-    And the order has 1 Gadget
-    When sam sets the order discount_percent to 10
-    Then the request is rejected with "the discount is set only by Approve Discount"
-    And the order discount_percent is 0
+  Scenario: Item discount set directly is rejected
+    Given a Customer "C1" with credit limit 1000
+    And an Order "O1" for "C1" with 2 "Green Part"
+    When Item "O1-1" discount_percent is set directly to 10
+    Then the change is rejected with "follows its Order"
 
-  Scenario: An Item's discount follows its Order
-    Given a new customer with credit limit 5000
-    And a new order for the customer
-    And the order has 11 Green
-    When sam changes the Green item discount_percent to 50
-    Then the request is rejected with "the discount follows its Order"
-    And the Green item discount_percent is 0
+  Scenario: date_shipped set directly is rejected
+    Given a Customer "C1" with credit limit 1000
+    And an Order "O1" for "C1" with 2 "Part"
+    When Order "O1" date_shipped is set directly to "2026-12-01"
+    Then the change is rejected with "set only by Ship"
 
-  Scenario: State cannot be set directly
-    Given a new customer with credit limit 5000
-    And a new order for the customer
-    And the order has 1 Gadget
-    When the order fulfillment_status is set directly to Submitted
-    Then the request is rejected with "use the action submit"
+  Scenario: Notes change while Started is accepted
+    Given a Customer "C1" with credit limit 1000
+    And an Order "O1" for "C1" with 2 "Part"
+    When Order "O1" notes is set directly to "rush"
+    Then the change is accepted
 
-  Scenario: Order notes change while Started
-    Given a new customer with credit limit 5000
-    And a new order for the customer
-    When the order notes are changed
-    Then the request succeeds
+  Scenario: Notes change after Submit is rejected
+    Given a Customer "C1" with credit limit 1000
+    And an Order "O1" for "C1" with 2 "Part"
+    And Order "O1" went through "submit"
+    When Order "O1" notes is set directly to "rush"
+    Then the change is rejected with "can be changed only by its actions"
 
-  Scenario: Submitted order cannot be changed
-    Given a new customer with credit limit 5000
-    And a new order for the customer
-    And the order has 1 Gadget
-    And sam performs submit on the order
-    When the order notes are changed
-    Then the request is rejected with "can be changed only by its actions"
-    And the Gadget quantity is changed to 2
-    And the request is rejected with "can be changed only by its actions"
-    And the order has 1 Widget
-    And the request is rejected with "can be changed only by its actions"
+  Scenario: Item quantity after Submit is rejected
+    Given a Customer "C1" with credit limit 1000
+    And an Order "O1" for "C1" with 2 "Part"
+    And Order "O1" went through "submit"
+    When the quantity of Item "O1-1" is changed to 3
+    Then the change is rejected with "no longer Started"
+
+  Scenario: Adding an Item after Submit is rejected
+    Given a Customer "C1" with credit limit 1000
+    And an Order "O1" for "C1" with 2 "Part"
+    And Order "O1" went through "submit"
+    When Order "O1" gets 1 "Part"
+    Then the change is rejected with "can be changed only by"
+    And Order "O1" amount_total is 200.00

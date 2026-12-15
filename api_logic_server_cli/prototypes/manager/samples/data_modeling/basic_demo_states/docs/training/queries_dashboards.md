@@ -1,6 +1,6 @@
 ---
 title: Queries and Dashboards
-version: 1.8 (Nov 2026) — per-period totals: backfill the day key for existing rows; remove the child-to-totals toone tab group (404 on a null key). 1.7 (Nov 2026) — home.js and /dashboard iframes use relative URLs (src="/dashboard", src="/chart_graphics/<name>") (was http://localhost:5656/dashboard, which broke on Codespaces, containers and deployed servers). 1.6 (Nov 2026) — per-period totals maintained by rules (insert_parent + stamped day key); quiet days shown as zero; charts no longer cached (the template froze them at server start). 1.5 (Jul 2026) — Added link to published user-facing demo (Admin-Customization#ai-assistant), which documents this exact capability with the same sales-by-region/sales-by-category example this file was tested against
+version: 1.9 (Dec 2026) — home.js now has a `const dashboard = ''` slot between the summary and the links: set it, change nothing else (the old 'insert before the Welcome h2' applies only to older home.js). 1.8 (Nov 2026) — per-period totals: backfill the day key for existing rows; remove the child-to-totals toone tab group (404 on a null key). 1.7 (Nov 2026) — home.js and /dashboard iframes use relative URLs (src="/dashboard", src="/chart_graphics/<name>") (was http://localhost:5656/dashboard, which broke on Codespaces, containers and deployed servers). 1.6 (Nov 2026) — per-period totals maintained by rules (insert_parent + stamped day key); quiet days shown as zero; charts no longer cached (the template froze them at server start). 1.5 (Jul 2026) — Added link to published user-facing demo (Admin-Customization#ai-assistant), which documents this exact capability with the same sales-by-region/sales-by-category example this file was tested against
 usage: AI reads this when user asks for a dashboard, chart, graph, or a saved/reusable query
 overhead: zero until invoked — file is read on demand only
 ---
@@ -225,37 +225,20 @@ def sales_by_category_query():
 
 **3. 🚨 Manual step — embed the iframe into `ui/admin/home.js`:**
 
-Nothing generates this automatically, and a freshly-created project's `home.js` has no
-dashboard hook by default — you must add it.
+Nothing generates this automatically: you must add it.
 
-**Placement: put the iframe at the TOP, before the welcome content — not appended after.**
-This matches `samples/nw_sample/ui/admin/home.js` (the working reference implementation):
-the chart is the first thing a user sees, not something they scroll past a page of text to
-reach. Edit the `sla_doc` string itself (not `getContent()`) — insert the iframe right after
-the opening wrapper `<div>`, before the "Welcome to..." `<h2>`:
+`home.js` (Dec 2026) builds the landing page from three parts: `summary` (the readme's TL;DR, from `/project_summary`),
+`dashboard`, and `links`. `dashboard` is an empty string, with the line to use in a comment just above it. Set it:
 
 ```javascript
-const sla_doc =
-    '<div class="MuiTypography-root jss4" style="color: rgba(0, 0, 0, 0.66)">' +
-    '<div style="text-align:center">' +
-    '<div class="dashboard-iframe">' +
-    '<iframe id="iframeTargetDashboard" src="/dashboard" style="flex: 1; border: none; width: 100%; height: 200px;"></iframe>' +
-    '</div>' +
-    '<h2>Welcome to Your GenAI-Logic Project</h2>' +
-    '</div><br>' +
-    // ...rest of existing welcome content unchanged...
-    '</div>'
-
-function getContent(){
-    let result = "";
-    result += sla_doc;
-    return result;
-}
+const dashboard = '<div class="dashboard-iframe"><iframe id="iframeTargetDashboard" src="/dashboard" style="border: none; width: 100%; height: 420px;"></iframe></div>';
 ```
 
-If `home.js` uses a different structure (e.g. `getContent()` builds the string directly
-rather than via a `const sla_doc`), insert the iframe as the first element appended, before
-any other content — the principle is "chart first," not the specific variable name.
+Change nothing else in `home.js`: the summary stays first (what the system is), the dashboard follows it, then the
+links. Set the height to fit the charts `/dashboard` returns (about 210px per row of charts).
+
+**Older `home.js`** (no `const dashboard`; a "Welcome to..." `<h2>` in `sla_doc`): insert the same iframe at the top of
+`sla_doc`, right after the opening wrapper `<div>`, as `samples/nw_sample/ui/admin/home.js` does.
 
 Use a **relative** `src="/dashboard"`, never `http://localhost:5656/dashboard`. The Admin App is served by
 the project's own server, so a relative URL reaches whatever host and port the page was opened on. A hard-coded

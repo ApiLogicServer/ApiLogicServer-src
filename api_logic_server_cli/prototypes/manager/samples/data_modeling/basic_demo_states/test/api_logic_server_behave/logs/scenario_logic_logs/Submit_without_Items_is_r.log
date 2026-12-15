@@ -1,0 +1,52 @@
+ Submit without Items is rejected  - 2026-12-14 20:56:34,821 - logic_logger - INFO
+
+Logic Phase:		ROW LOGIC		(session=0x10a1f6ad0) (sqlalchemy before_flush)			 - 2026-12-14 20:56:34,823 - logic_logger - INFO
+..Customer[None] {Insert - client} id: None, name: C1 Submit without Items is reject 1797310594822145000, balance: 0, credit_limit: 1000, email: None, email_opt_out: None  row: 0x10a23c5d0  session: 0x10a1f6ad0  ins_upd_dlt: ins, initial: ins - 2026-12-14 20:56:34,823 - logic_logger - INFO
+..Customer[None] {server aggregate_defaults: balance } id: None, name: C1 Submit without Items is reject 1797310594822145000, balance: 0, credit_limit: 1000, email: None, email_opt_out: None  row: 0x10a23c5d0  session: 0x10a1f6ad0  ins_upd_dlt: ins, initial: ins - 2026-12-14 20:56:34,823 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a1f6ad0)   										 - 2026-12-14 20:56:34,823 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a1f6ad0)   										 - 2026-12-14 20:56:34,823 - logic_logger - INFO
+
+These Rules Fired (see Logic Phases, above, for actual order):		## - 2026-12-14 20:56:34,823 - logic_logger - INFO
+
+Logic Phase:		COMPLETE(session=0x10a1f6ad0))       	 - 2026-12-14 20:56:34,823 - logic_logger - INFO
+
+Logic Phase:		ROW LOGIC		(session=0x10a11f130) (sqlalchemy before_flush)			 - 2026-12-14 20:56:34,826 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: Submit without Items is rejected, customer_id: 70, CreatedOn: None, date_shipped: None, amount_total: None, fulfillment_status: None, payment_status: None, item_count: None, green_quantity: None, date_submitted: None, approved_by: None, date_approved: None, discount_percent: None  row: 0x10a19b930  session: 0x10a11f130  ins_upd_dlt: ins, initial: ins - 2026-12-14 20:56:34,826 - logic_logger - INFO
+..Order[None] {server_defaults: fulfillment_status payment_status item_count green_quantity discount_percent } id: None, notes: Submit without Items is rejected, customer_id: 70, CreatedOn: None, date_shipped: None, amount_total: None, fulfillment_status: Started, payment_status: Unpaid, item_count: 0, green_quantity: 0, date_submitted: None, approved_by: None, date_approved: None, discount_percent: 0  row: 0x10a19b930  session: 0x10a11f130  ins_upd_dlt: ins, initial: ins - 2026-12-14 20:56:34,827 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total item_count green_quantity } id: None, notes: Submit without Items is rejected, customer_id: 70, CreatedOn: None, date_shipped: None, amount_total: 0, fulfillment_status: Started, payment_status: Unpaid, item_count: 0, green_quantity: 0, date_submitted: None, approved_by: None, date_approved: None, discount_percent: 0  row: 0x10a19b930  session: 0x10a11f130  ins_upd_dlt: ins, initial: ins - 2026-12-14 20:56:34,827 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a11f130)   										 - 2026-12-14 20:56:34,828 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a11f130)   										 - 2026-12-14 20:56:34,828 - logic_logger - INFO
+..Order[70] {AfterFlush Event} id: 70, notes: Submit without Items is rejected, customer_id: 70, CreatedOn: None, date_shipped: None, amount_total: 0, fulfillment_status: Started, payment_status: Unpaid, item_count: 0, green_quantity: 0, date_submitted: None, approved_by: None, date_approved: None, discount_percent: 0  row: 0x10a19b930  session: 0x10a11f130  ins_upd_dlt: ins, initial: ins - 2026-12-14 20:56:34,828 - logic_logger - INFO
+..Order[70] {AfterFlush Event} id: 70, notes: Submit without Items is rejected, customer_id: 70, CreatedOn: None, date_shipped: None, amount_total: 0, fulfillment_status: Started, payment_status: Unpaid, item_count: 0, green_quantity: 0, date_submitted: None, approved_by: None, date_approved: None, discount_percent: 0  row: 0x10a19b930  session: 0x10a11f130  ins_upd_dlt: ins, initial: ins - 2026-12-14 20:56:34,828 - logic_logger - INFO
+..Order[70] {AfterFlush Event} id: 70, notes: Submit without Items is rejected, customer_id: 70, CreatedOn: None, date_shipped: None, amount_total: 0, fulfillment_status: Started, payment_status: Unpaid, item_count: 0, green_quantity: 0, date_submitted: None, approved_by: None, date_approved: None, discount_percent: 0  row: 0x10a19b930  session: 0x10a11f130  ins_upd_dlt: ins, initial: ins - 2026-12-14 20:56:34,828 - logic_logger - INFO
+
+These Rules Fired (see Logic Phases, above, for actual order):		## - 2026-12-14 20:56:34,828 - logic_logger - INFO
+  Customer		## - 2026-12-14 20:56:34,828 - logic_logger - INFO
+    1. Derive <class 'database.models.Customer'>.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None and row.fulfillment_status != 'Cancelled')  # 2 - <function declare_logic.<locals>.<lambda> at 0x109e939c0>)		## - 2026-12-14 20:56:34,828 - logic_logger - INFO
+  Order		## - 2026-12-14 20:56:34,828 - logic_logger - INFO
+    2. Derive <class 'database.models.Order'>.date_submitted as Formula (set on when_condition) (1): submitting = lambda row: row.fulfillment_action = [...]		## - 2026-12-14 20:56:34,828 - logic_logger - INFO
+    3. Derive <class 'database.models.Order'>.date_approved as Formula (set on when_condition) (3): approving = lambda row: row.fulfillment_action == [...]		## - 2026-12-14 20:56:34,828 - logic_logger - INFO
+    4. Derive <class 'database.models.Order'>.discount_percent as Formula (set on when_condition) (4): approving = lambda row: row.fulfillment_action == [...]		## - 2026-12-14 20:56:34,828 - logic_logger - INFO
+    5. RowEvent Order.send_row_to_kafka() name: shipping_publish 		## - 2026-12-14 20:56:34,828 - logic_logger - INFO
+    6. Derive <class 'database.models.Order'>.date_shipped as Formula (set on when_condition) (5): shipping = lambda row: row.fulfillment_status ==  [...]		## - 2026-12-14 20:56:34,828 - logic_logger - INFO
+    7. Derive <class 'database.models.Order'>.approved_by as Formula (set on when_condition) (2): approving = lambda row: row.fulfillment_action == [...]		## - 2026-12-14 20:56:34,829 - logic_logger - INFO
+
+Logic Phase:		COMPLETE(session=0x10a11f130))       	 - 2026-12-14 20:56:34,829 - logic_logger - INFO
+
+Logic Phase:		ROW LOGIC		(session=0x10a11fce0) (sqlalchemy before_flush)			 - 2026-12-14 20:56:34,832 - logic_logger - INFO
+..Order[70] {Update - client} id: 70, notes: Submit without Items is rejected, customer_id: 70, CreatedOn: None, date_shipped: None, amount_total: 0E-10, fulfillment_status: Started, payment_status: Unpaid, item_count: 0, green_quantity: 0, date_submitted: None, approved_by: None, date_approved: None, discount_percent: 0.0000  row: 0x10a198530  session: 0x10a11fce0  ins_upd_dlt: upd, initial: upd - 2026-12-14 20:56:34,832 - logic_logger - INFO
+..Order[70] {State fulfillment_status: Started --submit--> Submitted} id: 70, notes: Submit without Items is rejected, customer_id: 70, CreatedOn: None, date_shipped: None, amount_total: 0E-10, fulfillment_status:  [Started-->] Submitted, payment_status: Unpaid, item_count: 0, green_quantity: 0, date_submitted: None, approved_by: None, date_approved: None, discount_percent: 0.0000  row: 0x10a198530  session: 0x10a11fce0  ins_upd_dlt: upd, initial: upd - 2026-12-14 20:56:34,832 - logic_logger - INFO
+..Order[70] {Formula date_submitted} id: 70, notes: Submit without Items is rejected, customer_id: 70, CreatedOn: None, date_shipped: None, amount_total: 0E-10, fulfillment_status:  [Started-->] Submitted, payment_status: Unpaid, item_count: 0, green_quantity: 0, date_submitted:  [None-->] 2026-12-14 20:56:34.832985, approved_by: None, date_approved: None, discount_percent: 0.0000  row: 0x10a198530  session: 0x10a11fce0  ins_upd_dlt: upd, initial: upd - 2026-12-14 20:56:34,833 - logic_logger - INFO
+..Order[70] {Constraint Failure (Order.item_required_to_submit): Order 70 must have at least one Item to submit} id: 70, notes: Submit without Items is rejected, customer_id: 70, CreatedOn: None, date_shipped: None, amount_total: 0E-10, fulfillment_status:  [Started-->] Submitted, payment_status: Unpaid, item_count: 0, green_quantity: 0, date_submitted:  [None-->] 2026-12-14 20:56:34.832985, approved_by: None, date_approved: None, discount_percent: 0.0000  row: 0x10a198530  session: 0x10a11fce0  ins_upd_dlt: upd, initial: upd - 2026-12-14 20:56:34,833 - logic_logger - INFO
+
+These Rules Fired (see Logic Phases, above, for actual order):		## - 2026-12-14 20:56:34,833 - logic_logger - INFO
+  Customer		## - 2026-12-14 20:56:34,833 - logic_logger - INFO
+    1. Derive <class 'database.models.Customer'>.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None and row.fulfillment_status != 'Cancelled')  # 2 - <function declare_logic.<locals>.<lambda> at 0x109e939c0>)		## - 2026-12-14 20:56:34,833 - logic_logger - INFO
+  Order		## - 2026-12-14 20:56:34,833 - logic_logger - INFO
+    2. State Rule Order.fulfillment_status (action: fulfillment_action)		## - 2026-12-14 20:56:34,833 - logic_logger - INFO
+    3. Derive <class 'database.models.Order'>.date_submitted as Formula (set on when_condition) (1): submitting = lambda row: row.fulfillment_action = [...]		## - 2026-12-14 20:56:34,833 - logic_logger - INFO
+    4. Derive <class 'database.models.Order'>.date_approved as Formula (set on when_condition) (3): approving = lambda row: row.fulfillment_action == [...]		## - 2026-12-14 20:56:34,833 - logic_logger - INFO
+    5. Derive <class 'database.models.Order'>.discount_percent as Formula (set on when_condition) (4): approving = lambda row: row.fulfillment_action == [...]		## - 2026-12-14 20:56:34,833 - logic_logger - INFO
+    6. Constraint Order.item_required_to_submit 		## - 2026-12-14 20:56:34,833 - logic_logger - INFO
+    7. Derive <class 'database.models.Order'>.date_shipped as Formula (set on when_condition) (5): shipping = lambda row: row.fulfillment_status ==  [...]		## - 2026-12-14 20:56:34,833 - logic_logger - INFO
+    8. Derive <class 'database.models.Order'>.approved_by as Formula (set on when_condition) (2): approving = lambda row: row.fulfillment_action == [...]		## - 2026-12-14 20:56:34,833 - logic_logger - INFO

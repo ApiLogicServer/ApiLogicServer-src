@@ -42,6 +42,12 @@ Tips
 * for tab: & emsp;
 
 Changelog:
+  2.38 - Drift check by content, not file times: .rtr_state.json records each requirement's and its logic's hash;
+         a requirement is flagged when its text changed and its logic did not (a build writes requirements.md
+         after the logic, so times flagged every fresh build).
+  2.38 - A requirement directly in a process folder (one that also holds use-case folders) shows Process = that
+         folder, Use case = '-' (it showed the process as a use case). Requirements files may sit under docs/requirements/<process>/.
+         A requirement named only by its folder is shown humanized (order_payment -> Order Payment).
   2.37 - 'transmittal' command: the report as one dated HTML file to send (<project>-RTR-<date>.html in
          docs/requirements/transmittal): images embedded, project files shown by name, formats itself in any browser.
   2.36 - The title names the report (RTR), so the outline shows it; the Traceability matrix says it is the RTM auditors expect.
@@ -196,7 +202,7 @@ Changelog:
 
 """
 
-__version__ = "2.37"
+__version__ = "2.38"
 
 tab = "&emsp;"
 behave_debug_info = " # "
@@ -834,8 +840,22 @@ def _levels_of(files: list):
                 continue
             if len(folders) >= 2:
                 return _humanize(folders[0]), _humanize(folders[1])
+            if _is_process_folder(Path(*parts[:i + 2])):      # a requirement directly in a process folder (2.38)
+                return _humanize(folders[0]), None
             return None, _humanize(folders[0])
     return None, None
+
+
+PROJECT_ROOT = {"path": None}
+""" set by main: the project root, so a folder's contents can be checked """
+
+
+def _is_process_folder(rel_folder: Path) -> bool:
+    """ a folder of use-case folders is a process (process > use case > requirement): it holds a subfolder with logic """
+    root = PROJECT_ROOT["path"]
+    folder = (root / rel_folder) if root else rel_folder
+    return folder.is_dir() and any(sub.is_dir() and sub.name != "__pycache__" and any(sub.glob("*.py"))
+                                   for sub in folder.iterdir())
 
 
 def _use_case_of(files: list):
@@ -909,7 +929,7 @@ def parse_requirements(root: Path) -> list:
                     item["sources"].append(rel)
             continue
         use_case = each.parent.name
-        item = items.setdefault((None, _norm(use_case)), {"num": None, "title": use_case,
+        item = items.setdefault((None, _norm(use_case)), {"num": None, "title": _humanize(use_case),
                                                           "features": set(), "sources": []})
         item["features"] |= {f.strip() for f in re.findall(r'Feature:\s*(.+)', text)}
         item["uses"] = list(dict.fromkeys(item.get("uses", []) + _uses(text)))
@@ -1476,6 +1496,49 @@ def state_block(sm: dict, root: Path, report_dir: Path) -> list:
     return ["", f"**States: {sm['table'] or '?'}.{sm['column']}** (from {where}).{note}", ""] + state_diagram(sm)
 
 
+DRIFT_STATE = "docs/requirements/.rtr_state.json"
+""" what each requirement and its logic files contained when the report last ran (commit it with the project) """
+
+
+def _digest(paths: list) -> str:
+    h = hashlib.sha256()
+    for p in sorted(paths):
+        h.update(p.read_bytes())
+    return h.hexdigest()[:16]
+
+
+def _requirements_edited_after(root: Path, records: list) -> list:
+    """ requirements whose text changed while the logic implementing them did not (2.38; replaces file times, which a
+        build makes misleading: it writes requirements.md after the logic). Compared with the last run's record in
+        DRIFT_STATE; a requirement first seen is recorded, not flagged. A flagged one keeps its old record until its
+        logic changes, so the flag stays until the rules are rebuilt. """
+    import json
+    state_path = root / DRIFT_STATE
+    try:
+        state = json.loads(state_path.read_text()) if state_path.is_file() else {}
+    except ValueError:
+        state = {}
+    flagged, new_state = [], {}
+    for r in records:
+        srcs = [root / p for p in r["item"].get("sources", []) if (root / p).is_file()]
+        logic = [root / m for m in r["matched"] if (root / m).is_file()]
+        if not srcs or not logic:
+            continue
+        key = r["label"]
+        now = {"requirement": _digest(srcs), "logic": _digest(logic)}
+        before = state.get(key)
+        if before and before["requirement"] != now["requirement"] and before["logic"] == now["logic"]:
+            flagged.append(key)
+            new_state[key] = before
+        else:
+            new_state[key] = now
+    try:
+        state_path.write_text(json.dumps(new_state, indent=2, sort_keys=True) + "\n")
+    except OSError:
+        pass
+    return flagged
+
+
 def sec_requirements(root: Path, report_dir: Path, rules: list, msg_rows: list,
                      behave_log: str = "logs/behave.log", scenario_logs: str = "logs/scenario_logic_logs") -> tuple:
     """ requirements traceability: coverage summary, matrix, rule coverage by tests, detail per requirement.
@@ -1621,14 +1684,7 @@ def sec_requirements(root: Path, report_dir: Path, rules: list, msg_rows: list,
         lines.append(f"| Processes | {len(processes)}: {_cell(', '.join(processes))} |")
     if has_uc:
         lines.append(f"| Use cases | {len(use_cases)}: {_cell(', '.join(use_cases))} |")
-    # Requirements edited after their rules (2.34): a requirements.md newer than every logic file implementing it.
-    # 60 seconds of slack: a copy or checkout gives files near-equal times.
-    edited_after = []
-    for r in records:
-        srcs = [root / p for p in r["item"].get("sources", []) if (root / p).is_file()]
-        logic = [root / m for m in r["matched"] if (root / m).is_file()]
-        if srcs and logic and max(p.stat().st_mtime for p in srcs) > max(p.stat().st_mtime for p in logic) + 60:
-            edited_after.append(r["label"])
+    edited_after = _requirements_edited_after(root, records)
     FACTS.clear()
     FACTS.update(n_req=n, no_impl=list(no_impl), no_tests=list(no_tests), n_rules=len(rules),
                  n_declarative=declarative, n_python=python_fn, n_events=events, seen=None, records=records,
@@ -3864,6 +3920,7 @@ def modernization_only(behave_log: str, scenario_logs: str, project_dir: str, re
     """ the Modernization Report alone: the record of a modernization, whether or not the traceability report is run.
         Uses the last test run if there is one; needs none. """
     root = Path(project_dir).resolve()
+    PROJECT_ROOT["path"] = root
     out_dir = Path(report_dir).absolute()
     out_dir.mkdir(parents=True, exist_ok=True)
     load_template("reports/Requirements Traceability Report Template.md")   # the same text (and titles) as the full report
@@ -3982,7 +4039,7 @@ def scorecard(root: Path, msg_rows: list, behave_log: str) -> list:
                      f"the requirements ({', '.join(adlib_links)}) |")
     if f.get("edited_after"):
         lines.append(f"| ⚠ Requirements edited after their rules | {_cell(_gap_list(f['edited_after']))}: the requirement text "
-                     f"changed after the rules were built, so check the rules still match it (or rebuild them) |")
+                     f"changed since the report last ran, but its rules did not: check the rules still match it (or implement it again) |")
     parsed = _parse_security(root)
     if parsed:
         provider = _security_provider(root) if _security_enabled(root) else ""
@@ -4007,6 +4064,7 @@ def scorecard(root: Path, msg_rows: list, behave_log: str) -> list:
 def main(behave_log: str, scenario_logs: str, wiki: str, prepend_wiki: str, project_dir: str = "../.."):
     """ main driver """
     root = Path(project_dir).resolve()
+    PROJECT_ROOT["path"] = root
     wiki_path = Path(wiki).absolute()
     report_dir = wiki_path.parent
     report_dir.mkdir(parents=True, exist_ok=True)

@@ -19,6 +19,8 @@ Step 1c. Scan api/api_discovery/*.py → Discover custom APIs (PHASE 2!)
 Step 1d. Scan integration/kafka/kafka_subscribe_discovery/*.py → Kafka subscribers: mode-aware scenarios (Step 1d below)
 Step 2.  Decide Phase 1 vs Phase 2 → Based on custom API existence
 Step 2b. COVERAGE PLAN → For EVERY rule found in 1b, list the scenarios the COVERAGE MATRIX below requires.
+         ONE ROW PER RULE, never a group (`request_*_count`, "the daily counts"): a grouped row gets the create case
+         only, and hides the leave, change and move cases.
          WRITE the plan to docs/requirements/<name>/test_plan.md (a table: one row per rule, the scenarios you
          will write); no .feature file and no probing of the API comes before it. It is the checklist Step 4d closes.
 Step 3.  Generate .feature files → Business language scenarios
@@ -26,7 +28,8 @@ Step 4.  Implement steps/*.py → Using discovered APIs or CRUD
 Step 4b. VERIFY STEP ORDERING → Multi-item BEFORE single-item (Rule #0.5!)
 Step 4c. ADD LOGIC LOG INTEGRATION → prt once in Given, does_file_contain in Then
 Step 4d. COVERAGE CLOSE-OUT → Re-walk the Step 2b plan against the .feature files you wrote. Add the scenario
-         name beside each row in test_plan.md. Every row has a scenario, or says NOT covered with the reason, and
+         name beside each row in test_plan.md. Every matrix cell of every rule names a scenario, or says NOT covered
+         with the reason ("NOT covered: none" is true only then), and
          your final message says where the file is. Do not end silently short.
 Step 5.  SUGGEST "run the tests" (DO NOT run automatically as part of creating tests)
 ```
@@ -44,13 +47,19 @@ The full text, with the move-to-another-parent detail, is in "Key Testing Patter
 | If the rules include | Plan these scenarios |
 |---|---|
 | `Rule.sum` / `Rule.count` | create a child; change its value; delete it; **move it to a different parent** (old and new parent both adjust) |
+| a sum/count into per-period totals (a stamped key, `insert_parent=True`) | the same; "move" = change the key (eg an order moved to another day: both days adjust) |
 | `Rule.copy` | create (value copied); **change the FK to a different parent** (the new parent's value is re-copied) |
 | `Rule.formula` | change each input the formula reads (one scenario per input that matters) |
 | `where=` on a sum/count | the row **enters** the set AND **leaves** it |
-| `Rule.constraint` | accepted; accepted at the boundary (equality, when the rule is `<=`); rejected |
-| publish event (Kafka) | fires when its condition becomes true; does NOT fire when it is not |
+| `Rule.constraint` | accepted; accepted at the boundary (equality, when the rule is `<=`); rejected on create; **rejected on a change** (eg raise a quantity over the limit) |
+| publish event (Kafka) | fires when its condition becomes true; does NOT fire when it is not; **does NOT fire again while it stays true** (eg change an already-shipped order) |
 
 A suite with only create-and-reject scenarios is the happy path: it never exercises the change paths where hand-written code fails.
+
+REAL CASE (demo_eai level 1 run, Dec 2026): the plan grouped ten daily-total rules into three rows and wrote 26 scenarios
+against the reference's 35, while its close-out said "NOT covered: none". Missing: a message set back to not processed
+(leaves the `where=`), an order's amount changed, an order moved to another day, a quantity raised over the credit limit,
+and a change to an already-shipped order (no second publish).
 
 **FEATURE NAMES (default):** one Feature per requirement, named exactly as that requirement's `Feature:` line in
 `docs/requirements/<name>/requirements.md` (the Requirements Traceability Report matches tests to requirements on that
@@ -874,6 +883,7 @@ def step_impl(context, expected):
 | **"context has no attribute 'item_id'"** | **Step ordering issue! Specific pattern defined after general pattern** |
 | "Order created but no items" | Check if wrong step matched (print debug in step) |
 | **"expected 810, got 900"** (carbon neutral) | **Rule #10: Verify actual database values! Check product flags with SQL first** |
+| "could not convert string to float" in a step that sums or compares attributes | A row read through the API includes `S_CheckSum` (a string): pick the columns by name, never convert every attribute |
 | **"How can balance be 0 with an order?"** | **Rule #13: Use "is created" not "exists" - shows when rules fire** |
 
 ### Debugging Step Ordering Issues
@@ -931,11 +941,12 @@ row needs its own scenario. This is the Step 2b plan and the Step 4d close-out.
 | Rule | Scenarios required |
 |---|---|
 | `Rule.sum` / `Rule.count` (child rolls up to parent) | create a child; change the child's value; delete the child; **move the child to a different parent (the OLD and the NEW parent both adjust)** |
+| a sum/count into per-period totals (a stamped key, `insert_parent=True`) | the same; "move" = change the key (eg an order moved to another day: both days adjust) |
 | `Rule.copy` (child copies a parent value) | create (value copied); **change the child's FK to a different parent (the NEW parent's value is re-copied)** |
 | `Rule.formula` | change each input the formula reads (one scenario per input that matters) |
 | a `where=` on a sum/count | the row **enters** the set (condition becomes true) AND **leaves** it (becomes false) |
-| `Rule.constraint` | accepted; accepted at the boundary (equality, when the rule is `<=`); rejected |
-| publish event (Kafka) | fires when its condition becomes true; does NOT fire when it is not |
+| `Rule.constraint` | accepted; accepted at the boundary (equality, when the rule is `<=`); rejected on create; **rejected on a change** (eg raise a quantity over the limit) |
+| publish event (Kafka) | fires when its condition becomes true; does NOT fire when it is not; **does NOT fire again while it stays true** (eg change an already-shipped order) |
 
 **Moving a child to another parent is not optional.** It is the case hand-written and generated code most often gets wrong
 (the declarative-vs-procedural comparison's two bugs are exactly these: an order moved to another customer, an item's product

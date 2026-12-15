@@ -1,9 +1,11 @@
 ---
 # LogicBank API Reference
-# Version: 1.0.49
+# Version: 1.0.50
 # Last Updated: December 14, 2026
 # Description: The Logic Rosetta Stone: simplified API for creating declarative business logic rules
 # Changelog:
+#   1.0.50 (Dec 14 2026) - Directory Structure: use case = one sitting (Cockburn's user goal); a Rule row (the executable
+#            declaration, not the analyst's business rule); requirements files mirror the logic path, process included.
 #   1.0.49 (Dec 14 2026) - Form patterns (LogicBank >= 1.36.00): Rule.required (every empty field named, when= a
 #            plain condition), collect=True on constraints (report every failure at once), RuleExtension.keep_old_if_empty,
 #            and a table of LogicRow helpers (are_attributes_changed, set_same_named_attributes, new_logic_row, copy_children,
@@ -249,8 +251,9 @@ or a file; a level it does not name is left out, never invented.
 | Level | What it is | Becomes | Example |
 |---|---|---|---|
 | **Process** (business process) | a business area with its own use cases: order to cash, HR, payroll, procurement | directory `logic/logic_discovery/<process>/` | `hr/` |
-| **Use case** | a user goal within a process: place order, hire employee | directory `.../<use_case>/` | `hr/hire_employee/` |
-| **Requirement** | one requirement, usually a colon-terminated phrase | file `<requirement>.py` | `hr/hire_employee/check_eligibility.py` |
+| **Use case** | something a user does in one sitting (it may span screens, even transactions, but feels like one thing): place order, hire employee | directory `.../<use_case>/` | `hr/hire_employee/` |
+| **Requirement** | one business policy, usually a colon-terminated phrase | file `<requirement>.py` | `hr/hire_employee/check_eligibility.py` |
+| **Rule** | the executable declaration that implements it (not the analyst's "business rule", which is the requirement) | a line in that file | `Rule.sum(...)` |
 
 **Pattern Recognition:**
 - A **process** is named by any of these words, used as a heading or a label: *process*, *business process*,
@@ -278,6 +281,10 @@ Prompt: "On Placing Orders, Check Credit: ..."
 Result: logic/logic_discovery/place_order/check_credit.py
 Trace:  Use Case Name → File Path → Rules → Logic Report
 ```
+
+**Requirements files mirror the logic path**, process included: `logic/logic_discovery/order_to_cash/place_order/` has its
+requirements in `docs/requirements/order_to_cash/place_order/requirements.md`. The Requirements Traceability Report reads the
+levels from these folders.
 
 **Examples:**
 ```

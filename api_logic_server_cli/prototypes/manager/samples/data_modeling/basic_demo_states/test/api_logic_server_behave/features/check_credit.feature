@@ -1,90 +1,95 @@
 Feature: Check Credit
 
   Scenario: Order within credit is accepted
-    Given a new customer with credit limit 1000
-    And a new order for the customer
-    When the order has 2 Gadget
-    Then the request succeeds
-    And the Gadget item unit_price is 150
-    And the Gadget item amount is 300
-    And the order amount_total is 300
-    And the customer balance is 300
-    And the logic log contains "Adjusting customer: balance"
+    Given a Customer "C1" with credit limit 1000
+    When an Order "O1" for "C1" gets 5 "Part"
+    Then the change is accepted
+    And Order "O1" amount_total is 500.00
+    And Customer "C1" balance is 500.00
 
-  Scenario: Balance exactly at the credit limit is accepted
-    Given a new customer with credit limit 300
-    And a new order for the customer
-    When the order has 2 Gadget
-    Then the request succeeds
-    And the customer balance is 300
+  Scenario: Balance equal to credit limit is accepted
+    Given a Customer "C1" with credit limit 1000
+    When an Order "O1" for "C1" gets 10 "Part"
+    Then the change is accepted
+    And Customer "C1" balance is 1000.00
 
   Scenario: Order over credit is rejected
-    Given a new customer with credit limit 300
-    And a new order for the customer
-    And the order has 2 Gadget
-    When the order has 1 Widget
-    Then the request is rejected with "exceeds credit"
-    And the customer balance is 300
+    Given a Customer "C1" with credit limit 1000
+    When an Order "O1" for "C1" gets 11 "Part"
+    Then the change is rejected with "exceeds credit limit"
+    And Customer "C1" balance is 0
 
-  Scenario: Item quantity change adjusts amounts and balance
-    Given a new customer with credit limit 1000
-    And a new order for the customer
-    And the order has 2 Gadget
-    When the Gadget quantity is changed to 3
-    Then the request succeeds
-    And the Gadget item amount is 450
-    And the order amount_total is 450
-    And the customer balance is 450
+  Scenario: Quantity raised over credit is rejected
+    Given a Customer "C1" with credit limit 1000
+    And an Order "O1" for "C1" with 5 "Part"
+    When the quantity of Item "O1-1" is changed to 11
+    Then the change is rejected with "exceeds credit limit"
+    And Customer "C1" balance is 500.00
 
-  Scenario: Deleting an item adjusts amounts and balance
-    Given a new customer with credit limit 1000
-    And a new order for the customer
-    And the order has 2 Gadget
-    And the order has 1 Widget
-    When the Widget item is deleted
-    Then the request succeeds
-    And the order amount_total is 300
-    And the order item_count is 1
-    And the customer balance is 300
+  Scenario: Quantity change adjusts amount, total and balance
+    Given a Customer "C1" with credit limit 1000
+    And an Order "O1" for "C1" with 5 "Part"
+    When the quantity of Item "O1-1" is changed to 3
+    Then the change is accepted
+    And Item "O1-1" amount is 300.00
+    And Order "O1" amount_total is 300.00
+    And Customer "C1" balance is 300.00
 
-  Scenario: Changing an item's product re-copies its price
-    Given a new customer with credit limit 1000
-    And a new order for the customer
-    And the order has 2 Gadget
-    When the Gadget item product is changed to Widget
-    Then the request succeeds
-    And the Gadget item unit_price is 90
-    And the Gadget item amount is 180
-    And the customer balance is 180
+  Scenario: Deleting an Item reduces total and balance
+    Given a Customer "C1" with credit limit 1000
+    And an Order "O1" for "C1" with 5 "Part"
+    And Order "O1" gets 2 "Other Part"
+    When Item "O1-2" is deleted
+    Then the change is accepted
+    And Order "O1" amount_total is 500.00
+    And Customer "C1" balance is 500.00
 
-  Scenario: Moving an item to another order adjusts both orders
-    Given a new customer with credit limit 1000
-    And a new order for the customer
-    And the order has 2 Gadget
-    And the order has 1 Widget
-    And a second order for the customer
-    When the Widget item is moved to the second order
-    Then the request succeeds
-    And the order amount_total is 300
-    And the order item_count is 1
-    And the second order amount_total is 90
-    And the second order item_count is 1
-    And the customer balance is 390
+  Scenario: Moving an Order to another Customer adjusts both balances
+    Given a Customer "C1" with credit limit 1000
+    And a Customer "C2" with credit limit 1000
+    And an Order "O1" for "C1" with 4 "Part"
+    When Order "O1" is moved to Customer "C2"
+    Then the change is accepted
+    And Customer "C1" balance is 0
+    And Customer "C2" balance is 400.00
 
-  Scenario: Moving an order to another customer adjusts both balances
-    Given a new customer with credit limit 1000
-    And a second customer with credit limit 1000
-    And a new order for the customer
-    And the order has 2 Gadget
-    When the order is moved to the second customer
-    Then the request succeeds
-    And the customer balance is 0
-    And the second customer balance is 300
+  Scenario: Moving an Item to another Order adjusts both totals
+    Given a Customer "C1" with credit limit 1000
+    And an Order "O1" for "C1" with 4 "Part"
+    And an Order "O2" for "C1" with 1 "Part"
+    When Item "O1-1" is moved to Order "O2"
+    Then the change is accepted
+    And Order "O1" amount_total is 0
+    And Order "O2" amount_total is 500.00
+    And Customer "C1" balance is 500.00
 
-  Scenario: Shipping an order removes it from the balance
-    Given a new customer with credit limit 1000
-    And a new order for the customer
-    And the order has 2 Gadget
-    When the order is submitted, invoiced, paid and shipped
-    Then the request succeeds
-    And the customer balance is 0
+  Scenario: Cancelling an Order removes it from the balance
+    Given a Customer "C1" with credit limit 1000
+    And an Order "O1" for "C1" with 4 "Part"
+    When "cancel" is done on Order "O1"
+    Then the change is accepted
+    And Order "O1" fulfillment_status is "Cancelled"
+    And Customer "C1" balance is 0
+
+  Scenario: Shipping an Order removes it from the balance
+    Given a Customer "C1" with credit limit 1000
+    And an Order "O1" for "C1" with 4 "Part"
+    And Order "O1" went through "submit, invoice, pay"
+    When "ship" is done on Order "O1"
+    Then the change is accepted
+    And Customer "C1" balance is 0
+
+  Scenario: Unit price is copied from the Product
+    Given a Customer "C1" with credit limit 1000
+    When an Order "O1" for "C1" gets 2 "Other Part"
+    Then Item "O1-1" unit_price is 50.00
+    And Item "O1-1" amount is 100.00
+
+  Scenario: Changing the Product re-copies the unit price
+    Given a Customer "C1" with credit limit 1000
+    And an Order "O1" for "C1" with 2 "Other Part"
+    When the Product of Item "O1-1" is changed to "Part"
+    Then the change is accepted
+    And Item "O1-1" unit_price is 100.00
+    And Order "O1" amount_total is 200.00
+    And Customer "C1" balance is 200.00

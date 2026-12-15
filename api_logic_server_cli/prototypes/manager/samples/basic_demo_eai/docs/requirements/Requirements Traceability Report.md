@@ -23,9 +23,9 @@
 &nbsp;
 
 
-**Project:** basic_demo_eai &nbsp;|&nbsp; **Generated:** December 14, 2026 18:19 &nbsp;|&nbsp; **Rules:** 18 &nbsp;|&nbsp; **Test scenarios:** 35 &nbsp;|&nbsp; **Generator:** requirements_traceability_report.py 2.37
+**Project:** basic_demo_eai &nbsp;|&nbsp; **Generated:** December 14, 2026 20:43 &nbsp;|&nbsp; **Rules:** 18 &nbsp;|&nbsp; **Test scenarios:** 35 &nbsp;|&nbsp; **Generator:** requirements_traceability_report.py 2.38
 
-**Last test run:** December 14, 2026 11:23, took 7.4 s (6h 56m before this report; test results and logic logs below are from that run)
+**Last test run:** December 14, 2026 11:23, took 7.4 s (9h 19m before this report; test results and logic logs below are from that run)
 
 
 &nbsp;
@@ -42,7 +42,7 @@
 
 | Item | Status |
 |---|---|
-| Last test run | ✅ 35 passed, 0 failed (December 14, 2026 11:23, 6h 56m ago); took 7.4 s |
+| Last test run | ✅ 35 passed, 0 failed (December 14, 2026 11:23, 9h 19m ago); took 7.4 s |
 | Rules | 18 (15 declarative, 3 Python events) |
 | Rule coverage | 17 of 18 rules ran in tests; 1 cannot be checked from the log (see [Rule coverage by tests](#rule-coverage-by-tests)) |
 | AI judgment calls | **9 to review** 🔴, 13 FYI 🟡: the assumptions the AI made beyond the requirements ([demo_eai/ad-libs.md](demo_eai/ad-libs.md)) |
@@ -3495,8 +3495,8 @@ Behave run time: 7.443 s
 
 | Item | Value |
 |---|---|
-| Generated | December 14, 2026 18:19 |
-| Generator | `requirements_traceability_report.py` 2.37 |
+| Generated | December 14, 2026 20:43 |
+| Generator | `requirements_traceability_report.py` 2.38 |
 | Report text from | reports/Requirements Traceability Report Template.md (sha256 338009781807) |
 | Tests last ran | December 14, 2026 11:23 |
 | Project | basic_demo_eai |

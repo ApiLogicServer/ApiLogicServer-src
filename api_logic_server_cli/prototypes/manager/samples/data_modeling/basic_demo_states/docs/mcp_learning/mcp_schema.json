@@ -78,12 +78,12 @@
                 "amount_total",
                 "fulfillment_status",
                 "payment_status",
+                "item_count",
+                "green_quantity",
                 "date_submitted",
                 "approved_by",
                 "date_approved",
-                "discount_percent",
-                "item_count",
-                "green_quantity"
+                "discount_percent"
             ],
             "filterable": [
                 "id",
@@ -94,12 +94,12 @@
                 "amount_total",
                 "fulfillment_status",
                 "payment_status",
+                "item_count",
+                "green_quantity",
                 "date_submitted",
                 "approved_by",
                 "date_approved",
-                "discount_percent",
-                "item_count",
-                "green_quantity"
+                "discount_percent"
             ]
         },
         {

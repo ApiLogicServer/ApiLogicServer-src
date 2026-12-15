@@ -1037,6 +1037,8 @@ session.add(entry)  # all computed fields remain 0
 | `ModuleNotFoundError: No module named 'config'` | Project root not on `sys.path` | Ensure `sys.path.insert(0, str(Path(__file__).parent.parent.parent))` is the first lines — `alp_init.py` already has this |
 | All computed fields are 0 | `APILOGICPROJECT_NO_FLASK=1` set but `LogicBank.activate()` never called | Add `LogicBank.activate(session=session, activator=declare_logic.declare_logic)` after session creation |
 | Seed amounts drift from actual rules | Pre-computed values in raw sqlite3 script not updated when rules change | Use `alp_init.py` pattern instead — rules compute the values |
+| Every update in the seed raises `ALSError` (optimistic locking) | A script sends no client checksum | Set `os.environ["OPT_LOCKING"] = "ignored"` at the top of the seed script, for its own run only |
+| An update saves, but a `where=` count or sum on that column is not adjusted (no error) | The row was expired by an earlier `commit()`, and was updated without being read: LogicBank gets no old value, so it cannot see the change | Read the row before changing it after a commit (`session.refresh(row)`, or read any attribute first). REAL CASE (demo_eai, Dec 2026): a seed set `is_processed = True` after a commit and the daily processed counts stayed 0 |
 | Shell heredoc garbled (`cmdand heredoc>`) | Terminal tool mangles multi-line heredocs | Write a `.py` file with `create_file`, then run `python script.py` — never `sqlite3 db << 'SQL'` |
 
 ---
@@ -1363,6 +1365,15 @@ Create a fully functional application and database
    | Step N — [title] | "[the requirement's words]" | [States → Rule.state + sys_<col>_state / sys_<col>_transition tables] | 🟡 clear / 🔴 judgment call: [alternative rejected] |
 
    *If none: "None — every pattern used was named in the requirements"*
+
+   Why not rules *(one row per requirement built with no Rule.*: only services, functions or events)*:
+
+   | Requirement | What was built | Rule considered | Why it cannot express it |
+   |---|---|---|---|
+   | [R4 / IID-05 — title] | [service function, event] | [constraint / sum / formula / copy / state] | [eg an external call, a message, a schedule] |
+
+   *"No relationship", "no column" or "the schema has no foreign keys" is not a reason: add it in Phase 1 and write the
+   rule. If every requirement has a rule: "None".*
 
    **Phase 2 — CE / Pattern Assessment**
    Files read: `eai_subscribe.md` *(if EAI)*, `logic_bank_api.md`, `logic_bank_patterns.md`

@@ -58,12 +58,12 @@ if hasattr(models, 'SysConfig'):
     models.SysConfig.current = staticmethod(_sys_config_current)
 
 
-# ---------------------------------------------------------------------------------------------
-# Order actions (buttons): Order Fulfillment and Order Payment (logic/logic_discovery/order_to_cash/)
-# Rule.state changes the state from the action; these expose the action two ways:
-#   PATCH /api/Order/<id>  {"fulfillment_action": "submit"}   (the action attribute)
-#   POST  /api/Order/<id>/submit                               (one method per action)
-# ---------------------------------------------------------------------------------------------
+# ---------------------------------------------------------------------------------------------------------------------
+# Order actions (buttons): Order Fulfillment and Order Payment (logic/logic_discovery/order_to_cash/).
+# Rule.state reads a transient action attribute (fulfillment_action, payment_action). Two ways to set it:
+#   PATCH /api/Order/<id>  {"fulfillment_action": "submit"}       (the attribute, exposed below)
+#   POST  /api/Order/<id>/submit                                    (a method per action, below)
+# ---------------------------------------------------------------------------------------------------------------------
 import safrs
 from safrs import jsonapi_rpc
 from sqlalchemy.orm.attributes import flag_modified
@@ -84,10 +84,6 @@ def _action_attribute(on_class, action: str, state_column: str):
     setattr(on_class, action, jsonapi_attr(getter).setter(setter))
 
 
-_action_attribute(models.Order, "fulfillment_action", "fulfillment_status")
-_action_attribute(models.Order, "payment_action", "payment_status")
-
-
 def _order_action(method_name: str, attribute: str):
     """Order action method factory: the button, as an API operation (POST /api/Order/<id>/<method_name>)."""
     @jsonapi_rpc(http_methods=["POST"])
@@ -100,6 +96,8 @@ def _order_action(method_name: str, attribute: str):
     setattr(models.Order, method_name, order_action)
 
 
+_action_attribute(models.Order, "fulfillment_action", "fulfillment_status")
+_action_attribute(models.Order, "payment_action", "payment_status")
 for _name in ("submit", "approve_discount", "reject_discount", "ship", "cancel"):
     _order_action(_name, "fulfillment_action")
 for _name in ("invoice", "pay"):

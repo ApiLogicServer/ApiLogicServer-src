@@ -26,6 +26,8 @@ Output:
 Requires: graphviz dot binary (brew install graphviz)
 
 Changelog:
+  1.9 - A requirement's diagram goes in the folder that holds its requirements.md, which mirrors the logic path,
+        process included (docs/requirements/order_to_cash/place_order/); docs/requirements/<requirement>/ otherwise.
   1.8 - Rule.formula(when_condition=) (LogicBank 1.35.02): a column SET ON an event. Its condition's columns are
         drawn as inputs, the column note reads "set on <condition>" (not "= ..."; for column == 'value', just
         "set on value"), and the legend reads
@@ -1342,6 +1344,23 @@ def _postprocess_svg(svg_path: Path, dot_path: Path = None):
     return moved_text, tightened
 
 
+def _requirement_dir(project_dir: Path, requirement: str, files: list) -> Path:
+    """ the folder that holds this requirement's requirements.md (1.9): requirements mirror the logic path, process
+        included (logic_discovery/order_to_cash/place_order/check_credit.py -> docs/requirements/order_to_cash/place_order/,
+        logic_discovery/order_to_cash/order_payment.py -> docs/requirements/order_to_cash/order_payment/).
+        Without such a folder (older projects): docs/requirements/<requirement>/, as before. """
+    req_root = project_dir / "docs" / "requirements"
+    if len(files) == 1:
+        rel = Path(files[0][1])
+        parts = rel.parts
+        if "logic_discovery" in parts:
+            parents = Path(*parts[parts.index("logic_discovery") + 1:-1]) if len(parts) > parts.index("logic_discovery") + 2 else Path()
+            for candidate in (req_root / parents / rel.stem, req_root / parents):
+                if candidate != req_root and (candidate / "requirements.md").is_file():
+                    return candidate
+    return req_root / requirement
+
+
 # ── main ──────────────────────────────────────────────────────────────────────
 
 def generate(project_name: str, requirement: str = None, manager_root: Path = None):
@@ -1381,7 +1400,7 @@ def generate(project_name: str, requirement: str = None, manager_root: Path = No
     #              logic_diagram.dot
     req_dir = project_dir / "docs" / "requirements"
     if requirement:
-        req_dir = req_dir / requirement
+        req_dir = _requirement_dir(project_dir, requirement, files)
     diag_dir = req_dir / "logic_diagrams"
     diag_dir.mkdir(parents=True, exist_ok=True)
 

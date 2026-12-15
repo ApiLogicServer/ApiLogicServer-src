@@ -1,0 +1,18 @@
+{
+  "Check Credit": {
+    "logic": "52565f669614ac05",
+    "requirement": "64db7a6654d7f0c6"
+  },
+  "Notify Shipping": {
+    "logic": "7012a0ff4f3d2997",
+    "requirement": "ea1ecd84d0684e2d"
+  },
+  "Order Fulfillment": {
+    "logic": "d736055872313fba",
+    "requirement": "79ba44119ff65a93"
+  },
+  "Order Payment": {
+    "logic": "bf35ec9def594ccb",
+    "requirement": "60762b32790bd551"
+  }
+}

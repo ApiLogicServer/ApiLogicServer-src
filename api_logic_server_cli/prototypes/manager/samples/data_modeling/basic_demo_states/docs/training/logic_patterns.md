@@ -1,6 +1,6 @@
 ---
 title: Logic Patterns - recognize them, named or not
-version: 1.2 (Dec 12 2026) - States: a Mermaid stateDiagram in the requirements is recognized
+version: 1.3 (Dec 14 2026) - Keep if blank, Required fields, Show all errors, Clone (LogicBank 1.36.00); sample demo_form_validation
 used_by: .github/copilot-instructions.md ("implement reqs", Phase 1) and implement_requirements.md (ad-libs template)
 human_version: https://apilogicserver.github.io/Docs/Logic/#logic-patterns-name-them-in-your-requirements
 ---
@@ -34,6 +34,10 @@ add tables or columns, so they belong on the one DDL list.
 | **Ready flag** | "Orders are edited over time, then made ready" | "draft"; "when they're done, then check it"; one yes/no step, no buttons | a boolean column, rules gated on it (the simplest form of States) | logic_bank_api.md, "Work in Progress, then Actions" |
 | **Lock** | "Once Submitted, the Order cannot change" | "after it's sent, no edits"; "frozen once approved" | one constraint per table (`are_attributes_changed`), gated on the state | logic_bank_api.md, "Work in Progress, then Actions" (4) |
 | **Audit** | "Every change to credit limit is recorded, with the old value, who and when" | "we need to see what it used to be"; "history of changes"; "who changed it" | an audit table, filled by `copy_row` or an event | logic_bank_patterns.md, PATTERN 3c |
+| **Keep if blank** | "A field left blank on the form keeps its stored value" | "only overwrite what they filled in"; legacy code: `if new is None: new = old`, field by field | `RuleExtension.keep_old_if_empty(on=, columns=)`; a 🔴 ad-lib (users cannot clear those fields) | logic_bank_api.md, "FORM PATTERNS AND LogicRow HELPERS" |
+| **Required fields** | "To submit, a Declaration needs a location and a value" | "mandatory"; "must be filled in before ..."; "required when the country is US"; a validation routine that checks fields one by one | `Rule.required(on=, columns=, when=)`; `nullable=False` only if required from the first insert | logic_bank_api.md, `Rule.required` |
+| **Show all errors** | "Report every problem at once, not just the first" | "list all errors"; legacy code that collects messages into a list, then raises | `collect=True` on `Rule.constraint` (the default for `Rule.required`); never a validation service | logic_bank_api.md, `Rule.constraint` (collect) |
+| **Clone** | "Copy a Declaration, with its lines and parties" | "duplicate"; "start from an existing one"; "copy as new" | a `copied_from_id` column and an event calling `logic_row.copy_children` | logic_bank_api.md, "FORM PATTERNS AND LogicRow HELPERS" |
 | **Stamping** | "Every row records who created and last changed it, and when" | "we need to know who entered each order"; "last modified by" | configure `logic/logic_discovery/system/all_classes_stamping.py`, once; never in a use case | logic_bank_patterns.md, PATTERN 3c (stamping note) |
 | **Types** | "Employees are hourly or salaried; only salaried have a salary" | "contractors don't get benefits"; "wholesale customers get a different price"; "some X also have Y" | one table with a type column; per-type columns, rules and `show_when` | .github/copilot-instructions.md, Step 4d (type hierarchy) |
 | **Disbursal** | "A payment is applied to the open invoices, oldest first, until used up" | "spread the payment across what they owe"; "split the charge over the departments" | `Allocate` | allocate.md |

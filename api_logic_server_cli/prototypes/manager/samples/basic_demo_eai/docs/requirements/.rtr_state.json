@@ -1,0 +1,26 @@
+{
+  "\u00a71 Business Logic \u2014 Check Credit": {
+    "logic": "e6c788b4238a6186",
+    "requirement": "01fbf642e89e41b8"
+  },
+  "\u00a72 B2B API \u2014 Accept orders from external partners": {
+    "logic": "01d61736cd3c35c0",
+    "requirement": "b3365025ba39ba2b"
+  },
+  "\u00a73 Kafka Subscribe \u2014 Inbound orders from sales channel": {
+    "logic": "96212ee53f5278d6",
+    "requirement": "0bbf03887b30e94a"
+  },
+  "\u00a74 Kafka Publish \u2014 Notify shipping on dispatch": {
+    "logic": "4ea2353a1412d6bf",
+    "requirement": "e22121f71d49df39"
+  },
+  "\u00a75 Security": {
+    "logic": "9759f9039a99e9c5",
+    "requirement": "b3365025ba39ba2b"
+  },
+  "\u00a76 Operations Dashboard \u2014 Order flow": {
+    "logic": "0e693a3fcfe53c5b",
+    "requirement": "0c98b38a2cf97e6c"
+  }
+}

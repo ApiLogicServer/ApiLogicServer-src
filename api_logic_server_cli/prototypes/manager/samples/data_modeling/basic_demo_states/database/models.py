@@ -10,7 +10,7 @@ from sqlalchemy.ext.declarative import declarative_base
 # Alter this file per your database maintenance policy
 #    See https://apilogicserver.github.io/Docs/Project-Rebuild/#rebuilding
 #
-# Created:  December 11, 2026 15:00:03
+# Created:  December 14, 2026 20:38:08
 # Database: sqlite:////Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/basic_demo_states/database/db.sqlite
 # Dialect:  sqlite
 #
@@ -157,12 +157,12 @@ class Order(Base):  # type: ignore
     amount_total : DECIMAL = Column(DECIMAL)
     fulfillment_status = Column(ForeignKey('sys_fulfillment_state.name'), server_default=text("'Started'"))
     payment_status = Column(ForeignKey('sys_payment_state.name'), server_default=text("'Unpaid'"))
-    date_submitted = Column(DateTime)
-    approved_by = Column(Text)
-    date_approved = Column(DateTime)
-    discount_percent = Column(Numeric(7, 4), server_default=text("0"))
     item_count = Column(Integer, server_default=text("0"))
     green_quantity = Column(Integer, server_default=text("0"))
+    date_submitted = Column(DateTime)
+    approved_by = Column(String)
+    date_approved = Column(DateTime)
+    discount_percent = Column(Numeric(7, 4), server_default=text("0"))
 
     # parent relationships (access parent)
     customer : Mapped["Customer"] = relationship(back_populates=("OrderList"))
