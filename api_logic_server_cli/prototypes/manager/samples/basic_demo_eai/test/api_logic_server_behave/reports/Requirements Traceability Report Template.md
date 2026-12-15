@@ -5,9 +5,9 @@
      To rename a section, put a comment line  title: New Name  under its heading.
      The first heading (single #) is the report's title, with a subtitle under it. Double curly braces are filled in by the generator. -->
 
-# Requirements Traceability Report
+# Requirements Traceability Report (RTR)
 
-This report shows requirements, the rules created from them, and the tests created from those rules.
+*Unlike most requirements documents, this one cannot drift from what the system actually does: it is generated from the running system. Each requirement below is implemented by the rules shown beside it, and proven by tests, each with the log of the rules it ran.*
 
 <!-- text: cover -->
 This project began as natural-language requirements, fleshed out by AI into a running system of business rules that are *executable documentation*. This report is how you govern the result.
@@ -214,6 +214,9 @@ Test results are read from `logs/behave.log`, so they are only as current as tha
 
 ### Traceability matrix
 
+<!-- text: intro -->
+This is the requirements traceability matrix (RTM) that auditors expect: each requirement, what implements it, and the tests that cover it. The sections that follow go further, with the logs that show the rules ran.
+
 > ⚙ generated: matrix: requirement, implemented by, rules, tests
 
 ### Rule coverage by tests
@@ -282,6 +285,16 @@ _Generated from `docs/db.dbml` (parents above children; shaded rows are derived 
 ### Derived columns
 
 > ⚙ generated: table of derived columns and their rules
+
+### Ontology and Lineage
+
+<!-- text: ontology -->
+The ontology describes this system's data for other tools, in the W3C standards OWL and SHACL: the classes, their subtypes and properties, every rule, and column-level lineage (which columns each value is computed from). It is generated from the models, rules and requirements, so it cannot drift from them. It describes; the rules engine enforces.
+
+> ⚙ generated: link to the ontology page, or how to create it
+
+<!-- text: lineage-note -->
+**Heads-up: lineage for your data catalog.** Export of this lineage to [OpenLineage](https://openlineage.io), the open standard that data catalogs import (for example Google Cloud Knowledge Catalog, Atlan and Marquez), is planned. **Why you might want it:** a catalog usually infers lineage from SQL and pipelines, while rules declare it, so the catalog's impact analysis ("what is affected if this column changes?") becomes exact.
 
 ## Security (RBAC)
 

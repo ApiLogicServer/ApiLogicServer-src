@@ -157,3 +157,31 @@ collected the same way.
 - required: unconditional, `when`, `any_of`, the message naming every missing column, a conditional `when` (checked while True).
 - collect: two failures on one row, failures on parent and child in one transaction, a non-collected failure after a
   collected one, no after-flush event runs when the transaction fails, the API's error list.
+
+&nbsp;
+
+## Process was amazing
+
+here's my Claude session:
+
+Here's a good example of how I interact with Claude:
+
+now, in the doing the auditing work (think it's visible in nw), I recognized some patterns that I thought would be common, and added generalized helper methods in LB (logic_row), such as if_changed, copy_corresponding (those are not the correct names).
+
+Please confirm you see what I am taking about (briefly)
+
+<it does>
+
+ok, I am wondering if similar -general* - patterns are in lifecycle.py.
+
+eg, line 99 migght be a LogicRow helper if_all_empty(<colnames>).*
+
+... identified 3 helpers we will add to LB - they looked good to me, so....
+
+let's proceed on the LB helpers.
+
+we need a sample to illustrate, but small that users can review, probably under samples/data_modeling
+
+as with basic_demo_states, we need a requirements file (or folder).
+
+Users will probably not look under nw, so add examples of the nw helpers.

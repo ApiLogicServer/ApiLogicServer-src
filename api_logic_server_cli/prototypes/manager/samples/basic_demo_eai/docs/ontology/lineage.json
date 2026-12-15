@@ -1,0 +1,191 @@
+{
+ "nodes": [
+  "Customer.balance",
+  "DailyFlow.message_pending",
+  "DailyFlow.message_processed",
+  "DailyFlow.message_received",
+  "DailyFlow.message_rejected",
+  "DailyFlow.order_amount",
+  "DailyFlow.order_count",
+  "DailyFlow.request_pending",
+  "DailyFlow.request_processed",
+  "DailyFlow.request_received",
+  "DailyFlow.request_rejected",
+  "Item.amount",
+  "Item.quantity",
+  "Item.unit_price",
+  "Order (rows)",
+  "Order.amount_total",
+  "Order.date_shipped",
+  "OrderB2bMessage (rows)",
+  "OrderB2bMessage.error_text",
+  "OrderB2bMessage.is_processed",
+  "OrderB2bRequest (rows)",
+  "OrderB2bRequest.error_text",
+  "OrderB2bRequest.is_processed",
+  "Product.unit_price"
+ ],
+ "edges": [
+  {
+   "source": "Product.unit_price",
+   "target": "Item.unit_price",
+   "rule": "rule_01",
+   "kind": "copy",
+   "use_case": "check_credit"
+  },
+  {
+   "source": "Item.quantity",
+   "target": "Item.amount",
+   "rule": "rule_02",
+   "kind": "formula",
+   "use_case": "check_credit"
+  },
+  {
+   "source": "Item.amount",
+   "target": "Order.amount_total",
+   "rule": "rule_03",
+   "kind": "sum",
+   "use_case": "check_credit"
+  },
+  {
+   "source": "Order.amount_total",
+   "target": "Customer.balance",
+   "rule": "rule_04",
+   "kind": "sum",
+   "use_case": "check_credit"
+  },
+  {
+   "source": "Order.date_shipped",
+   "target": "Customer.balance",
+   "rule": "rule_04",
+   "kind": "sum",
+   "use_case": "check_credit"
+  },
+  {
+   "source": "Order (rows)",
+   "target": "DailyFlow.order_count",
+   "rule": "rule_06",
+   "kind": "count",
+   "use_case": "order_flow_dashboard"
+  },
+  {
+   "source": "Order.amount_total",
+   "target": "DailyFlow.order_amount",
+   "rule": "rule_07",
+   "kind": "sum",
+   "use_case": "order_flow_dashboard"
+  },
+  {
+   "source": "OrderB2bMessage (rows)",
+   "target": "DailyFlow.message_received",
+   "rule": "rule_08",
+   "kind": "count",
+   "use_case": "order_flow_dashboard"
+  },
+  {
+   "source": "OrderB2bMessage (rows)",
+   "target": "DailyFlow.message_processed",
+   "rule": "rule_09",
+   "kind": "count",
+   "use_case": "order_flow_dashboard"
+  },
+  {
+   "source": "OrderB2bMessage.is_processed",
+   "target": "DailyFlow.message_processed",
+   "rule": "rule_09",
+   "kind": "count",
+   "use_case": "order_flow_dashboard"
+  },
+  {
+   "source": "OrderB2bMessage (rows)",
+   "target": "DailyFlow.message_rejected",
+   "rule": "rule_10",
+   "kind": "count",
+   "use_case": "order_flow_dashboard"
+  },
+  {
+   "source": "OrderB2bMessage.error_text",
+   "target": "DailyFlow.message_rejected",
+   "rule": "rule_10",
+   "kind": "count",
+   "use_case": "order_flow_dashboard"
+  },
+  {
+   "source": "DailyFlow.message_rejected",
+   "target": "DailyFlow.message_pending",
+   "rule": "rule_11",
+   "kind": "formula",
+   "use_case": "order_flow_dashboard"
+  },
+  {
+   "source": "DailyFlow.message_received",
+   "target": "DailyFlow.message_pending",
+   "rule": "rule_11",
+   "kind": "formula",
+   "use_case": "order_flow_dashboard"
+  },
+  {
+   "source": "DailyFlow.message_processed",
+   "target": "DailyFlow.message_pending",
+   "rule": "rule_11",
+   "kind": "formula",
+   "use_case": "order_flow_dashboard"
+  },
+  {
+   "source": "OrderB2bRequest (rows)",
+   "target": "DailyFlow.request_received",
+   "rule": "rule_12",
+   "kind": "count",
+   "use_case": "order_flow_dashboard"
+  },
+  {
+   "source": "OrderB2bRequest (rows)",
+   "target": "DailyFlow.request_processed",
+   "rule": "rule_13",
+   "kind": "count",
+   "use_case": "order_flow_dashboard"
+  },
+  {
+   "source": "OrderB2bRequest.is_processed",
+   "target": "DailyFlow.request_processed",
+   "rule": "rule_13",
+   "kind": "count",
+   "use_case": "order_flow_dashboard"
+  },
+  {
+   "source": "OrderB2bRequest (rows)",
+   "target": "DailyFlow.request_rejected",
+   "rule": "rule_14",
+   "kind": "count",
+   "use_case": "order_flow_dashboard"
+  },
+  {
+   "source": "OrderB2bRequest.error_text",
+   "target": "DailyFlow.request_rejected",
+   "rule": "rule_14",
+   "kind": "count",
+   "use_case": "order_flow_dashboard"
+  },
+  {
+   "source": "DailyFlow.request_rejected",
+   "target": "DailyFlow.request_pending",
+   "rule": "rule_15",
+   "kind": "formula",
+   "use_case": "order_flow_dashboard"
+  },
+  {
+   "source": "DailyFlow.request_received",
+   "target": "DailyFlow.request_pending",
+   "rule": "rule_15",
+   "kind": "formula",
+   "use_case": "order_flow_dashboard"
+  },
+  {
+   "source": "DailyFlow.request_processed",
+   "target": "DailyFlow.request_pending",
+   "rule": "rule_15",
+   "kind": "formula",
+   "use_case": "order_flow_dashboard"
+  }
+ ]
+}
