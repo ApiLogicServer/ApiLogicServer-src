@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="722pt" height="197pt" viewBox="18.80 18.80 722.40 197.40">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(28.8 206.3)">
+<title>logic</title>
+<polygon fill="white" stroke="none" points="-28.8,28.8 -28.8,-206.3 730.8,-206.3 730.8,28.8 -28.8,28.8" />
+<text xml:space="preserve" text-anchor="start" x="177" y="-162.15" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="13.00">Logic Diagram — customs_desk  [authority_response]</text>
+<g id="clust2" class="cluster">
+<title>cluster_events</title>
+</g>
+
+<g id="node1" class="node">
+<title>TRIGGER</title>
+<polygon fill="#e8f5e9" stroke="none" points="8,-118.5 8,-151.5 179,-151.5 179,-118.5 8,-118.5" />
+<text xml:space="preserve" text-anchor="start" x="17" y="-133.05" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#27ae60">⚡ AUTHRESPONSE inserted</text>
+<polygon fill="none" stroke="#27ae60" stroke-width="2" points="9,-119.5 9,-150.5 178,-150.5 178,-119.5 9,-119.5" />
+</g>
+
+<g id="node2" class="node">
+<title>AUTHRESPONSE</title>
+<polygon fill="#4a6fa5" stroke="none" points="232,-135 232,-151 335,-151 335,-135 232,-135" />
+<text xml:space="preserve" text-anchor="start" x="234" y="-139.55" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="white"> AUTHRESPONSE </text>
+<polygon fill="#dbe4f0" stroke="none" points="264.33,-119 264.33,-135 302.67,-135 302.67,-119 264.33,-119" />
+<text xml:space="preserve" text-anchor="start" x="280.5" y="-124" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e">  </text>
+<polygon fill="none" stroke="#4a6fa5" points="231,-118 231,-152 336,-152 336,-118 231,-118" />
+</g>
+
+<g id="edge1" class="edge">
+<title>TRIGGER-&gt;AUTHRESPONSE</title>
+<path fill="none" stroke="#27ae60" stroke-width="2" d="M186.64,-135C194.77,-135 202.89,-135 211.02,-135" />
+<polygon fill="#27ae60" stroke="#27ae60" stroke-width="2" points="220.91,-135 210.91,-139.5 218.34,-135.5 210.91,-135.5 210.91,-135 210.91,-134.5 218.34,-134.5 210.91,-130.5 220.91,-135" />
+</g>
+
+<g id="node4" class="node">
+<title>evt_apply_response</title>
+<polygon fill="#e8f5e9" stroke="none" points="388.38,-119 388.38,-151 506.62,-151 506.62,-119 388.38,-119" />
+<text xml:space="preserve" text-anchor="start" x="407" y="-135.5" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#27ae60">⚡ apply_response</text>
+<text xml:space="preserve" text-anchor="start" x="395.38" y="-127.4" font-family="Helvetica,sans-Serif" font-size="8.00" fill="#27ae60">AUTHRESPONSE row event</text>
+<polygon fill="none" stroke="#27ae60" points="388.38,-119 388.38,-151 506.62,-151 506.62,-119 388.38,-119" />
+</g>
+
+
+<g id="node3" class="node">
+<title>AuthorityResponseMsg</title>
+<polygon fill="#4a6fa5" stroke="none" points="560,-135 560,-151 693,-151 693,-135 560,-135" />
+<text xml:space="preserve" text-anchor="start" x="562" y="-139.55" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="white"> AuthorityResponseMsg </text>
+<polygon fill="#dbe4f0" stroke="none" points="602.33,-119 602.33,-135 650.67,-135 650.67,-119 602.33,-119" />
+<text xml:space="preserve" text-anchor="start" x="623.5" y="-124" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e">  </text>
+<polygon fill="none" stroke="#4a6fa5" points="559,-118 559,-152 694,-152 694,-118 559,-118" />
+</g>
+
+<g id="node5" class="node">
+<title>evt_publish_authority_response</title>
+<polygon fill="#e8f5e9" stroke="none" points="368.5,-20 368.5,-52 526.5,-52 526.5,-20 368.5,-20" />
+<text xml:space="preserve" text-anchor="start" x="381.88" y="-36.5" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#27ae60">⚡ publish_authority_response</text>
+<text xml:space="preserve" text-anchor="start" x="375.5" y="-28.4" font-family="Helvetica,sans-Serif" font-size="8.00" fill="#27ae60">AuthorityResponseMsg after_flush event</text>
+<polygon fill="none" stroke="#27ae60" points="368.5,-20 368.5,-52 526.5,-52 526.5,-20 368.5,-20" />
+</g>
+
+</g>
+</svg>

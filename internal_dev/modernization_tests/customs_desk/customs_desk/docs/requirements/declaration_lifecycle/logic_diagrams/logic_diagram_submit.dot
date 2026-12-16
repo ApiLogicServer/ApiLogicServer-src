@@ -1,0 +1,36 @@
+digraph logic {
+  graph [rankdir=TB, fontname="Helvetica", fontsize=13,
+         label=<<B>Logic Diagram — customs_desk  [submit]</B>>, labelloc=t,
+         pad=0.4, nodesep=0.50, ranksep=0.80, bgcolor="white",
+         splines=spline]
+  node  [fontname="Helvetica", fontsize=11, shape=plaintext]
+  edge  [fontname="Helvetica", fontsize=10]
+
+  // ── trigger ─────────────────────────────────────────────────────
+  TRIGGER [label=<<TABLE BORDER="2" CELLBORDER="0" CELLPADDING="5" BGCOLOR="#e8f5e9" COLOR="#27ae60"><TR><TD><FONT COLOR="#27ae60"><B>&#9889; CUSTDECLPARTY inserted</B></FONT></TD></TR></TABLE>>, shape=plaintext]
+
+  // ── schema layer ──────────────────────────────────────────────────
+  CUSTDECL [label=<<TABLE BORDER="3" CELLBORDER="0" CELLSPACING="0" COLOR="#c0392b"><TR><TD COLSPAN="3" BGCOLOR="#4a6fa5"><FONT COLOR="white"><B> CUSTDECL </B></FONT></TD></TR><TR><TD PORT="CUSTDECL_IMPORTER_CNT_w" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD><TD PORT="CUSTDECL_IMPORTER_CNT" ALIGN="LEFT" BGCOLOR="#dbe4f0" CELLPADDING="3"><FONT COLOR="#1a1a2e"> IMPORTER_CNT </FONT> <FONT COLOR="#e67e22" POINT-SIZE="9">= count(CUSTDECLPARTY)</FONT></TD><TD PORT="CUSTDECL_IMPORTER_CNT_e" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD></TR><TR><TD PORT="CUSTDECL_VENDOR_CNT_w" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD><TD PORT="CUSTDECL_VENDOR_CNT" ALIGN="LEFT" BGCOLOR="#dbe4f0" CELLPADDING="3"><FONT COLOR="#1a1a2e"> VENDOR_CNT </FONT> <FONT COLOR="#e67e22" POINT-SIZE="9">= count(CUSTDECLPARTY)</FONT></TD><TD PORT="CUSTDECL_VENDOR_CNT_e" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD></TR><TR><TD PORT="CUSTDECL_SUBMIT_TMSTP_w" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD><TD PORT="CUSTDECL_SUBMIT_TMSTP" ALIGN="LEFT" BGCOLOR="#dbe4f0" CELLPADDING="3"><FONT COLOR="#1a1a2e"> SUBMIT_TMSTP </FONT> <FONT COLOR="#e67e22" POINT-SIZE="9">set on SUBM</FONT></TD><TD PORT="CUSTDECL_SUBMIT_TMSTP_e" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD></TR><TR><TD PORT="CUSTDECL_STATUS_CD_w" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD><TD PORT="CUSTDECL_STATUS_CD" ALIGN="LEFT" BGCOLOR="#dbe4f0" CELLPADDING="3"><FONT COLOR="#1a1a2e"> STATUS_CD </FONT></TD><TD PORT="CUSTDECL_STATUS_CD_e" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD></TR></TABLE>>, group=tables]
+  CUSTDECLPARTY [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" COLOR="#4a6fa5"><TR><TD COLSPAN="3" BGCOLOR="#4a6fa5"><FONT COLOR="white"><B> CUSTDECLPARTY </B></FONT></TD></TR><TR><TD PORT="CUSTDECLPARTY_PARTY_TYPE_CD_w" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD><TD PORT="CUSTDECLPARTY_PARTY_TYPE_CD" ALIGN="LEFT" BGCOLOR="#dbe4f0" CELLPADDING="3"><FONT COLOR="#1a1a2e"> PARTY_TYPE_CD </FONT></TD><TD PORT="CUSTDECLPARTY_PARTY_TYPE_CD_e" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD></TR></TABLE>>, group=tables]
+  // ── rank groupings ────────────────────────────────────────────────
+  { rank=min; CUSTDECL; evt_send_row_to_kafka }
+  { rank=max; CUSTDECLPARTY; TRIGGER }
+
+  // ── FK relationships ───────────────────────────────────────────
+  CUSTDECLPARTY -> CUSTDECL [color="#e0e0e0", style=solid, arrowhead=none, arrowtail=crow, dir=both, penwidth=0.7, constraint=false, weight=1]
+
+  // ── trigger edge ──────────────────────────────────────────────
+  TRIGGER -> CUSTDECLPARTY [color="#27ae60", style=bold, arrowhead=vee, penwidth=2, weight=10]
+
+  // ── logic edges ────────────────────────────────────────────────────
+  // INTRA:CUSTDECL:STATUS_CD:SUBMIT_TMSTP:1:0
+  CUSTDECLPARTY -> CUSTDECL:CUSTDECL_IMPORTER_CNT_w [label="2", color="#444444", fontcolor="#444444", arrowhead=vee, penwidth=2, style=dashed, weight=8, tailport=w]
+  CUSTDECLPARTY -> CUSTDECL:CUSTDECL_VENDOR_CNT_w [label="3", color="#444444", fontcolor="#444444", arrowhead=vee, penwidth=2, style=dashed, weight=8, tailport=w]
+
+  // ── events (right cluster) ─────────────────────────────────────
+  subgraph cluster_events {
+    style=invis
+    evt_send_row_to_kafka [label=<<TABLE BORDER="1" CELLBORDER="0" CELLPADDING="4" BGCOLOR="#e8f5e9" COLOR="#27ae60"><TR><TD><FONT COLOR="#27ae60" POINT-SIZE="10">&#9889; send_row_to_kafka</FONT><BR/><FONT COLOR="#27ae60" POINT-SIZE="8">CUSTDECL after_flush event</FONT></TD></TR></TABLE>>, shape=plaintext]
+  }
+  CUSTDECL -> evt_send_row_to_kafka [style=invis, weight=1]
+}

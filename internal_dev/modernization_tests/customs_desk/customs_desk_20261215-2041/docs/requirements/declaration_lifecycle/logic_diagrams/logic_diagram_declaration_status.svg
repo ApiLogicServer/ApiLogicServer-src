@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="831pt" height="184pt" viewBox="18.80 18.80 831.40 184.40">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(28.8 193.5)">
+<title>logic</title>
+<polygon fill="white" stroke="none" points="-28.8,28.8 -28.8,-193.5 840.42,-193.5 840.42,28.8 -28.8,28.8" />
+<text xml:space="preserve" text-anchor="start" x="234.81" y="-149.35" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="13.00">Logic Diagram — customs_desk  [declaration_status]</text>
+
+<g id="node1" class="node">
+<title>TRIGGER</title>
+<polygon fill="#e8f5e9" stroke="none" points="8,-45.51 8,-78.51 147.5,-78.51 147.5,-45.51 8,-45.51" />
+<text xml:space="preserve" text-anchor="start" x="17" y="-60.06" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#27ae60">⚡ CUSTDECL inserted</text>
+<polygon fill="none" stroke="#27ae60" stroke-width="2" points="9,-46.51 9,-77.51 146.5,-77.51 146.5,-46.51 9,-46.51" />
+</g>
+
+<g id="node2" class="node">
+<title>CUSTDECL</title>
+<polygon fill="#4a6fa5" stroke="none" points="386.62,-99.01 386.62,-115.01 606.88,-115.01 606.88,-99.01 386.62,-99.01" />
+<text xml:space="preserve" text-anchor="start" x="463" y="-103.56" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="white"> CUSTDECL </text>
+<polygon fill="#b8cce8" stroke="none" points="386.62,-81.01 386.62,-99.01 393.62,-99.01 393.62,-81.01 386.62,-81.01" />
+<text xml:space="preserve" text-anchor="start" x="388.62" y="-87.01" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#dbe4f0" stroke="none" points="393.62,-81.01 393.62,-99.01 599.88,-99.01 599.88,-81.01 393.62,-81.01" />
+<text xml:space="preserve" text-anchor="start" x="396.62" y="-87.01" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> STATUS_DESC </text>
+<polygon fill="#b8cce8" stroke="none" points="599.88,-81.01 599.88,-99.01 606.88,-99.01 606.88,-81.01 599.88,-81.01" />
+<text xml:space="preserve" text-anchor="start" x="601.88" y="-87.01" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#b8cce8" stroke="none" points="386.62,-63.01 386.62,-81.01 393.62,-81.01 393.62,-63.01 386.62,-63.01" />
+<text xml:space="preserve" text-anchor="start" x="388.62" y="-69.01" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#dbe4f0" stroke="none" points="393.62,-63.01 393.62,-81.01 599.88,-81.01 599.88,-63.01 393.62,-63.01" />
+<text xml:space="preserve" text-anchor="start" x="396.62" y="-68.56" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> STATUS_CD </text>
+<text xml:space="preserve" text-anchor="start" x="467.12" y="-68.56" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<text xml:space="preserve" text-anchor="start" x="470.12" y="-68.56" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#e67e22">= state(status_action, SysDec...</text>
+<polygon fill="#b8cce8" stroke="none" points="599.88,-63.01 599.88,-81.01 606.88,-81.01 606.88,-63.01 599.88,-63.01" />
+<text xml:space="preserve" text-anchor="start" x="601.88" y="-69.01" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#b8cce8" stroke="none" points="386.62,-45.01 386.62,-63.01 393.62,-63.01 393.62,-45.01 386.62,-45.01" />
+<text xml:space="preserve" text-anchor="start" x="388.62" y="-51.01" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#dbe4f0" stroke="none" points="393.62,-45.01 393.62,-63.01 599.88,-63.01 599.88,-45.01 393.62,-45.01" />
+<text xml:space="preserve" text-anchor="start" x="396.62" y="-51.01" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> status_action </text>
+<polygon fill="#b8cce8" stroke="none" points="599.88,-45.01 599.88,-63.01 606.88,-63.01 606.88,-45.01 599.88,-45.01" />
+<text xml:space="preserve" text-anchor="start" x="601.88" y="-51.01" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#b8cce8" stroke="none" points="386.62,-27.01 386.62,-45.01 393.62,-45.01 393.62,-27.01 386.62,-27.01" />
+<text xml:space="preserve" text-anchor="start" x="388.62" y="-33.01" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#dbe4f0" stroke="none" points="393.62,-27.01 393.62,-45.01 599.88,-45.01 599.88,-27.01 393.62,-27.01" />
+<text xml:space="preserve" text-anchor="start" x="396.62" y="-33.01" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> SUBMIT_TMSTP </text>
+<polygon fill="#b8cce8" stroke="none" points="599.88,-27.01 599.88,-45.01 606.88,-45.01 606.88,-27.01 599.88,-27.01" />
+<text xml:space="preserve" text-anchor="start" x="601.88" y="-33.01" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#b8cce8" stroke="none" points="386.62,-9.01 386.62,-27.01 393.62,-27.01 393.62,-9.01 386.62,-9.01" />
+<text xml:space="preserve" text-anchor="start" x="388.62" y="-15.01" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#dbe4f0" stroke="none" points="393.62,-9.01 393.62,-27.01 599.88,-27.01 599.88,-9.01 393.62,-9.01" />
+<text xml:space="preserve" text-anchor="start" x="396.62" y="-15.01" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> SHIPMENT_NBR </text>
+<polygon fill="#b8cce8" stroke="none" points="599.88,-9.01 599.88,-27.01 606.88,-27.01 606.88,-9.01 599.88,-9.01" />
+<text xml:space="preserve" text-anchor="start" x="601.88" y="-15.01" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="none" stroke="#4a6fa5" points="385.62,-8.01 385.62,-116.01 607.88,-116.01 607.88,-8.01 385.62,-8.01" />
+</g>
+
+<g id="edge1" class="edge">
+<title>TRIGGER-&gt;CUSTDECL</title>
+<path fill="none" stroke="#27ae60" stroke-width="2" d="M100.68,-82.22C122.41,-99.92 156.84,-124.35 191.75,-134.51 248.59,-151.05 312.18,-140.45 366.54,-122.79" />
+<polygon fill="#27ae60" stroke="#27ae60" stroke-width="2" points="375.68,-119.7 367.65,-127.16 373.41,-120.99 366.37,-123.37 366.21,-122.9 366.05,-122.43 373.09,-120.05 364.76,-118.64 375.68,-119.7" />
+</g>
+
+<g id="node4" class="node">
+<title>evt_record_activity</title>
+<polygon fill="#e8f5e9" stroke="none" points="695.88,-46.01 695.88,-78.01 803.62,-78.01 803.62,-46.01 695.88,-46.01" />
+<text xml:space="preserve" text-anchor="start" x="711.5" y="-62.51" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#27ae60">⚡ record_activity</text>
+<text xml:space="preserve" text-anchor="start" x="702.88" y="-54.41" font-family="Helvetica,sans-Serif" font-size="8.00" fill="#27ae60">CUSTDECL commit event</text>
+<polygon fill="none" stroke="#27ae60" points="695.88,-46.01 695.88,-78.01 803.62,-78.01 803.62,-46.01 695.88,-46.01" />
+</g>
+
+
+<g id="node3" class="node">
+<title>MASTERCODE</title>
+<polygon fill="#4a6fa5" stroke="none" points="200.88,-63.01 200.88,-79.01 296.62,-79.01 296.62,-63.01 200.88,-63.01" />
+<text xml:space="preserve" text-anchor="start" x="206" y="-67.56" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="white"> MASTERCODE </text>
+<polygon fill="#b8cce8" stroke="none" points="200.88,-45.01 200.88,-63.01 207.88,-63.01 207.88,-45.01 200.88,-45.01" />
+<text xml:space="preserve" text-anchor="start" x="202.88" y="-51.01" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#dbe4f0" stroke="none" points="207.88,-45.01 207.88,-63.01 289.62,-63.01 289.62,-45.01 207.88,-45.01" />
+<text xml:space="preserve" text-anchor="start" x="210.88" y="-51.01" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> CODE_DESC </text>
+<polygon fill="#b8cce8" stroke="none" points="289.62,-45.01 289.62,-63.01 296.62,-63.01 296.62,-45.01 289.62,-45.01" />
+<text xml:space="preserve" text-anchor="start" x="291.62" y="-51.01" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="none" stroke="#4a6fa5" points="199.88,-44.01 199.88,-80.01 297.62,-80.01 297.62,-44.01 199.88,-44.01" />
+</g>
+
+<g id="edge2" class="edge">
+<title>MASTERCODE:MASTERCODE_CODE_DESC_w-&gt;CUSTDECL:CUSTDECL_STATUS_DESC_w</title>
+<path fill="none" stroke="#444444" stroke-width="1.8" d="M204.38,-44.01C204.38,18.68 289.21,4.26 344.25,-25.76 370.11,-39.87 356.69,-77.83 374.82,-87.66" />
+<polygon fill="#444444" stroke="#444444" stroke-width="1.8" points="383.48,-89.55 372.75,-91.81 380.65,-89.34 373.63,-87.81 373.71,-87.42 373.8,-87.03 380.82,-88.56 374.67,-83.02 383.48,-89.55" />
+<text xml:space="preserve" text-anchor="middle" x="341.62" y="-27.51" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#444444">1</text>
+</g>
+<path d="M607.88,-15.01 C629.88,-15.01 629.88,-68.56 607.88,-68.56" stroke="#445544" stroke-width="1.2" fill="none" /><polygon points="607.88,-68.56 611.88,-72.56 611.88,-64.56" stroke="#445544" fill="#445544" /><text x="632.9" y="-37.8" font-family="Helvetica,sans-Serif" font-size="10" fill="#445544">2</text></g>
+</svg>

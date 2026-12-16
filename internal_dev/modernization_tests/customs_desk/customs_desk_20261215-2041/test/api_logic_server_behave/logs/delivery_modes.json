@@ -1,0 +1,34 @@
+{
+  "Authority Response / An acknowledgement moves the declaration to Acknowledged": {
+    "mode": "live",
+    "broker": "localhost:9092"
+  },
+  "Authority Response / A release moves the declaration to Released and sets the release date": {
+    "mode": "live",
+    "broker": "localhost:9092"
+  },
+  "Authority Response / A hold moves the declaration to Held": {
+    "mode": "live",
+    "broker": "localhost:9092"
+  },
+  "Authority Response / A response that is not allowed is kept and ignored": {
+    "mode": "live",
+    "broker": "localhost:9092"
+  },
+  "Authority Response / A response for an unknown declaration is recorded with its error (live Kafka only)": {
+    "mode": "live",
+    "broker": "localhost:9092"
+  },
+  "Declaration Status / A released declaration is final": {
+    "mode": "live",
+    "broker": "localhost:9092"
+  },
+  "Save the Form / A rejected declaration can be edited again": {
+    "mode": "live",
+    "broker": "localhost:9092"
+  },
+  "Submit / A later change does not send again": {
+    "mode": "live",
+    "broker": "localhost:9092"
+  }
+}

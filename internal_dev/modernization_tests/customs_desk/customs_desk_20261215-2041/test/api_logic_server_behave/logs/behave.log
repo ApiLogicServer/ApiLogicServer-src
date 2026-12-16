@@ -1,0 +1,378 @@
+Feature: About Sample # features/about.feature:6
+
+  Scenario: Transaction Processing                           # features/about.feature:8
+    Given Sample Database                                    # features/steps/about.py:8
+    When Transactions are submitted                          # features/steps/about.py:12
+    Then Enforce business policies with Logic (rules + code) # features/steps/about.py:16
+
+Feature: Authority Response # features/authority_response.feature:1
+
+  Scenario: An acknowledgement moves the declaration to Acknowledged  # features/authority_response.feature:3
+    Given a complete draft declaration "D" for agency "NONE"          # features/steps/declaration_lifecycle.py:188
+    And "D" has been submitted                                        # features/steps/declaration_lifecycle.py:197
+    When the authority sends "ACK" for "D" at "2026-12-01 10:00:00"   # features/steps/declaration_lifecycle.py:312
+    Then the response message was processed                           # features/steps/declaration_lifecycle.py:406
+    And "D" field STATUS_CD is "ACKD"                                 # features/steps/declaration_lifecycle.py:355
+    And "D" has an activity "RESPONSE" from "SUBM" to "ACKD"          # features/steps/declaration_lifecycle.py:386
+
+  Scenario: A release moves the declaration to Released and sets the release date  # features/authority_response.feature:11
+    Given a complete draft declaration "D" for agency "NONE"                       # features/steps/declaration_lifecycle.py:188
+    And "D" has been submitted                                                     # features/steps/declaration_lifecycle.py:197
+    When the authority sends "REL" for "D" at "2026-12-01 13:05:00"                # features/steps/declaration_lifecycle.py:312
+    Then the response message was processed                                        # features/steps/declaration_lifecycle.py:406
+    And "D" field STATUS_CD is "RELS"                                              # features/steps/declaration_lifecycle.py:355
+    And "D" field RELEASE_DT is "2026-12-01"                                       # features/steps/declaration_lifecycle.py:355
+
+  Scenario: A hold moves the declaration to Held                    # features/authority_response.feature:19
+    Given a complete draft declaration "D" for agency "NONE"        # features/steps/declaration_lifecycle.py:188
+    And "D" has been submitted                                      # features/steps/declaration_lifecycle.py:197
+    When the authority sends "HLD" for "D" at "2026-12-01 11:00:00" # features/steps/declaration_lifecycle.py:312
+    Then "D" field STATUS_CD is "HELD"                              # features/steps/declaration_lifecycle.py:355
+
+  Scenario: A response that is not allowed is kept and ignored      # features/authority_response.feature:25
+    Given a complete draft declaration "D" for agency "NONE"        # features/steps/declaration_lifecycle.py:188
+    And "D" has been submitted                                      # features/steps/declaration_lifecycle.py:197
+    And the authority sends "REL" for "D" at "2026-12-01 13:05:00"  # features/steps/declaration_lifecycle.py:312
+    When the authority sends "ACK" for "D" at "2026-12-01 14:00:00" # features/steps/declaration_lifecycle.py:312
+    Then the response message was processed                         # features/steps/declaration_lifecycle.py:406
+    And "D" field STATUS_CD is "RELS"                               # features/steps/declaration_lifecycle.py:355
+    And "D" has 2 authority responses                               # features/steps/declaration_lifecycle.py:401
+    And "D" has an activity "RESPONSE" described as "ignored"       # features/steps/declaration_lifecycle.py:394
+
+  Scenario: The release date is set only by a release                                      # features/authority_response.feature:35
+    Given a complete draft declaration "D" for agency "NONE"                               # features/steps/declaration_lifecycle.py:188
+    When "D" is saved with RELEASE_DT "2026-12-01"                                         # features/steps/declaration_lifecycle.py:228
+    Then the request is rejected with "the release date is set only by a release response" # features/steps/declaration_lifecycle.py:343
+
+  Scenario: A response for an unknown declaration is recorded with its error (live Kafka only)  # features/authority_response.feature:40
+    Given a complete draft declaration "D" for agency "NONE"                                    # features/steps/declaration_lifecycle.py:188
+    When the authority sends "ACK" for an unknown declaration, live                             # features/steps/declaration_lifecycle.py:317
+    Then the response message has an error                                                      # features/steps/declaration_lifecycle.py:411
+
+Feature: Cancel # features/cancel.feature:1
+
+  Scenario: Cancelling a sent declaration sends a cancel message  # features/cancel.feature:3
+    Given a complete draft declaration "D" for agency "NONE"      # features/steps/declaration_lifecycle.py:188
+    And "D" has been submitted                                    # features/steps/declaration_lifecycle.py:197
+    When "D" is cancelled                                         # features/steps/declaration_lifecycle.py:244
+    Then the request is accepted                                  # features/steps/declaration_lifecycle.py:337
+    And "D" field STATUS_CD is "CANC"                             # features/steps/declaration_lifecycle.py:355
+    And the cancel message for "D" was published 1 time           # features/steps/declaration_lifecycle.py:416
+
+  Scenario: Cancelling a draft sends nothing                 # features/cancel.feature:11
+    Given a complete draft declaration "D" for agency "NONE" # features/steps/declaration_lifecycle.py:188
+    When "D" is cancelled                                    # features/steps/declaration_lifecycle.py:244
+    Then the request is accepted                             # features/steps/declaration_lifecycle.py:337
+    And the cancel message for "D" was published 0 times     # features/steps/declaration_lifecycle.py:416
+
+Feature: Copy and Timeout # features/copy_and_timeout.feature:1
+
+  Scenario: Copy a declaration                                # features/copy_and_timeout.feature:3
+    Given a complete draft declaration "D" for agency "STEEL" # features/steps/declaration_lifecycle.py:188
+    And "D" has a vendor                                      # features/steps/declaration_lifecycle.py:215
+    And "D" is saved with REMARKS_TXT "original remarks"      # features/steps/declaration_lifecycle.py:228
+    And "D" has been submitted                                # features/steps/declaration_lifecycle.py:197
+    When "D" is copied as "C"                                 # features/steps/declaration_lifecycle.py:322
+    Then the request is accepted                              # features/steps/declaration_lifecycle.py:337
+    And "C" field STATUS_CD is "DRFT"                         # features/steps/declaration_lifecycle.py:355
+    And "C" field AGENCY_CD is "STEEL"                        # features/steps/declaration_lifecycle.py:355
+    And "C" field ENTRY_PORT_CD is "YVR"                      # features/steps/declaration_lifecycle.py:355
+    And "C" field DECLARED_VALUE_AMT is "1000"                # features/steps/declaration_lifecycle.py:355
+    And "C" field REMARKS_TXT is "original remarks"           # features/steps/declaration_lifecycle.py:355
+    And "C" field LINE_CNT is "1"                             # features/steps/declaration_lifecycle.py:355
+    And "C" field LINE_TOTAL_AMT is "1000"                    # features/steps/declaration_lifecycle.py:355
+    And "C" field PARTY_CNT is "2"                            # features/steps/declaration_lifecycle.py:355
+    And "C" field SUBMIT_TMSTP is empty                       # features/steps/declaration_lifecycle.py:375
+    And "C" is linked to "D"                                  # features/steps/declaration_lifecycle.py:424
+    And "C" has an activity "COPY" from "-" to "DRFT"         # features/steps/declaration_lifecycle.py:386
+
+  Scenario: A submitted declaration with no response times out  # features/copy_and_timeout.feature:22
+    Given a complete draft declaration "D" for agency "NONE"    # features/steps/declaration_lifecycle.py:188
+    And "D" has been submitted                                  # features/steps/declaration_lifecycle.py:197
+    And the timeout is 0 hours                                  # features/steps/declaration_lifecycle.py:220
+    When the timeout scan runs                                  # features/steps/declaration_lifecycle.py:329
+    Then "D" field STATUS_CD is "TMOT"                          # features/steps/declaration_lifecycle.py:355
+    And "D" has an activity "TIMEOUT" from "SUBM" to "TMOT"     # features/steps/declaration_lifecycle.py:386
+    And the timeout is set back to 4 hours                      # features/steps/declaration_lifecycle.py:429
+
+  Scenario: A timeout before the timeout hours is rejected   # features/copy_and_timeout.feature:31
+    Given a complete draft declaration "D" for agency "NONE" # features/steps/declaration_lifecycle.py:188
+    And "D" has been submitted                               # features/steps/declaration_lifecycle.py:197
+    When "D" requests the timeout action                     # features/steps/declaration_lifecycle.py:249
+    Then the request is rejected with "no route"             # features/steps/declaration_lifecycle.py:343
+    And "D" field STATUS_CD is "SUBM"                        # features/steps/declaration_lifecycle.py:355
+
+Feature: Declaration Status # features/declaration_status.feature:1
+
+  Scenario: A new declaration starts as Draft                                      # features/declaration_status.feature:3
+    Given a draft declaration "D" for agency "NONE" with port "YVR" and value 1500 # features/steps/declaration_lifecycle.py:176
+    Then "D" field STATUS_CD is "DRFT"                                             # features/steps/declaration_lifecycle.py:355
+    And "D" field STATUS_DESC is "Draft"                                           # features/steps/declaration_lifecycle.py:355
+    And "D" has an activity "SAVE" from "-" to "DRFT"                              # features/steps/declaration_lifecycle.py:386
+
+  Scenario: Submit moves Draft to Submitted                  # features/declaration_status.feature:9
+    Given a complete draft declaration "D" for agency "NONE" # features/steps/declaration_lifecycle.py:188
+    When "D" is submitted                                    # features/steps/declaration_lifecycle.py:239
+    Then the request is accepted                             # features/steps/declaration_lifecycle.py:337
+    And "D" field STATUS_CD is "SUBM"                        # features/steps/declaration_lifecycle.py:355
+    And "D" field STATUS_DESC is "Submitted"                 # features/steps/declaration_lifecycle.py:355
+    And "D" has an activity "SUBMIT" from "DRFT" to "SUBM"   # features/steps/declaration_lifecycle.py:386
+
+  Scenario: Setting the status directly is rejected                     # features/declaration_status.feature:17
+    Given a complete draft declaration "D" for agency "NONE"            # features/steps/declaration_lifecycle.py:188
+    When "D" is saved with STATUS_CD "RELS"                             # features/steps/declaration_lifecycle.py:228
+    Then the request is rejected with "cannot change from DRFT to RELS" # features/steps/declaration_lifecycle.py:343
+    And "D" field STATUS_CD is "DRFT"                                   # features/steps/declaration_lifecycle.py:355
+
+  Scenario: An action not allowed in the status is rejected          # features/declaration_status.feature:23
+    Given a complete draft declaration "D" for agency "NONE"         # features/steps/declaration_lifecycle.py:188
+    And "D" has been submitted                                       # features/steps/declaration_lifecycle.py:197
+    When "D" is submitted                                            # features/steps/declaration_lifecycle.py:239
+    Then the request is rejected with "action submit is not allowed" # features/steps/declaration_lifecycle.py:343
+
+  Scenario: Cancel a draft                                                         # features/declaration_status.feature:29
+    Given a draft declaration "D" for agency "NONE" with port "YVR" and value 1500 # features/steps/declaration_lifecycle.py:176
+    When "D" is cancelled                                                          # features/steps/declaration_lifecycle.py:244
+    Then the request is accepted                                                   # features/steps/declaration_lifecycle.py:337
+    And "D" field STATUS_CD is "CANC"                                              # features/steps/declaration_lifecycle.py:355
+    And "D" field STATUS_DESC is "Cancelled"                                       # features/steps/declaration_lifecycle.py:355
+    And "D" has an activity "CANCEL" from "DRFT" to "CANC"                         # features/steps/declaration_lifecycle.py:386
+
+  Scenario: A released declaration is final                          # features/declaration_status.feature:37
+    Given a complete draft declaration "D" for agency "NONE"         # features/steps/declaration_lifecycle.py:188
+    And "D" has been submitted                                       # features/steps/declaration_lifecycle.py:197
+    And the authority sends "REL" for "D" at "2026-12-01 13:05:00"   # features/steps/declaration_lifecycle.py:312
+    When "D" is cancelled                                            # features/steps/declaration_lifecycle.py:244
+    Then the request is rejected with "action cancel is not allowed" # features/steps/declaration_lifecycle.py:343
+    And "D" field STATUS_CD is "RELS"                                # features/steps/declaration_lifecycle.py:355
+
+Feature: Declaration Totals # features/declaration_totals.feature:1
+
+  Scenario: Line value, total and count on a new line                              # features/declaration_totals.feature:3
+    Given a draft declaration "D" for agency "NONE" with port "YVR" and value 1500 # features/steps/declaration_lifecycle.py:176
+    When "D" gets a line of quantity 10 at 100 with HS "8482.10" from "DE"         # features/steps/declaration_lifecycle.py:204
+    Then the request is accepted                                                   # features/steps/declaration_lifecycle.py:337
+    And the first line of "D" has value 1000                                       # features/steps/declaration_lifecycle.py:380
+    And "D" field LINE_TOTAL_AMT is "1000"                                         # features/steps/declaration_lifecycle.py:355
+    And "D" field LINE_CNT is "1"                                                  # features/steps/declaration_lifecycle.py:355
+
+  Scenario: Line value follows quantity and unit value                             # features/declaration_totals.feature:11
+    Given a draft declaration "D" for agency "NONE" with port "YVR" and value 1500 # features/steps/declaration_lifecycle.py:176
+    And "D" gets a line of quantity 10 at 100 with HS "8482.10" from "DE"          # features/steps/declaration_lifecycle.py:204
+    When the first line of "D" is changed to quantity 12                           # features/steps/declaration_lifecycle.py:254
+    Then the first line of "D" has value 1200                                      # features/steps/declaration_lifecycle.py:380
+    And "D" field LINE_TOTAL_AMT is "1200"                                         # features/steps/declaration_lifecycle.py:355
+    When the first line of "D" is changed to unit value 50                         # features/steps/declaration_lifecycle.py:259
+    Then the first line of "D" has value 600                                       # features/steps/declaration_lifecycle.py:380
+    And "D" field LINE_TOTAL_AMT is "600"                                          # features/steps/declaration_lifecycle.py:355
+
+  Scenario: A missing unit value counts as 0                                       # features/declaration_totals.feature:21
+    Given a draft declaration "D" for agency "NONE" with port "YVR" and value 1500 # features/steps/declaration_lifecycle.py:176
+    When "D" gets a line of quantity 10 with no unit value                         # features/steps/declaration_lifecycle.py:287
+    Then the first line of "D" has value 0                                         # features/steps/declaration_lifecycle.py:380
+    And "D" field LINE_CNT is "1"                                                  # features/steps/declaration_lifecycle.py:355
+
+  Scenario: Deleting a line adjusts the total and count                            # features/declaration_totals.feature:27
+    Given a draft declaration "D" for agency "NONE" with port "YVR" and value 1500 # features/steps/declaration_lifecycle.py:176
+    And "D" gets a line of quantity 10 at 100 with HS "8482.10" from "DE"          # features/steps/declaration_lifecycle.py:204
+    And "D" gets a line of quantity 50 at 10 with HS "4016.93" from "US"           # features/steps/declaration_lifecycle.py:204
+    When the first line of "D" is deleted                                          # features/steps/declaration_lifecycle.py:276
+    Then "D" field LINE_TOTAL_AMT is "500"                                         # features/steps/declaration_lifecycle.py:355
+    And "D" field LINE_CNT is "1"                                                  # features/steps/declaration_lifecycle.py:355
+
+  Scenario: Moving a line adjusts both declarations                                # features/declaration_totals.feature:35
+    Given a draft declaration "D" for agency "NONE" with port "YVR" and value 1500 # features/steps/declaration_lifecycle.py:176
+    And a draft declaration "E" for agency "NONE" with port "YVR" and value 100    # features/steps/declaration_lifecycle.py:176
+    And "D" gets a line of quantity 10 at 100 with HS "8482.10" from "DE"          # features/steps/declaration_lifecycle.py:204
+    When the first line of "D" is moved to "E"                                     # features/steps/declaration_lifecycle.py:281
+    Then "D" field LINE_TOTAL_AMT is "0"                                           # features/steps/declaration_lifecycle.py:355
+    And "D" field LINE_CNT is "0"                                                  # features/steps/declaration_lifecycle.py:355
+    And "E" field LINE_TOTAL_AMT is "1000"                                         # features/steps/declaration_lifecycle.py:355
+    And "E" field LINE_CNT is "1"                                                  # features/steps/declaration_lifecycle.py:355
+
+Feature: Save the Form # features/save_the_form.feature:1
+
+  Scenario: A draft declaration is edited                                          # features/save_the_form.feature:3
+    Given a draft declaration "D" for agency "NONE" with port "YVR" and value 1500 # features/steps/declaration_lifecycle.py:176
+    When "D" is saved with REMARKS_TXT "first remarks"                             # features/steps/declaration_lifecycle.py:228
+    Then the request is accepted                                                   # features/steps/declaration_lifecycle.py:337
+    And "D" field REMARKS_TXT is "first remarks"                                   # features/steps/declaration_lifecycle.py:355
+    And "D" field LAST_UPDT_USER_ID is "SYSTEM"                                    # features/steps/declaration_lifecycle.py:355
+
+  Scenario: A submitted declaration cannot be edited                     # features/save_the_form.feature:10
+    Given a complete draft declaration "D" for agency "NONE"             # features/steps/declaration_lifecycle.py:188
+    And "D" has been submitted                                           # features/steps/declaration_lifecycle.py:197
+    When "D" is saved with REMARKS_TXT "too late"                        # features/steps/declaration_lifecycle.py:228
+    Then the request is rejected with "cannot be changed in status SUBM" # features/steps/declaration_lifecycle.py:343
+
+  Scenario: A line of a submitted declaration cannot be changed          # features/save_the_form.feature:16
+    Given a complete draft declaration "D" for agency "NONE"             # features/steps/declaration_lifecycle.py:188
+    And "D" has been submitted                                           # features/steps/declaration_lifecycle.py:197
+    When the first line of "D" is changed to quantity 20                 # features/steps/declaration_lifecycle.py:254
+    Then the request is rejected with "cannot be changed in status SUBM" # features/steps/declaration_lifecycle.py:343
+
+  Scenario: A line of a submitted declaration cannot be deleted          # features/save_the_form.feature:22
+    Given a complete draft declaration "D" for agency "NONE"             # features/steps/declaration_lifecycle.py:188
+    And "D" has been submitted                                           # features/steps/declaration_lifecycle.py:197
+    When the first line of "D" is deleted                                # features/steps/declaration_lifecycle.py:276
+    Then the request is rejected with "cannot be changed in status SUBM" # features/steps/declaration_lifecycle.py:343
+
+  Scenario: A party of a submitted declaration cannot be changed         # features/save_the_form.feature:28
+    Given a complete draft declaration "D" for agency "NONE"             # features/steps/declaration_lifecycle.py:188
+    And "D" has been submitted                                           # features/steps/declaration_lifecycle.py:197
+    When the importer of "D" is changed to email "new@example.com"       # features/steps/declaration_lifecycle.py:293
+    Then the request is rejected with "cannot be changed in status SUBM" # features/steps/declaration_lifecycle.py:343
+
+  Scenario: A rejected declaration can be edited again              # features/save_the_form.feature:34
+    Given a complete draft declaration "D" for agency "NONE"        # features/steps/declaration_lifecycle.py:188
+    And "D" has been submitted                                      # features/steps/declaration_lifecycle.py:197
+    When the authority sends "REJ" for "D" at "2026-12-01 10:00:00" # features/steps/declaration_lifecycle.py:312
+    And "D" is saved with REMARKS_TXT "fixed after rejection"       # features/steps/declaration_lifecycle.py:228
+    Then the request is accepted                                    # features/steps/declaration_lifecycle.py:337
+    And "D" field STATUS_CD is "REJD"                               # features/steps/declaration_lifecycle.py:355
+    And "D" field REMARKS_TXT is "fixed after rejection"            # features/steps/declaration_lifecycle.py:355
+
+  Scenario: A blank field keeps the stored value                                      # features/save_the_form.feature:43
+    Given a draft declaration "D" for agency "FOOD" with port "YVR" and value 1500    # features/steps/declaration_lifecycle.py:176
+    And "D" is saved with REMARKS_TXT "keep me"                                       # features/steps/declaration_lifecycle.py:228
+    When "D" is saved with blank ENTRY_PORT_CD, AGENCY_CD and REMARKS_TXT and value 0 # features/steps/declaration_lifecycle.py:233
+    Then the request is accepted                                                      # features/steps/declaration_lifecycle.py:337
+    And "D" field ENTRY_PORT_CD is "YVR"                                              # features/steps/declaration_lifecycle.py:355
+    And "D" field AGENCY_CD is "FOOD"                                                 # features/steps/declaration_lifecycle.py:355
+    And "D" field REMARKS_TXT is "keep me"                                            # features/steps/declaration_lifecycle.py:355
+    And "D" field DECLARED_VALUE_AMT is "1500"                                        # features/steps/declaration_lifecycle.py:355
+
+  Scenario: A filled field replaces the stored value                               # features/save_the_form.feature:53
+    Given a draft declaration "D" for agency "NONE" with port "YVR" and value 1500 # features/steps/declaration_lifecycle.py:176
+    When "D" is saved with ENTRY_PORT_CD "YYZ"                                     # features/steps/declaration_lifecycle.py:228
+    Then the request is accepted                                                   # features/steps/declaration_lifecycle.py:337
+    And "D" field ENTRY_PORT_CD is "YYZ"                                           # features/steps/declaration_lifecycle.py:355
+
+  Scenario: Party count follows parties added, deleted and moved                          # features/save_the_form.feature:59
+    Given a draft declaration "D" for agency "NONE" with port "YVR" and value 1500        # features/steps/declaration_lifecycle.py:176
+    And a draft declaration "E" for agency "NONE" with port "YVR" and value 100           # features/steps/declaration_lifecycle.py:176
+    And "D" has an importer in "DE" with province "-", postal "-" and email "a@b.example" # features/steps/declaration_lifecycle.py:210
+    And "D" has a vendor                                                                  # features/steps/declaration_lifecycle.py:215
+    Then "D" field PARTY_CNT is "2"                                                       # features/steps/declaration_lifecycle.py:355
+    When the vendor of "D" is moved to "E"                                                # features/steps/declaration_lifecycle.py:306
+    Then "D" field PARTY_CNT is "1"                                                       # features/steps/declaration_lifecycle.py:355
+    And "E" field PARTY_CNT is "1"                                                        # features/steps/declaration_lifecycle.py:355
+    When the importer of "D" is deleted                                                   # features/steps/declaration_lifecycle.py:299
+    Then "D" field PARTY_CNT is "0"                                                       # features/steps/declaration_lifecycle.py:355
+
+Feature: Submit # features/submit.feature:1
+
+  Scenario: A complete declaration is submitted and sent     # features/submit.feature:3
+    Given a complete draft declaration "D" for agency "NONE" # features/steps/declaration_lifecycle.py:188
+    When "D" is submitted                                    # features/steps/declaration_lifecycle.py:239
+    Then the request is accepted                             # features/steps/declaration_lifecycle.py:337
+    And "D" field SUBMIT_TMSTP is set                        # features/steps/declaration_lifecycle.py:370
+    And the declare message for "D" was published 1 time     # features/steps/declaration_lifecycle.py:416
+
+  Scenario: A draft save sends nothing                       # features/submit.feature:10
+    Given a complete draft declaration "D" for agency "NONE" # features/steps/declaration_lifecycle.py:188
+    When "D" is saved with REMARKS_TXT "still a draft"       # features/steps/declaration_lifecycle.py:228
+    Then the declare message for "D" was published 0 times   # features/steps/declaration_lifecycle.py:416
+
+  Scenario: A later change does not send again                      # features/submit.feature:15
+    Given a complete draft declaration "D" for agency "NONE"        # features/steps/declaration_lifecycle.py:188
+    And "D" has been submitted                                      # features/steps/declaration_lifecycle.py:197
+    When the authority sends "ACK" for "D" at "2026-12-01 10:00:00" # features/steps/declaration_lifecycle.py:312
+    Then "D" field STATUS_CD is "ACKD"                              # features/steps/declaration_lifecycle.py:355
+    And the declare message for "D" was published 1 time            # features/steps/declaration_lifecycle.py:416
+
+  Scenario: An empty declaration reports every problem at once                      # features/submit.feature:22
+    Given an empty draft declaration "D" for agency "FOOD"                          # features/steps/declaration_lifecycle.py:182
+    When "D" is submitted                                                           # features/steps/declaration_lifecycle.py:239
+    Then the request is rejected with "required: ENTRY_PORT_CD, DECLARED_VALUE_AMT" # features/steps/declaration_lifecycle.py:343
+    And the rejection also says "at least one line is required"                     # features/steps/declaration_lifecycle.py:350
+    And the rejection also says "an importer party is required"                     # features/steps/declaration_lifecycle.py:350
+    And "D" field STATUS_CD is "DRFT"                                               # features/steps/declaration_lifecycle.py:355
+
+  Scenario: A declared value of 0 counts as missing                                       # features/submit.feature:30
+    Given a draft declaration "D" for agency "NONE" with port "YVR" and value 0           # features/steps/declaration_lifecycle.py:176
+    And "D" gets a line of quantity 10 at 100 with HS "8482.10" from "DE"                 # features/steps/declaration_lifecycle.py:204
+    And "D" has an importer in "DE" with province "-", postal "-" and email "a@b.example" # features/steps/declaration_lifecycle.py:210
+    When "D" is submitted                                                                 # features/steps/declaration_lifecycle.py:239
+    Then the request is rejected with "required: DECLARED_VALUE_AMT"                      # features/steps/declaration_lifecycle.py:343
+
+  Scenario: An importer in Canada needs a province and a postal code                       # features/submit.feature:37
+    Given a draft declaration "D" for agency "NONE" with port "YVR" and value 1000         # features/steps/declaration_lifecycle.py:176
+    And "D" gets a line of quantity 10 at 100 with HS "8482.10" from "DE"                  # features/steps/declaration_lifecycle.py:204
+    And "D" has an importer in "CA" with province "BC", postal "-" and email "a@b.example" # features/steps/declaration_lifecycle.py:210
+    Then "D" field IMPORTER_ADDR_MISSING_CNT is "1"                                        # features/steps/declaration_lifecycle.py:355
+    When "D" is submitted                                                                  # features/steps/declaration_lifecycle.py:239
+    Then the request is rejected with "needs a province and a postal code"                 # features/steps/declaration_lifecycle.py:343
+    When the importer of "D" is changed to postal "V6B 1A1"                                # features/steps/declaration_lifecycle.py:293
+    Then "D" field IMPORTER_ADDR_MISSING_CNT is "0"                                        # features/steps/declaration_lifecycle.py:355
+    When "D" is submitted                                                                  # features/steps/declaration_lifecycle.py:239
+    Then the request is accepted                                                           # features/steps/declaration_lifecycle.py:337
+
+  Scenario: FOOD needs line origins and an importer email                          # features/submit.feature:49
+    Given a draft declaration "D" for agency "FOOD" with port "YVR" and value 1000 # features/steps/declaration_lifecycle.py:176
+    And "D" gets a line of quantity 10 at 100 with HS "0201.10" from "-"           # features/steps/declaration_lifecycle.py:204
+    And "D" has an importer in "DE" with province "-", postal "-" and email "-"    # features/steps/declaration_lifecycle.py:210
+    Then "D" field LINE_NO_ORIGIN_CNT is "1"                                       # features/steps/declaration_lifecycle.py:355
+    And "D" field IMPORTER_EMAIL_MISSING_CNT is "1"                                # features/steps/declaration_lifecycle.py:355
+    When "D" is submitted                                                          # features/steps/declaration_lifecycle.py:239
+    Then the request is rejected with "FOOD - every line needs an origin country"  # features/steps/declaration_lifecycle.py:343
+    And the rejection also says "FOOD - the importer needs an email"               # features/steps/declaration_lifecycle.py:350
+    When the first line of "D" is changed to origin "AR"                           # features/steps/declaration_lifecycle.py:264
+    And the importer of "D" is changed to email "food@example.com"                 # features/steps/declaration_lifecycle.py:293
+    Then "D" field LINE_NO_ORIGIN_CNT is "0"                                       # features/steps/declaration_lifecycle.py:355
+    And "D" field IMPORTER_EMAIL_MISSING_CNT is "0"                                # features/steps/declaration_lifecycle.py:355
+    When "D" is submitted                                                          # features/steps/declaration_lifecycle.py:239
+    Then the request is accepted                                                   # features/steps/declaration_lifecycle.py:337
+
+  Scenario: STEEL needs HS codes and a vendor                                       # features/submit.feature:65
+    Given a draft declaration "D" for agency "STEEL" with port "YYZ" and value 1000 # features/steps/declaration_lifecycle.py:176
+    And "D" gets a line of quantity 1 at 1000 with HS "-" from "KR"                 # features/steps/declaration_lifecycle.py:204
+    And "D" has an importer in "DE" with province "-", postal "-" and email "-"     # features/steps/declaration_lifecycle.py:210
+    Then "D" field LINE_NO_HS_CNT is "1"                                            # features/steps/declaration_lifecycle.py:355
+    And "D" field VENDOR_CNT is "0"                                                 # features/steps/declaration_lifecycle.py:355
+    When "D" is submitted                                                           # features/steps/declaration_lifecycle.py:239
+    Then the request is rejected with "STEEL - every line needs an HS code"         # features/steps/declaration_lifecycle.py:343
+    And the rejection also says "STEEL - a vendor party is required"                # features/steps/declaration_lifecycle.py:350
+    When the first line of "D" is changed to HS "7208.51"                           # features/steps/declaration_lifecycle.py:270
+    And "D" has a vendor                                                            # features/steps/declaration_lifecycle.py:215
+    Then "D" field LINE_NO_HS_CNT is "0"                                            # features/steps/declaration_lifecycle.py:355
+    And "D" field VENDOR_CNT is "1"                                                 # features/steps/declaration_lifecycle.py:355
+    When "D" is submitted                                                           # features/steps/declaration_lifecycle.py:239
+    Then the request is accepted                                                    # features/steps/declaration_lifecycle.py:337
+
+  Scenario: Importer count follows the party type                                         # features/submit.feature:81
+    Given a draft declaration "D" for agency "NONE" with port "YVR" and value 1000        # features/steps/declaration_lifecycle.py:176
+    And "D" has an importer in "DE" with province "-", postal "-" and email "a@b.example" # features/steps/declaration_lifecycle.py:210
+    Then "D" field IMPORTER_CNT is "1"                                                    # features/steps/declaration_lifecycle.py:355
+    When the importer of "D" is changed to type "EX"                                      # features/steps/declaration_lifecycle.py:293
+    Then "D" field IMPORTER_CNT is "0"                                                    # features/steps/declaration_lifecycle.py:355
+
+  Scenario: Vendor count drops when the vendor is deleted                          # features/submit.feature:88
+    Given a draft declaration "D" for agency "NONE" with port "YVR" and value 1000 # features/steps/declaration_lifecycle.py:176
+    And "D" has a vendor                                                           # features/steps/declaration_lifecycle.py:215
+    Then "D" field VENDOR_CNT is "1"                                               # features/steps/declaration_lifecycle.py:355
+    When the vendor of "D" is deleted                                              # features/steps/declaration_lifecycle.py:299
+    Then "D" field VENDOR_CNT is "0"                                               # features/steps/declaration_lifecycle.py:355
+
+  Scenario: Declared value within 10 percent of the line total is accepted                # features/submit.feature:95
+    Given a draft declaration "D" for agency "NONE" with port "YVR" and value 1100        # features/steps/declaration_lifecycle.py:176
+    And "D" gets a line of quantity 10 at 100 with HS "8482.10" from "DE"                 # features/steps/declaration_lifecycle.py:204
+    And "D" has an importer in "DE" with province "-", postal "-" and email "a@b.example" # features/steps/declaration_lifecycle.py:210
+    When "D" is submitted                                                                 # features/steps/declaration_lifecycle.py:239
+    Then the request is accepted                                                          # features/steps/declaration_lifecycle.py:337
+
+  Scenario: Declared value more than 10 percent from the line total is rejected           # features/submit.feature:102
+    Given a draft declaration "D" for agency "NONE" with port "YVR" and value 1110        # features/steps/declaration_lifecycle.py:176
+    And "D" gets a line of quantity 10 at 100 with HS "8482.10" from "DE"                 # features/steps/declaration_lifecycle.py:204
+    And "D" has an importer in "DE" with province "-", postal "-" and email "a@b.example" # features/steps/declaration_lifecycle.py:210
+    When "D" is submitted                                                                 # features/steps/declaration_lifecycle.py:239
+    Then the request is rejected with "differs from the line total"                       # features/steps/declaration_lifecycle.py:343
+
+  Scenario: The submit time is set only by Submit                             # features/submit.feature:109
+    Given a complete draft declaration "D" for agency "NONE"                  # features/steps/declaration_lifecycle.py:188
+    When "D" is saved with SUBMIT_TMSTP "2026-01-01 00:00:00"                 # features/steps/declaration_lifecycle.py:228
+    Then the request is rejected with "the submit time is set only by Submit" # features/steps/declaration_lifecycle.py:343
+
+&nbsp;&nbsp;
+/Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/customs_desk/test/api_logic_server_behave/behave_run.py completed at December 15, 2026 19:14:56
+Behave run time: 9.808 s

@@ -1,0 +1,43 @@
+
+The following rules have been activated
+ - 2026-12-15 20:53:04,324 - logic_logger - DEBUG
+Rule Bank[0x10e425d30] (loaded 2026-12-15 20:52:53.194842)		##   - 2026-12-15 20:53:04,324 - logic_logger - INFO
+Mapped Class[AUTHRESPONSE] rules:		##   - 2026-12-15 20:53:04,324 - logic_logger - INFO
+  RowEvent AUTHRESPONSE._apply_response() name: apply_response 		##   - 2026-12-15 20:53:04,325 - logic_logger - INFO
+Mapped Class[AuthorityResponseMsg] rules:		##   - 2026-12-15 20:53:04,325 - logic_logger - INFO
+  Derive <class 'database.models.AuthorityResponseMsg'>.received_at as Formula (1): Rule.formula(derive=models.AuthorityResponseMsg.r [...]		##   - 2026-12-15 20:53:04,325 - logic_logger - INFO
+  RowEvent AuthorityResponseMsg._publish_authority_response() name: authority_response_publish 		##   - 2026-12-15 20:53:04,325 - logic_logger - INFO
+Mapped Class[CUSTDECL] rules:		##   - 2026-12-15 20:53:04,325 - logic_logger - INFO
+  RowEvent CUSTDECL.send_row_to_kafka() name: cancel_publish 		##   - 2026-12-15 20:53:04,325 - logic_logger - INFO
+  RowEvent CUSTDECL._clone() name: clone_declaration 		##   - 2026-12-15 20:53:04,325 - logic_logger - INFO
+  State Rule CUSTDECL.STATUS_CD (action: status_action)		##   - 2026-12-15 20:53:04,325 - logic_logger - INFO
+  RowEvent CUSTDECL._clear_action() name: STATUS_CD_action_clear 		##   - 2026-12-15 20:53:04,325 - logic_logger - INFO
+  Derive <class 'database.models.CUSTDECL'>.STATUS_DESC as Copy(MASTER_CODE.CODE_DESC)		##   - 2026-12-15 20:53:04,325 - logic_logger - INFO
+  Copy to: CUSTDECLACTIVITY		##   - 2026-12-15 20:53:04,325 - logic_logger - INFO
+  Derive <class 'database.models.CUSTDECL'>.LINE_TOTAL_AMT as Sum(CUSTDECLLINE.LINE_VALUE_AMT Where  - None)		##   - 2026-12-15 20:53:04,325 - logic_logger - INFO
+  Derive <class 'database.models.CUSTDECL'>.LINE_CNT as Count(<class 'database.models.CUSTDECLLINE'> Where  - None)		##   - 2026-12-15 20:53:04,325 - logic_logger - INFO
+  Constraint CUSTDECL.declaration_locked 		##   - 2026-12-15 20:53:04,325 - logic_logger - INFO
+  RowEvent CUSTDECL.keep_old_if_empty() name: keep_blank_header_fields 		##   - 2026-12-15 20:53:04,325 - logic_logger - INFO
+  Derive <class 'database.models.CUSTDECL'>.IMPORTER_CNT as Count(<class 'database.models.CUSTDECLPARTY'> Where Rule.count(derive=models.CUSTDECL.IMPORTER_CNT, as_count_of=models.CUSTDECLPARTY, where=lambda row: row.PARTY_TYPE_CD == 'IM') - <function declare_logic.<locals>.<lambda> at 0x10e59d080>)		##   - 2026-12-15 20:53:04,325 - logic_logger - INFO
+  Derive <class 'database.models.CUSTDECL'>.VENDOR_CNT as Count(<class 'database.models.CUSTDECLPARTY'> Where Rule.count(derive=models.CUSTDECL.VENDOR_CNT, as_count_of=models.CUSTDECLPARTY, where=lambda row: row.PARTY_TYPE_CD == 'VN') - <function declare_logic.<locals>.<lambda> at 0x10e59d9e0>)		##   - 2026-12-15 20:53:04,325 - logic_logger - INFO
+  Required CUSTDECL.required_to_submit ENTRY_PORT_CD, DECLARED_VALUE_AMT		##   - 2026-12-15 20:53:04,325 - logic_logger - INFO
+  Constraint CUSTDECL.line_required_to_submit 		##   - 2026-12-15 20:53:04,325 - logic_logger - INFO
+  Constraint CUSTDECL.importer_required_to_submit 		##   - 2026-12-15 20:53:04,325 - logic_logger - INFO
+  Constraint CUSTDECL.steel_vendor_required 		##   - 2026-12-15 20:53:04,325 - logic_logger - INFO
+  Constraint CUSTDECL.declared_value_matches_lines 		##   - 2026-12-15 20:53:04,325 - logic_logger - INFO
+  Derive <class 'database.models.CUSTDECL'>.SUBMIT_TMSTP as Formula (set on when_condition) (1): Rule.formula(derive=models.CUSTDECL.SUBMIT_TMSTP, [...]		##   - 2026-12-15 20:53:04,325 - logic_logger - INFO
+  RowEvent CUSTDECL.send_row_to_kafka() name: declare_publish 		##   - 2026-12-15 20:53:04,325 - logic_logger - INFO
+Mapped Class[CUSTDECLACTIVITY] rules:		##   - 2026-12-15 20:53:04,325 - logic_logger - INFO
+  Derive <class 'database.models.CUSTDECLACTIVITY'>.USER_ID as Formula (1): Rule.formula(derive=models.CUSTDECLACTIVITY.USER_ [...]		##   - 2026-12-15 20:53:04,325 - logic_logger - INFO
+  Derive <class 'database.models.CUSTDECLACTIVITY'>.ACT_TMSTP as Formula (2): Rule.formula(derive=models.CUSTDECLACTIVITY.ACT_T [...]		##   - 2026-12-15 20:53:04,325 - logic_logger - INFO
+Mapped Class[CUSTDECLLINE] rules:		##   - 2026-12-15 20:53:04,325 - logic_logger - INFO
+  Derive <class 'database.models.CUSTDECLLINE'>.LINE_VALUE_AMT as Formula (1): Rule.formula(derive=models.CUSTDECLLINE.LINE_VALU [...]		##   - 2026-12-15 20:53:04,325 - logic_logger - INFO
+  Constraint CUSTDECLLINE.line_locked 		##   - 2026-12-15 20:53:04,325 - logic_logger - INFO
+  Required CUSTDECLLINE.food_origin_country ORIGIN_CTRY_CD		##   - 2026-12-15 20:53:04,325 - logic_logger - INFO
+  Required CUSTDECLLINE.steel_hs_code HS_CD		##   - 2026-12-15 20:53:04,325 - logic_logger - INFO
+Mapped Class[CUSTDECLPARTY] rules:		##   - 2026-12-15 20:53:04,325 - logic_logger - INFO
+  Constraint CUSTDECLPARTY.party_locked 		##   - 2026-12-15 20:53:04,325 - logic_logger - INFO
+  Required CUSTDECLPARTY.importer_address_ca_us PROV_CD, POSTAL_CD		##   - 2026-12-15 20:53:04,325 - logic_logger - INFO
+  Required CUSTDECLPARTY.food_importer_email EMAIL_ADDR		##   - 2026-12-15 20:53:04,325 - logic_logger - INFO
+Logic Bank - 38 rules loaded - 2026-12-15 20:53:04,325 - logic_logger - INFO
+Logic Bank - 38 rules loaded - 2026-12-15 20:53:04,325 - logic_logger - INFO

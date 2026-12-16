@@ -1,0 +1,37 @@
+digraph logic {
+  graph [rankdir=TB, fontname="Helvetica", fontsize=13,
+         label=<<B>Logic Diagram — customs_desk  [submit]</B>>, labelloc=t,
+         pad=0.4, nodesep=0.50, ranksep=0.80, bgcolor="white",
+         splines=spline]
+  node  [fontname="Helvetica", fontsize=11, shape=plaintext]
+  edge  [fontname="Helvetica", fontsize=10]
+
+  // ── trigger ─────────────────────────────────────────────────────
+  TRIGGER [label=<<TABLE BORDER="2" CELLBORDER="0" CELLPADDING="5" BGCOLOR="#e8f5e9" COLOR="#27ae60"><TR><TD><FONT COLOR="#27ae60"><B>&#9889; Decl inserted</B></FONT></TD></TR></TABLE>>, shape=plaintext]
+
+  // ── schema layer ──────────────────────────────────────────────────
+  Decl [label=<<TABLE BORDER="3" CELLBORDER="0" CELLSPACING="0" COLOR="#c0392b"><TR><TD COLSPAN="3" BGCOLOR="#4a6fa5"><FONT COLOR="white"><B> Decl </B></FONT></TD></TR><TR><TD PORT="Decl_IMPORTER_CNT_w" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD><TD PORT="Decl_IMPORTER_CNT" ALIGN="LEFT" BGCOLOR="#dbe4f0" CELLPADDING="3"><FONT COLOR="#1a1a2e"> IMPORTER_CNT </FONT> <FONT COLOR="#e67e22" POINT-SIZE="9">= count(Party)</FONT></TD><TD PORT="Decl_IMPORTER_CNT_e" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD></TR><TR><TD PORT="Decl_VENDOR_CNT_w" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD><TD PORT="Decl_VENDOR_CNT" ALIGN="LEFT" BGCOLOR="#dbe4f0" CELLPADDING="3"><FONT COLOR="#1a1a2e"> VENDOR_CNT </FONT> <FONT COLOR="#e67e22" POINT-SIZE="9">= count(Party)</FONT></TD><TD PORT="Decl_VENDOR_CNT_e" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD></TR><TR><TD PORT="Decl_IMPORTER_ADDR_MISSING_CNT_w" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD><TD PORT="Decl_IMPORTER_ADDR_MISSING_CNT" ALIGN="LEFT" BGCOLOR="#dbe4f0" CELLPADDING="3"><FONT COLOR="#1a1a2e"> IMPORTER_ADDR_MISSING_CNT </FONT> <FONT COLOR="#e67e22" POINT-SIZE="9">= count(Party)</FONT></TD><TD PORT="Decl_IMPORTER_ADDR_MISSING_CNT_e" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD></TR><TR><TD PORT="Decl_IMPORTER_EMAIL_MISSING_CNT_w" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD><TD PORT="Decl_IMPORTER_EMAIL_MISSING_CNT" ALIGN="LEFT" BGCOLOR="#dbe4f0" CELLPADDING="3"><FONT COLOR="#1a1a2e"> IMPORTER_EMAIL_MISSING_CNT </FONT> <FONT COLOR="#e67e22" POINT-SIZE="9">= count(Party)</FONT></TD><TD PORT="Decl_IMPORTER_EMAIL_MISSING_CNT_e" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD></TR><TR><TD PORT="Decl_LINE_NO_ORIGIN_CNT_w" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD><TD PORT="Decl_LINE_NO_ORIGIN_CNT" ALIGN="LEFT" BGCOLOR="#dbe4f0" CELLPADDING="3"><FONT COLOR="#1a1a2e"> LINE_NO_ORIGIN_CNT </FONT> <FONT COLOR="#e67e22" POINT-SIZE="9">= count(Line)</FONT></TD><TD PORT="Decl_LINE_NO_ORIGIN_CNT_e" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD></TR><TR><TD PORT="Decl_LINE_NO_HS_CNT_w" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD><TD PORT="Decl_LINE_NO_HS_CNT" ALIGN="LEFT" BGCOLOR="#dbe4f0" CELLPADDING="3"><FONT COLOR="#1a1a2e"> LINE_NO_HS_CNT </FONT> <FONT COLOR="#e67e22" POINT-SIZE="9">= count(Line)</FONT></TD><TD PORT="Decl_LINE_NO_HS_CNT_e" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD></TR><TR><TD PORT="Decl_SUBMIT_TMSTP_w" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD><TD PORT="Decl_SUBMIT_TMSTP" ALIGN="LEFT" BGCOLOR="#dbe4f0" CELLPADDING="3"><FONT COLOR="#1a1a2e"> SUBMIT_TMSTP </FONT> <FONT COLOR="#e67e22" POINT-SIZE="9">set on SUBM</FONT></TD><TD PORT="Decl_SUBMIT_TMSTP_e" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD></TR><TR><TD PORT="Decl_STATUS_CD_w" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD><TD PORT="Decl_STATUS_CD" ALIGN="LEFT" BGCOLOR="#dbe4f0" CELLPADDING="3"><FONT COLOR="#1a1a2e"> STATUS_CD </FONT></TD><TD PORT="Decl_STATUS_CD_e" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD></TR></TABLE>>, group=tables]
+  Line [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" COLOR="#4a6fa5"><TR><TD COLSPAN="3" BGCOLOR="#4a6fa5"><FONT COLOR="white"><B> Line </B></FONT></TD></TR><TR><TD PORT="Line_ORIGIN_CTRY_CD_w" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD><TD PORT="Line_ORIGIN_CTRY_CD" ALIGN="LEFT" BGCOLOR="#dbe4f0" CELLPADDING="3"><FONT COLOR="#1a1a2e"> ORIGIN_CTRY_CD </FONT></TD><TD PORT="Line_ORIGIN_CTRY_CD_e" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD></TR><TR><TD PORT="Line_HS_CD_w" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD><TD PORT="Line_HS_CD" ALIGN="LEFT" BGCOLOR="#dbe4f0" CELLPADDING="3"><FONT COLOR="#1a1a2e"> HS_CD </FONT></TD><TD PORT="Line_HS_CD_e" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD></TR></TABLE>>, group=tables]
+  Party [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" COLOR="#4a6fa5"><TR><TD COLSPAN="3" BGCOLOR="#4a6fa5"><FONT COLOR="white"><B> Party </B></FONT></TD></TR><TR><TD PORT="Party_PARTY_TYPE_CD_w" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD><TD PORT="Party_PARTY_TYPE_CD" ALIGN="LEFT" BGCOLOR="#dbe4f0" CELLPADDING="3"><FONT COLOR="#1a1a2e"> PARTY_TYPE_CD </FONT></TD><TD PORT="Party_PARTY_TYPE_CD_e" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD></TR><TR><TD PORT="Party_CTRY_CD_w" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD><TD PORT="Party_CTRY_CD" ALIGN="LEFT" BGCOLOR="#dbe4f0" CELLPADDING="3"><FONT COLOR="#1a1a2e"> CTRY_CD </FONT></TD><TD PORT="Party_CTRY_CD_e" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD></TR><TR><TD PORT="Party_EMAIL_ADDR_w" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD><TD PORT="Party_EMAIL_ADDR" ALIGN="LEFT" BGCOLOR="#dbe4f0" CELLPADDING="3"><FONT COLOR="#1a1a2e"> EMAIL_ADDR </FONT></TD><TD PORT="Party_EMAIL_ADDR_e" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD></TR></TABLE>>, group=tables]
+  // ── rank groupings ────────────────────────────────────────────────
+  { rank=min; Line; Decl; Party; TRIGGER; evt_send_row_to_kafka }
+
+  // ── trigger edge ──────────────────────────────────────────────
+  TRIGGER -> Decl [color="#27ae60", style=bold, arrowhead=vee, penwidth=2, weight=10]
+
+  // ── logic edges ────────────────────────────────────────────────────
+  // INTRA:Decl:STATUS_CD:SUBMIT_TMSTP:1:0
+  Party -> Decl:Decl_IMPORTER_CNT_w [label="2", color="#444444", fontcolor="#444444", arrowhead=vee, penwidth=2, style=dashed, weight=8, tailport=w]
+  Party -> Decl:Decl_VENDOR_CNT_w [label="3", color="#444444", fontcolor="#444444", arrowhead=vee, penwidth=2, style=dashed, weight=8, tailport=w]
+  Party -> Decl:Decl_IMPORTER_ADDR_MISSING_CNT_w [label="4", color="#444444", fontcolor="#444444", arrowhead=vee, penwidth=2, style=dashed, weight=8, tailport=w]
+  Party -> Decl:Decl_IMPORTER_EMAIL_MISSING_CNT_w [label="5", color="#444444", fontcolor="#444444", arrowhead=vee, penwidth=2, style=dashed, weight=8, tailport=w]
+  Line -> Decl:Decl_LINE_NO_ORIGIN_CNT_w [label="6", color="#444444", fontcolor="#444444", arrowhead=vee, penwidth=2, style=dashed, weight=8, tailport=w]
+  Line -> Decl:Decl_LINE_NO_HS_CNT_w [label="7", color="#444444", fontcolor="#444444", arrowhead=vee, penwidth=2, style=dashed, weight=8, tailport=w]
+
+  // ── events (right cluster) ─────────────────────────────────────
+  subgraph cluster_events {
+    style=invis
+    evt_send_row_to_kafka [label=<<TABLE BORDER="1" CELLBORDER="0" CELLPADDING="4" BGCOLOR="#e8f5e9" COLOR="#27ae60"><TR><TD><FONT COLOR="#27ae60" POINT-SIZE="10">&#9889; send_row_to_kafka</FONT><BR/><FONT COLOR="#27ae60" POINT-SIZE="8">Decl after_flush event</FONT></TD></TR></TABLE>>, shape=plaintext]
+  }
+  Decl -> evt_send_row_to_kafka [style=invis, weight=1]
+}

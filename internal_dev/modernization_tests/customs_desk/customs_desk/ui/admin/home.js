@@ -1,0 +1,38 @@
+// The Admin App's landing page: what THIS system is, from the readme's TL;DR (rendered by /project_summary,
+// api/api_discovery/project_summary.py), then an optional dashboard, then a line of links for developers.
+// To change the summary, edit the TL;DR at the top of readme.md: "What it is" and the key image.
+
+const link = 'class="custom" style="color: #3f51b5" rel="nofollow" target="_blank"';
+
+// the summary frame grows to fit its content (it is same-origin); again after Mermaid has drawn
+const fit = "var f=this;function h(){try{f.style.height=(f.contentWindow.document.documentElement.scrollHeight+10)+'px'}catch(e){}};" +
+            "h();setTimeout(h,800);setTimeout(h,2500)";
+
+const summary =
+    '<iframe id="iframeProjectSummary" src="/project_summary" onload="' + fit + '" ' +
+    '        style="border: none; width: 100%; height: 300px;"></iframe>';
+
+// DASHBOARD: empty unless the project has one. To add it (docs/training/queries_dashboards.md, Part 2 step 3):
+// const dashboard = '<div class="dashboard-iframe"><iframe id="iframeTargetDashboard" src="/dashboard" style="border: none; width: 100%; height: 420px;"></iframe></div>';
+const dashboard = '';
+
+// Top-level names here are globals of the Admin App page: never 'links' (its index.html declares it,
+// and a second declaration stops this whole script, so the app shows its generic welcome instead).
+const dev_links =
+    '<div style="margin: 0.5em 1em; font-size: 0.9em;">' +
+    '   Use the menu on the left to browse and edit the data; the rules check every change. ' +
+    '   For developers: the <a ' + link + ' href="/api">API (Swagger)</a>, ' +
+    '   <a ' + link + ' href="/.well-known/mcp.json">MCP discovery</a> for AI agents, ' +
+    '   how to <a ' + link + ' href="https://apilogicserver.github.io/Docs/Admin-Customization/">customize this app</a>, ' +
+    '   and <a ' + link + ' href="/stop">stop the server</a>.' +
+    '</div>';
+
+const sla_doc =
+    '<div class="MuiTypography-root jss4" style="color: rgba(0, 0, 0, 0.66)">' +
+    summary + dashboard + dev_links +
+    '</div>';
+
+
+function getContent(){
+    return sla_doc;
+}

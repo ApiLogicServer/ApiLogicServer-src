@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="730pt" height="256pt" viewBox="18.80 18.80 730.40 256.40">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(28.8 265.55)">
+<title>logic</title>
+<polygon fill="white" stroke="none" points="-28.8,28.8 -28.8,-265.55 738.8,-265.55 738.8,28.8 -28.8,28.8" />
+<text xml:space="preserve" text-anchor="start" x="221.88" y="-221.4" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="13.00">Logic Diagram — customs_desk  [submit]</text>
+
+<g id="node1" class="node">
+<title>TRIGGER</title>
+<polygon fill="#e8f5e9" stroke="none" points="8,-5.5 8,-38.5 184.25,-38.5 184.25,-5.5 8,-5.5" />
+<text xml:space="preserve" text-anchor="start" x="17" y="-20.05" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#27ae60">⚡ CUSTDECLPARTY inserted</text>
+<polygon fill="none" stroke="#27ae60" stroke-width="2" points="9,-6.5 9,-37.5 183.25,-37.5 183.25,-6.5 9,-6.5" />
+</g>
+
+<g id="node3" class="node">
+<title>CUSTDECLPARTY</title>
+<polygon fill="#4a6fa5" stroke="none" points="272.62,-23 272.62,-39 391.62,-39 391.62,-23 272.62,-23" />
+<text xml:space="preserve" text-anchor="start" x="280" y="-27.55" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="white"> CUSTDECLPARTY </text>
+<polygon fill="#b8cce8" stroke="none" points="272.62,-5 272.62,-23 279.62,-23 279.62,-5 272.62,-5" />
+<text xml:space="preserve" text-anchor="start" x="274.62" y="-11" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#dbe4f0" stroke="none" points="279.62,-5 279.62,-23 384.62,-23 384.62,-5 279.62,-5" />
+<text xml:space="preserve" text-anchor="start" x="282.62" y="-11" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> PARTY_TYPE_CD </text>
+<polygon fill="#b8cce8" stroke="none" points="384.62,-5 384.62,-23 391.62,-23 391.62,-5 384.62,-5" />
+<text xml:space="preserve" text-anchor="start" x="386.62" y="-11" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="none" stroke="#4a6fa5" points="271.62,-4 271.62,-40 392.62,-40 392.62,-4 271.62,-4" />
+</g>
+
+<g id="edge2" class="edge">
+<title>TRIGGER-&gt;CUSTDECLPARTY</title>
+<path fill="none" stroke="#27ae60" stroke-width="2" d="M192,-22C211.79,-22 231.59,-22 251.38,-22" />
+<polygon fill="#27ae60" stroke="#27ae60" stroke-width="2" points="261.27,-22 251.27,-26.5 258.7,-22.5 251.27,-22.5 251.27,-22 251.27,-21.5 258.7,-21.5 251.27,-17.5 261.27,-22" />
+</g>
+
+<g id="node2" class="node">
+<title>CUSTDECL</title>
+<polygon fill="#4a6fa5" stroke="none" points="260.38,-192.25 260.38,-208.25 491.88,-208.25 491.88,-192.25 260.38,-192.25" />
+<text xml:space="preserve" text-anchor="start" x="342.38" y="-196.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="white"> CUSTDECL </text>
+<polygon fill="#b8cce8" stroke="none" points="260.38,-174.25 260.38,-192.25 267.38,-192.25 267.38,-174.25 260.38,-174.25" />
+<text xml:space="preserve" text-anchor="start" x="262.38" y="-180.25" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#dbe4f0" stroke="none" points="267.38,-174.25 267.38,-192.25 484.88,-192.25 484.88,-174.25 267.38,-174.25" />
+<text xml:space="preserve" text-anchor="start" x="270.38" y="-179.8" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> IMPORTER_CNT </text>
+<text xml:space="preserve" text-anchor="start" x="363.38" y="-179.8" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<text xml:space="preserve" text-anchor="start" x="366.38" y="-179.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#e67e22">= count(CUSTDECLPARTY)</text>
+<polygon fill="#b8cce8" stroke="none" points="484.88,-174.25 484.88,-192.25 491.88,-192.25 491.88,-174.25 484.88,-174.25" />
+<text xml:space="preserve" text-anchor="start" x="486.88" y="-180.25" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#b8cce8" stroke="none" points="260.38,-156.25 260.38,-174.25 267.38,-174.25 267.38,-156.25 260.38,-156.25" />
+<text xml:space="preserve" text-anchor="start" x="262.38" y="-162.25" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#dbe4f0" stroke="none" points="267.38,-156.25 267.38,-174.25 484.88,-174.25 484.88,-156.25 267.38,-156.25" />
+<text xml:space="preserve" text-anchor="start" x="270.38" y="-161.8" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> VENDOR_CNT </text>
+<text xml:space="preserve" text-anchor="start" x="353.62" y="-161.8" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<text xml:space="preserve" text-anchor="start" x="356.62" y="-161.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#e67e22">= count(CUSTDECLPARTY)</text>
+<polygon fill="#b8cce8" stroke="none" points="484.88,-156.25 484.88,-174.25 491.88,-174.25 491.88,-156.25 484.88,-156.25" />
+<text xml:space="preserve" text-anchor="start" x="486.88" y="-162.25" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#b8cce8" stroke="none" points="260.38,-138.25 260.38,-156.25 267.38,-156.25 267.38,-138.25 260.38,-138.25" />
+<text xml:space="preserve" text-anchor="start" x="262.38" y="-144.25" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#dbe4f0" stroke="none" points="267.38,-138.25 267.38,-156.25 484.88,-156.25 484.88,-138.25 267.38,-138.25" />
+<text xml:space="preserve" text-anchor="start" x="270.38" y="-143.8" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> SUBMIT_TMSTP </text>
+<text xml:space="preserve" text-anchor="start" x="361.88" y="-143.8" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<text xml:space="preserve" text-anchor="start" x="364.88" y="-143.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#e67e22">set on SUBM</text>
+<polygon fill="#b8cce8" stroke="none" points="484.88,-138.25 484.88,-156.25 491.88,-156.25 491.88,-138.25 484.88,-138.25" />
+<text xml:space="preserve" text-anchor="start" x="486.88" y="-144.25" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#b8cce8" stroke="none" points="260.38,-120.25 260.38,-138.25 267.38,-138.25 267.38,-120.25 260.38,-120.25" />
+<text xml:space="preserve" text-anchor="start" x="262.38" y="-126.25" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#dbe4f0" stroke="none" points="267.38,-120.25 267.38,-138.25 484.88,-138.25 484.88,-120.25 267.38,-120.25" />
+<text xml:space="preserve" text-anchor="start" x="270.38" y="-126.25" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> STATUS_CD </text>
+<polygon fill="#b8cce8" stroke="none" points="484.88,-120.25 484.88,-138.25 491.88,-138.25 491.88,-120.25 484.88,-120.25" />
+<text xml:space="preserve" text-anchor="start" x="486.88" y="-126.25" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="none" stroke="#c0392b" stroke-width="3" points="258.88,-118.75 258.88,-209.75 493.38,-209.75 493.38,-118.75 258.88,-118.75" />
+</g>
+
+<g id="node4" class="node">
+<title>evt_send_row_to_kafka</title>
+<polygon fill="#e8f5e9" stroke="none" points="582.25,-148.25 582.25,-180.25 702,-180.25 702,-148.25 582.25,-148.25" />
+<text xml:space="preserve" text-anchor="start" x="593.38" y="-164.75" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#27ae60">⚡ send_row_to_kafka</text>
+<text xml:space="preserve" text-anchor="start" x="589.25" y="-156.65" font-family="Helvetica,sans-Serif" font-size="8.00" fill="#27ae60">CUSTDECL after_flush event</text>
+<polygon fill="none" stroke="#27ae60" points="582.25,-148.25 582.25,-180.25 702,-180.25 702,-148.25 582.25,-148.25" />
+</g>
+
+
+<g id="edge1" class="edge">
+<title>CUSTDECLPARTY-&gt;CUSTDECL</title>
+<path fill="none" stroke="#e0e0e0" stroke-width="0.7" d="M254.24,-33.99C218.45,-42.71 187.28,-57.98 204.12,-84.25 215.39,-101.82 231.64,-115.53 249.73,-126.22" />
+<polygon fill="#e0e0e0" stroke="#e0e0e0" stroke-width="0.7" points="253.93,-34.06 264.68,-36.24 259.04,-32.9 263.46,-31.9 263.46,-31.9 263.46,-31.9 259.04,-32.9 262.69,-27.46 253.93,-34.06" />
+</g>
+
+<g id="edge3" class="edge">
+<title>CUSTDECLPARTY:w-&gt;CUSTDECL:CUSTDECL_IMPORTER_CNT_w</title>
+<path fill="none" stroke="#444444" stroke-width="2" stroke-dasharray="5,2" d="M262.69,-22C195.35,-22 188.35,-164.31 247.18,-181.55" />
+<polygon fill="#444444" stroke="#444444" stroke-width="2" points="256.96,-182.91 246.44,-185.99 254.35,-183.05 246.99,-182.03 247.06,-181.53 247.13,-181.04 254.49,-182.06 247.68,-177.07 256.96,-182.91" />
+<text xml:space="preserve" text-anchor="middle" x="213.58" y="-74.75" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#444444">2</text>
+</g>
+
+<g id="edge4" class="edge">
+<title>CUSTDECLPARTY:w-&gt;CUSTDECL:CUSTDECL_VENDOR_CNT_w</title>
+<path fill="none" stroke="#444444" stroke-width="2" stroke-dasharray="5,2" d="M262.69,-22C234.95,-22 228.86,-130.7 248.8,-158.72" />
+<polygon fill="#444444" stroke="#444444" stroke-width="2" points="257.3,-163.97 246.43,-162.55 254.86,-163.05 248.53,-159.14 248.79,-158.72 249.05,-158.29 255.38,-162.2 251.16,-154.89 257.3,-163.97" />
+<text xml:space="preserve" text-anchor="middle" x="240.78" y="-74.75" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#444444">3</text>
+</g>
+<path d="M493.38,-126.25 C515.38,-126.25 515.38,-143.8 493.38,-143.8" stroke="#445544" stroke-width="1.2" fill="none" /><polygon points="493.38,-143.8 497.38,-147.8 497.38,-139.8" stroke="#445544" fill="#445544" /><text x="518.4" y="-131.0" font-family="Helvetica,sans-Serif" font-size="10" fill="#445544">1</text></g>
+</svg>

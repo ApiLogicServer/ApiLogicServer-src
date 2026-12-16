@@ -1,0 +1,29 @@
+digraph logic {
+  graph [rankdir=TB, fontname="Helvetica", fontsize=13,
+         label=<<B>Logic Diagram — customs_desk  [authority_response_consume]</B>>, labelloc=t,
+         pad=0.4, nodesep=0.50, ranksep=0.80, bgcolor="white",
+         splines=spline]
+  node  [fontname="Helvetica", fontsize=11, shape=plaintext]
+  edge  [fontname="Helvetica", fontsize=10]
+
+  // ── trigger ─────────────────────────────────────────────────────
+  TRIGGER [label=<<TABLE BORDER="2" CELLBORDER="0" CELLPADDING="5" BGCOLOR="#e8f5e9" COLOR="#27ae60"><TR><TD><FONT COLOR="#27ae60"><B>&#9889; AuthorityResponseMsg inserted</B></FONT></TD></TR></TABLE>>, shape=plaintext]
+
+  // ── schema layer ──────────────────────────────────────────────────
+  AuthorityResponseMsg [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" COLOR="#4a6fa5"><TR><TD COLSPAN="3" BGCOLOR="#4a6fa5"><FONT COLOR="white"><B> AuthorityResponseMsg </B></FONT></TD></TR><TR><TD PORT="AuthorityResponseMsg_received_at_w" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD><TD PORT="AuthorityResponseMsg_received_at" ALIGN="LEFT" BGCOLOR="#dbe4f0" CELLPADDING="3"><FONT COLOR="#1a1a2e"> received_at </FONT> <FONT COLOR="#e67e22" POINT-SIZE="9">= received_at or datetime.dat...</FONT></TD><TD PORT="AuthorityResponseMsg_received_at_e" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD></TR><TR><TD PORT="AuthorityResponseMsg_AuthorityResponseMsg_w" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD><TD PORT="AuthorityResponseMsg_AuthorityResponseMsg" ALIGN="LEFT" BGCOLOR="#dbe4f0" CELLPADDING="3"><FONT COLOR="#1a1a2e"> AuthorityResponseMsg </FONT></TD><TD PORT="AuthorityResponseMsg_AuthorityResponseMsg_e" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD></TR></TABLE>>, group=tables]
+  // ── rank groupings ────────────────────────────────────────────────
+  { rank=min; AuthorityResponseMsg; TRIGGER; evt__publish_authority_response }
+
+  // ── trigger edge ──────────────────────────────────────────────
+  TRIGGER -> AuthorityResponseMsg [color="#27ae60", style=bold, arrowhead=vee, penwidth=2, weight=10]
+
+  // ── logic edges ────────────────────────────────────────────────────
+  // INTRA:AuthorityResponseMsg:AuthorityResponseMsg:received_at:1:0
+
+  // ── events (right cluster) ─────────────────────────────────────
+  subgraph cluster_events {
+    style=invis
+    evt__publish_authority_response [label=<<TABLE BORDER="1" CELLBORDER="0" CELLPADDING="4" BGCOLOR="#e8f5e9" COLOR="#27ae60"><TR><TD><FONT COLOR="#27ae60" POINT-SIZE="10">&#9889; _publish_authority_response</FONT><BR/><FONT COLOR="#27ae60" POINT-SIZE="8">AuthorityResponseMsg after_flush event</FONT></TD></TR></TABLE>>, shape=plaintext]
+  }
+  AuthorityResponseMsg -> evt__publish_authority_response [style=invis, weight=1]
+}

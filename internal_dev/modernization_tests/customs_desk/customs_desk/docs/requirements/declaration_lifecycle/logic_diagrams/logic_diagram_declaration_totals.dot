@@ -1,0 +1,29 @@
+digraph logic {
+  graph [rankdir=TB, fontname="Helvetica", fontsize=13,
+         label=<<B>Logic Diagram — customs_desk  [declaration_totals]</B>>, labelloc=t,
+         pad=0.4, nodesep=0.50, ranksep=0.80, bgcolor="white",
+         splines=spline]
+  node  [fontname="Helvetica", fontsize=11, shape=plaintext]
+  edge  [fontname="Helvetica", fontsize=10]
+
+  // ── trigger ─────────────────────────────────────────────────────
+  TRIGGER [label=<<TABLE BORDER="2" CELLBORDER="0" CELLPADDING="5" BGCOLOR="#e8f5e9" COLOR="#27ae60"><TR><TD><FONT COLOR="#27ae60"><B>&#9889; CUSTDECLLINE inserted</B></FONT></TD></TR></TABLE>>, shape=plaintext]
+
+  // ── schema layer ──────────────────────────────────────────────────
+  CUSTDECL [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" COLOR="#4a6fa5"><TR><TD COLSPAN="3" BGCOLOR="#4a6fa5"><FONT COLOR="white"><B> CUSTDECL </B></FONT></TD></TR><TR><TD PORT="CUSTDECL_LINE_TOTAL_AMT_w" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD><TD PORT="CUSTDECL_LINE_TOTAL_AMT" ALIGN="LEFT" BGCOLOR="#dbe4f0" CELLPADDING="3"><FONT COLOR="#1a1a2e"> LINE_TOTAL_AMT </FONT> <FONT COLOR="#e67e22" POINT-SIZE="9">= sum(CUSTDECLLINE.LINE_VALUE...</FONT></TD><TD PORT="CUSTDECL_LINE_TOTAL_AMT_e" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD></TR><TR><TD PORT="CUSTDECL_LINE_CNT_w" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD><TD PORT="CUSTDECL_LINE_CNT" ALIGN="LEFT" BGCOLOR="#dbe4f0" CELLPADDING="3"><FONT COLOR="#1a1a2e"> LINE_CNT </FONT> <FONT COLOR="#e67e22" POINT-SIZE="9">= count(CUSTDECLLINE)</FONT></TD><TD PORT="CUSTDECL_LINE_CNT_e" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD></TR></TABLE>>, group=tables]
+  CUSTDECLLINE [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" COLOR="#4a6fa5"><TR><TD COLSPAN="3" BGCOLOR="#4a6fa5"><FONT COLOR="white"><B> CUSTDECLLINE </B></FONT></TD></TR><TR><TD PORT="CUSTDECLLINE_LINE_VALUE_AMT_w" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD><TD PORT="CUSTDECLLINE_LINE_VALUE_AMT" ALIGN="LEFT" BGCOLOR="#dbe4f0" CELLPADDING="3"><FONT COLOR="#1a1a2e"> LINE_VALUE_AMT </FONT> <FONT COLOR="#e67e22" POINT-SIZE="9">= D(QTY) * D(UNIT_VALUE_AMT)</FONT></TD><TD PORT="CUSTDECLLINE_LINE_VALUE_AMT_e" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD></TR><TR><TD PORT="CUSTDECLLINE_QTY_w" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD><TD PORT="CUSTDECLLINE_QTY" ALIGN="LEFT" BGCOLOR="#dbe4f0" CELLPADDING="3"><FONT COLOR="#1a1a2e"> QTY </FONT></TD><TD PORT="CUSTDECLLINE_QTY_e" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD></TR><TR><TD PORT="CUSTDECLLINE_UNIT_VALUE_AMT_w" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD><TD PORT="CUSTDECLLINE_UNIT_VALUE_AMT" ALIGN="LEFT" BGCOLOR="#dbe4f0" CELLPADDING="3"><FONT COLOR="#1a1a2e"> UNIT_VALUE_AMT </FONT></TD><TD PORT="CUSTDECLLINE_UNIT_VALUE_AMT_e" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD></TR></TABLE>>, group=tables]
+  // ── rank groupings ────────────────────────────────────────────────
+  { rank=min; CUSTDECL }
+  { rank=max; CUSTDECLLINE; TRIGGER }
+
+  // ── FK relationships ───────────────────────────────────────────
+  CUSTDECLLINE -> CUSTDECL [color="#e0e0e0", style=solid, arrowhead=none, arrowtail=crow, dir=both, penwidth=0.7, constraint=false, weight=1]
+
+  // ── trigger edge ──────────────────────────────────────────────
+  TRIGGER -> CUSTDECLLINE [color="#27ae60", style=bold, arrowhead=vee, penwidth=2, weight=10]
+
+  // ── logic edges ────────────────────────────────────────────────────
+  // INTRA:CUSTDECLLINE:UNIT_VALUE_AMT:LINE_VALUE_AMT:1:0
+  CUSTDECLLINE:CUSTDECLLINE_LINE_VALUE_AMT_w -> CUSTDECL:CUSTDECL_LINE_TOTAL_AMT_w [label="2", color="#444444", fontcolor="#444444", arrowhead=vee, penwidth=2, style=dashed, weight=8]
+  CUSTDECLLINE -> CUSTDECL:CUSTDECL_LINE_CNT_w [label="3", color="#444444", fontcolor="#444444", arrowhead=vee, penwidth=2, style=dashed, weight=8, tailport=w]
+}

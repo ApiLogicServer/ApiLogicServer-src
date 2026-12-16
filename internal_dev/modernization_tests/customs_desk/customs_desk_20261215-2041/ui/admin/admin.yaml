@@ -1,0 +1,311 @@
+about:
+  date: December 15, 2026 17:26:08
+  recent_changes: works with modified safrs-react-admin
+  version: 0.0.0
+api_root: '{http_type}://{swagger_host}:{port}/{api}'
+authentication: '{system-default}'
+info:
+  number_relationships: 8
+  number_tables: 10
+info_toggle_checked: true
+resources:
+  AUTHRESPONSE:
+    attributes:
+    - label: ' R E S P_ O I D*'
+      name: RESP_OID
+      required: true
+      search: true
+      sort: true
+    - name: DECL_OID
+      required: true
+    - name: RESP_MSG_TXT
+    - name: RESP_TMSTP
+      type: DATETIME
+    - name: RESP_CD
+    tab_groups:
+    - direction: toone
+      fks:
+      - DECL_OID
+      name: DECL_O
+      resource: CUSTDECL
+    type: AUTHRESPONSE
+    user_key: RESP_OID
+  AuthorityResponseMsg:
+    attributes:
+    - label: ' id*'
+      name: id
+      search: true
+      sort: true
+    - name: received_at
+      type: DATETIME
+    - name: error_text
+    - name: payload
+      required: true
+      type: textarea
+    - name: is_processed
+      type: Boolean
+    type: AuthorityResponseMsg
+    user_key: id
+  CUSTDECL:
+    actions:
+    - name: submit
+      label: Submit
+      show_when: '["DRFT", "REJD", "TMOT"].includes(record["STATUS_CD"])'
+    - name: cancel
+      label: Cancel
+      show_when: '["DRFT", "REJD", "TMOT", "SUBM", "ACKD", "HELD"].includes(record["STATUS_CD"])'
+    attributes:
+    - label: ' D E C L_ O I D*'
+      name: DECL_OID
+      required: true
+      search: true
+      sort: true
+    - name: CLONED_FROM_OID
+    - name: STATUS_CD
+    - name: SHIPMENT_NBR
+      required: true
+    - name: STATUS_LIST_NM
+    - name: STATUS_DESC
+    - name: DECLARED_VALUE_AMT
+    - name: LINE_TOTAL_AMT
+    - name: LINE_CNT
+    - name: REMARKS_TXT
+    - name: SUBMIT_TMSTP
+      type: DATETIME
+    - name: RELEASE_DT
+      type: DATE
+    - name: LAST_UPDT_TMSTP
+      type: DATETIME
+    - name: PARTY_CNT
+    - name: IMPORTER_CNT
+    - name: VENDOR_CNT
+    - name: IMPORTER_ADDR_MISSING_CNT
+    - name: IMPORTER_EMAIL_MISSING_CNT
+    - name: LINE_NO_ORIGIN_CNT
+    - name: LINE_NO_HS_CNT
+    - name: AGENCY_CD
+    - name: ENTRY_PORT_CD
+    - name: LAST_UPDT_USER_ID
+    tab_groups:
+    - direction: tomany
+      fks:
+      - DECL_OID
+      name: AUTHRESPONSEList
+      resource: AUTHRESPONSE
+    - direction: tomany
+      fks:
+      - CLONED_FROM_OID
+      name: CUSTDECLList
+      resource: CUSTDECL
+    - direction: tomany
+      fks:
+      - DECL_OID
+      name: CUSTDECLACTIVITYList
+      resource: CUSTDECLACTIVITY
+    - direction: tomany
+      fks:
+      - DECL_OID
+      name: CUSTDECLLINEList
+      resource: CUSTDECLLINE
+    - direction: tomany
+      fks:
+      - DECL_OID
+      name: CUSTDECLPARTYList
+      resource: CUSTDECLPARTY
+    - direction: toone
+      fks:
+      - CLONED_FROM_OID
+      name: CLONED_FROM_O
+      resource: CUSTDECL
+    - direction: toone
+      fks:
+      - STATUS_CD
+      - STATUS_LIST_NM
+      name: MASTER_CODE
+      resource: MASTERCODE
+    type: CUSTDECL
+    user_key: DECL_OID
+  CUSTDECLACTIVITY:
+    attributes:
+    - label: ' A C T_ O I D*'
+      name: ACT_OID
+      required: true
+      search: true
+      sort: true
+    - name: DECL_OID
+      required: true
+    - name: ACT_DESC
+    - name: ACT_TMSTP
+      type: DATETIME
+    - name: ACT_TYPE_CD
+    - name: OLD_STATUS_CD
+    - name: NEW_STATUS_CD
+    - name: USER_ID
+    tab_groups:
+    - direction: toone
+      fks:
+      - DECL_OID
+      name: DECL_O
+      resource: CUSTDECL
+    type: CUSTDECLACTIVITY
+    user_key: ACT_OID
+  CUSTDECLLINE:
+    attributes:
+    - label: ' L I N E_ O I D*'
+      name: LINE_OID
+      required: true
+      search: true
+      sort: true
+    - name: DECL_OID
+      required: true
+    - name: LINE_NBR
+    - name: QTY
+    - name: UNIT_VALUE_AMT
+    - name: LINE_VALUE_AMT
+    - name: HS_CD
+    - name: ORIGIN_CTRY_CD
+    tab_groups:
+    - direction: toone
+      fks:
+      - DECL_OID
+      name: DECL_O
+      resource: CUSTDECL
+    type: CUSTDECLLINE
+    user_key: LINE_OID
+  CUSTDECLPARTY:
+    attributes:
+    - label: ' P A R T Y_ O I D*'
+      name: PARTY_OID
+      required: true
+      search: true
+      sort: true
+    - name: DECL_OID
+      required: true
+    - name: PARTY_NM
+    - name: ADDR_LINE1_TXT
+    - name: CITY_NM
+    - name: EMAIL_ADDR
+    - name: PARTY_TYPE_CD
+    - name: CTRY_CD
+    - name: PROV_CD
+    - name: POSTAL_CD
+    tab_groups:
+    - direction: toone
+      fks:
+      - DECL_OID
+      name: DECL_O
+      resource: CUSTDECL
+    type: CUSTDECLPARTY
+    user_key: PARTY_OID
+  MASTERCODE:
+    attributes:
+    - label: ' L I S T_ N M*'
+      name: LIST_NM
+      required: true
+      search: true
+      sort: true
+    - name: CODE_VAL
+      required: true
+    - name: CODE_DESC
+    - name: ACTIVE_FLG
+    tab_groups:
+    - direction: tomany
+      fks:
+      - STATUS_CD
+      - STATUS_LIST_NM
+      name: CUSTDECLList
+      resource: CUSTDECL
+    type: MASTERCODE
+    user_key: LIST_NM
+  SysConfig:
+    attributes:
+    - label: ' name*'
+      name: name
+      search: true
+      sort: true
+    - name: notes
+    - name: timeout_hours
+    - name: value_tolerance_pct
+    - name: id
+    - name: default_user_id
+    type: SysConfig
+    user_key: name
+  SysDeclStatusState:
+    attributes:
+    - label: ' name*'
+      name: name
+      required: true
+      search: true
+      sort: true
+    - name: description
+    tab_groups:
+    - direction: tomany
+      fks:
+      - from_state
+      name: SysDeclStatusTransitionList
+      resource: SysDeclStatusTransition
+    - direction: tomany
+      fks:
+      - to_state
+      name: SysDeclStatusTransitionList1
+      resource: SysDeclStatusTransition
+    type: SysDeclStatusState
+    user_key: name
+  SysDeclStatusTransition:
+    attributes:
+    - label: ' id*'
+      name: id
+      search: true
+      sort: true
+    - name: from_state
+      label: from state
+    - name: to_state
+      label: to state
+      required: true
+    - name: action
+    - name: condition
+    tab_groups:
+    - direction: toone
+      fks:
+      - from_state
+      name: sys_decl_status_state
+      resource: SysDeclStatusState
+    - direction: toone
+      fks:
+      - to_state
+      name: sys_decl_status_state1
+      resource: SysDeclStatusState
+    type: SysDeclStatusTransition
+    user_key: id
+settings:
+  HomeJS: /admin-app/home.js
+  max_list_columns: 8
+  style_guide:
+    admin_theme: forest
+    applicationLocales:
+    - en
+    - es
+    currency_symbol: $
+    currency_symbol_position: left
+    date_format: LL
+    decimal_max: '1000000000'
+    decimal_min: '2'
+    decimal_separator: .
+    detail_mode: tab
+    edit_on_mode: dblclick
+    exclude_listpicker: false
+    include_translation: 'false'
+    keycloak_client_id: alsclient
+    keycloak_realm: kcals
+    keycloak_url: http://localhost:8080
+    locale: en
+    max_decimal_digits: '4'
+    min_decimal_digits: '2'
+    new_mode: dialog
+    pick_style: list
+    row_height: small,
+    serviceType: JSONAPI
+    startSessionPath: /auth/login
+    style: light
+    thousand_separator: ','
+    use_keycloak: 'false'

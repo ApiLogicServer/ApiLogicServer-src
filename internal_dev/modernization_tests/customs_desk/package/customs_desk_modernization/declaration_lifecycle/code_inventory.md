@@ -1,6 +1,6 @@
 # declaration_lifecycle: Code Inventory
 
-Citation base: `internal_dev/modernization_tests/customs_desk/legacy/`
+Citation base: `../../org_git/ApiLogicServer-src/internal_dev/modernization_tests/customs_desk/legacy/` (from the Manager root)
 
 ## Legacy code behind each requirement
 
@@ -28,4 +28,42 @@ None: every change goes through the rule sets.
 
 ## System totals
 
-35 files, 810 lines (about 600 of them code), all read: 100% of the system.
+| File | Lines | In scope |
+|---|---|---|
+| `config/declarationRules.xml` | 80 | all |
+| `config/sql/requiredFields/checkCommonRequiredFields.sql` | 24 | all |
+| `config/sql/requiredFields/checkRequiredFieldsFOOD.sql` | 6 | all |
+| `config/sql/requiredFields/checkRequiredFieldsSTEEL.sql` | 7 | all |
+| `db/schema.sql` | 77 | all (replaced by the dev database and generated models) |
+| `src/main/java/com/acme/brokerworks/action/ApplyResponseStatus.java` | 20 | all |
+| `src/main/java/com/acme/brokerworks/action/ChangeStatus.java` | 14 | all |
+| `src/main/java/com/acme/brokerworks/action/CheckEditable.java` | 13 | all |
+| `src/main/java/com/acme/brokerworks/action/CloneDeclaration.java` | 40 | all |
+| `src/main/java/com/acme/brokerworks/action/InsertAuthorityResponse.java` | 19 | all |
+| `src/main/java/com/acme/brokerworks/action/LoadDeclaration.java` | 14 | all (plumbing: replaced by the generated API and the engine) |
+| `src/main/java/com/acme/brokerworks/action/LogActivity.java` | 21 | all |
+| `src/main/java/com/acme/brokerworks/action/MergeHeaderPreserveExisting.java` | 22 | all |
+| `src/main/java/com/acme/brokerworks/action/PersistDeclaration.java` | 15 | all (plumbing: replaced by the generated API and the engine) |
+| `src/main/java/com/acme/brokerworks/action/ProcessTimeouts.java` | 24 | all |
+| `src/main/java/com/acme/brokerworks/action/PublishToAuthority.java` | 26 | all |
+| `src/main/java/com/acme/brokerworks/action/RecalcDeclTotals.java` | 23 | all |
+| `src/main/java/com/acme/brokerworks/action/ReplaceLinesAndParties.java` | 27 | all (plumbing: replaced by the generated API and the engine) |
+| `src/main/java/com/acme/brokerworks/action/SaveStatusDesc.java` | 17 | all |
+| `src/main/java/com/acme/brokerworks/action/StampSubmitTime.java` | 11 | all |
+| `src/main/java/com/acme/brokerworks/action/ValidateDeclaration.java` | 24 | all |
+| `src/main/java/com/acme/brokerworks/entity/AuthResponse.java` | 21 | all (replaced by generated models) |
+| `src/main/java/com/acme/brokerworks/entity/CustDecl.java` | 39 | all (replaced by generated models) |
+| `src/main/java/com/acme/brokerworks/entity/CustDeclActivity.java` | 24 | all (replaced by generated models) |
+| `src/main/java/com/acme/brokerworks/entity/CustDeclLine.java` | 24 | all (replaced by generated models) |
+| `src/main/java/com/acme/brokerworks/entity/CustDeclParty.java` | 26 | all (replaced by generated models) |
+| `src/main/java/com/acme/brokerworks/entity/MasterCode.java` | 20 | all (replaced by generated models) |
+| `src/main/java/com/acme/brokerworks/util/DbDeclValidation.java` | 27 | all |
+| `src/main/java/com/acme/brokerworks/util/DeclStatus.java` | 28 | all |
+| `src/main/java/com/acme/brokerworks/util/JmsSender.java` | 7 | all (plumbing: replaced by the generated API and the engine) |
+| `src/main/java/com/acme/brokerworks/util/Oid.java` | 9 | all (plumbing: replaced by the generated API and the engine) |
+| `src/main/java/com/acme/brokerworks/util/RuleAction.java` | 5 | all (plumbing: replaced by the generated API and the engine) |
+| `src/main/java/com/acme/brokerworks/util/RuleContext.java` | 11 | all (plumbing: replaced by the generated API and the engine) |
+| `src/main/java/com/acme/brokerworks/util/ValidationIssue.java` | 18 | all |
+| **Total** | **783** | **100%** |
+
+Not counted: `db/seed.sql` (27 lines of sample data).

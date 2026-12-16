@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="565pt" height="149pt" viewBox="18.80 18.80 565.40 149.40">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(28.8 158.11)">
+<title>logic</title>
+<polygon fill="white" stroke="none" points="-28.8,28.8 -28.8,-158.11 573.92,-158.11 573.92,28.8 -28.8,28.8" />
+<text xml:space="preserve" text-anchor="start" x="113.94" y="-113.96" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="13.00">Logic Diagram — customs_desk  [save_the_form]</text>
+
+<g id="node1" class="node">
+<title>TRIGGER</title>
+<polygon fill="#e8f5e9" stroke="none" points="8,-57.25 8,-90.25 92.75,-90.25 92.75,-57.25 8,-57.25" />
+<text xml:space="preserve" text-anchor="start" x="17" y="-71.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#27ae60">⚡ L inserted</text>
+<polygon fill="none" stroke="#27ae60" stroke-width="2" points="9,-58.25 9,-89.25 91.75,-89.25 91.75,-58.25 9,-58.25" />
+</g>
+
+<g id="node3" class="node">
+<title>L</title>
+<polygon fill="#4a6fa5" stroke="none" points="190.38,-73.75 190.38,-89.75 208.38,-89.75 208.38,-73.75 190.38,-73.75" />
+<text xml:space="preserve" text-anchor="start" x="193" y="-78.3" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="white"> L </text>
+<polygon fill="#dbe4f0" stroke="none" points="194.38,-57.75 194.38,-73.75 204.38,-73.75 204.38,-57.75 194.38,-57.75" />
+<text xml:space="preserve" text-anchor="start" x="196.38" y="-62.75" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e">  </text>
+<polygon fill="none" stroke="#c0392b" stroke-width="3" points="188.88,-56.25 188.88,-91.25 209.88,-91.25 209.88,-56.25 188.88,-56.25" />
+</g>
+
+<g id="edge1" class="edge">
+<title>TRIGGER-&gt;L</title>
+<path fill="none" stroke="#27ae60" stroke-width="2" d="M100.72,-73.75C120.51,-73.75 140.29,-73.75 160.08,-73.75" />
+<polygon fill="#27ae60" stroke="#27ae60" stroke-width="2" points="169.96,-73.75 159.96,-78.25 167.4,-74.25 159.96,-74.25 159.96,-73.75 159.96,-73.25 167.4,-73.25 159.96,-69.25 169.96,-73.75" />
+</g>
+
+<g id="node2" class="node">
+<title>D</title>
+<polygon fill="#4a6fa5" stroke="none" points="398.62,-74.75 398.62,-90.75 534.12,-90.75 534.12,-74.75 398.62,-74.75" />
+<text xml:space="preserve" text-anchor="start" x="459.25" y="-79.3" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="white"> D </text>
+<polygon fill="#b8cce8" stroke="none" points="398.62,-56.75 398.62,-74.75 405.62,-74.75 405.62,-56.75 398.62,-56.75" />
+<text xml:space="preserve" text-anchor="start" x="400.62" y="-62.75" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#dbe4f0" stroke="none" points="405.62,-56.75 405.62,-74.75 527.12,-74.75 527.12,-56.75 405.62,-56.75" />
+<text xml:space="preserve" text-anchor="start" x="408.62" y="-62.3" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> PARTY_CNT </text>
+<text xml:space="preserve" text-anchor="start" x="479.12" y="-62.3" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<text xml:space="preserve" text-anchor="start" x="482.12" y="-62.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#e67e22">= count(P)</text>
+<polygon fill="#b8cce8" stroke="none" points="527.12,-56.75 527.12,-74.75 534.12,-74.75 534.12,-56.75 527.12,-56.75" />
+<text xml:space="preserve" text-anchor="start" x="529.12" y="-62.75" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="none" stroke="#c0392b" stroke-width="3" points="397.12,-55.25 397.12,-92.25 535.62,-92.25 535.62,-55.25 397.12,-55.25" />
+</g>
+
+<g id="node4" class="node">
+<title>P</title>
+<polygon fill="#4a6fa5" stroke="none" points="280.38,-73.75 280.38,-89.75 298.38,-89.75 298.38,-73.75 280.38,-73.75" />
+<text xml:space="preserve" text-anchor="start" x="282.62" y="-78.3" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="white"> P </text>
+<polygon fill="#dbe4f0" stroke="none" points="284.38,-57.75 284.38,-73.75 294.38,-73.75 294.38,-57.75 284.38,-57.75" />
+<text xml:space="preserve" text-anchor="start" x="286.38" y="-62.75" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e">  </text>
+<polygon fill="none" stroke="#c0392b" stroke-width="3" points="278.88,-56.25 278.88,-91.25 299.88,-91.25 299.88,-56.25 278.88,-56.25" />
+</g>
+
+<g id="edge2" class="edge">
+<title>P:w-&gt;D:D_PARTY_CNT_w</title>
+<path fill="none" stroke="#444444" stroke-width="2" stroke-dasharray="5,2" d="M261.4,-73.75C256.28,-73.75 258.71,-93.21 262.4,-96.75 279.73,-113.34 295.69,-108.9 316.38,-96.75 342.36,-81.48 323.39,-52.77 349.38,-37.5 371.38,-24.57 399.92,43.91 402,-44.78" />
+<polygon fill="#444444" stroke="#444444" stroke-width="2" points="402.1,-53.31 397.49,-43.36 401.57,-50.76 401.49,-43.32 401.99,-43.31 402.49,-43.31 402.57,-50.74 406.49,-43.26 402.1,-53.31" />
+<text xml:space="preserve" text-anchor="middle" x="352" y="-39.25" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#444444">1</text>
+</g>
+</g>
+</svg>

@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="662pt" height="87pt" viewBox="18.80 18.80 662.40 87.40">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(28.8 96.3)">
+<title>logic</title>
+<polygon fill="white" stroke="none" points="-28.8,28.8 -28.8,-96.3 671.42,-96.3 671.42,28.8 -28.8,28.8" />
+<text xml:space="preserve" text-anchor="start" x="162.69" y="-52.15" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="13.00">Logic Diagram — customs_desk  [save_the_form]</text>
+
+<g id="node1" class="node">
+<title>TRIGGER</title>
+<polygon fill="#e8f5e9" stroke="none" points="8,-6.5 8,-39.5 184.25,-39.5 184.25,-6.5 8,-6.5" />
+<text xml:space="preserve" text-anchor="start" x="17" y="-21.05" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#27ae60">⚡ CUSTDECLPARTY inserted</text>
+<polygon fill="none" stroke="#27ae60" stroke-width="2" points="9,-7.5 9,-38.5 183.25,-38.5 183.25,-7.5 9,-7.5" />
+</g>
+
+<g id="node4" class="node">
+<title>CUSTDECLPARTY</title>
+<polygon fill="#4a6fa5" stroke="none" points="239,-23 239,-39 347.25,-39 347.25,-23 239,-23" />
+<text xml:space="preserve" text-anchor="start" x="241" y="-27.55" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="white"> CUSTDECLPARTY </text>
+<polygon fill="#dbe4f0" stroke="none" points="273.08,-7 273.08,-23 313.17,-23 313.17,-7 273.08,-7" />
+<text xml:space="preserve" text-anchor="start" x="290.12" y="-12" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e">  </text>
+<polygon fill="none" stroke="#c0392b" stroke-width="3" points="237.5,-5.5 237.5,-40.5 348.75,-40.5 348.75,-5.5 237.5,-5.5" />
+</g>
+
+<g id="edge3" class="edge">
+<title>TRIGGER-&gt;CUSTDECLPARTY</title>
+<path fill="none" stroke="#27ae60" stroke-width="2" d="M191.93,-23C199.98,-23 208.03,-23 216.08,-23" />
+<polygon fill="#27ae60" stroke="#27ae60" stroke-width="2" points="225.86,-23 215.86,-27.5 223.3,-23.5 215.86,-23.5 215.86,-23 215.86,-22.5 223.3,-22.5 215.86,-18.5 225.86,-23" />
+</g>
+
+<g id="node2" class="node">
+<title>CUSTDECL</title>
+<polygon fill="#4a6fa5" stroke="none" points="405.38,-23 405.38,-39 476.88,-39 476.88,-23 405.38,-23" />
+<text xml:space="preserve" text-anchor="start" x="407.38" y="-27.55" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="white"> CUSTDECL </text>
+<polygon fill="#dbe4f0" stroke="none" points="427.21,-7 427.21,-23 455.04,-23 455.04,-7 427.21,-7" />
+<text xml:space="preserve" text-anchor="start" x="438.12" y="-12" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e">  </text>
+<polygon fill="none" stroke="#c0392b" stroke-width="3" points="403.88,-5.5 403.88,-40.5 478.38,-40.5 478.38,-5.5 403.88,-5.5" />
+</g>
+
+<g id="node3" class="node">
+<title>CUSTDECLLINE</title>
+<polygon fill="#4a6fa5" stroke="none" points="534.62,-23 534.62,-39 631.62,-39 631.62,-23 534.62,-23" />
+<text xml:space="preserve" text-anchor="start" x="536.62" y="-27.55" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="white"> CUSTDECLLINE </text>
+<polygon fill="#dbe4f0" stroke="none" points="564.96,-7 564.96,-23 601.29,-23 601.29,-7 564.96,-7" />
+<text xml:space="preserve" text-anchor="start" x="580.12" y="-12" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e">  </text>
+<polygon fill="none" stroke="#c0392b" stroke-width="3" points="533.12,-5.5 533.12,-40.5 633.12,-40.5 633.12,-5.5 533.12,-5.5" />
+</g>
+
+<g id="edge1" class="edge">
+<title>CUSTDECLLINE-&gt;CUSTDECL</title>
+<path fill="none" stroke="#e0e0e0" stroke-width="0.7" d="M513.7,-23C505.04,-23 496.38,-23 487.72,-23" />
+<polygon fill="#e0e0e0" stroke="#e0e0e0" stroke-width="0.7" points="513.63,-23 523.63,-27.5 518.87,-23 523.4,-23 523.4,-23 523.4,-23 518.87,-23 523.63,-18.5 513.63,-23" />
+</g>
+
+<g id="edge2" class="edge">
+<title>CUSTDECLPARTY-&gt;CUSTDECL</title>
+<path fill="none" stroke="#e0e0e0" stroke-width="0.7" d="M368.37,-23C377.07,-23 385.76,-23 394.46,-23" />
+<polygon fill="#e0e0e0" stroke="#e0e0e0" stroke-width="0.7" points="368.4,-23 358.4,-18.5 363.16,-23 358.63,-23 358.63,-23 358.63,-23 363.16,-23 358.4,-27.5 368.4,-23" />
+</g>
+</g>
+</svg>

@@ -1,0 +1,30 @@
+{
+  "\u00a72 Save the Form": {
+    "logic": "4d034bc9f5b4b84a",
+    "requirement": "b39f943ae65658d0"
+  },
+  "\u00a73 Declaration Totals": {
+    "logic": "ba7188cae594e573",
+    "requirement": "f8f77edc89de9871"
+  },
+  "\u00a74 Declaration Status": {
+    "logic": "350f85e2c8e0838b",
+    "requirement": "b81d0580383eac0e"
+  },
+  "\u00a75 Submit": {
+    "logic": "5ac93639b5313d6a",
+    "requirement": "c22b4f0b580f7628"
+  },
+  "\u00a76 Authority Response": {
+    "logic": "cb8efc39581e758c",
+    "requirement": "d2884857c04e35a2"
+  },
+  "\u00a77 Cancel": {
+    "logic": "f3e707b0b8922482",
+    "requirement": "2d752a9434daedee"
+  },
+  "\u00a78 Copy and Timeout": {
+    "logic": "b223d3650d03abd8",
+    "requirement": "9f13e63a4163c73a"
+  }
+}

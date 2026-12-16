@@ -1,0 +1,36 @@
+# Test plan: declaration_lifecycle
+
+One row per rule (logic/logic_discovery/declaration_lifecycle/). Scenario names are filled in at close-out.
+
+| # | Rule | Planned scenarios | Scenario(s) |
+|---|---|---|---|
+| 1 | CUSTDECL.declaration_locked (R1) | accepted in DRFT; rejected on a change in SUBM; accepted again in REJD; a line added to a SUBM declaration rejected | Save the Form: Draft declaration is edited and stamped; Submitted declaration cannot be changed; Rejected declaration can be edited again; Line cannot be added to a submitted declaration |
+| 2 | CUSTDECLLINE.line_locked (R1) | line change rejected in SUBM | Save the Form: Line of a submitted declaration cannot be changed |
+| 3 | CUSTDECLPARTY.party_locked (R1) | party change rejected in SUBM; party added to SUBM declaration rejected | Save the Form: Party of a submitted declaration cannot be changed; Party cannot be added to a submitted declaration. NOT covered: delete of an exporter party from a submitted declaration (not enforced, see ad-libs) |
+| 4 | keep_old_if_empty (R2) | blank port / remarks keep the stored value; declared value 0 keeps the stored value | Save the Form: Blank fields keep the stored values |
+| 5 | stamping LAST_UPDT_* (R4) | a save stamps user and time | Save the Form: Draft declaration is edited and stamped |
+| 6 | CUSTDECLLINE.LINE_VALUE_AMT (R5) | change quantity; change unit value; missing quantity counts 0 | Declaration Totals: Line quantity is changed; Line unit value is changed; Line with no quantity counts as 0 |
+| 7 | CUSTDECL.LINE_TOTAL_AMT (R6) | create line; change value; delete line; move line to another declaration | Declaration Totals: Line is added; Line quantity is changed; Line is deleted; Line is moved to another declaration |
+| 8 | CUSTDECL.LINE_CNT (R7) | create; delete; move | Declaration Totals: Line is added; Line is deleted; Line is moved to another declaration |
+| 9 | CUSTDECL.STATUS_CD Rule.state (R8) | new row starts DRFT; allowed actions; action not allowed rejected; direct change rejected; final state (CANC) rejects submit | Declaration Status: New declaration starts in Draft; Submit changes the status and its description; Action not allowed in the status is rejected; Direct status change is rejected; Cancelled declaration is final |
+| 10 | CUSTDECL.STATUS_DESC copy (R9) | copied on create; re-copied when the status changes; unknown code rejected | Declaration Status: New declaration starts in Draft; Submit changes the status and its description; Unknown status code is rejected |
+| 11 | copy_row CUSTDECLACTIVITY (R10) | save, submit, response, cancel, copy, timeout each record a row with old/new status | Save the Form: Draft declaration is edited and stamped (SAVE); Declaration Status: Submit changes the status (SUBMIT), Response records an activity (RESPONSE); Cancel: Cancel a draft sends nothing (CANCEL); Copy and Timeout: Copy a submitted declaration (COPY), Unanswered submission times out (TIMEOUT) |
+| 12 | CUSTDECLACTIVITY.USER_ID, ACT_TMSTP (R10) | set on every activity row | every 'last activity ... with user and time' step (above) |
+| 13 | CUSTDECL.IMPORTER_CNT (R11) | party enters (IM created), leaves (type changed); delete | Submit: Importer type change leaves the importer count (leaves); create in every complete declaration (enters). NOT covered: importer deleted (same where=, the vendor delete covers the delete path) |
+| 14 | CUSTDECL.VENDOR_CNT (R13) | party enters, leaves | Submit: Steel declaration needs HS codes and a vendor (vendor deleted: leaves) |
+| 15 | CUSTDECL.required_to_submit (R11) | missing port and value; value 0 counts as missing; accepted when present | Submit: Empty declaration reports every problem at once; Declared value of 0 counts as missing; Complete declaration is submitted |
+| 16 | line_required_to_submit, importer_required_to_submit (R11) | rejected with no line / no importer | Submit: Empty declaration reports every problem at once; Importer type change leaves the importer count |
+| 17 | importer_address_ca_us (R11) | CA importer without province and postal rejected; non CA/US importer accepted without them | Submit: Canadian importer needs province and postal code. NOT covered: a non CA/US importer without them (the sample vendor is DE without province, but it is not an importer) |
+| 18 | food_origin_country, food_importer_email (R12) | rejected for FOOD; accepted for NONE agency | Submit: Food declaration needs origin countries and importer email; Food rules do not apply to other agencies |
+| 19 | steel_hs_code, steel_vendor_required (R13) | rejected for STEEL without HS code / vendor; accepted with both | Submit: Steel declaration needs HS codes and a vendor; Steel declaration with HS codes and a vendor is submitted |
+| 20 | declared_value_matches_lines (R14) | accepted at exactly 10%; rejected above 10% | Submit: Declared value at the tolerance is accepted; Declared value over the tolerance is rejected |
+| 21 | collect (R15) | an empty FOOD declaration reports every problem at once | Submit: Empty declaration reports every problem at once; Food declaration needs origin countries and importer email |
+| 22 | CUSTDECL.SUBMIT_TMSTP (R16) | set on submit; not set by a draft save; set again on resubmit | Submit: Complete declaration is submitted; Draft save does not send or stamp; Resubmitting a rejected declaration stamps and sends again |
+| 23 | CUSTDECL.declare_publish (R17) | publishes on submit; not on a draft save; not again on a later change while submitted (ACK) | Submit: Complete declaration is submitted; Draft save does not send or stamp; Response to a submitted declaration does not send it again; Resubmitting a rejected declaration stamps and sends again |
+| 24 | AUTHRESPONSE.apply_response (R18) | ACK, HLD, REL, REJ move the declaration; REL sets the release date; a response that does not apply is kept and recorded IGNORED | Authority Response: Release sets the release date; Hold then release; Reject returns the declaration to the broker; Response that does not apply is kept and ignored; Declaration Status: Response records an activity |
+| 25 | authority_response_in pipeline (R18) | message delivered to the topic (mode-aware); unknown declaration leaves error_text (live Kafka only) | Authority Response: Acknowledge message is delivered (live in this run); Response for an unknown declaration is recorded on the message (live Kafka only) |
+| 26 | CUSTDECL.cancel_publish (R19) | cancel of a sent declaration publishes; cancel of a draft does not | Cancel: Cancel a draft sends nothing; Cancel a submitted declaration sends a cancel; Cancel a held declaration sends a cancel; Cancel a released declaration is rejected |
+| 27 | CUSTDECL.clone_declaration (R20) | copy has header, lines, parties, link, DRFT, no submit time; totals computed | Copy and Timeout: Copy a submitted declaration; Editing the copy leaves the original unchanged |
+| 28 | timeout scan (R21) | SUBM older than 4 h times out; recent SUBM does not; timed out can be resubmitted | Copy and Timeout: Unanswered submission times out; Recent submission does not time out; Timed out declaration is resubmitted |
+
+**Close-out:** 28 rows; 51 scenarios in 7 features. NOT covered (partially): rows 3, 13, 17, as noted.

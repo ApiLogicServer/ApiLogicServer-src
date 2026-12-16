@@ -1,0 +1,272 @@
+{
+    "tool_type": "json-api",
+    "schema_version": "1.0",
+    "base_url": "http://localhost:5656/api",
+    "description": "API Logic Project: customs_desk",
+    "resources": [
+        {
+            "name": "AUTHRESPONSE",
+            "path": "/AUTHRESPONSE",
+            "methods": [
+                "GET",
+                "PATCH",
+                "POST",
+                "DELETE"
+            ],
+            "fields": [
+                "RESP_OID",
+                "DECL_OID",
+                "RESP_CD",
+                "RESP_MSG_TXT",
+                "RESP_TMSTP"
+            ],
+            "filterable": [
+                "RESP_OID",
+                "DECL_OID",
+                "RESP_CD",
+                "RESP_MSG_TXT",
+                "RESP_TMSTP"
+            ]
+        },
+        {
+            "name": "CUSTDECL",
+            "path": "/CUSTDECL",
+            "methods": [
+                "GET",
+                "PATCH",
+                "POST",
+                "DELETE"
+            ],
+            "fields": [
+                "DECL_OID",
+                "SHIPMENT_NBR",
+                "STATUS_LIST_NM",
+                "STATUS_CD",
+                "STATUS_DESC",
+                "AGENCY_CD",
+                "ENTRY_PORT_CD",
+                "DECLARED_VALUE_AMT",
+                "LINE_TOTAL_AMT",
+                "LINE_CNT",
+                "REMARKS_TXT",
+                "CLONED_FROM_OID",
+                "SUBMIT_TMSTP",
+                "RELEASE_DT",
+                "LAST_UPDT_USER_ID",
+                "LAST_UPDT_TMSTP",
+                "IMPORTER_CNT",
+                "VENDOR_CNT"
+            ],
+            "filterable": [
+                "DECL_OID",
+                "SHIPMENT_NBR",
+                "STATUS_LIST_NM",
+                "STATUS_CD",
+                "STATUS_DESC",
+                "AGENCY_CD",
+                "ENTRY_PORT_CD",
+                "DECLARED_VALUE_AMT",
+                "LINE_TOTAL_AMT",
+                "LINE_CNT",
+                "REMARKS_TXT",
+                "CLONED_FROM_OID",
+                "SUBMIT_TMSTP",
+                "RELEASE_DT",
+                "LAST_UPDT_USER_ID",
+                "LAST_UPDT_TMSTP",
+                "IMPORTER_CNT",
+                "VENDOR_CNT"
+            ]
+        },
+        {
+            "name": "AuthorityResponseMsg",
+            "path": "/AuthorityResponseMsg",
+            "methods": [
+                "GET",
+                "PATCH",
+                "POST",
+                "DELETE"
+            ],
+            "fields": [
+                "id",
+                "received_at",
+                "payload",
+                "is_processed",
+                "error_text"
+            ],
+            "filterable": [
+                "id",
+                "received_at",
+                "payload",
+                "is_processed",
+                "error_text"
+            ]
+        },
+        {
+            "name": "MASTERCODE",
+            "path": "/MASTERCODE",
+            "methods": [
+                "GET",
+                "PATCH",
+                "POST",
+                "DELETE"
+            ],
+            "fields": [
+                "LIST_NM",
+                "CODE_VAL",
+                "CODE_DESC",
+                "ACTIVE_FLG"
+            ],
+            "filterable": [
+                "LIST_NM",
+                "CODE_VAL",
+                "CODE_DESC",
+                "ACTIVE_FLG"
+            ]
+        },
+        {
+            "name": "CUSTDECLACTIVITY",
+            "path": "/CUSTDECLACTIVITY",
+            "methods": [
+                "GET",
+                "PATCH",
+                "POST",
+                "DELETE"
+            ],
+            "fields": [
+                "ACT_OID",
+                "DECL_OID",
+                "ACT_TYPE_CD",
+                "OLD_STATUS_CD",
+                "NEW_STATUS_CD",
+                "ACT_DESC",
+                "USER_ID",
+                "ACT_TMSTP"
+            ],
+            "filterable": [
+                "ACT_OID",
+                "DECL_OID",
+                "ACT_TYPE_CD",
+                "OLD_STATUS_CD",
+                "NEW_STATUS_CD",
+                "ACT_DESC",
+                "USER_ID",
+                "ACT_TMSTP"
+            ]
+        },
+        {
+            "name": "CUSTDECLLINE",
+            "path": "/CUSTDECLLINE",
+            "methods": [
+                "GET",
+                "PATCH",
+                "POST",
+                "DELETE"
+            ],
+            "fields": [
+                "LINE_OID",
+                "DECL_OID",
+                "LINE_NBR",
+                "HS_CD",
+                "ORIGIN_CTRY_CD",
+                "QTY",
+                "UNIT_VALUE_AMT",
+                "LINE_VALUE_AMT"
+            ],
+            "filterable": [
+                "LINE_OID",
+                "DECL_OID",
+                "LINE_NBR",
+                "HS_CD",
+                "ORIGIN_CTRY_CD",
+                "QTY",
+                "UNIT_VALUE_AMT",
+                "LINE_VALUE_AMT"
+            ]
+        },
+        {
+            "name": "CUSTDECLPARTY",
+            "path": "/CUSTDECLPARTY",
+            "methods": [
+                "GET",
+                "PATCH",
+                "POST",
+                "DELETE"
+            ],
+            "fields": [
+                "PARTY_OID",
+                "DECL_OID",
+                "PARTY_TYPE_CD",
+                "PARTY_NM",
+                "ADDR_LINE1_TXT",
+                "CITY_NM",
+                "CTRY_CD",
+                "PROV_CD",
+                "POSTAL_CD",
+                "EMAIL_ADDR"
+            ],
+            "filterable": [
+                "PARTY_OID",
+                "DECL_OID",
+                "PARTY_TYPE_CD",
+                "PARTY_NM",
+                "ADDR_LINE1_TXT",
+                "CITY_NM",
+                "CTRY_CD",
+                "PROV_CD",
+                "POSTAL_CD",
+                "EMAIL_ADDR"
+            ]
+        },
+        {
+            "name": "SysConfig",
+            "path": "/SysConfig",
+            "methods": [
+                "GET",
+                "PATCH",
+                "POST",
+                "DELETE"
+            ],
+            "fields": [
+                "id",
+                "name",
+                "notes",
+                "timeout_hours",
+                "value_tolerance_pct",
+                "default_user_id"
+            ],
+            "filterable": [
+                "id",
+                "name",
+                "notes",
+                "timeout_hours",
+                "value_tolerance_pct",
+                "default_user_id"
+            ]
+        },
+        {
+            "name": "SysDeclStatusTransition",
+            "path": "/SysDeclStatusTransition",
+            "methods": [
+                "GET",
+                "PATCH",
+                "POST",
+                "DELETE"
+            ],
+            "fields": [
+                "id",
+                "from_state",
+                "action",
+                "to_state",
+                "condition"
+            ],
+            "filterable": [
+                "id",
+                "from_state",
+                "action",
+                "to_state",
+                "condition"
+            ]
+        }
+    ]
+}

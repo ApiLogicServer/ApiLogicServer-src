@@ -1,0 +1,184 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1044pt" height="337pt" viewBox="18.80 18.80 1044.40 337.40">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(28.8 345.93)">
+<title>logic</title>
+<polygon fill="white" stroke="none" points="-28.8,28.8 -28.8,-345.93 1053.17,-345.93 1053.17,28.8 -28.8,28.8" />
+<text xml:space="preserve" text-anchor="start" x="379.06" y="-301.77" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="13.00">Logic Diagram — customs_desk  [submit]</text>
+
+<g id="node1" class="node">
+<title>TRIGGER</title>
+<polygon fill="#e8f5e9" stroke="none" points="8,-70.5 8,-103.5 109.25,-103.5 109.25,-70.5 8,-70.5" />
+<text xml:space="preserve" text-anchor="start" x="17" y="-85.05" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#27ae60">⚡ Decl inserted</text>
+<polygon fill="none" stroke="#27ae60" stroke-width="2" points="9,-71.5 9,-102.5 108.25,-102.5 108.25,-71.5 9,-71.5" />
+</g>
+
+<g id="node2" class="node">
+<title>Decl</title>
+<polygon fill="#4a6fa5" stroke="none" points="549.38,-151 549.38,-167 813.88,-167 813.88,-151 549.38,-151" />
+<text xml:space="preserve" text-anchor="start" x="667" y="-155.55" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="white"> Decl </text>
+<polygon fill="#b8cce8" stroke="none" points="549.38,-133 549.38,-151 556.38,-151 556.38,-133 549.38,-133" />
+<text xml:space="preserve" text-anchor="start" x="551.38" y="-139" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#dbe4f0" stroke="none" points="556.38,-133 556.38,-151 806.88,-151 806.88,-133 556.38,-133" />
+<text xml:space="preserve" text-anchor="start" x="559.38" y="-138.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> IMPORTER_CNT </text>
+<text xml:space="preserve" text-anchor="start" x="652.38" y="-138.55" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<text xml:space="preserve" text-anchor="start" x="655.38" y="-138.55" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#e67e22">= count(Party)</text>
+<polygon fill="#b8cce8" stroke="none" points="806.88,-133 806.88,-151 813.88,-151 813.88,-133 806.88,-133" />
+<text xml:space="preserve" text-anchor="start" x="808.88" y="-139" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#b8cce8" stroke="none" points="549.38,-115 549.38,-133 556.38,-133 556.38,-115 549.38,-115" />
+<text xml:space="preserve" text-anchor="start" x="551.38" y="-121" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#dbe4f0" stroke="none" points="556.38,-115 556.38,-133 806.88,-133 806.88,-115 556.38,-115" />
+<text xml:space="preserve" text-anchor="start" x="559.38" y="-120.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> VENDOR_CNT </text>
+<text xml:space="preserve" text-anchor="start" x="642.62" y="-120.55" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<text xml:space="preserve" text-anchor="start" x="645.62" y="-120.55" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#e67e22">= count(Party)</text>
+<polygon fill="#b8cce8" stroke="none" points="806.88,-115 806.88,-133 813.88,-133 813.88,-115 806.88,-115" />
+<text xml:space="preserve" text-anchor="start" x="808.88" y="-121" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#b8cce8" stroke="none" points="549.38,-97 549.38,-115 556.38,-115 556.38,-97 549.38,-97" />
+<text xml:space="preserve" text-anchor="start" x="551.38" y="-103" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#dbe4f0" stroke="none" points="556.38,-97 556.38,-115 806.88,-115 806.88,-97 556.38,-97" />
+<text xml:space="preserve" text-anchor="start" x="559.38" y="-102.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> IMPORTER_ADDR_MISSING_CNT </text>
+<text xml:space="preserve" text-anchor="start" x="743.12" y="-102.55" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<text xml:space="preserve" text-anchor="start" x="746.12" y="-102.55" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#e67e22">= count(Party)</text>
+<polygon fill="#b8cce8" stroke="none" points="806.88,-97 806.88,-115 813.88,-115 813.88,-97 806.88,-97" />
+<text xml:space="preserve" text-anchor="start" x="808.88" y="-103" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#b8cce8" stroke="none" points="549.38,-79 549.38,-97 556.38,-97 556.38,-79 549.38,-79" />
+<text xml:space="preserve" text-anchor="start" x="551.38" y="-85" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#dbe4f0" stroke="none" points="556.38,-79 556.38,-97 806.88,-97 806.88,-79 556.38,-79" />
+<text xml:space="preserve" text-anchor="start" x="559.38" y="-84.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> IMPORTER_EMAIL_MISSING_CNT </text>
+<text xml:space="preserve" text-anchor="start" x="743.88" y="-84.55" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<text xml:space="preserve" text-anchor="start" x="746.88" y="-84.55" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#e67e22">= count(Party)</text>
+<polygon fill="#b8cce8" stroke="none" points="806.88,-79 806.88,-97 813.88,-97 813.88,-79 806.88,-79" />
+<text xml:space="preserve" text-anchor="start" x="808.88" y="-85" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#b8cce8" stroke="none" points="549.38,-61 549.38,-79 556.38,-79 556.38,-61 549.38,-61" />
+<text xml:space="preserve" text-anchor="start" x="551.38" y="-67" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#dbe4f0" stroke="none" points="556.38,-61 556.38,-79 806.88,-79 806.88,-61 556.38,-61" />
+<text xml:space="preserve" text-anchor="start" x="559.38" y="-66.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> LINE_NO_ORIGIN_CNT </text>
+<text xml:space="preserve" text-anchor="start" x="686.88" y="-66.55" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<text xml:space="preserve" text-anchor="start" x="689.88" y="-66.55" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#e67e22">= count(Line)</text>
+<polygon fill="#b8cce8" stroke="none" points="806.88,-61 806.88,-79 813.88,-79 813.88,-61 806.88,-61" />
+<text xml:space="preserve" text-anchor="start" x="808.88" y="-67" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#b8cce8" stroke="none" points="549.38,-43 549.38,-61 556.38,-61 556.38,-43 549.38,-43" />
+<text xml:space="preserve" text-anchor="start" x="551.38" y="-49" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#dbe4f0" stroke="none" points="556.38,-43 556.38,-61 806.88,-61 806.88,-43 556.38,-43" />
+<text xml:space="preserve" text-anchor="start" x="559.38" y="-48.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> LINE_NO_HS_CNT </text>
+<text xml:space="preserve" text-anchor="start" x="663.62" y="-48.55" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<text xml:space="preserve" text-anchor="start" x="666.62" y="-48.55" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#e67e22">= count(Line)</text>
+<polygon fill="#b8cce8" stroke="none" points="806.88,-43 806.88,-61 813.88,-61 813.88,-43 806.88,-43" />
+<text xml:space="preserve" text-anchor="start" x="808.88" y="-49" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#b8cce8" stroke="none" points="549.38,-25 549.38,-43 556.38,-43 556.38,-25 549.38,-25" />
+<text xml:space="preserve" text-anchor="start" x="551.38" y="-31" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#dbe4f0" stroke="none" points="556.38,-25 556.38,-43 806.88,-43 806.88,-25 556.38,-25" />
+<text xml:space="preserve" text-anchor="start" x="559.38" y="-30.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> SUBMIT_TMSTP </text>
+<text xml:space="preserve" text-anchor="start" x="650.88" y="-30.55" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<text xml:space="preserve" text-anchor="start" x="653.88" y="-30.55" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#e67e22">set on SUBM</text>
+<polygon fill="#b8cce8" stroke="none" points="806.88,-25 806.88,-43 813.88,-43 813.88,-25 806.88,-25" />
+<text xml:space="preserve" text-anchor="start" x="808.88" y="-31" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#b8cce8" stroke="none" points="549.38,-7 549.38,-25 556.38,-25 556.38,-7 549.38,-7" />
+<text xml:space="preserve" text-anchor="start" x="551.38" y="-13" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#dbe4f0" stroke="none" points="556.38,-7 556.38,-25 806.88,-25 806.88,-7 556.38,-7" />
+<text xml:space="preserve" text-anchor="start" x="559.38" y="-13" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> STATUS_CD </text>
+<polygon fill="#b8cce8" stroke="none" points="806.88,-7 806.88,-25 813.88,-25 813.88,-7 806.88,-7" />
+<text xml:space="preserve" text-anchor="start" x="808.88" y="-13" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="none" stroke="#c0392b" stroke-width="3" points="547.88,-5.5 547.88,-168.5 815.38,-168.5 815.38,-5.5 547.88,-5.5" />
+</g>
+
+<g id="edge1" class="edge">
+<title>TRIGGER-&gt;Decl</title>
+<path fill="none" stroke="#27ae60" stroke-width="2" d="M69.25,-107.29C83.95,-132.71 113.21,-174.6 152.62,-188.5 185.63,-200.14 433.48,-196.19 467.62,-188.5 487.41,-184.05 507.52,-177.54 527.08,-169.94" />
+<polygon fill="#27ae60" stroke="#27ae60" stroke-width="2" points="536.27,-166.25 528.67,-174.15 534.08,-167.67 527.18,-170.44 526.99,-169.98 526.8,-169.51 533.71,-166.74 525.32,-165.8 536.27,-166.25" />
+</g>
+
+<g id="node5" class="node">
+<title>evt_send_row_to_kafka</title>
+<polygon fill="#e8f5e9" stroke="none" points="904.88,-71 904.88,-103 1016.38,-103 1016.38,-71 904.88,-71" />
+<text xml:space="preserve" text-anchor="start" x="911.88" y="-87.5" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#27ae60">⚡ send_row_to_kafka</text>
+<text xml:space="preserve" text-anchor="start" x="922" y="-79.4" font-family="Helvetica,sans-Serif" font-size="8.00" fill="#27ae60">Decl after_flush event</text>
+<polygon fill="none" stroke="#27ae60" points="904.88,-71 904.88,-103 1016.38,-103 1016.38,-71 904.88,-71" />
+</g>
+
+
+<g id="node3" class="node">
+<title>Line</title>
+<polygon fill="#4a6fa5" stroke="none" points="161.88,-97 161.88,-113 285.38,-113 285.38,-97 161.88,-97" />
+<text xml:space="preserve" text-anchor="start" x="209.38" y="-101.55" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="white"> Line </text>
+<polygon fill="#b8cce8" stroke="none" points="161.88,-79 161.88,-97 168.88,-97 168.88,-79 161.88,-79" />
+<text xml:space="preserve" text-anchor="start" x="163.88" y="-85" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#dbe4f0" stroke="none" points="168.88,-79 168.88,-97 278.38,-97 278.38,-79 168.88,-79" />
+<text xml:space="preserve" text-anchor="start" x="171.88" y="-85" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> ORIGIN_CTRY_CD </text>
+<polygon fill="#b8cce8" stroke="none" points="278.38,-79 278.38,-97 285.38,-97 285.38,-79 278.38,-79" />
+<text xml:space="preserve" text-anchor="start" x="280.38" y="-85" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#b8cce8" stroke="none" points="161.88,-61 161.88,-79 168.88,-79 168.88,-61 161.88,-61" />
+<text xml:space="preserve" text-anchor="start" x="163.88" y="-67" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#dbe4f0" stroke="none" points="168.88,-61 168.88,-79 278.38,-79 278.38,-61 168.88,-61" />
+<text xml:space="preserve" text-anchor="start" x="171.88" y="-67" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> HS_CD </text>
+<polygon fill="#b8cce8" stroke="none" points="278.38,-61 278.38,-79 285.38,-79 285.38,-61 278.38,-61" />
+<text xml:space="preserve" text-anchor="start" x="280.38" y="-67" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="none" stroke="#4a6fa5" points="160.88,-60 160.88,-114 286.38,-114 286.38,-60 160.88,-60" />
+</g>
+
+<g id="edge6" class="edge">
+<title>Line:w-&gt;Decl:Decl_LINE_NO_ORIGIN_CNT_w</title>
+<path fill="none" stroke="#444444" stroke-width="2" stroke-dasharray="5,2" d="M151.94,-87C138.14,-87 145.61,-106.99 153.94,-118 196.53,-174.26 396.05,-218.41 462.25,-193.98 520.89,-172.33 486.79,-83.41 536.1,-71.36" />
+<polygon fill="#444444" stroke="#444444" stroke-width="2" points="545.95,-70.27 536.51,-75.84 543.46,-71.05 536.07,-71.86 536.01,-71.37 535.96,-70.87 543.35,-70.05 535.52,-66.89 545.95,-70.27" />
+<text xml:space="preserve" text-anchor="middle" x="459.62" y="-204.75" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#444444">6</text>
+</g>
+
+<g id="edge7" class="edge">
+<title>Line:w-&gt;Decl:Decl_LINE_NO_HS_CNT_w</title>
+<path fill="none" stroke="#444444" stroke-width="2" stroke-dasharray="5,2" d="M151.94,-87C138.14,-87 145.61,-106.99 153.94,-118 196.53,-174.26 396.05,-218.41 462.25,-193.98 527.3,-169.97 481,-65.76 536.35,-53.23" />
+<polygon fill="#444444" stroke="#444444" stroke-width="2" points="545.95,-52.25 536.46,-57.75 543.45,-53.01 536.05,-53.77 536,-53.27 535.95,-52.77 543.35,-52.01 535.54,-48.79 545.95,-52.25" />
+<text xml:space="preserve" text-anchor="middle" x="459.62" y="-204.75" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#444444">7</text>
+</g>
+
+<g id="node4" class="node">
+<title>Party</title>
+<polygon fill="#4a6fa5" stroke="none" points="339.12,-106 339.12,-122 458.12,-122 458.12,-106 339.12,-106" />
+<text xml:space="preserve" text-anchor="start" x="381.75" y="-110.55" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="white"> Party </text>
+<polygon fill="#b8cce8" stroke="none" points="339.12,-88 339.12,-106 346.12,-106 346.12,-88 339.12,-88" />
+<text xml:space="preserve" text-anchor="start" x="341.12" y="-94" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#dbe4f0" stroke="none" points="346.12,-88 346.12,-106 451.12,-106 451.12,-88 346.12,-88" />
+<text xml:space="preserve" text-anchor="start" x="349.12" y="-94" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> PARTY_TYPE_CD </text>
+<polygon fill="#b8cce8" stroke="none" points="451.12,-88 451.12,-106 458.12,-106 458.12,-88 451.12,-88" />
+<text xml:space="preserve" text-anchor="start" x="453.12" y="-94" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#b8cce8" stroke="none" points="339.12,-70 339.12,-88 346.12,-88 346.12,-70 339.12,-70" />
+<text xml:space="preserve" text-anchor="start" x="341.12" y="-76" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#dbe4f0" stroke="none" points="346.12,-70 346.12,-88 451.12,-88 451.12,-70 346.12,-70" />
+<text xml:space="preserve" text-anchor="start" x="349.12" y="-76" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> CTRY_CD </text>
+<polygon fill="#b8cce8" stroke="none" points="451.12,-70 451.12,-88 458.12,-88 458.12,-70 451.12,-70" />
+<text xml:space="preserve" text-anchor="start" x="453.12" y="-76" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#b8cce8" stroke="none" points="339.12,-52 339.12,-70 346.12,-70 346.12,-52 339.12,-52" />
+<text xml:space="preserve" text-anchor="start" x="341.12" y="-58" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#dbe4f0" stroke="none" points="346.12,-52 346.12,-70 451.12,-70 451.12,-52 346.12,-52" />
+<text xml:space="preserve" text-anchor="start" x="349.12" y="-58" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> EMAIL_ADDR </text>
+<polygon fill="#b8cce8" stroke="none" points="451.12,-52 451.12,-70 458.12,-70 458.12,-52 451.12,-52" />
+<text xml:space="preserve" text-anchor="start" x="453.12" y="-58" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="none" stroke="#4a6fa5" points="338.12,-51 338.12,-123 459.12,-123 459.12,-51 338.12,-51" />
+</g>
+
+<g id="edge2" class="edge">
+<title>Party:w-&gt;Decl:Decl_IMPORTER_CNT_w</title>
+<path fill="none" stroke="#444444" stroke-width="2" stroke-dasharray="5,2" d="M329.19,-87C320.3,-87 324.68,-120.02 330.19,-127 378.61,-188.31 422.65,-161.92 500.12,-172 520.86,-174.7 523.03,-152.35 537.5,-144.59" />
+<polygon fill="#444444" stroke="#444444" stroke-width="2" points="546,-142.57 537.32,-149.26 543.63,-143.65 536.39,-145.37 536.28,-144.88 536.16,-144.4 543.4,-142.67 535.23,-140.51 546,-142.57" />
+<text xml:space="preserve" text-anchor="middle" x="502.75" y="-173.97" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#444444">2</text>
+</g>
+
+<g id="edge3" class="edge">
+<title>Party:w-&gt;Decl:Decl_VENDOR_CNT_w</title>
+<path fill="none" stroke="#444444" stroke-width="2" stroke-dasharray="5,2" d="M329.19,-87C320.3,-87 324.28,-120.36 330.19,-127 382.47,-185.68 429.86,-172.74 505.38,-151 522.82,-145.98 525.42,-131.55 537.53,-126.11" />
+<polygon fill="#444444" stroke="#444444" stroke-width="2" points="545.98,-124.47 537.03,-130.8 543.56,-125.45 536.26,-126.87 536.17,-126.38 536.07,-125.89 543.37,-124.47 535.31,-121.96 545.98,-124.47" />
+<text xml:space="preserve" text-anchor="middle" x="502.75" y="-153.83" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#444444">3</text>
+</g>
+
+<g id="edge4" class="edge">
+<title>Party:w-&gt;Decl:Decl_IMPORTER_ADDR_MISSING_CNT_w</title>
+<path fill="none" stroke="#444444" stroke-width="2" stroke-dasharray="5,2" d="M329.19,-87C320.3,-87 323.88,-120.74 330.19,-127 385.46,-181.86 430.01,-149.61 505.38,-130 522.25,-125.61 525.64,-112.98 537.39,-108.02" />
+<polygon fill="#444444" stroke="#444444" stroke-width="2" points="545.98,-106.44 536.96,-112.68 543.55,-107.4 536.23,-108.75 536.14,-108.26 536.05,-107.76 543.37,-106.41 535.33,-103.83 545.98,-106.44" />
+<text xml:space="preserve" text-anchor="middle" x="502.75" y="-132.74" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#444444">4</text>
+</g>
+
+<g id="edge5" class="edge">
+<title>Party:w-&gt;Decl:Decl_IMPORTER_EMAIL_MISSING_CNT_w</title>
+<path fill="none" stroke="#444444" stroke-width="2" stroke-dasharray="5,2" d="M329.19,-87C320.3,-87 323.82,-120.79 330.19,-127 373.76,-169.49 407.78,-140.5 467.12,-127 483.6,-123.25 515.86,-98.06 537.57,-90.28" />
+<polygon fill="#444444" stroke="#444444" stroke-width="2" points="545.99,-88.5 537.14,-94.97 543.59,-89.52 536.31,-91.06 536.21,-90.57 536.1,-90.08 543.38,-88.54 535.28,-86.17 545.99,-88.5" />
+<text xml:space="preserve" text-anchor="middle" x="502.75" y="-111.27" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#444444">5</text>
+</g>
+<path d="M815.38,-13.0 C837.38,-13.0 837.38,-30.55 815.38,-30.55" stroke="#445544" stroke-width="1.2" fill="none" /><polygon points="815.38,-30.55 819.38,-34.55 819.38,-26.55" stroke="#445544" fill="#445544" /><text x="840.4" y="-17.8" font-family="Helvetica,sans-Serif" font-size="10" fill="#445544">1</text></g>
+</svg>

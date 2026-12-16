@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="568pt" height="252pt" viewBox="18.80 18.80 568.40 252.40">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(28.8 261.55)">
+<title>logic</title>
+<polygon fill="white" stroke="none" points="-28.8,28.8 -28.8,-261.55 577.67,-261.55 577.67,28.8 -28.8,28.8" />
+<text xml:space="preserve" text-anchor="start" x="105.31" y="-217.4" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="13.00">Logic Diagram — customs_desk  [declaration_totals]</text>
+
+<g id="node1" class="node">
+<title>TRIGGER</title>
+<polygon fill="#e8f5e9" stroke="none" points="8,-23.5 8,-56.5 173,-56.5 173,-23.5 8,-23.5" />
+<text xml:space="preserve" text-anchor="start" x="17" y="-38.05" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#27ae60">⚡ CUSTDECLLINE inserted</text>
+<polygon fill="none" stroke="#27ae60" stroke-width="2" points="9,-24.5 9,-55.5 172,-55.5 172,-24.5 9,-24.5" />
+</g>
+
+<g id="node3" class="node">
+<title>CUSTDECLLINE</title>
+<polygon fill="#4a6fa5" stroke="none" points="261.62,-59 261.62,-75 525.38,-75 525.38,-59 261.62,-59" />
+<text xml:space="preserve" text-anchor="start" x="347" y="-63.55" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="white"> CUSTDECLLINE </text>
+<polygon fill="#b8cce8" stroke="none" points="261.62,-41 261.62,-59 268.62,-59 268.62,-41 261.62,-41" />
+<text xml:space="preserve" text-anchor="start" x="263.62" y="-47" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#dbe4f0" stroke="none" points="268.62,-41 268.62,-59 518.38,-59 518.38,-41 268.62,-41" />
+<text xml:space="preserve" text-anchor="start" x="271.62" y="-46.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> LINE_VALUE_AMT </text>
+<text xml:space="preserve" text-anchor="start" x="372.88" y="-46.55" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<text xml:space="preserve" text-anchor="start" x="375.88" y="-46.55" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#e67e22">= D(QTY) * D(UNIT_VALUE_AMT)</text>
+<polygon fill="#b8cce8" stroke="none" points="518.38,-41 518.38,-59 525.38,-59 525.38,-41 518.38,-41" />
+<text xml:space="preserve" text-anchor="start" x="520.38" y="-47" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#b8cce8" stroke="none" points="261.62,-23 261.62,-41 268.62,-41 268.62,-23 261.62,-23" />
+<text xml:space="preserve" text-anchor="start" x="263.62" y="-29" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#dbe4f0" stroke="none" points="268.62,-23 268.62,-41 518.38,-41 518.38,-23 268.62,-23" />
+<text xml:space="preserve" text-anchor="start" x="271.62" y="-29" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> QTY </text>
+<polygon fill="#b8cce8" stroke="none" points="518.38,-23 518.38,-41 525.38,-41 525.38,-23 518.38,-23" />
+<text xml:space="preserve" text-anchor="start" x="520.38" y="-29" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#b8cce8" stroke="none" points="261.62,-5 261.62,-23 268.62,-23 268.62,-5 261.62,-5" />
+<text xml:space="preserve" text-anchor="start" x="263.62" y="-11" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#dbe4f0" stroke="none" points="268.62,-5 268.62,-23 518.38,-23 518.38,-5 268.62,-5" />
+<text xml:space="preserve" text-anchor="start" x="271.62" y="-11" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> UNIT_VALUE_AMT </text>
+<polygon fill="#b8cce8" stroke="none" points="518.38,-5 518.38,-23 525.38,-23 525.38,-5 518.38,-5" />
+<text xml:space="preserve" text-anchor="start" x="520.38" y="-11" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="none" stroke="#4a6fa5" points="260.62,-4 260.62,-76 526.38,-76 526.38,-4 260.62,-4" />
+</g>
+
+<g id="edge2" class="edge">
+<title>TRIGGER-&gt;CUSTDECLLINE</title>
+<path fill="none" stroke="#27ae60" stroke-width="2" d="M180.75,-40C200.59,-40 220.44,-40 240.28,-40" />
+<polygon fill="#27ae60" stroke="#27ae60" stroke-width="2" points="250.2,-40 240.2,-44.5 247.64,-40.5 240.2,-40.5 240.2,-40 240.2,-39.5 247.64,-39.5 240.2,-35.5 250.2,-40" />
+</g>
+
+<g id="node2" class="node">
+<title>CUSTDECL</title>
+<polygon fill="#4a6fa5" stroke="none" points="255.12,-190.25 255.12,-206.25 539.88,-206.25 539.88,-190.25 255.12,-190.25" />
+<text xml:space="preserve" text-anchor="start" x="363.75" y="-194.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="white"> CUSTDECL </text>
+<polygon fill="#b8cce8" stroke="none" points="255.12,-172.25 255.12,-190.25 262.12,-190.25 262.12,-172.25 255.12,-172.25" />
+<text xml:space="preserve" text-anchor="start" x="257.12" y="-178.25" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#dbe4f0" stroke="none" points="262.12,-172.25 262.12,-190.25 532.88,-190.25 532.88,-172.25 262.12,-172.25" />
+<text xml:space="preserve" text-anchor="start" x="265.12" y="-177.8" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> LINE_TOTAL_AMT </text>
+<text xml:space="preserve" text-anchor="start" x="364.88" y="-177.8" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<text xml:space="preserve" text-anchor="start" x="367.88" y="-177.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#e67e22">= sum(CUSTDECLLINE.LINE_VALUE...</text>
+<polygon fill="#b8cce8" stroke="none" points="532.88,-172.25 532.88,-190.25 539.88,-190.25 539.88,-172.25 532.88,-172.25" />
+<text xml:space="preserve" text-anchor="start" x="534.88" y="-178.25" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#b8cce8" stroke="none" points="255.12,-154.25 255.12,-172.25 262.12,-172.25 262.12,-154.25 255.12,-154.25" />
+<text xml:space="preserve" text-anchor="start" x="257.12" y="-160.25" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#dbe4f0" stroke="none" points="262.12,-154.25 262.12,-172.25 532.88,-172.25 532.88,-154.25 262.12,-154.25" />
+<text xml:space="preserve" text-anchor="start" x="265.12" y="-159.8" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> LINE_CNT </text>
+<text xml:space="preserve" text-anchor="start" x="325.12" y="-159.8" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<text xml:space="preserve" text-anchor="start" x="328.12" y="-159.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#e67e22">= count(CUSTDECLLINE)</text>
+<polygon fill="#b8cce8" stroke="none" points="532.88,-154.25 532.88,-172.25 539.88,-172.25 539.88,-154.25 532.88,-154.25" />
+<text xml:space="preserve" text-anchor="start" x="534.88" y="-160.25" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="none" stroke="#4a6fa5" points="254.12,-153.25 254.12,-207.25 540.88,-207.25 540.88,-153.25 254.12,-153.25" />
+</g>
+
+<g id="edge1" class="edge">
+<title>CUSTDECLLINE-&gt;CUSTDECL</title>
+<path fill="none" stroke="#e0e0e0" stroke-width="0.7" d="M243.08,-60.29C203.53,-71.93 177.36,-90.55 199.5,-120.25 207.75,-131.32 228.95,-141.07 254.57,-149.29" />
+<polygon fill="#e0e0e0" stroke="#e0e0e0" stroke-width="0.7" points="242.96,-60.32 253.8,-62.02 248.01,-58.94 252.38,-57.74 252.38,-57.74 252.38,-57.74 248.01,-58.94 251.42,-53.34 242.96,-60.32" />
+</g>
+
+<g id="edge3" class="edge">
+<title>CUSTDECLLINE:CUSTDECLLINE_LINE_VALUE_AMT_w-&gt;CUSTDECL:CUSTDECL_LINE_TOTAL_AMT_w</title>
+<path fill="none" stroke="#444444" stroke-width="2" stroke-dasharray="5,2" d="M260.62,-50C248.59,-50 242.06,-139.16 248.31,-170.51" />
+<polygon fill="#444444" stroke="#444444" stroke-width="2" points="252.96,-179.11 244.25,-172.46 251.3,-177.09 247.76,-170.55 248.2,-170.31 248.64,-170.07 252.18,-176.61 252.16,-168.17 252.96,-179.11" />
+<text xml:space="preserve" text-anchor="middle" x="249.26" y="-110.75" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#444444">2</text>
+</g>
+
+<g id="edge4" class="edge">
+<title>CUSTDECLLINE:w-&gt;CUSTDECL:CUSTDECL_LINE_CNT_w</title>
+<path fill="none" stroke="#444444" stroke-width="2" stroke-dasharray="5,2" d="M251.76,-40C219.91,-40 233.74,-89.86 241.25,-120.25 243.98,-131.31 251.17,-134.93 255.4,-141.49" />
+<polygon fill="#444444" stroke="#444444" stroke-width="2" points="257.98,-150.9 250.99,-142.45 256.82,-148.56 254.85,-141.39 255.33,-141.26 255.81,-141.12 257.78,-148.3 259.67,-140.07 257.98,-150.9" />
+<text xml:space="preserve" text-anchor="middle" x="243.88" y="-110.75" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#444444">3</text>
+</g>
+<path d="M526.38,-11.0 C548.38,-11.0 548.38,-46.55 526.38,-46.55" stroke="#445544" stroke-width="1.2" fill="none" /><polygon points="526.38,-46.55 530.38,-50.55 530.38,-42.55" stroke="#445544" fill="#445544" /><text x="551.4" y="-24.8" font-family="Helvetica,sans-Serif" font-size="10" fill="#445544">1</text></g>
+</svg>

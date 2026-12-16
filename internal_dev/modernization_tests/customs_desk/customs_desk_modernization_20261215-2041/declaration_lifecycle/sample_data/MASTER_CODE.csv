@@ -1,0 +1,12 @@
+LIST_NM,CODE_VAL,CODE_DESC,ACTIVE_FLG
+DECL_STATUS,DRFT,Draft,Y
+DECL_STATUS,SUBM,Submitted,Y
+DECL_STATUS,ACKD,Acknowledged,Y
+DECL_STATUS,HELD,Held for Inspection,Y
+DECL_STATUS,REJD,Rejected,Y
+DECL_STATUS,RELS,Released,Y
+DECL_STATUS,TMOT,Timed Out,Y
+DECL_STATUS,CANC,Cancelled,Y
+AGENCY,NONE,No other agency,Y
+AGENCY,FOOD,Food inspection agency,Y
+AGENCY,STEEL,Steel import monitoring,Y

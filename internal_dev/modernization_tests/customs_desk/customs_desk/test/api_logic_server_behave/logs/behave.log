@@ -1,0 +1,333 @@
+Feature: About Sample # features/about.feature:6
+
+  Scenario: Transaction Processing                           # features/about.feature:8
+    Given Sample Database                                    # features/steps/about.py:8
+    When Transactions are submitted                          # features/steps/about.py:12
+    Then Enforce business policies with Logic (rules + code) # features/steps/about.py:16
+
+Feature: Authority Response # features/authority_response.feature:1
+
+  Scenario: Acknowledge message is delivered                                                                 # features/authority_response.feature:3
+    Given a submitted declaration                                                                            # features/steps/declaration_steps.py:166
+    When an authority response "ACK" message for the declaration is delivered to topic authority_response_in # features/steps/declaration_steps.py:310
+    Then the message was stored                                                                              # features/steps/declaration_steps.py:460
+    And the declaration status is "ACKD" with description "Acknowledged"                                     # features/steps/declaration_steps.py:369
+
+  Scenario: Release sets the release date                             # features/authority_response.feature:9
+    Given a submitted declaration                                     # features/steps/declaration_steps.py:166
+    When the authority responds "REL" at "2026-12-01 13:05:00"        # features/steps/declaration_steps.py:297
+    Then the declaration status is "RELS" with description "Released" # features/steps/declaration_steps.py:369
+    And the release date is "2026-12-01"                              # features/steps/declaration_steps.py:449
+
+  Scenario: Hold then release                                                    # features/authority_response.feature:15
+    Given a submitted declaration                                                # features/steps/declaration_steps.py:166
+    When the authority responds "HLD"                                            # features/steps/declaration_steps.py:303
+    Then the declaration status is "HELD" with description "Held for Inspection" # features/steps/declaration_steps.py:369
+    When the authority responds "REL"                                            # features/steps/declaration_steps.py:303
+    Then the declaration status is "RELS" with description "Released"            # features/steps/declaration_steps.py:369
+
+  Scenario: Reject returns the declaration to the broker              # features/authority_response.feature:22
+    Given a submitted declaration                                     # features/steps/declaration_steps.py:166
+    When the authority responds "REJ"                                 # features/steps/declaration_steps.py:303
+    Then the declaration status is "REJD" with description "Rejected" # features/steps/declaration_steps.py:369
+
+  Scenario: Response that does not apply is kept and ignored                    # features/authority_response.feature:27
+    Given a complete draft "NONE" declaration                                   # features/steps/declaration_steps.py:154
+    When the authority responds "ACK"                                           # features/steps/declaration_steps.py:303
+    Then the response is stored                                                 # features/steps/declaration_steps.py:454
+    And the declaration status is "DRFT" with description "Draft"               # features/steps/declaration_steps.py:369
+    And the last activity is "IGNORED" from "DRFT" to "DRFT" with user and time # features/steps/declaration_steps.py:407
+
+  Scenario: Response for an unknown declaration is recorded on the message (live Kafka only)  # features/authority_response.feature:34
+    Given a complete draft "NONE" declaration                                                 # features/steps/declaration_steps.py:154
+    When an authority response message for an unknown declaration is delivered live           # features/steps/declaration_steps.py:315
+    Then the message has error_text                                                           # features/steps/declaration_steps.py:467
+
+Feature: Cancel # features/cancel.feature:1
+
+  Scenario: Cancel a draft sends nothing                                       # features/cancel.feature:3
+    Given a complete draft "NONE" declaration                                  # features/steps/declaration_steps.py:154
+    When the declaration action "cancel" is requested                          # features/steps/declaration_steps.py:181
+    Then the request succeeds                                                  # features/steps/declaration_steps.py:345
+    And the declaration status is "CANC" with description "Cancelled"          # features/steps/declaration_steps.py:369
+    And no "cancel_out" message was published for the declaration              # features/steps/declaration_steps.py:444
+    And the last activity is "CANCEL" from "DRFT" to "CANC" with user and time # features/steps/declaration_steps.py:407
+
+  Scenario: Cancel a submitted declaration sends a cancel                # features/cancel.feature:11
+    Given a submitted declaration                                        # features/steps/declaration_steps.py:166
+    When the declaration action "cancel" is requested                    # features/steps/declaration_steps.py:181
+    Then the declaration status is "CANC" with description "Cancelled"   # features/steps/declaration_steps.py:369
+    And exactly 1 "cancel_out" message was published for the declaration # features/steps/declaration_steps.py:433
+
+  Scenario: Cancel a held declaration sends a cancel                      # features/cancel.feature:17
+    Given a submitted declaration                                         # features/steps/declaration_steps.py:166
+    When the authority responds "HLD"                                     # features/steps/declaration_steps.py:303
+    And the declaration action "cancel" is requested                      # features/steps/declaration_steps.py:181
+    Then exactly 1 "cancel_out" message was published for the declaration # features/steps/declaration_steps.py:433
+
+  Scenario: Cancel a released declaration is rejected             # features/cancel.feature:23
+    Given a submitted declaration                                 # features/steps/declaration_steps.py:166
+    When the authority responds "REL"                             # features/steps/declaration_steps.py:303
+    And the declaration action "cancel" is requested              # features/steps/declaration_steps.py:181
+    Then the request is rejected with "Cannot move declaration"   # features/steps/declaration_steps.py:351
+    And no "cancel_out" message was published for the declaration # features/steps/declaration_steps.py:444
+
+Feature: Copy and Timeout # features/copy_and_timeout.feature:1
+
+  Scenario: Copy a submitted declaration                                                             # features/copy_and_timeout.feature:3
+    Given a submitted declaration                                                                    # features/steps/declaration_steps.py:166
+    When the declaration is copied as a new shipment                                                 # features/steps/declaration_steps.py:320
+    Then the request succeeds                                                                        # features/steps/declaration_steps.py:345
+    And the copy is a draft linked to the original with its agency, port, declared value and remarks # features/steps/declaration_steps.py:472
+    And the copy has 2 lines totalling 1500 and 2 parties                                            # features/steps/declaration_steps.py:480
+    And the copy has no submit time                                                                  # features/steps/declaration_steps.py:487
+    And the copy's last activity is "COPY"                                                           # features/steps/declaration_steps.py:493
+
+  Scenario: Editing the copy leaves the original unchanged     # features/copy_and_timeout.feature:12
+    Given a complete draft "NONE" declaration                  # features/steps/declaration_steps.py:154
+    When the declaration is copied as a new shipment           # features/steps/declaration_steps.py:320
+    And the copy's first line quantity is changed to 20        # features/steps/declaration_steps.py:233
+    Then the copy has 2 lines totalling 2500 and 2 parties     # features/steps/declaration_steps.py:480
+    And the declaration line count is 2 and line total is 1500 # features/steps/declaration_steps.py:376
+
+  Scenario: Unanswered submission times out                                     # features/copy_and_timeout.feature:19
+    Given a submitted declaration                                               # features/steps/declaration_steps.py:166
+    When the declaration was submitted 5 hours ago and the timeout scan runs    # features/steps/declaration_steps.py:327
+    Then the declaration status is "TMOT" with description "Timed Out"          # features/steps/declaration_steps.py:369
+    And the last activity is "TIMEOUT" from "SUBM" to "TMOT" with user and time # features/steps/declaration_steps.py:407
+
+  Scenario: Recent submission does not time out                        # features/copy_and_timeout.feature:25
+    Given a submitted declaration                                      # features/steps/declaration_steps.py:166
+    When the timeout scan runs                                         # features/steps/declaration_steps.py:336
+    Then the declaration status is "SUBM" with description "Submitted" # features/steps/declaration_steps.py:369
+
+  Scenario: Timed out declaration is resubmitted                             # features/copy_and_timeout.feature:30
+    Given a submitted declaration                                            # features/steps/declaration_steps.py:166
+    When the declaration was submitted 5 hours ago and the timeout scan runs # features/steps/declaration_steps.py:327
+    And the declaration is submitted                                         # features/steps/declaration_steps.py:176
+    Then the declaration status is "SUBM" with description "Submitted"       # features/steps/declaration_steps.py:369
+
+Feature: Declaration Status # features/declaration_status.feature:1
+
+  Scenario: New declaration starts in Draft                                     # features/declaration_status.feature:3
+    Given a complete draft "NONE" declaration                                   # features/steps/declaration_steps.py:154
+    Then the declaration status is "DRFT" with description "Draft"              # features/steps/declaration_steps.py:369
+    And the last activity is "SAVE" from no status to "DRFT" with user and time # features/steps/declaration_steps.py:499
+
+  Scenario: Submit changes the status and its description                      # features/declaration_status.feature:8
+    Given a complete draft "NONE" declaration                                  # features/steps/declaration_steps.py:154
+    When the declaration is submitted                                          # features/steps/declaration_steps.py:176
+    Then the request succeeds                                                  # features/steps/declaration_steps.py:345
+    And the declaration status is "SUBM" with description "Submitted"          # features/steps/declaration_steps.py:369
+    And the last activity is "SUBMIT" from "DRFT" to "SUBM" with user and time # features/steps/declaration_steps.py:407
+
+  Scenario: Action not allowed in the status is rejected          # features/declaration_status.feature:15
+    Given a complete draft "NONE" declaration                     # features/steps/declaration_steps.py:154
+    When the declaration action "release" is requested            # features/steps/declaration_steps.py:181
+    Then the request is rejected with "Cannot move declaration"   # features/steps/declaration_steps.py:351
+    And the declaration status is "DRFT" with description "Draft" # features/steps/declaration_steps.py:369
+
+  Scenario: Direct status change is rejected                    # features/declaration_status.feature:21
+    Given a complete draft "NONE" declaration                   # features/steps/declaration_steps.py:154
+    When the status is set directly to "RELS"                   # features/steps/declaration_steps.py:186
+    Then the request is rejected with "Cannot move declaration" # features/steps/declaration_steps.py:351
+
+  Scenario: Unknown status code is rejected                       # features/declaration_status.feature:26
+    Given a complete draft "NONE" declaration                     # features/steps/declaration_steps.py:154
+    When the status is set directly to "ZZZZ"                     # features/steps/declaration_steps.py:186
+    Then the request is rejected                                  # features/steps/declaration_steps.py:358
+    And the declaration status is "DRFT" with description "Draft" # features/steps/declaration_steps.py:369
+
+  Scenario: Cancelled declaration is final                            # features/declaration_status.feature:32
+    Given a complete draft "NONE" declaration                         # features/steps/declaration_steps.py:154
+    When the declaration action "cancel" is requested                 # features/steps/declaration_steps.py:181
+    And the declaration is submitted                                  # features/steps/declaration_steps.py:176
+    Then the request is rejected with "Cannot move declaration"       # features/steps/declaration_steps.py:351
+    And the declaration status is "CANC" with description "Cancelled" # features/steps/declaration_steps.py:369
+
+  Scenario: Response records an activity                                         # features/declaration_status.feature:39
+    Given a submitted declaration                                                # features/steps/declaration_steps.py:166
+    When the authority responds "ACK"                                            # features/steps/declaration_steps.py:303
+    Then the declaration status is "ACKD" with description "Acknowledged"        # features/steps/declaration_steps.py:369
+    And the last activity is "RESPONSE" from "SUBM" to "ACKD" with user and time # features/steps/declaration_steps.py:407
+
+Feature: Declaration Totals # features/declaration_totals.feature:1
+
+  Scenario: Line is added                                       # features/declaration_totals.feature:3
+    Given a complete draft "NONE" declaration                   # features/steps/declaration_steps.py:154
+    When a line with quantity 3 and unit value 20 is added      # features/steps/declaration_steps.py:227
+    Then the declaration line count is 3 and line total is 1560 # features/steps/declaration_steps.py:376
+
+  Scenario: Line quantity is changed                           # features/declaration_totals.feature:8
+    Given a complete draft "NONE" declaration                  # features/steps/declaration_steps.py:154
+    When the first line quantity is changed to 12              # features/steps/declaration_steps.py:239
+    Then the first line value is 1200                          # features/steps/declaration_steps.py:389
+    And the declaration line count is 2 and line total is 1700 # features/steps/declaration_steps.py:376
+
+  Scenario: Line unit value is changed                         # features/declaration_totals.feature:14
+    Given a complete draft "NONE" declaration                  # features/steps/declaration_steps.py:154
+    When the first line unit value is changed to 110           # features/steps/declaration_steps.py:244
+    Then the first line value is 1100                          # features/steps/declaration_steps.py:389
+    And the declaration line count is 2 and line total is 1600 # features/steps/declaration_steps.py:376
+
+  Scenario: Line with no quantity counts as 0                   # features/declaration_totals.feature:20
+    Given a complete draft "NONE" declaration                   # features/steps/declaration_steps.py:154
+    When a line with no quantity and unit value 99 is added     # features/steps/declaration_steps.py:222
+    Then the declaration line count is 3 and line total is 1500 # features/steps/declaration_steps.py:376
+
+  Scenario: Line is deleted                                    # features/declaration_totals.feature:25
+    Given a complete draft "NONE" declaration                  # features/steps/declaration_steps.py:154
+    When the first line is deleted                             # features/steps/declaration_steps.py:249
+    Then the declaration line count is 1 and line total is 500 # features/steps/declaration_steps.py:376
+
+  Scenario: Line is moved to another declaration                     # features/declaration_totals.feature:30
+    Given a complete draft "NONE" declaration                        # features/steps/declaration_steps.py:154
+    When the first line is moved to another draft declaration        # features/steps/declaration_steps.py:255
+    Then the declaration line count is 1 and line total is 500       # features/steps/declaration_steps.py:376
+    And the other declaration line count is 3 and line total is 2500 # features/steps/declaration_steps.py:383
+
+Feature: Save the Form # features/save_the_form.feature:1
+
+  Scenario: Draft declaration is edited and stamped                          # features/save_the_form.feature:3
+    Given a complete draft "NONE" declaration                                # features/steps/declaration_steps.py:154
+    When the declaration remarks are changed to "urgent"                     # features/steps/declaration_steps.py:191
+    Then the request succeeds                                                # features/steps/declaration_steps.py:345
+    And the declaration was stamped with the user and time                   # features/steps/declaration_steps.py:401
+    And the last activity is "SAVE" from "DRFT" to "DRFT" with user and time # features/steps/declaration_steps.py:407
+
+  Scenario: Submitted declaration cannot be changed                      # features/save_the_form.feature:10
+    Given a submitted declaration                                        # features/steps/declaration_steps.py:166
+    When the declaration remarks are changed to "too late"               # features/steps/declaration_steps.py:191
+    Then the request is rejected with "cannot be changed in status SUBM" # features/steps/declaration_steps.py:351
+
+  Scenario: Line of a submitted declaration cannot be changed            # features/save_the_form.feature:15
+    Given a submitted declaration                                        # features/steps/declaration_steps.py:166
+    When the first line unit value is changed to 120                     # features/steps/declaration_steps.py:244
+    Then the request is rejected with "cannot be changed in status SUBM" # features/steps/declaration_steps.py:351
+
+  Scenario: Line cannot be added to a submitted declaration              # features/save_the_form.feature:20
+    Given a submitted declaration                                        # features/steps/declaration_steps.py:166
+    When a line with quantity 1 and unit value 5 is added                # features/steps/declaration_steps.py:227
+    Then the request is rejected with "cannot be changed in status SUBM" # features/steps/declaration_steps.py:351
+
+  Scenario: Party of a submitted declaration cannot be changed           # features/save_the_form.feature:25
+    Given a submitted declaration                                        # features/steps/declaration_steps.py:166
+    When the importer's email is cleared                                 # features/steps/declaration_steps.py:271
+    Then the request is rejected with "cannot be changed in status SUBM" # features/steps/declaration_steps.py:351
+
+  Scenario: Party cannot be added to a submitted declaration             # features/save_the_form.feature:30
+    Given a submitted declaration                                        # features/steps/declaration_steps.py:166
+    When an exporter party is added                                      # features/steps/declaration_steps.py:286
+    Then the request is rejected with "cannot be changed in status SUBM" # features/steps/declaration_steps.py:351
+
+  Scenario: Rejected declaration can be edited again                 # features/save_the_form.feature:35
+    Given a submitted declaration                                    # features/steps/declaration_steps.py:166
+    When the authority responds "REJ"                                # features/steps/declaration_steps.py:303
+    And the declaration remarks are changed to "corrected"           # features/steps/declaration_steps.py:191
+    Then the request succeeds                                        # features/steps/declaration_steps.py:345
+    And the declaration status is "REJD" with description "Rejected" # features/steps/declaration_steps.py:369
+
+  Scenario: Blank fields keep the stored values                                               # features/save_the_form.feature:42
+    Given a complete draft "NONE" declaration                                                 # features/steps/declaration_steps.py:154
+    When the declaration is saved with a blank entry port and remarks                         # features/steps/declaration_steps.py:196
+    And the declared value is saved as 0                                                      # features/steps/declaration_steps.py:201
+    Then the declaration entry port is "YVR", remarks "first remarks" and declared value 1500 # features/steps/declaration_steps.py:395
+
+Feature: Submit # features/submit.feature:1
+
+  Scenario: Complete declaration is submitted                         # features/submit.feature:3
+    Given a complete draft "NONE" declaration                         # features/steps/declaration_steps.py:154
+    When the declaration is submitted                                 # features/steps/declaration_steps.py:176
+    Then the request succeeds                                         # features/steps/declaration_steps.py:345
+    And the declaration status is "SUBM" with description "Submitted" # features/steps/declaration_steps.py:369
+    And the submit time is set                                        # features/steps/declaration_steps.py:423
+    And a "declare_out" message was published for the declaration     # features/steps/declaration_steps.py:439
+
+  Scenario: Draft save does not send or stamp                      # features/submit.feature:11
+    Given a complete draft "NONE" declaration                      # features/steps/declaration_steps.py:154
+    When the declaration remarks are changed to "still drafting"   # features/steps/declaration_steps.py:191
+    Then the submit time is not set                                # features/steps/declaration_steps.py:428
+    And no "declare_out" message was published for the declaration # features/steps/declaration_steps.py:444
+
+  Scenario: Response to a submitted declaration does not send it again     # features/submit.feature:17
+    Given a submitted declaration                                          # features/steps/declaration_steps.py:166
+    When the authority responds "ACK"                                      # features/steps/declaration_steps.py:303
+    Then exactly 1 "declare_out" message was published for the declaration # features/steps/declaration_steps.py:433
+
+  Scenario: Empty declaration reports every problem at once               # features/submit.feature:22
+    Given an empty draft "FOOD" declaration                               # features/steps/declaration_steps.py:160
+    When the declaration is submitted                                     # features/steps/declaration_steps.py:176
+    Then the request is rejected with "ENTRY_PORT_CD, DECLARED_VALUE_AMT" # features/steps/declaration_steps.py:351
+    And the rejection also says "at least one line is required"           # features/steps/declaration_steps.py:364
+    And the rejection also says "an importer party is required"           # features/steps/declaration_steps.py:364
+    And the declaration status is "DRFT" with description "Draft"         # features/steps/declaration_steps.py:369
+
+  Scenario: Declared value of 0 counts as missing          # features/submit.feature:30
+    Given a complete draft "NONE" declaration              # features/steps/declaration_steps.py:154
+    When the declared value is changed to 0 directly       # features/steps/declaration_steps.py:206
+    And the declaration is submitted                       # features/steps/declaration_steps.py:176
+    Then the request is rejected with "DECLARED_VALUE_AMT" # features/steps/declaration_steps.py:351
+
+  Scenario: Canadian importer needs province and postal code  # features/submit.feature:36
+    Given a complete draft "NONE" declaration                 # features/steps/declaration_steps.py:154
+    When the importer's province and postal code are cleared  # features/steps/declaration_steps.py:276
+    And the declaration is submitted                          # features/steps/declaration_steps.py:176
+    Then the request is rejected with "PROV_CD, POSTAL_CD"    # features/steps/declaration_steps.py:351
+
+  Scenario: Importer type change leaves the importer count            # features/submit.feature:42
+    Given a complete draft "NONE" declaration                         # features/steps/declaration_steps.py:154
+    When the importer's party type is changed to "EX"                 # features/steps/declaration_steps.py:281
+    Then the declaration importer count is 0 and vendor count is 1    # features/steps/declaration_steps.py:417
+    When the declaration is submitted                                 # features/steps/declaration_steps.py:176
+    Then the request is rejected with "an importer party is required" # features/steps/declaration_steps.py:351
+
+  Scenario: Food declaration needs origin countries and importer email  # features/submit.feature:49
+    Given a complete draft "FOOD" declaration                           # features/steps/declaration_steps.py:154
+    When the first line's origin country is cleared                     # features/steps/declaration_steps.py:261
+    And the importer's email is cleared                                 # features/steps/declaration_steps.py:271
+    And the declaration is submitted                                    # features/steps/declaration_steps.py:176
+    Then the request is rejected with "ORIGIN_CTRY_CD"                  # features/steps/declaration_steps.py:351
+    And the rejection also says "EMAIL_ADDR"                            # features/steps/declaration_steps.py:364
+
+  Scenario: Food rules do not apply to other agencies  # features/submit.feature:57
+    Given a complete draft "NONE" declaration          # features/steps/declaration_steps.py:154
+    When the first line's origin country is cleared    # features/steps/declaration_steps.py:261
+    And the declaration is submitted                   # features/steps/declaration_steps.py:176
+    Then the request succeeds                          # features/steps/declaration_steps.py:345
+
+  Scenario: Steel declaration needs HS codes and a vendor          # features/submit.feature:63
+    Given a complete draft "STEEL" declaration                     # features/steps/declaration_steps.py:154
+    When the first line's HS code is cleared                       # features/steps/declaration_steps.py:266
+    And the vendor party is deleted                                # features/steps/declaration_steps.py:291
+    Then the declaration importer count is 1 and vendor count is 0 # features/steps/declaration_steps.py:417
+    When the declaration is submitted                              # features/steps/declaration_steps.py:176
+    Then the request is rejected with "HS_CD"                      # features/steps/declaration_steps.py:351
+    And the rejection also says "needs a vendor party"             # features/steps/declaration_steps.py:364
+
+  Scenario: Steel declaration with HS codes and a vendor is submitted  # features/submit.feature:72
+    Given a complete draft "STEEL" declaration                         # features/steps/declaration_steps.py:154
+    When the declaration is submitted                                  # features/steps/declaration_steps.py:176
+    Then the request succeeds                                          # features/steps/declaration_steps.py:345
+
+  Scenario: Declared value at the tolerance is accepted  # features/submit.feature:77
+    Given a complete draft "NONE" declaration            # features/steps/declaration_steps.py:154
+    When the declared value is changed to 1650           # features/steps/declaration_steps.py:217
+    And the declaration is submitted                     # features/steps/declaration_steps.py:176
+    Then the request succeeds                            # features/steps/declaration_steps.py:345
+
+  Scenario: Declared value over the tolerance is rejected           # features/submit.feature:83
+    Given a complete draft "NONE" declaration                       # features/steps/declaration_steps.py:154
+    When the declared value is changed to 1651                      # features/steps/declaration_steps.py:217
+    And the declaration is submitted                                # features/steps/declaration_steps.py:176
+    Then the request is rejected with "differs from the line total" # features/steps/declaration_steps.py:351
+
+  Scenario: Resubmitting a rejected declaration stamps and sends again    # features/submit.feature:89
+    Given a submitted declaration                                         # features/steps/declaration_steps.py:166
+    When the authority responds "REJ"                                     # features/steps/declaration_steps.py:303
+    And the declaration is submitted                                      # features/steps/declaration_steps.py:176
+    Then the declaration status is "SUBM" with description "Submitted"    # features/steps/declaration_steps.py:369
+    And exactly 2 "declare_out" message was published for the declaration # features/steps/declaration_steps.py:433
+
+&nbsp;&nbsp;
+/Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/customs_desk/test/api_logic_server_behave/behave_run.py completed at December 15, 2026 20:53:07
+Behave run time: 2.892 s

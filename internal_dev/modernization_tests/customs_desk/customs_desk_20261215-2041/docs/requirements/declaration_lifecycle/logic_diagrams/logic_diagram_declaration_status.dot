@@ -1,0 +1,31 @@
+digraph logic {
+  graph [rankdir=TB, fontname="Helvetica", fontsize=13,
+         label=<<B>Logic Diagram — customs_desk  [declaration_status]</B>>, labelloc=t,
+         pad=0.4, nodesep=0.50, ranksep=0.80, bgcolor="white",
+         splines=spline]
+  node  [fontname="Helvetica", fontsize=11, shape=plaintext]
+  edge  [fontname="Helvetica", fontsize=10]
+
+  // ── trigger ─────────────────────────────────────────────────────
+  TRIGGER [label=<<TABLE BORDER="2" CELLBORDER="0" CELLPADDING="5" BGCOLOR="#e8f5e9" COLOR="#27ae60"><TR><TD><FONT COLOR="#27ae60"><B>&#9889; CUSTDECL inserted</B></FONT></TD></TR></TABLE>>, shape=plaintext]
+
+  // ── schema layer ──────────────────────────────────────────────────
+  CUSTDECL [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" COLOR="#4a6fa5"><TR><TD COLSPAN="3" BGCOLOR="#4a6fa5"><FONT COLOR="white"><B> CUSTDECL </B></FONT></TD></TR><TR><TD PORT="CUSTDECL_STATUS_DESC_w" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD><TD PORT="CUSTDECL_STATUS_DESC" ALIGN="LEFT" BGCOLOR="#dbe4f0" CELLPADDING="3"><FONT COLOR="#1a1a2e"> STATUS_DESC </FONT></TD><TD PORT="CUSTDECL_STATUS_DESC_e" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD></TR><TR><TD PORT="CUSTDECL_STATUS_CD_w" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD><TD PORT="CUSTDECL_STATUS_CD" ALIGN="LEFT" BGCOLOR="#dbe4f0" CELLPADDING="3"><FONT COLOR="#1a1a2e"> STATUS_CD </FONT> <FONT COLOR="#e67e22" POINT-SIZE="9">= state(status_action, SysDec...</FONT></TD><TD PORT="CUSTDECL_STATUS_CD_e" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD></TR><TR><TD PORT="CUSTDECL_status_action_w" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD><TD PORT="CUSTDECL_status_action" ALIGN="LEFT" BGCOLOR="#dbe4f0" CELLPADDING="3"><FONT COLOR="#1a1a2e"> status_action </FONT></TD><TD PORT="CUSTDECL_status_action_e" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD></TR><TR><TD PORT="CUSTDECL_SUBMIT_TMSTP_w" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD><TD PORT="CUSTDECL_SUBMIT_TMSTP" ALIGN="LEFT" BGCOLOR="#dbe4f0" CELLPADDING="3"><FONT COLOR="#1a1a2e"> SUBMIT_TMSTP </FONT></TD><TD PORT="CUSTDECL_SUBMIT_TMSTP_e" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD></TR><TR><TD PORT="CUSTDECL_SHIPMENT_NBR_w" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD><TD PORT="CUSTDECL_SHIPMENT_NBR" ALIGN="LEFT" BGCOLOR="#dbe4f0" CELLPADDING="3"><FONT COLOR="#1a1a2e"> SHIPMENT_NBR </FONT></TD><TD PORT="CUSTDECL_SHIPMENT_NBR_e" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD></TR></TABLE>>, group=tables]
+  MASTERCODE [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" COLOR="#4a6fa5"><TR><TD COLSPAN="3" BGCOLOR="#4a6fa5"><FONT COLOR="white"><B> MASTERCODE </B></FONT></TD></TR><TR><TD PORT="MASTERCODE_CODE_DESC_w" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD><TD PORT="MASTERCODE_CODE_DESC" ALIGN="LEFT" BGCOLOR="#dbe4f0" CELLPADDING="3"><FONT COLOR="#1a1a2e"> CODE_DESC </FONT></TD><TD PORT="MASTERCODE_CODE_DESC_e" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD></TR></TABLE>>, group=tables]
+  // ── rank groupings ────────────────────────────────────────────────
+  { rank=min; CUSTDECL; MASTERCODE; TRIGGER; evt_record_activity }
+
+  // ── trigger edge ──────────────────────────────────────────────
+  TRIGGER -> CUSTDECL [color="#27ae60", style=bold, arrowhead=vee, penwidth=2, weight=10]
+
+  // ── logic edges ────────────────────────────────────────────────────
+  MASTERCODE:MASTERCODE_CODE_DESC_w -> CUSTDECL:CUSTDECL_STATUS_DESC_w [label="1", color="#444444", fontcolor="#444444", arrowhead=vee, penwidth=1.8, weight=8]
+  // INTRA:CUSTDECL:SHIPMENT_NBR:STATUS_CD:2:0
+
+  // ── events (right cluster) ─────────────────────────────────────
+  subgraph cluster_events {
+    style=invis
+    evt_record_activity [label=<<TABLE BORDER="1" CELLBORDER="0" CELLPADDING="4" BGCOLOR="#e8f5e9" COLOR="#27ae60"><TR><TD><FONT COLOR="#27ae60" POINT-SIZE="10">&#9889; record_activity</FONT><BR/><FONT COLOR="#27ae60" POINT-SIZE="8">CUSTDECL commit event</FONT></TD></TR></TABLE>>, shape=plaintext]
+  }
+  CUSTDECL -> evt_record_activity [style=invis, weight=1]
+}

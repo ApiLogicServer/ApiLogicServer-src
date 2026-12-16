@@ -1,0 +1,109 @@
+// Copy this text, paste to https://dbdiagram.io/d
+// Or, https://databasediagram.com/app
+// Or, view in VSCode with extension: "DBML Live Preview"
+
+Table AUTHRESPONSE {
+    RESP_OID VARCHAR(32) [primary key]
+    DECL_OID VARCHAR(32) 
+    RESP_CD VARCHAR(4) 
+    RESP_MSG_TXT VARCHAR(400) 
+    RESP_TMSTP DATETIME 
+    }
+
+Table CUSTDECL {
+    DECL_OID VARCHAR(32) [primary key]
+    SHIPMENT_NBR VARCHAR(20) 
+    STATUS_LIST_NM VARCHAR(30) 
+    STATUS_CD VARCHAR(10) 
+    STATUS_DESC VARCHAR(80) 
+    AGENCY_CD VARCHAR(10) 
+    ENTRY_PORT_CD VARCHAR(10) 
+    DECLARED_VALUE_AMT DECIMAL 
+    LINE_TOTAL_AMT DECIMAL 
+    LINE_CNT INTEGER 
+    REMARKS_TXT VARCHAR(400) 
+    CLONED_FROM_OID VARCHAR(32) 
+    SUBMIT_TMSTP DATETIME 
+    RELEASE_DT DATE 
+    LAST_UPDT_USER_ID VARCHAR(20) 
+    LAST_UPDT_TMSTP DATETIME 
+    IMPORTER_CNT INTEGER 
+    VENDOR_CNT INTEGER 
+    }
+
+Table AuthorityResponseMsg {
+    id INTEGER [primary key]
+    received_at DATETIME 
+    payload TEXT 
+    is_processed BOOLEAN 
+    error_text TEXT 
+    }
+
+Table MASTERCODE {
+    LIST_NM VARCHAR(30) [primary key]
+    CODE_VAL VARCHAR(10) 
+    CODE_DESC VARCHAR(80) 
+    ACTIVE_FLG VARCHAR(1) 
+    }
+
+Table CUSTDECLACTIVITY {
+    ACT_OID VARCHAR(32) [primary key]
+    DECL_OID VARCHAR(32) 
+    ACT_TYPE_CD VARCHAR(10) 
+    OLD_STATUS_CD VARCHAR(10) 
+    NEW_STATUS_CD VARCHAR(10) 
+    ACT_DESC VARCHAR(200) 
+    USER_ID VARCHAR(20) 
+    ACT_TMSTP DATETIME 
+    }
+
+Table CUSTDECLLINE {
+    LINE_OID VARCHAR(32) [primary key]
+    DECL_OID VARCHAR(32) 
+    LINE_NBR INTEGER 
+    HS_CD VARCHAR(12) 
+    ORIGIN_CTRY_CD VARCHAR(2) 
+    QTY INTEGER 
+    UNIT_VALUE_AMT DECIMAL 
+    LINE_VALUE_AMT DECIMAL 
+    }
+
+Table CUSTDECLPARTY {
+    PARTY_OID VARCHAR(32) [primary key]
+    DECL_OID VARCHAR(32) 
+    PARTY_TYPE_CD VARCHAR(2) 
+    PARTY_NM VARCHAR(80) 
+    ADDR_LINE1_TXT VARCHAR(80) 
+    CITY_NM VARCHAR(40) 
+    CTRY_CD VARCHAR(2) 
+    PROV_CD VARCHAR(3) 
+    POSTAL_CD VARCHAR(10) 
+    EMAIL_ADDR VARCHAR(80) 
+    }
+
+Table SysConfig {
+    id INTEGER [primary key]
+    name VARCHAR(40) 
+    notes VARCHAR(200) 
+    timeout_hours INTEGER 
+    value_tolerance_pct DECIMAL 
+    default_user_id VARCHAR(20) 
+    }
+
+Table SysDeclStatusTransition {
+    id INTEGER [primary key]
+    from_state VARCHAR(10) 
+    action VARCHAR(20) 
+    to_state VARCHAR(10) 
+    condition VARCHAR(40) 
+    }
+
+
+
+// Relationships
+    Ref: AUTHRESPONSE.(DECL_OID) > CUSTDECL.(DECL_OID)
+    Ref: CUSTDECL.(CLONED_FROM_OID) > CUSTDECL.(DECL_OID)
+    Ref: CUSTDECL.(STATUS_LIST_NM, STATUS_CD) > MASTERCODE.(LIST_NM, LIST_NM)
+    Ref: CUSTDECLACTIVITY.(DECL_OID) > CUSTDECL.(DECL_OID)
+    Ref: CUSTDECLLINE.(DECL_OID) > CUSTDECL.(DECL_OID)
+    Ref: CUSTDECLPARTY.(DECL_OID) > CUSTDECL.(DECL_OID)

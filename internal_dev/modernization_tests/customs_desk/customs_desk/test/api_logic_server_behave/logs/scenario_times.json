@@ -1,0 +1,7 @@
+{
+  "Copy and Timeout / Copy a submitted declaration": 0.071,
+  "Copy and Timeout / Editing the copy leaves the original unchanged": 0.045,
+  "Copy and Timeout / Unanswered submission times out": 0.047,
+  "Copy and Timeout / Recent submission does not time out": 0.036,
+  "Copy and Timeout / Timed out declaration is resubmitted": 0.049
+}
