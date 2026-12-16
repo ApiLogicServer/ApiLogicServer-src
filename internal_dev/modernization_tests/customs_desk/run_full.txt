@@ -1,0 +1,14 @@
+// customs_desk modernization test, FULL (~15-20 min): extraction from the legacy source, then the build.
+// Tests the extraction too: following extraction.md, finding the 6 foreign keys (JPA, a natural-key lookup), and
+// decomposing ordered rule sets into transitions, checks and derivations (not "ordered transaction workflow").
+// Use: paste this whole file into the AI chat of a Manager (build_and_test/genai-logic), venv active.
+// Run before sending a client a new version. The legacy is synthetic (no client code), so it lives in public internal_dev.
+
+T=../../org_git/ApiLogicServer-src/internal_dev/modernization_tests/customs_desk
+Record the start time (date -u +%H:%M:%S).
+If customs_desk/ or customs_desk_modernization/ exists at the Manager root, move each aside to <name>_<YYYYMMDD-HHMM>/ (never delete).
+Stay blind: from $T read ONLY $T/legacy. Never read $T/package, $T/answer_key.md or $T/score.py.
+extract requirements from $T/legacy as customs_desk, process declaration_lifecycle
+add customs_desk_modernization/declaration_lifecycle to project customs_desk
+Score it: python $T/score.py customs_desk
+Print the score's last line, the total time in minutes, the extraction time, and the Modernization Report's "Built" and "Tests" rows.

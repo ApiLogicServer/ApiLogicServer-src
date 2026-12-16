@@ -1,0 +1,2 @@
+{"msgType": "DECLARE", "shipment": "SHP-77001", "port": "YVR", "value": 1500,
+ "lines": [{"hs": "8482.10", "qty": 10, "value": 1000}, {"hs": "4016.93", "qty": 50, "value": 500}]}

@@ -1,0 +1,14 @@
+// customs_desk modernization test, BUILD ONLY (~5-10 min): the build from a correct, hand-written package.
+// Tests the build CE: foreign keys applied, Rule.state, Rule.required with collect, keep_old_if_empty, no uncalled logic.
+// Use: paste this whole file into the AI chat of a Manager (build_and_test/genai-logic), venv active. Run after CE changes.
+// Results: the score, plus customs_desk/docs/requirements/Modernization Report.md. Run it 2-3 times before trusting a change.
+// The legacy is synthetic (shaped like a Java EE customs system; no client code), so it lives in public internal_dev.
+
+T=../../org_git/ApiLogicServer-src/internal_dev/modernization_tests/customs_desk
+Record the start time (date -u +%H:%M:%S).
+If customs_desk/ or customs_desk_modernization/ exists at the Manager root, move each aside to <name>_<YYYYMMDD-HHMM>/ (never delete).
+Stay blind: from $T read ONLY what this script names. Never read $T/answer_key.md, $T/score.py or $T/legacy.
+Copy the package: cp -R $T/package/customs_desk_modernization .
+Run customs_desk_modernization/declaration_lifecycle/create_script.txt as a script, one line at a time, as if I had pasted it.
+Score it: python $T/score.py customs_desk
+Print the score's last line, the total time in minutes, and the Modernization Report's "Built" and "Tests" rows.

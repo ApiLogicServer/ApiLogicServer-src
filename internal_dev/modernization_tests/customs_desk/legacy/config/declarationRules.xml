@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- BrokerWorks rule engine configuration: each ruleSet is an ordered list of actions, run in one transaction.
+     The UI calls a ruleSet by name (one per button). Actions share the RuleContext map. -->
+<ruleSets>
+
+  <ruleSet name="saveDeclaration">
+    <action class="com.acme.brokerworks.action.LoadDeclaration"/>
+    <action class="com.acme.brokerworks.action.CheckEditable"/>
+    <action class="com.acme.brokerworks.action.MergeHeaderPreserveExisting"/>
+    <action class="com.acme.brokerworks.action.ReplaceLinesAndParties"/>
+    <action class="com.acme.brokerworks.action.RecalcDeclTotals"/>
+    <action class="com.acme.brokerworks.action.PersistDeclaration"/>
+    <action class="com.acme.brokerworks.action.LogActivity">
+      <param name="actType" value="SAVE"/>
+    </action>
+  </ruleSet>
+
+  <ruleSet name="submitDeclaration">
+    <action class="com.acme.brokerworks.action.LoadDeclaration"/>
+    <action class="com.acme.brokerworks.action.ChangeStatus">
+      <param name="toStatus" value="SUBM"/>
+    </action>
+    <action class="com.acme.brokerworks.action.ValidateDeclaration"/>
+    <action class="com.acme.brokerworks.action.StampSubmitTime"/>
+    <action class="com.acme.brokerworks.action.SaveStatusDesc"/>
+    <action class="com.acme.brokerworks.action.PersistDeclaration"/>
+    <action class="com.acme.brokerworks.action.PublishToAuthority">
+      <param name="msgType" value="DECLARE"/>
+    </action>
+    <action class="com.acme.brokerworks.action.LogActivity">
+      <param name="actType" value="SUBMIT"/>
+    </action>
+  </ruleSet>
+
+  <!-- inbound: the customs authority's reply arrives on queue AUTH.RESP.IN -->
+  <ruleSet name="processAuthorityResponse">
+    <action class="com.acme.brokerworks.action.InsertAuthorityResponse"/>
+    <action class="com.acme.brokerworks.action.LoadDeclaration"/>
+    <action class="com.acme.brokerworks.action.ApplyResponseStatus"/>
+    <action class="com.acme.brokerworks.action.SaveStatusDesc"/>
+    <action class="com.acme.brokerworks.action.PersistDeclaration"/>
+    <action class="com.acme.brokerworks.action.LogActivity">
+      <param name="actType" value="RESPONSE"/>
+    </action>
+  </ruleSet>
+
+  <ruleSet name="cancelDeclaration">
+    <action class="com.acme.brokerworks.action.LoadDeclaration"/>
+    <action class="com.acme.brokerworks.action.ChangeStatus">
+      <param name="toStatus" value="CANC"/>
+    </action>
+    <action class="com.acme.brokerworks.action.SaveStatusDesc"/>
+    <action class="com.acme.brokerworks.action.PersistDeclaration"/>
+    <action class="com.acme.brokerworks.action.PublishToAuthority">
+      <param name="msgType" value="CANCEL"/>
+      <param name="onlyIfPreviously" value="SUBM,ACKD,HELD"/>
+    </action>
+    <action class="com.acme.brokerworks.action.LogActivity">
+      <param name="actType" value="CANCEL"/>
+    </action>
+  </ruleSet>
+
+  <ruleSet name="cloneDeclaration">
+    <action class="com.acme.brokerworks.action.LoadDeclaration"/>
+    <action class="com.acme.brokerworks.action.CloneDeclaration"/>
+    <action class="com.acme.brokerworks.action.RecalcDeclTotals"/>
+    <action class="com.acme.brokerworks.action.PersistDeclaration"/>
+    <action class="com.acme.brokerworks.action.LogActivity">
+      <param name="actType" value="CLONE"/>
+    </action>
+  </ruleSet>
+
+  <!-- batch: scheduler runs every 15 minutes -->
+  <ruleSet name="timeoutScan">
+    <action class="com.acme.brokerworks.action.ProcessTimeouts">
+      <param name="timeoutHours" value="4"/>
+    </action>
+  </ruleSet>
+
+</ruleSets>

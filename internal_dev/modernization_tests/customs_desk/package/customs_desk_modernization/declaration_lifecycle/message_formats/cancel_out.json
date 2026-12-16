@@ -1,0 +1,2 @@
+{"msgType": "CANCEL", "shipment": "SHP-77003", "port": "YYZ", "value": 4000,
+ "lines": [{"hs": "7208.51", "qty": 4, "value": 4000}]}

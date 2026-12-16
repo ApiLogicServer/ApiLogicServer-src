@@ -1,9 +1,15 @@
 ---
 # LogicBank API Reference
-# Version: 1.0.50
-# Last Updated: December 14, 2026
+# Version: 1.0.55
+# Last Updated: December 15, 2026
 # Description: The Logic Rosetta Stone: simplified API for creating declarative business logic rules
 # Changelog:
+#   1.0.55 (Dec 15 2026) - The 'FK set by an early_row_event' warning applies only to FKs an event sets; a client-sent FK (clone) uses its relationship.
+#   1.0.54 (Dec 15 2026) - Required on child rows at a parent's action: counts by default; child Rule.required when the line must be named; never when_condition.
+#   1.0.53 (Dec 15 2026) - States: a message that requests an action asks Rule.state_allows first, keeps the message, records why it was ignored.
+#   1.0.52 (Dec 15 2026) - Audit: copy_row's initialize_target sets old values (LogicBank >= 1.36.01); parent values by Rule.copy.
+#   1.0.51 (Dec 15 2026) - Clone: two parts made explicit (a self foreign key; cloning is an insert that sets it), the
+#            nest_level guard, and nw's order_clone as the example.
 #   1.0.50 (Dec 14 2026) - Directory Structure: use case = one sitting (Cockburn's user goal); a Rule row (the executable
 #            declaration, not the analyst's business rule); requirements files mirror the logic path, process included.
 #   1.0.49 (Dec 14 2026) - Form patterns (LogicBank >= 1.36.00): Rule.required (every empty field named, when= a
@@ -1303,6 +1309,11 @@ stale/missing data, even though the FK column itself is correct.
               if office is not None and office.clvs_release != 1:
                   reasons.append("not CLVS-designated")
 
+  ⚠️ Scope: only an FK that an EVENT sets in the same transaction. An FK the client sent with the row (a clone's
+  copied_from_id, an Order's customer_id) loads its relationship normally, also on a new row: use the relationship,
+  not session.get. REAL CASE (Dec 2026): a build stretched this warning to a clone and wrote
+  `session.get(..., row.CLONED_FROM_OID)` ("the relationship is not loaded on a pending row"); `row.CLONED_FROM_O` worked.
+
   This applies anywhere a `calling=` function or `early_row_event` reads a parent row through
   a relationship attribute that was populated earlier in the same transaction — prefer a direct
   `session.query(...).get(fk_value)` over `row.<relationship_name>` whenever the FK was just set.
@@ -1671,6 +1682,15 @@ Required at a moment, or under a condition, is NOT nullable=False (the row is sa
     Prompt: To submit, the Declaration needs an entry location
     Response: Rule.required(on=Declaration, columns=[Declaration.entry_location], when=lambda row: row.status == 'Submitted')
 
+Required on the CHILD rows at a parent's action ("to Submit, every Line needs an origin country"):
+    Default: a Rule.count of the lines missing it on the parent, and a constraint (count == 0) gated on the action.
+        Submit then reads one count, already adjusted as lines were edited.
+    Only when the requirement says the user must see WHICH line: Rule.required on the child, gated on the parent's state:
+        Rule.required(on=DeclarationLine, columns=[DeclarationLine.origin_country], when=lambda row: row.declaration.status == 'Submitted')
+        The parent's change re-checks every line (costlier at Submit), and each message names its line.
+    ⚠️ Never gate a child check on the parent with when_condition: a parent's change is not a transition of the child,
+        so LogicBank skips it on that cascade and the check silently never runs. Use when= (Rule.required) or as_condition.
+
 FORM PATTERNS AND LogicRow HELPERS (LogicBank >= 1.36.00; example: samples/data_modeling/demo_form_validation):
   Legacy form code is full of these. Each is one line here; never port the loop.
 
@@ -1680,8 +1700,9 @@ FORM PATTERNS AND LogicRow HELPERS (LogicBank >= 1.36.00; example: samples/data_
   | checks each required field, collects the missing ones, reports them together | Rule.required (above); other checks: Rule.constraint(..., collect=True) |
   | "if any of these columns changed" | logic_row.are_attributes_changed([Declaration.status, Declaration.declared_value]) |
   | copies the like-named fields from one row to another | target_logic_row.set_same_named_attributes(logic_row) |
-  | inserts a related row (audit, history) | new_row = logic_row.new_logic_row(DeclarationAudit); new_row.link(to_parent=logic_row); new_row.insert(reason="...") — the rules run on it. A plain audit row: RuleExtension.copy_row(copy_from=, copy_to=, copy_when=) |
-  | clones a parent and its children | logic_row.copy_children(copy_from=row.copied_from_, which_children=["DeclarationLineList", "PartyList"]), in an event when the new row names the one it copies |
+  | inserts a related row (audit, history) | new_row = logic_row.new_logic_row(DeclarationAudit); new_row.link(to_parent=logic_row); new_row.insert(reason="...") — the rules run on it. A plain audit row: RuleExtension.copy_row(copy_from=, copy_to=, copy_when=, initialize_target=lambda target, source: setattr(target.row, "old_status", source.old_row.status)) — old values through initialize_target (LogicBank >= 1.36.01); values from the audit row's other parents by Rule.copy, never a formula (logic_bank_patterns.md, PATTERN 3c) |
+  | clones a parent and its children | (1) a foreign key to the same table, eg copied_from_id (Phase 1; it gives row.copied_from_); (2) cloning is an ordinary insert setting it (POST the new row; no clone endpoint); then
+  |   | Rule.row_event(on_class=Declaration, calling=clone, when_condition=lambda row: row.copied_from_id is not None), and in it: if logic_row.nest_level == 0: logic_row.copy_children(copy_from=row.copied_from_, which_children=["DeclarationLineList", "PartyList"]). Use the relationship (row.copied_from_), not session.get: the client set the FK, so it is loaded. The copies run their own rules (totals adjust). Example: nw logic/logic_discovery/order_clone/clone_order.py |
   | which of these are empty | logic_row.missing([...]) returns their names (for a constraint's message) |
 
 CRITICAL — AN EVENT THAT ONLY SETS COLUMNS IS A FORMULA WITH when_condition (LogicBank >= 1.35.02):
@@ -1958,6 +1979,23 @@ the parent's state is re-checked on every child when the state changes, and so r
   exposed as above), or use the method.
 
 A rejected action, on either path, is a 400 with the rule's reason (LogicBank >= 1.35.01).
+
+**A message that requests an action** (Kafka, a partner, an authority, a carrier) may arrive when the action does not
+apply: early, late, or twice. Do not let Rule.state reject it, which would lose the message. Ask first with
+`Rule.state_allows(row, column, action)` (LogicBank >= 1.36.01): it returns the state the action would change the row to,
+or None, using the same transitions and conditions as the Rule.state, and changes nothing. Keep the message either way,
+and record why it was ignored. Never query the transition table yourself (it misses the conditions, and drifts).
+
+    to_state = Rule.state_allows(order, models.Order.fulfillment_status, "ship")    # "Shipped", or None
+    if to_state:
+        order_logic_row = logic_row.user_row_update(row=order, ins_upd_dlt="upd")
+        order.fulfillment_action = "ship"
+        order_logic_row.update(reason="warehouse message")
+    else:
+        row.ignored_reason = f"Order is {order.fulfillment_status}: ship does not apply"
+
+A user's button does not ask: the rejection, with its reason, is what the user needs. Use state_allows for messages
+only, not as a check before every action.
 
 The Requirements Traceability Report draws each state column as a state diagram from the rule and its rows.
 
