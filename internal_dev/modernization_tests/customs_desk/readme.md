@@ -54,8 +54,8 @@ In a GenAI-Logic Manager, paste `run_build_only.txt` (the build from the package
 ## Appendix: notes for an AI assistant reviewing or running this
 
 - **Versions.** The build uses `Rule.state_allows` and `copy_row(initialize_target=...)`, both new in LogicBank 1.36.1.
-  It needs GenAI-Logic 17.06.01 or later and LogicBank 1.36.1 or later. An existing venv may still have LogicBank
-  1.36.0: check with `pip show LogicBank`, and upgrade it if needed, or the server fails at startup.
+  It needs GenAI-Logic 17.06.02 or later, which requires LogicBank 1.36.1. With an older GenAI-Logic, check
+  `pip show LogicBank` and upgrade it to 1.36.1 if needed, or the server fails at startup.
 - **The Modernization Report was edited after the run.** The run's report said "Legacy code read: 0 files", because
   the hand-written `code_inventory.md` had no per-file table. We added that table (34 rows, one per legacy file) to the
   package and to the project's copy, then regenerated the report. This is not in any release: the released

@@ -369,6 +369,8 @@ Matching this with procedural code isn't impossible — LogicBank's own engine i
 | **Business Alignment** | Rules = Requirements | Implementation obscures intent |
 
 **Code Reduction:** ~200 lines → 5 rules (~40X)  
+
+Counted as code: `credit_service.py`, the later procedural version, is 225 lines, 123 of them code (no blank lines, comments or docstrings). Against the 5 rule lines, that is still over 20 times larger, and the length buys nothing: it recomputes every total from scratch, and still misses an item or order moving to another parent.
 **Bug Reduction:** 0 bugs vs. 2 bugs (discovered only after prompting)  
 **Completeness:** Automatic (vs. requires manual verification)
 

@@ -10,6 +10,7 @@ Business logic typically represents nearly half the effort in database projects,
 
 1. **Quality.** The procedural version contained real bugs — not typos, but missed cases in exactly the kind of multi-table cascade this system needs to get right.
 2. **Size.** The procedural version ran to ~220 lines; the declarative version expressed the same requirements in 5 rules.
+    Counted as code: `credit_service.py`, the later procedural version, is 224 lines, 108 of them code (no blank lines, comments or docstrings). Against the 5 rule lines, that is still over 20 times larger, and the length buys nothing: it recomputes every total from scratch, and still misses an item or order moving to another parent.
 
 The declarative version had neither bug.
 
