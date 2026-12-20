@@ -11,6 +11,8 @@ the AI writes a validation service instead of rules. The case that found them: a
 declaration system), whose build wrote a 1,100-line lifecycle service; about 300 lines of it were these three patterns,
 and nothing in the system called it.
 
+The subject file: `IID-re-impl/CE 12-13/eai_5162_ccbs_rewrite/logic/logic_discovery/iid_declaration_lifecycle/lifecycle.py`, replicated in this containing folder.
+
 | # | Pattern | Proposal | Kind |
 |---|---|---|---|
 | 1 | Keep the old value when the new one is blank | `RuleExtension.keep_old_if_empty(on=, columns=)`, over `LogicRow.keep_old_if_empty()` | helper plus a one-line extension, like `copy_row` |
