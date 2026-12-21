@@ -1,9 +1,4 @@
----
-created: 2026-11-19T19:05:00
-created_by: claude-opus-5-5
-use_case: order_b2b_consume
-source: docs/requirements/demo_eai/requirements.md
----
+<!-- Verbatim excerpt of docs/requirements/demo_eai/requirements.md, section 3: drives logic/logic_discovery/order_b2b_consume.py -->
 
 ## 3. Kafka Subscribe — Inbound orders from sales channel
 

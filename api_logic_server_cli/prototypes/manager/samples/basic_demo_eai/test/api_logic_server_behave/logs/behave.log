@@ -7,257 +7,239 @@ Feature: About Sample # features/about.feature:6
 
 Feature: B2B Order Integration # features/b2b_order_integration.feature:1
 
-  Scenario: Partner order is mapped and the request recorded as processed  # features/b2b_order_integration.feature:3
-    Given a new customer "Partner Co" with credit limit 5000               # features/steps/demo_eai_steps.py:78
-    When a B2B order is placed for "Partner Co" with 3 Widget and 2 Gadget # features/steps/demo_eai_steps.py:94
-    Then the order is accepted                                             # features/steps/demo_eai_steps.py:254
-    And the order belongs to "Partner Co"                                  # features/steps/demo_eai_steps.py:273
-    And the order items are 3 Widget and 2 Gadget                          # features/steps/demo_eai_steps.py:278
-    And the B2B request is recorded as processed                           # features/steps/demo_eai_steps.py:284
+  Scenario: Partner order is accepted and priced by the rules  # features/b2b_order_integration.feature:3
+    Given a new customer with credit limit 2000                # features/steps/demo_eai_steps.py:133
+    When a partner posts an order with 2 Widget and 1 Gadget   # features/steps/demo_eai_steps.py:290
+    Then the partner order is accepted                         # features/steps/demo_eai_steps.py:313
+    And the customer balance is 330                            # features/steps/demo_eai_steps.py:282
+    And the partner request is recorded as processed           # features/steps/demo_eai_steps.py:324
 
-  Scenario: Partner order with an unknown product is rejected and the request recorded with its error  # features/b2b_order_integration.feature:11
-    Given a new customer "Partner Bad" with credit limit 5000                                          # features/steps/demo_eai_steps.py:78
-    When a B2B order is placed for "Partner Bad" with 1 Sprocket                                       # features/steps/demo_eai_steps.py:99
-    Then the order is rejected with "Lookup failed"                                                    # features/steps/demo_eai_steps.py:259
-    And the B2B request is recorded with an error                                                      # features/steps/demo_eai_steps.py:290
-    And "Partner Bad" has no orders                                                                    # features/steps/demo_eai_steps.py:246
-
-  Scenario: Partner order for an unknown account is rejected  # features/b2b_order_integration.feature:18
-    When a B2B order is placed for an unknown account         # features/steps/demo_eai_steps.py:89
-    Then the order is rejected with "Lookup failed"           # features/steps/demo_eai_steps.py:259
+  Scenario: Partner order over the credit limit is rejected  # features/b2b_order_integration.feature:10
+    Given a new customer with credit limit 100               # features/steps/demo_eai_steps.py:133
+    When a partner posts an order with 1 Thingamajig         # features/steps/demo_eai_steps.py:290
+    Then the partner order is rejected with "exceeds credit" # features/steps/demo_eai_steps.py:318
+    And the customer balance is 0                            # features/steps/demo_eai_steps.py:282
+    And the partner request is recorded with its error       # features/steps/demo_eai_steps.py:330
 
 Feature: Check Credit # features/check_credit.feature:1
 
-  Scenario: Good order is priced and added to the balance           # features/check_credit.feature:3
-    Given a new customer "Pat" with credit limit 1000               # features/steps/demo_eai_steps.py:78
-    When a B2B order is placed for "Pat" with 2 Widget and 1 Gadget # features/steps/demo_eai_steps.py:94
-    Then the order is accepted                                      # features/steps/demo_eai_steps.py:254
-    And the item prices are copied from the products                # features/steps/demo_eai_steps.py:302
-    And each item amount is quantity times unit price               # features/steps/demo_eai_steps.py:308
-    And the order total is 330                                      # features/steps/demo_eai_steps.py:336
-    And the balance of "Pat" is 330                                 # features/steps/demo_eai_steps.py:341
+  Scenario: Order within the credit limit is accepted      # features/check_credit.feature:3
+    Given a new customer with credit limit 1000            # features/steps/demo_eai_steps.py:133
+    When an order is created with 2 Widget and 1 Gadget    # features/steps/demo_eai_steps.py:159
+    Then the item unit prices are copied from the products # features/steps/demo_eai_steps.py:231
+    And the order total is 330                             # features/steps/demo_eai_steps.py:271
+    And the customer balance is 330                        # features/steps/demo_eai_steps.py:282
 
-  Scenario: Changing an item quantity re-derives amount, total and balance  # features/check_credit.feature:12
-    Given a new customer "Quinn" with credit limit 2000                     # features/steps/demo_eai_steps.py:78
-    And a B2B order is placed for "Quinn" with 2 Widget and 1 Gadget        # features/steps/demo_eai_steps.py:94
-    When the quantity of the first item is changed to 5                     # features/steps/demo_eai_steps.py:117
-    Then the first item amount is 450                                       # features/steps/demo_eai_steps.py:320
-    And the order total is 600                                              # features/steps/demo_eai_steps.py:336
-    And the balance of "Quinn" is 600                                       # features/steps/demo_eai_steps.py:341
+  Scenario: Order exactly at the credit limit is accepted  # features/check_credit.feature:10
+    Given a new customer with credit limit 300             # features/steps/demo_eai_steps.py:133
+    When an order is created with 2 Gadget                 # features/steps/demo_eai_steps.py:159
+    Then the order is accepted                             # features/steps/demo_eai_steps.py:239
+    And the customer balance is 300                        # features/steps/demo_eai_steps.py:282
 
-  Scenario: Changing an item's product re-copies the price  # features/check_credit.feature:20
-    Given a new customer "Ravi" with credit limit 2000      # features/steps/demo_eai_steps.py:78
-    And a B2B order is placed for "Ravi" with 2 Widget      # features/steps/demo_eai_steps.py:99
-    When the product of the first item is changed to Doodad # features/steps/demo_eai_steps.py:123
-    Then the first item unit price is 110                   # features/steps/demo_eai_steps.py:314
-    And the first item amount is 220                        # features/steps/demo_eai_steps.py:320
-    And the order total is 220                              # features/steps/demo_eai_steps.py:336
-    And the balance of "Ravi" is 220                        # features/steps/demo_eai_steps.py:341
+  Scenario: Order over the credit limit is rejected  # features/check_credit.feature:16
+    Given a new customer with credit limit 100       # features/steps/demo_eai_steps.py:133
+    When an order is created with 2 Gadget           # features/steps/demo_eai_steps.py:159
+    Then the order is rejected with "exceeds credit" # features/steps/demo_eai_steps.py:244
+    And the customer balance is 0                    # features/steps/demo_eai_steps.py:282
 
-  Scenario: Deleting an item reduces the order total and balance   # features/check_credit.feature:29
-    Given a new customer "Sam" with credit limit 2000              # features/steps/demo_eai_steps.py:78
-    And a B2B order is placed for "Sam" with 2 Widget and 1 Gadget # features/steps/demo_eai_steps.py:94
-    When the first item is deleted                                 # features/steps/demo_eai_steps.py:137
-    Then the order total is 150                                    # features/steps/demo_eai_steps.py:336
-    And the balance of "Sam" is 150                                # features/steps/demo_eai_steps.py:341
+  Scenario: Raising an item quantity over the credit limit is rejected  # features/check_credit.feature:22
+    Given a new customer with credit limit 500                          # features/steps/demo_eai_steps.py:133
+    And an unshipped order with 2 Gadget                                # features/steps/demo_eai_steps.py:144
+    When the item quantity is changed to 10                             # features/steps/demo_eai_steps.py:164
+    Then the change is rejected with "exceeds credit"                   # features/steps/demo_eai_steps.py:250
+    And the customer balance is 300                                     # features/steps/demo_eai_steps.py:282
 
-  Scenario: Moving an item to another order adjusts both orders         # features/check_credit.feature:36
-    Given a new customer "Tara" with credit limit 5000                  # features/steps/demo_eai_steps.py:78
-    And a B2B order is placed for "Tara" with 2 Widget and 1 Gadget     # features/steps/demo_eai_steps.py:94
-    And a second B2B order is placed for "Tara" with 1 Doodad           # features/steps/demo_eai_steps.py:84
-    When the first item of the first order is moved to the second order # features/steps/demo_eai_steps.py:130
-    Then the first order total is 150                                   # features/steps/demo_eai_steps.py:326
-    And the second order total is 290                                   # features/steps/demo_eai_steps.py:331
-    And the balance of "Tara" is 440                                    # features/steps/demo_eai_steps.py:341
+  Scenario: Changing an item quantity adjusts the totals  # features/check_credit.feature:29
+    Given a new customer with credit limit 2000           # features/steps/demo_eai_steps.py:133
+    And an unshipped order with 2 Gadget                  # features/steps/demo_eai_steps.py:144
+    When the item quantity is changed to 5                # features/steps/demo_eai_steps.py:164
+    Then the item amount is 750                           # features/steps/demo_eai_steps.py:261
+    And the order total is 750                            # features/steps/demo_eai_steps.py:271
+    And the customer balance is 750                       # features/steps/demo_eai_steps.py:282
 
-  Scenario: Moving an order to another customer adjusts both balances  # features/check_credit.feature:45
-    Given a new customer "Uma" with credit limit 2000                  # features/steps/demo_eai_steps.py:78
-    And a new customer "Vic" with credit limit 2000                    # features/steps/demo_eai_steps.py:78
-    And a B2B order is placed for "Uma" with 2 Widget and 1 Gadget     # features/steps/demo_eai_steps.py:94
-    When the order is moved to customer "Vic"                          # features/steps/demo_eai_steps.py:144
-    Then the balance of "Uma" is 0                                     # features/steps/demo_eai_steps.py:341
-    And the balance of "Vic" is 330                                    # features/steps/demo_eai_steps.py:341
+  Scenario: Changing an item's product re-copies the price  # features/check_credit.feature:37
+    Given a new customer with credit limit 2000             # features/steps/demo_eai_steps.py:133
+    And an unshipped order with 2 Gadget                    # features/steps/demo_eai_steps.py:144
+    When the item's product is changed to Widget            # features/steps/demo_eai_steps.py:170
+    Then the item unit price is 90                          # features/steps/demo_eai_steps.py:256
+    And the item amount is 180                              # features/steps/demo_eai_steps.py:261
+    And the order total is 180                              # features/steps/demo_eai_steps.py:271
+    And the customer balance is 180                         # features/steps/demo_eai_steps.py:282
 
-  Scenario: Deleting an order reduces the balance     # features/check_credit.feature:53
-    Given a new customer "Wen" with credit limit 2000 # features/steps/demo_eai_steps.py:78
-    And a B2B order is placed for "Wen" with 1 Gadget # features/steps/demo_eai_steps.py:99
-    When the order is deleted                         # features/steps/demo_eai_steps.py:156
-    Then the balance of "Wen" is 0                    # features/steps/demo_eai_steps.py:341
+  Scenario: Adding an item adjusts the totals   # features/check_credit.feature:46
+    Given a new customer with credit limit 2000 # features/steps/demo_eai_steps.py:133
+    And an unshipped order with 2 Gadget        # features/steps/demo_eai_steps.py:144
+    When an item with 1 Doodad is added         # features/steps/demo_eai_steps.py:176
+    Then the order total is 410                 # features/steps/demo_eai_steps.py:271
+    And the customer balance is 410             # features/steps/demo_eai_steps.py:282
 
-  Scenario: Shipping an order removes it from the balance          # features/check_credit.feature:59
-    Given a new customer "Xia" with credit limit 2000              # features/steps/demo_eai_steps.py:78
-    And a B2B order is placed for "Xia" with 2 Widget and 1 Gadget # features/steps/demo_eai_steps.py:94
-    When the order is shipped                                      # features/steps/demo_eai_steps.py:168
-    Then the balance of "Xia" is 0                                 # features/steps/demo_eai_steps.py:341
+  Scenario: Deleting an item adjusts the totals       # features/check_credit.feature:53
+    Given a new customer with credit limit 2000       # features/steps/demo_eai_steps.py:133
+    And an unshipped order with 2 Gadget and 1 Widget # features/steps/demo_eai_steps.py:144
+    When the first item is deleted                    # features/steps/demo_eai_steps.py:188
+    Then the order total is 90                        # features/steps/demo_eai_steps.py:271
+    And the customer balance is 90                    # features/steps/demo_eai_steps.py:282
 
-  Scenario: Unshipping an order adds it back to the balance        # features/check_credit.feature:65
-    Given a new customer "Yan" with credit limit 2000              # features/steps/demo_eai_steps.py:78
-    And a B2B order is placed for "Yan" with 2 Widget and 1 Gadget # features/steps/demo_eai_steps.py:94
-    And the order is shipped                                       # features/steps/demo_eai_steps.py:168
-    When the order is unshipped                                    # features/steps/demo_eai_steps.py:162
-    Then the balance of "Yan" is 330                               # features/steps/demo_eai_steps.py:341
+  Scenario: Moving an item to another order adjusts both orders  # features/check_credit.feature:60
+    Given a new customer with credit limit 2000                  # features/steps/demo_eai_steps.py:133
+    And an unshipped order with 2 Gadget and 1 Widget            # features/steps/demo_eai_steps.py:144
+    And a second unshipped order with 1 Doodad                   # features/steps/demo_eai_steps.py:138
+    When the first item is moved to the second order             # features/steps/demo_eai_steps.py:182
+    Then the order total is 90                                   # features/steps/demo_eai_steps.py:271
+    And the second order total is 410                            # features/steps/demo_eai_steps.py:266
+    And the customer balance is 500                              # features/steps/demo_eai_steps.py:282
 
-  Scenario: Order exactly at the credit limit is accepted  # features/check_credit.feature:72
-    Given a new customer "Zed" with credit limit 300       # features/steps/demo_eai_steps.py:78
-    When a B2B order is placed for "Zed" with 2 Gadget     # features/steps/demo_eai_steps.py:99
-    Then the order is accepted                             # features/steps/demo_eai_steps.py:254
-    And the balance of "Zed" is 300                        # features/steps/demo_eai_steps.py:341
+  Scenario: Deleting an order reduces the balance  # features/check_credit.feature:69
+    Given a new customer with credit limit 2000    # features/steps/demo_eai_steps.py:133
+    And an unshipped order with 2 Gadget           # features/steps/demo_eai_steps.py:144
+    When the order is deleted                      # features/steps/demo_eai_steps.py:195
+    Then the customer balance is 0                 # features/steps/demo_eai_steps.py:282
 
-  Scenario: Order over the credit limit is rejected        # features/check_credit.feature:78
-    Given a new customer "Abe" with credit limit 299       # features/steps/demo_eai_steps.py:78
-    When a B2B order is placed for "Abe" with 2 Gadget     # features/steps/demo_eai_steps.py:99
-    Then the order is rejected with "exceeds credit limit" # features/steps/demo_eai_steps.py:259
-    And the balance of "Abe" is 0                          # features/steps/demo_eai_steps.py:341
+  Scenario: Moving an order to another customer adjusts both balances  # features/check_credit.feature:75
+    Given a new customer with credit limit 2000                        # features/steps/demo_eai_steps.py:133
+    And an unshipped order with 2 Gadget                               # features/steps/demo_eai_steps.py:144
+    And a second new customer with credit limit 2000                   # features/steps/demo_eai_steps.py:128
+    When the order is moved to the second customer                     # features/steps/demo_eai_steps.py:204
+    Then the customer balance is 0                                     # features/steps/demo_eai_steps.py:282
+    And the second customer balance is 300                             # features/steps/demo_eai_steps.py:277
 
-  Scenario: Raising a quantity over the credit limit is rejected   # features/check_credit.feature:84
-    Given a new customer "Bea" with credit limit 500               # features/steps/demo_eai_steps.py:78
-    And a B2B order is placed for "Bea" with 2 Widget and 1 Gadget # features/steps/demo_eai_steps.py:94
-    When the quantity of the first item is changed to 10           # features/steps/demo_eai_steps.py:117
-    Then the change is rejected with "exceeds credit limit"        # features/steps/demo_eai_steps.py:266
-    And the first item amount is 180                               # features/steps/demo_eai_steps.py:320
-    And the balance of "Bea" is 330                                # features/steps/demo_eai_steps.py:341
+  Scenario: Shipping an order removes it from the balance  # features/check_credit.feature:83
+    Given a new customer with credit limit 2000            # features/steps/demo_eai_steps.py:133
+    And an unshipped order with 2 Gadget                   # features/steps/demo_eai_steps.py:144
+    When the order is shipped                              # features/steps/demo_eai_steps.py:150
+    Then the customer balance is 0                         # features/steps/demo_eai_steps.py:282
+
+  Scenario: Unshipping an order adds it back to the balance  # features/check_credit.feature:89
+    Given a new customer with credit limit 2000              # features/steps/demo_eai_steps.py:133
+    And an unshipped order with 2 Gadget                     # features/steps/demo_eai_steps.py:144
+    And the order is shipped                                 # features/steps/demo_eai_steps.py:150
+    When the order is unshipped                              # features/steps/demo_eai_steps.py:210
+    Then the customer balance is 300                         # features/steps/demo_eai_steps.py:282
 
 Feature: Kafka Publish Shipping Notification # features/kafka_publish.feature:1
 
-  Scenario: Shipping an order publishes the shipping message                # features/kafka_publish.feature:3
-    Given a new customer "Ship Cust" with credit limit 2000                 # features/steps/demo_eai_steps.py:78
-    And a B2B order is placed for "Ship Cust" with 2 Widget and 1 Gadget    # features/steps/demo_eai_steps.py:94
-    When the order is shipped                                               # features/steps/demo_eai_steps.py:168
-    Then an order_shipping message is published for the order               # features/steps/demo_eai_steps.py:359
-    And the message has the order_shipping shape with total 330 and 2 items # features/steps/demo_eai_steps.py:364
+  Scenario: Shipping an order publishes it to order_shipping  # features/kafka_publish.feature:3
+    Given a new customer with credit limit 2000               # features/steps/demo_eai_steps.py:133
+    And an unshipped order with 2 Gadget                      # features/steps/demo_eai_steps.py:144
+    When the order is shipped                                 # features/steps/demo_eai_steps.py:150
+    Then the order is published to order_shipping once        # features/steps/demo_eai_steps.py:426
 
-  Scenario: Changing an order without shipping it publishes nothing  # features/kafka_publish.feature:10
-    Given a new customer "Noship Cust" with credit limit 2000        # features/steps/demo_eai_steps.py:78
-    And a B2B order is placed for "Noship Cust" with 1 Gadget        # features/steps/demo_eai_steps.py:99
-    When the order notes are changed                                 # features/steps/demo_eai_steps.py:175
-    Then no order_shipping message is published for the order        # features/steps/demo_eai_steps.py:376
+  Scenario: An unshipped order is not published       # features/kafka_publish.feature:9
+    Given a new customer with credit limit 2000       # features/steps/demo_eai_steps.py:133
+    When an order is created with 2 Gadget            # features/steps/demo_eai_steps.py:159
+    And the order notes are changed                   # features/steps/demo_eai_steps.py:222
+    Then the order is not published to order_shipping # features/steps/demo_eai_steps.py:433
 
-  Scenario: Changing an already shipped order does not publish again   # features/kafka_publish.feature:16
-    Given a new customer "Reship Cust" with credit limit 2000          # features/steps/demo_eai_steps.py:78
-    And a B2B order is placed for "Reship Cust" with 1 Gadget          # features/steps/demo_eai_steps.py:99
-    And the order is shipped                                           # features/steps/demo_eai_steps.py:168
-    When the order notes are changed                                   # features/steps/demo_eai_steps.py:175
-    Then exactly one order_shipping message is published for the order # features/steps/demo_eai_steps.py:381
+  Scenario: Changing a shipped order does not publish it again  # features/kafka_publish.feature:15
+    Given a new customer with credit limit 2000                 # features/steps/demo_eai_steps.py:133
+    And an unshipped order with 2 Gadget                        # features/steps/demo_eai_steps.py:144
+    And the order is shipped                                    # features/steps/demo_eai_steps.py:150
+    When the order notes are changed                            # features/steps/demo_eai_steps.py:222
+    Then the order is published to order_shipping once          # features/steps/demo_eai_steps.py:426
 
 Feature: Kafka Subscribe Order Integration # features/kafka_subscribe.feature:1
 
-  Scenario: Order message for a known customer creates the order                                      # features/kafka_subscribe.feature:3
-    Given a new customer "Kafka Cust" with credit limit 5000                                          # features/steps/demo_eai_steps.py:78
-    When an order message for "Kafka Cust" with 1 Widget and 2 Gadget is delivered to topic order_b2b # features/steps/demo_eai_steps.py:196
-    Then the message is processed                                                                     # features/steps/demo_eai_steps.py:214
-    And "Kafka Cust" has one order with total 390                                                     # features/steps/demo_eai_steps.py:238
-    And the order items are 1 Widget and 2 Gadget                                                     # features/steps/demo_eai_steps.py:278
+  Scenario: Order message for a known customer creates the order                                       # features/kafka_subscribe.feature:3
+    Given a new customer with credit limit 2000                                                        # features/steps/demo_eai_steps.py:133
+    When an order message for that customer with 1 Widget and 1 Gadget is delivered to topic order_b2b # features/steps/demo_eai_steps.py:390
+    Then the message is processed                                                                      # features/steps/demo_eai_steps.py:408
+    And the customer balance is 240                                                                    # features/steps/demo_eai_steps.py:282
 
-  Scenario: Order message with an unknown product is rejected                             # features/kafka_subscribe.feature:10
-    Given a new customer "Kafka Bad" with credit limit 5000                               # features/steps/demo_eai_steps.py:78
-    When an order message for "Kafka Bad" with 1 Sprocket is delivered to topic order_b2b # features/steps/demo_eai_steps.py:208
-    Then the message is rejected with "Product"                                           # features/steps/demo_eai_steps.py:219
-    And "Kafka Bad" has no orders                                                         # features/steps/demo_eai_steps.py:246
-
-  Scenario: Rejected message stays on the blob with its error (live Kafka only)                     # features/kafka_subscribe.feature:16
-    Given a new customer "Kafka Live Bad" with credit limit 5000                                    # features/steps/demo_eai_steps.py:78
-    When an order message for "Kafka Live Bad" with 1 Sprocket is delivered live to topic order_b2b # features/steps/demo_eai_steps.py:202
-    Then the message blob is not processed and has error text                                       # features/steps/demo_eai_steps.py:225
+  Scenario: Order message for an unknown customer is kept with its error (live Kafka only)  # features/kafka_subscribe.feature:9
+    Given a new customer with credit limit 2000                                             # features/steps/demo_eai_steps.py:133
+    When an order message for an unknown customer is delivered live to topic order_b2b      # features/steps/demo_eai_steps.py:385
+    Then the message is kept unprocessed with an error                                      # features/steps/demo_eai_steps.py:413
 
 Feature: Order Flow Dashboard # features/order_flow_dashboard.feature:1
 
-  Scenario: A new order is dated today and counted in today's totals      # features/order_flow_dashboard.feature:3
-    Given a new customer "Flow Cust" with credit limit 5000               # features/steps/demo_eai_steps.py:78
-    And today's totals are noted                                          # features/steps/demo_eai_steps.py:104
-    When a B2B order is placed for "Flow Cust" with 2 Widget and 1 Gadget # features/steps/demo_eai_steps.py:94
-    Then the order is dated today                                         # features/steps/demo_eai_steps.py:347
-    And today's order count rose by 1 and order amount by 330             # features/steps/demo_eai_steps.py:411
+  Scenario: A new order is counted in today's totals  # features/order_flow_dashboard.feature:3
+    Given a new customer with credit limit 2000       # features/steps/demo_eai_steps.py:133
+    And today's totals are noted                      # features/steps/demo_eai_steps.py:473
+    When an order is created with 2 Gadget            # features/steps/demo_eai_steps.py:159
+    Then today's order count rose by 1                # features/steps/demo_eai_steps.py:488
+    And today's order amount rose by 300              # features/steps/demo_eai_steps.py:494
 
-  Scenario: Changing an order's value adjusts today's order amount         # features/order_flow_dashboard.feature:10
-    Given a new customer "Flow Change" with credit limit 5000              # features/steps/demo_eai_steps.py:78
-    And a B2B order is placed for "Flow Change" with 2 Widget and 1 Gadget # features/steps/demo_eai_steps.py:94
-    And today's totals are noted                                           # features/steps/demo_eai_steps.py:104
-    When the quantity of the first item is changed to 3                    # features/steps/demo_eai_steps.py:117
-    Then today's order count rose by 0 and order amount by 90              # features/steps/demo_eai_steps.py:411
+  Scenario: Changing an order's amount adjusts today's amount  # features/order_flow_dashboard.feature:10
+    Given a new customer with credit limit 2000                # features/steps/demo_eai_steps.py:133
+    And an unshipped order with 2 Gadget                       # features/steps/demo_eai_steps.py:144
+    And today's totals are noted                               # features/steps/demo_eai_steps.py:473
+    When the item quantity is changed to 3                     # features/steps/demo_eai_steps.py:164
+    Then today's order count rose by 0                         # features/steps/demo_eai_steps.py:488
+    And today's order amount rose by 150                       # features/steps/demo_eai_steps.py:494
 
-  Scenario: Deleting an order removes it from today's totals     # features/order_flow_dashboard.feature:17
-    Given a new customer "Flow Delete" with credit limit 5000    # features/steps/demo_eai_steps.py:78
-    And a B2B order is placed for "Flow Delete" with 1 Gadget    # features/steps/demo_eai_steps.py:99
-    And today's totals are noted                                 # features/steps/demo_eai_steps.py:104
-    When the order is deleted                                    # features/steps/demo_eai_steps.py:156
-    Then today's order count rose by -1 and order amount by -150 # features/steps/demo_eai_steps.py:411
+  Scenario: Deleting an order removes it from today's totals  # features/order_flow_dashboard.feature:18
+    Given a new customer with credit limit 2000               # features/steps/demo_eai_steps.py:133
+    And an unshipped order with 2 Gadget                      # features/steps/demo_eai_steps.py:144
+    And today's totals are noted                              # features/steps/demo_eai_steps.py:473
+    When the order is deleted                                 # features/steps/demo_eai_steps.py:195
+    Then today's order count rose by -1                       # features/steps/demo_eai_steps.py:488
+    And today's order amount rose by -300                     # features/steps/demo_eai_steps.py:494
 
-  Scenario: Moving an order to another day adjusts both days           # features/order_flow_dashboard.feature:24
-    Given a new customer "Flow Move" with credit limit 5000            # features/steps/demo_eai_steps.py:78
-    And a B2B order is placed for "Flow Move" with 1 Gadget            # features/steps/demo_eai_steps.py:99
-    And today's totals are noted                                       # features/steps/demo_eai_steps.py:104
-    And the totals of day "2000-01-01" are noted                       # features/steps/demo_eai_steps.py:110
-    When the order is moved to day "2000-01-01"                        # features/steps/demo_eai_steps.py:150
-    Then today's order count rose by -1 and order amount by -150       # features/steps/demo_eai_steps.py:411
-    And day "2000-01-01" order count rose by 1 and order amount by 150 # features/steps/demo_eai_steps.py:417
+  Scenario: Moving an order to another day adjusts both days  # features/order_flow_dashboard.feature:26
+    Given a new customer with credit limit 2000               # features/steps/demo_eai_steps.py:133
+    And an unshipped order with 2 Gadget                      # features/steps/demo_eai_steps.py:144
+    And today's totals are noted                              # features/steps/demo_eai_steps.py:473
+    When the order is moved to day 2001-01-01                 # features/steps/demo_eai_steps.py:216
+    Then today's order count rose by -1                       # features/steps/demo_eai_steps.py:488
+    And today's order amount rose by -300                     # features/steps/demo_eai_steps.py:494
+    And day 2001-01-01's order count rose by 1                # features/steps/demo_eai_steps.py:483
 
-  Scenario: Accepted and rejected B2B requests are counted                               # features/order_flow_dashboard.feature:33
-    Given a new customer "Flow Req" with credit limit 5000                               # features/steps/demo_eai_steps.py:78
-    And today's totals are noted                                                         # features/steps/demo_eai_steps.py:104
-    When a B2B order is placed for "Flow Req" with 1 Widget                              # features/steps/demo_eai_steps.py:99
-    And a B2B order is placed for "Flow Req" with 1 Sprocket                             # features/steps/demo_eai_steps.py:99
-    Then today's requests rose by 2 received, 1 processed, 1 rejected and 0 not yet done # features/steps/demo_eai_steps.py:423
-    And the B2B request is dated today                                                   # features/steps/demo_eai_steps.py:296
+  Scenario: A processed message is counted                                                             # features/order_flow_dashboard.feature:35
+    Given a new customer with credit limit 2000                                                        # features/steps/demo_eai_steps.py:133
+    And today's totals are noted                                                                       # features/steps/demo_eai_steps.py:473
+    When an order message for that customer with 1 Widget and 1 Gadget is delivered to topic order_b2b # features/steps/demo_eai_steps.py:390
+    Then the message is processed                                                                      # features/steps/demo_eai_steps.py:408
+    And today's message counts rose by received 1, processed 1, rejected 0, pending 0                  # features/steps/demo_eai_steps.py:500
 
-  Scenario: A request set back to not processed counts as not yet done                    # features/order_flow_dashboard.feature:41
-    Given a new customer "Flow Req Undo" with credit limit 5000                           # features/steps/demo_eai_steps.py:78
-    And a B2B order is placed for "Flow Req Undo" with 1 Widget                           # features/steps/demo_eai_steps.py:99
-    And today's totals are noted                                                          # features/steps/demo_eai_steps.py:104
-    When the B2B request is set back to not processed                                     # features/steps/demo_eai_steps.py:182
-    Then today's requests rose by 0 received, -1 processed, 0 rejected and 1 not yet done # features/steps/demo_eai_steps.py:423
+  Scenario: A message set back to not processed is pending                               # features/order_flow_dashboard.feature:42
+    Given a new customer with credit limit 2000                                          # features/steps/demo_eai_steps.py:133
+    And an order message for that customer with 1 Widget is delivered to topic order_b2b # features/steps/demo_eai_steps.py:390
+    And today's totals are noted                                                         # features/steps/demo_eai_steps.py:473
+    When the message is set back to not processed                                        # features/steps/demo_eai_steps.py:396
+    Then today's message counts rose by received 0, processed -1, rejected 0, pending 1  # features/steps/demo_eai_steps.py:500
 
-  Scenario: An accepted message is counted                                                          # features/order_flow_dashboard.feature:48
-    Given a new customer "Flow Msg" with credit limit 5000                                          # features/steps/demo_eai_steps.py:78
-    And today's totals are noted                                                                    # features/steps/demo_eai_steps.py:104
-    When an order message for "Flow Msg" with 1 Widget and 2 Gadget is delivered to topic order_b2b # features/steps/demo_eai_steps.py:196
-    Then the message is processed                                                                   # features/steps/demo_eai_steps.py:214
-    And today's messages rose by 1 received, 1 processed, 0 rejected and 0 not yet done             # features/steps/demo_eai_steps.py:430
-    And the message is dated today                                                                  # features/steps/demo_eai_steps.py:232
+  Scenario: A rejected message is counted, and clearing its error makes it pending (live Kafka only)  # features/order_flow_dashboard.feature:49
+    Given a new customer with credit limit 2000                                                       # features/steps/demo_eai_steps.py:133
+    And today's totals are noted                                                                      # features/steps/demo_eai_steps.py:473
+    When an order message for an unknown customer is delivered live to topic order_b2b                # features/steps/demo_eai_steps.py:385
+    Then the message is kept unprocessed with an error                                                # features/steps/demo_eai_steps.py:413
+    And today's message counts rose by received 1, processed 0, rejected 1, pending 0                 # features/steps/demo_eai_steps.py:500
+    When the message error is cleared                                                                 # features/steps/demo_eai_steps.py:402
+    Then today's message counts rose by received 1, processed 0, rejected 0, pending 1                # features/steps/demo_eai_steps.py:500
 
-  Scenario: A message set back to not processed counts as not yet done                                  # features/order_flow_dashboard.feature:56
-    Given a new customer "Flow Msg Undo" with credit limit 5000                                         # features/steps/demo_eai_steps.py:78
-    And an order message for "Flow Msg Undo" with 1 Widget and 2 Gadget is delivered to topic order_b2b # features/steps/demo_eai_steps.py:196
-    And today's totals are noted                                                                        # features/steps/demo_eai_steps.py:104
-    When the message is set back to not processed                                                       # features/steps/demo_eai_steps.py:188
-    Then today's messages rose by 0 received, -1 processed, 0 rejected and 1 not yet done               # features/steps/demo_eai_steps.py:430
+  Scenario: Accepted and rejected requests are counted                                 # features/order_flow_dashboard.feature:58
+    Given a new customer with credit limit 400                                         # features/steps/demo_eai_steps.py:133
+    And today's totals are noted                                                       # features/steps/demo_eai_steps.py:473
+    When a partner posts an order with 2 Gadget                                        # features/steps/demo_eai_steps.py:290
+    And a partner posts an order with 1 Thingamajig                                    # features/steps/demo_eai_steps.py:290
+    Then today's request counts rose by received 2, processed 1, rejected 1, pending 0 # features/steps/demo_eai_steps.py:500
 
-  Scenario: A rejected message is counted (live Kafka only)                                       # features/order_flow_dashboard.feature:63
-    Given a new customer "Flow Msg Bad" with credit limit 5000                                    # features/steps/demo_eai_steps.py:78
-    And today's totals are noted                                                                  # features/steps/demo_eai_steps.py:104
-    When an order message for "Flow Msg Bad" with 1 Sprocket is delivered live to topic order_b2b # features/steps/demo_eai_steps.py:202
-    Then today's messages rose by 1 received, 0 processed, 1 rejected and 0 not yet done          # features/steps/demo_eai_steps.py:430
+  Scenario: A request set back to not processed is pending                              # features/order_flow_dashboard.feature:65
+    Given a new customer with credit limit 2000                                         # features/steps/demo_eai_steps.py:133
+    And a partner posts an order with 1 Widget                                          # features/steps/demo_eai_steps.py:290
+    And today's totals are noted                                                        # features/steps/demo_eai_steps.py:473
+    When the partner request is set back to not processed                               # features/steps/demo_eai_steps.py:307
+    Then today's request counts rose by received 0, processed -1, rejected 0, pending 1 # features/steps/demo_eai_steps.py:500
 
-  Scenario: The chart shows the last 30 days with quiet days as zero  # features/order_flow_dashboard.feature:69
-    When the order volume chart is opened                             # features/steps/demo_eai_steps.py:450
-    Then the chart shows 31 days ending today                         # features/steps/demo_eai_steps.py:456
-    And every day with no totals shows zero                           # features/steps/demo_eai_steps.py:462
-
-  Scenario: The chart shows current data each time it is opened                # features/order_flow_dashboard.feature:74
-    Given a new customer "Flow Chart" with credit limit 5000                   # features/steps/demo_eai_steps.py:78
-    And the order volume chart is opened                                       # features/steps/demo_eai_steps.py:450
-    When a B2B order is placed for "Flow Chart" with 1 Gadget                  # features/steps/demo_eai_steps.py:99
-    And the order volume chart is opened again                                 # features/steps/demo_eai_steps.py:445
-    Then the chart's value for today rose by 1 and matches today's order count # features/steps/demo_eai_steps.py:474
+  Scenario: The dashboard charts the last 30 days  # features/order_flow_dashboard.feature:72
+    Given a new customer with credit limit 2000    # features/steps/demo_eai_steps.py:133
+    Then the dashboard charts answer               # features/steps/demo_eai_steps.py:507
 
 Feature: Row-Level Security # features/row_level_security.feature:1
 
-  Scenario: Sales sees a customer with a credit limit of 3000 or more  # features/row_level_security.feature:3
-    Given a new customer "Sec High" with credit limit 5000             # features/steps/demo_eai_steps.py:78
-    When a sales user queries the Customer list                        # features/steps/demo_eai_steps.py:388
-    Then the sales user sees "Sec High"                                # features/steps/demo_eai_steps.py:394
+  Scenario: Sales sees customers with a high credit limit  # features/row_level_security.feature:3
+    Given a new customer with credit limit 3000            # features/steps/demo_eai_steps.py:133
+    Then a sales user can see the customer                 # features/steps/demo_eai_steps.py:447
 
-  Scenario: Sales sees a low-limit customer who has a balance  # features/row_level_security.feature:8
-    Given a new customer "Sec Owing" with credit limit 1000    # features/steps/demo_eai_steps.py:78
-    And a B2B order is placed for "Sec Owing" with 1 Widget    # features/steps/demo_eai_steps.py:99
-    When a sales user queries the Customer list                # features/steps/demo_eai_steps.py:388
-    Then the sales user sees "Sec Owing"                       # features/steps/demo_eai_steps.py:394
+  Scenario: Sales sees customers with a balance  # features/row_level_security.feature:7
+    Given a new customer with credit limit 1000  # features/steps/demo_eai_steps.py:133
+    And an unshipped order with 1 Widget         # features/steps/demo_eai_steps.py:144
+    Then a sales user can see the customer       # features/steps/demo_eai_steps.py:447
 
-  Scenario: Sales does not see a low-limit customer with no balance  # features/row_level_security.feature:14
-    Given a new customer "Sec Low" with credit limit 1000            # features/steps/demo_eai_steps.py:78
-    When a sales user queries the Customer list                      # features/steps/demo_eai_steps.py:388
-    Then the sales user does not see "Sec Low"                       # features/steps/demo_eai_steps.py:399
-    And an admin user sees "Sec Low"                                 # features/steps/demo_eai_steps.py:404
+  Scenario: Sales does not see low-limit customers with no balance  # features/row_level_security.feature:12
+    Given a new customer with credit limit 1000                     # features/steps/demo_eai_steps.py:133
+    Then a sales user cannot see the customer                       # features/steps/demo_eai_steps.py:452
 
 &nbsp;&nbsp;
-/Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/samples/basic_demo_eai/test/api_logic_server_behave/behave_run.py completed at December 15, 2026 07:23:04
-Behave run time: 7.422 s
+/Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/basic_demo_eai/test/api_logic_server_behave/behave_run.py completed at December 20, 2026 16:58:49
+Behave run time: 7.130 s

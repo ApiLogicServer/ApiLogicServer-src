@@ -829,14 +829,14 @@ STEP 1b: Subtype groups appear automatically; the user never has to ask for them
 
 STEP 2: Run from Manager root:
         # Full diagram (all rules):
-        python system/ApiLogicServer-Internal-Dev/logic_diagram_gv.py <project_name>
+        python <project_name>/docs/generators/logic_diagram_gv.py
 
         # Scoped to one requirement:
-        python system/ApiLogicServer-Internal-Dev/logic_diagram_gv.py <project_name> <requirement>
-        # e.g.: python system/ApiLogicServer-Internal-Dev/logic_diagram_gv.py basic_demo check_credit
+        python <project_name>/docs/generators/logic_diagram_gv.py <requirement>
+        # e.g.: python basic_demo/docs/generators/logic_diagram_gv.py check_credit
 
         # One diagram per logic file (use case) — for "for each requirement" / "create logic diagrams":
-        python system/ApiLogicServer-Internal-Dev/logic_diagram_gv.py <project_name> --each
+        python <project_name>/docs/generators/logic_diagram_gv.py --each
 
         # Or use the per-project shortcut (from Manager root):
         python <project_name>/docs/training/logic_diagrams/generate_logic_diagram.py [<requirement> | --each]
@@ -886,7 +886,7 @@ python docs/training/logic_diagrams/generate_logic_diagram.py --each       # one
 
 ```
 STEP 1: Run from Manager root (no packages are needed to generate):
-        python system/ApiLogicServer-Internal-Dev/ontology_gv.py <project_name>
+        python <project_name>/docs/generators/ontology_gv.py
         It reads database/models.py and logic/logic_discovery (subtype groups come from the rule code; admin.yaml show_when is honored too), and writes
         docs/ontology/: genai-logic.ttl (shared rule vocabulary), <project>.ttl (OWL: classes, subtypes, properties,
         every rule as a linked individual), <project>.shapes.ttl (SHACL), <project>.html, lineage.csv, lineage.json.

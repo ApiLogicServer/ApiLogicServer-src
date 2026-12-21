@@ -1531,11 +1531,11 @@ Three generated report types that together provide full traceability from NL req
 **1. Logic Flow** (`logic_flow_<req>.md`) — "what does this system do?"
 - Audience: developer onboarding, code review, stakeholder communication
 - Content: NL spec (from module docstring) + inline SVG diagram + numbered rule summary
-- Generator: `system/ApiLogicServer-Internal-Dev/logic_diagram_gv.py`
+- Generator: `docs/generators/logic_diagram_gv.py` in each project (gold: `prototypes/base/docs/generators/`; Dec 2026, was a Manager tool)
 - Output: `docs/requirements/<req>/logic_flow_<req>.md` (scoped) or `docs/requirements/logic_flow_<project>.md` (full)
 - SVG artifacts in: `docs/requirements/<req>/logic_diagrams/`
-- Trigger: `python system/ApiLogicServer-Internal-Dev/logic_diagram_gv.py <project> [<req>]`
-  or: `python docs/training/logic_diagrams/generate_logic_diagram.py [<req>]` (from project)
+- Trigger: `python docs/generators/logic_diagram_gv.py [<req> | --each]` (from the project root)
+  The old `python system/ApiLogicServer-Internal-Dev/logic_diagram_gv.py <project> [<req>]` is now a stub that runs it.
 
 **2. Vital Signs** (`health_check.md`) — "is it implemented correctly?"
 - Audience: developer self-check, AI-assisted code review
@@ -1609,23 +1609,27 @@ After a BLT or on a new machine, these decisions need to be re-established:
 
 ```
 system/ApiLogicServer-Internal-Dev/
-  logic_diagram_gv.py              ← generator (Manager tool — not per-project)
+  logic_diagram_gv.py              ← stub: runs <project>/docs/generators/logic_diagram_gv.py (or the package's, for older projects)
+  ontology_gv.py                   ← stub, likewise
   dev-architecture.md              ← this file
+
+prototypes/base/docs/generators/   ← per project (Dec 2026): each project finds itself from the script's location
+  logic_diagram_gv.py              ← generator
+  ontology_gv.py                   ← generator
+  readme.md
 
 prototypes/base/docs/training/
   logic_diagrams/
-    logic_diagram.md               ← reading guide (v1.4)
-    generate_logic_diagram.py      ← per-project convenience wrapper
+    logic_diagram.md               ← reading guide (v1.6)
+    generate_logic_diagram.py      ← per-project convenience wrapper (runs docs/generators/logic_diagram_gv.py)
   logic_bank_api.md                ← includes calling= docstring CRITICAL rule
   health_check.md                  ← includes missing-docstring vital sign check
 
-prototypes/manager/system/ApiLogicServer-Internal-Dev/
-  logic_diagram_gv.py              ← propagated here by BLT (same as above)
 ```
 
-**Gold source for generator:** `org_git/ApiLogicServer-src/api_logic_server_cli/prototypes/manager/system/ApiLogicServer-Internal-Dev/logic_diagram_gv.py`
+**Gold source for generators:** `org_git/ApiLogicServer-src/api_logic_server_cli/prototypes/base/docs/generators/` (logic_diagram_gv.py, ontology_gv.py). Samples carry copies in their own `docs/generators/`.
 
-**After BLT:** generator is reinstalled to venv automatically. Per-project docs (`logic_diagram.md`, `generate_logic_diagram.py`) are propagated to all created projects via `prototypes/base/docs/training/logic_diagrams/`.
+**After BLT:** created projects get the generators and docs (`logic_diagram.md`, `generate_logic_diagram.py`) from `prototypes/base/`.
 
 ### Dependency Security Scanning
 

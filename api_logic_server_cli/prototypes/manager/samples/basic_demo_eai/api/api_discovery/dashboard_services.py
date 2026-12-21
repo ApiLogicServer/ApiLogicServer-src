@@ -9,90 +9,96 @@ Feature: Order Flow Dashboard
     And chart the daily totals for the last 30 days, showing a day with no activity as zero
     And date each Order, message and request when it arrives
     And show current data each time the page is opened
+
+API service dashboard: the Admin App home page charts (/dashboard), read from the rule-maintained DailyFlow totals.
 """
 import datetime
 import logging
-
 import safrs
 from flask import jsonify
 from jinja2 import Environment, FileSystemLoader
-
 from database import models
 
 app_logger = logging.getLogger("api_logic_server_app")
 
-WINDOW_DAYS = 30   # the 30 days before today, plus today
+DAYS = 30   # the chart window
 
 
-def _window_days() -> list:
-    """Dashboard: the calendar window, oldest first, as 'YYYY-MM-DD' strings (today and the 30 days before it)."""
+def _window(session) -> list:
+    """Dashboard query: the last DAYS days of DailyFlow, oldest first, with a zero row for each day that has no bucket."""
     today = datetime.date.today()
-    return [(today - datetime.timedelta(days=n)).isoformat() for n in range(WINDOW_DAYS, -1, -1)]
+    days = [(today - datetime.timedelta(days=n)).strftime('%Y-%m-%d') for n in range(DAYS - 1, -1, -1)]
+    rows = {r.day: r for r in session.query(models.DailyFlow).filter(models.DailyFlow.day >= days[0]).all()}
+    return [(day, rows.get(day)) for day in days]
 
 
-def _daily_totals() -> tuple:
-    """Dashboard: reads DailyFlow (maintained by the rules) for the window; a day with no bucket is all zeros."""
-    days = _window_days()
-    rows = safrs.DB.session.query(models.DailyFlow).filter(models.DailyFlow.day >= days[0], models.DailyFlow.day <= days[-1]).all()
-    by_day = {each.day: each for each in rows}
-    columns = ["order_count", "order_amount", "message_processed", "message_rejected", "message_pending",
-               "request_processed", "request_rejected", "request_pending"]
-    totals = {col: [float(getattr(by_day[d], col) or 0) if d in by_day else 0 for d in days] for col in columns}
-    labels = [d[5:] for d in days]   # MM-DD
-    return labels, totals
+def _v(row, column):
+    """Dashboard value: a DailyFlow figure, 0 for a quiet day (no row) or a null."""
+    value = getattr(row, column, None) if row is not None else None
+    return float(value or 0)
 
 
-def order_volume_query() -> dict:
-    """Dashboard chart: orders per day (count, bars) and their total amount (line), zero-filled."""
+def orders_query() -> dict:
+    """Dashboard query: orders per day (count) for the last 30 days."""
     try:
-        labels, t = _daily_totals()
-        return {"title": f"Orders per day - last {WINDOW_DAYS} days", "labels": labels, "stacked": False,
-                "y_title": "orders", "y2_title": "amount",
-                "datasets": [
-                    {"label": "Orders", "data": t["order_count"], "color": "rgba(54, 162, 235, 0.7)"},
-                    {"label": "Order amount", "data": t["order_amount"], "type": "line", "yAxisID": "y2",
-                     "color": "rgba(255, 159, 64, 1)"}]}
+        session = safrs.DB.session
+        results = [{"Day": day[5:], "Orders": _v(row, "order_count")} for day, row in _window(session)]
+        return {"results": results, "series": ["Orders"], "title": "Orders per day", "chart_type": "bar", "xAxis": "Day"}
     except Exception as e:
-        app_logger.error(f"order_volume chart failed: {e}", exc_info=True)
-        return {"error": "chart unavailable - see logs/als.log"}
+        app_logger.error(f"orders chart query failed: {e}")
+        return {"error": "chart unavailable", "results": [], "series": []}
 
 
-def message_flow_query() -> dict:
-    """Dashboard chart: order_b2b messages and B2B requests per day, stacked as processed / rejected / not yet done."""
+def order_amount_query() -> dict:
+    """Dashboard query: order amount per day for the last 30 days."""
     try:
-        labels, t = _daily_totals()
-        green, red, grey = "rgba(75, 192, 120, 0.8)", "rgba(230, 80, 80, 0.8)", "rgba(160, 160, 160, 0.8)"
-        return {"title": "Kafka messages (left) and B2B requests (right) per day", "labels": labels, "stacked": True,
-                "y_title": "received",
-                "datasets": [
-                    {"label": "Messages processed", "data": t["message_processed"], "stack": "messages", "color": green},
-                    {"label": "Messages rejected", "data": t["message_rejected"], "stack": "messages", "color": red},
-                    {"label": "Messages not yet done", "data": t["message_pending"], "stack": "messages", "color": grey},
-                    {"label": "Requests processed", "data": t["request_processed"], "stack": "requests", "color": "rgba(40, 140, 90, 0.8)"},
-                    {"label": "Requests rejected", "data": t["request_rejected"], "stack": "requests", "color": "rgba(170, 40, 40, 0.8)"},
-                    {"label": "Requests not yet done", "data": t["request_pending"], "stack": "requests", "color": "rgba(110, 110, 110, 0.8)"}]}
+        session = safrs.DB.session
+        results = [{"Day": day[5:], "Amount": _v(row, "order_amount")} for day, row in _window(session)]
+        return {"results": results, "series": ["Amount"], "title": "Order amount per day", "chart_type": "bar", "xAxis": "Day"}
     except Exception as e:
-        app_logger.error(f"message_flow chart failed: {e}", exc_info=True)
-        return {"error": "chart unavailable - see logs/als.log"}
+        app_logger.error(f"order amount chart query failed: {e}")
+        return {"error": "chart unavailable", "results": [], "series": []}
 
 
-CHARTS = {'order_volume': order_volume_query, 'message_flow': message_flow_query}
+def _flow_query(prefix: str, title: str) -> dict:
+    """Dashboard query: received / processed / rejected / pending per day, for messages or requests."""
+    try:
+        session = safrs.DB.session
+        series = ["Processed", "Rejected", "Pending"]
+        results = [{"Day": day[5:],
+                    "Processed": _v(row, f"{prefix}_processed_count"),
+                    "Rejected": _v(row, f"{prefix}_rejected_count"),
+                    "Pending": _v(row, f"{prefix}_pending_count")} for day, row in _window(session)]
+        return {"results": results, "series": series, "title": title, "chart_type": "bar", "xAxis": "Day", "stacked": True}
+    except Exception as e:
+        app_logger.error(f"{prefix} chart query failed: {e}")
+        return {"error": "chart unavailable", "results": [], "series": []}
+
+
+CHARTS = {
+    "orders": orders_query,
+    "order_amount": order_amount_query,
+    "messages": lambda: _flow_query("message", "order_b2b messages per day (received = processed + rejected + pending)"),
+    "requests": lambda: _flow_query("request", "B2B requests per day (received = processed + rejected + pending)"),
+}
 
 
 def add_service(app, api, project_dir, swagger_host: str, PORT: str, method_decorators=[]):
-    """API service dashboard: /dashboard (the iframes on the Admin App home page) and /chart_graphics/<name>."""
+    """API service dashboard: registers /dashboard (the iframes) and /chart_graphics/<name> (each chart, rendered)."""
 
     @app.route('/dashboard', methods=['GET'])
     def dashboard():
-        """API service dashboard: two order-flow charts side by side, each in its own iframe."""
-        iframes = ''.join(   # relative src: works on any host (local, Codespace, deployed, https)
-            f'<div class="dashboard-iframe" style="flex: 1;"><iframe src="/chart_graphics/{name}" '
-            f'style="border: none; width: 100%; height: 300px;"></iframe></div>' for name in CHARTS)
-        return f'<div style="display: flex; flex-direction: row; gap: 10px; border: none;">{iframes}</div>'
+        """Dashboard: two rows of charts; relative src, so it works on any host."""
+        def frame(name):
+            return (f'<iframe src="/chart_graphics/{name}" '
+                    f'style="flex: 1; border: none; width: 48%; height: 200px;"></iframe>')
+        row1 = f'<div style="display: flex; flex-direction: row; gap: 10px;">{frame("orders")}{frame("order_amount")}</div>'
+        row2 = f'<div style="display: flex; flex-direction: row; gap: 10px;">{frame("messages")}{frame("requests")}</div>'
+        return f'<div style="display: flex; flex-direction: column; gap: 10px;">{row1}{row2}</div>'
 
     @app.route('/chart_graphics/<path:path>', methods=['GET'])
     def chart_graphics(path):
-        """API service dashboard: renders one chart as HTML - on EVERY request (never cached), so data is current."""
+        """Dashboard chart: rendered on every request (never cached), so the page shows current data."""
         if path not in CHARTS:
             return jsonify({"result": "not found"}), 404
         template = Environment(loader=FileSystemLoader('ui/templates')).get_template('multi_series_chart.jinja')

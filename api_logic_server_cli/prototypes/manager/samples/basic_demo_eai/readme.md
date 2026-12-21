@@ -46,7 +46,7 @@ Propagation: see api_logic_server_cli/sample_mgr/create_readme.py
 
 ---
 
-## 1. Executable Requirements: how it gets built
+## 1. Executable Requirements: how it gets built {data-toc-label="Executable Requirements"}
 
 The requirements are the spec, and the spec builds the system. Six Gherkin features, readable by business and IT,
 executed by your AI assistant:
@@ -79,7 +79,7 @@ hand. The next sections show it running, and what you get; [Section 5](#5-due-di
 Output from a real run of the built system (Keycloak and a Kafka broker running), not instructions. To repeat it
 yourself, see [Try it yourself](#try-it-yourself).
 
-### 2a. The API: place an order, and the rules check credit
+### 2a. The API: place an order, and the rules check credit {data-toc-label="2a. The API: place an order"}
 
 A partner order through the B2B API rolls up into the customer's balance; an order that would exceed the credit limit is rejected, and the balance is unchanged:
 
@@ -98,7 +98,7 @@ Alice after:    balance 1440                     (unchanged: the order was rolle
 
 &nbsp;
 
-### 2b. A message: an order arrives by Kafka
+### 2b. A message: an order arrives by Kafka {data-toc-label="2b. A message: an order arrives"}
 
 The debug service sends the sample order message through the broker; the
 consumer saves it, parses it, and creates the order, with the same rules:
@@ -138,7 +138,7 @@ message was kept with the reason. That is "no bypass" demonstrated, not asserted
 
 &nbsp;
 
-### 2c. The dashboard: is the business flowing?
+### 2c. The dashboard: is the business flowing? {data-toc-label="2c. The dashboard"}
 
 ![order flow dashboard: daily totals maintained by rules](https://raw.githubusercontent.com/ApiLogicServer/Docs/main/docs/images/integration/demo_eai/bus_order_flow/Bus-governance.png)
 
@@ -161,7 +161,7 @@ Each is something you can open in the built project, and each ties back to the r
 
 &nbsp;
 
-### 3a. Rules you can read, in a real project
+### 3a. Rules you can read, in a real project {data-toc-label="3a. Rules you can read"}
 
 Logic (multi-table derivations and constraints) is a significant portion of a system, typically nearly half.
 
@@ -183,7 +183,7 @@ too"; that is not a phrase you'll find in this project's requirements.
 
 &nbsp;
 
-### 3b. Prove it: tests and the traceability report
+### 3b. Prove it: tests, traceability report {data-toc-label="3b. Prove it: tests, traceability"}
 
 The build wrote Behave tests from the rules: one Feature per requirement, covering each change path the rules imply (for
 a sum: insert, update, delete, and moving a row to another parent; for a constraint: accepted, at the boundary, and
@@ -234,7 +234,7 @@ disagree with.
 
 &nbsp;
 
-### 3d. Is the business flowing? Daily totals as rules
+### 3d. Is the business flowing? Daily totals as rules {data-toc-label="3d. Is the business flowing?"}
 
 Requirement §6 asks: *is the business flowing?* Orders arriving, being processed, and not piling up as rejects. The
 usual answer is a reporting stack: queries or a scheduled job feed a metrics store, and a dashboard reads it. This
@@ -342,7 +342,7 @@ For how to ask your AI assistant for queries and dashboards in your own project,
 
 ---
 
-## 4. Enterprise-class infrastructure, from the same requirements
+## 4. Enterprise-class infrastructure, from the same requirements {data-toc-label="4. Enterprise-class infrastructure"}
 
 The same `implement requirements` step built the integration: a custom API for partners, Kafka in both directions, and
 row-level security. Each is governed by the rules above, with no extra requirement asking for it.
@@ -378,7 +378,7 @@ Message Brokers also support multi-cast: you ***publish*** a message to a "topic
 
 &nbsp;
 
-### 4a. B2B API (requirement §2)
+### 4a. B2B API (requirement §2) {data-toc-label="4a. B2B API"}
 
 To fit our system into the Value Chain, requirement §2 asked for a **Custom API** to accept orders from B2B partners.
 `implement requirements` built the endpoint from this Gherkin feature:
@@ -419,7 +419,7 @@ test fixtures:
 
 &nbsp;
 
-### 4b. Kafka Subscribe (requirement §3)
+### 4b. Kafka Subscribe (requirement §3) {data-toc-label="4b. Kafka Subscribe"}
 
 Requirement §3 asked for the same B2B order shape, arriving via Kafka instead of a direct API call:
 
@@ -472,7 +472,7 @@ See the module docstring in `integration/kafka/kafka_subscribe_discovery/order_b
 | File | Role |
 |------|------|
 | `logic/logic_discovery/order_b2b_consume.py` | `row_event` bridge: publishes the blob to `order_b2b_processed` (no inline parse) |
-| `integration/OrderB2bKafkaMapper.py` | JSON → Order + Items |
+| `integration/OrderB2BMessageMapper.py` | JSON → Order + Items |
 | `api/api_discovery/order_b2b_kafka_consume_debug.py` | The debug service: `/consume_debug/order_b2b` sends the sample, live or simulated; `/reset` empties the queue |
 | `docs/requirements/demo_eai/message_formats/order_b2b.json` | Message format spec / test fixture |
 | `integration/kafka/order_b2b_reset.sh` | Reset the Kafka topics between runs |
@@ -488,7 +488,7 @@ requirement and the module docstrings tie them together.
 
 &nbsp;
 
-### 4c. Kafka Publish (requirement §4)
+### 4c. Kafka Publish (requirement §4) {data-toc-label="4c. Kafka Publish"}
 
 A **key-only** publish rule sends just `{"id": 42}`: a notification that tells the consumer to call back for current
 data. Requirement §4 asked for more: a **by-example** publish that carries the full shape the consumer needs, so it
@@ -512,7 +512,7 @@ For full details and generated code examples, see [Integration EAI - Publish](In
 
 &nbsp;
 
-### 4d. Security (requirement §5)
+### 4d. Security (requirement §5) {data-toc-label="4d. Security"}
 
 Requirement §5 is a row-level security requirement, implemented the same way as any other:
 

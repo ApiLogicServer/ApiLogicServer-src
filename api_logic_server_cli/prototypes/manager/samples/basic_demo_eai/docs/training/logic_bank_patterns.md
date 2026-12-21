@@ -3,12 +3,15 @@ title: LogicBank Patterns - The Hitchhiker's Guide
 description: General patterns for working with LogicBank rules (deterministic and probabilistic)
 source: Generic training for ApiLogicServer projects with GenAI integration
 usage: AI assistants read this for general LogicBank patterns across ALL rule types
-version: 1.3
-date: Oct 29, 2026
+version: 1.6
+date: Dec 15, 2026
 related: 
   - logic_bank_api.md (deterministic rule API)
   - probabilistic_logic.md (AI/probabilistic rule API)
 changelog:
+  - 1.6 (Dec 15, 2026): PATTERN 3c: columns every writer of an audit table sets (who, when) are formulas on that table, declared once; a writer that supplies its own value needs the formula to keep it.
+  - 1.5 (Dec 15, 2026): PATTERN 3c Recipe A records old values too: copy_row's initialize_target is called from LogicBank 1.36.01 (it was ignored). Values from another parent of the audit row are Rule.copy, never a formula (a formula would rewrite history when the parent changes). Recipe B is now for reasons and conditional content.
+  - 1.4 (Dec 11, 2026): PATTERN 3c records who with Security.current_user_name() (a shipped method) instead of a per-project _current_user_id() helper.
   - 1.3 (Oct 29, 2026): New PATTERN 3c, "Recording Changes (Auditing)": routes a requirement that says audit / auditing / history / track changes / who changed to the right mechanism (RuleExtension.copy_row for attribute changes; a hand-written event when old and new values, who or why are needed; the Request Pattern only when a caller reads a result back). The CE had audit only under the Request Pattern (SysAuditReq), while the simpler one-rule form (nw_sample employee_audit.py) was filed as a copy technique. Also states what the engine does not do: copy_row copies the new values only, its `initialize_target` argument is accepted but never called, and the stamping handler is off by default. Verified by a blind run (Oct 29, 2026, demo_emp_types copy, Keycloak): the routing worked and Recipe B recorded old/new value, who and when. The run also showed the first draft was wrong in three places, fixed here: `.id` under Keycloak, "append-only via Grants" (impossible), and recording a decision inside a constraint.
   - 1.0 (Nov 14, 2025): Extracted general patterns from probabilistic prompt for reuse
   - 1.1 (Feb 16, 2026): Request Object Pattern
@@ -334,8 +337,8 @@ before and after, old value, record every override / approval / exception.*
 
 | The requirement wants | Use |
 |---|---|
-| A copy of a row when some attributes change (who changed a salary or a limit, a snapshot of the new values) | `RuleExtension.copy_row` into an audit table - ONE rule (Recipe A) |
-| The OLD value as well as the new, a reason, or who/when set explicitly | A hand-written event that inserts the audit row (Recipe B) |
+| A row recorded when some attributes change: the new values, and the old ones too (a status history, from and to; a limit, before and after) | `RuleExtension.copy_row` into an audit table - ONE rule, old values through `initialize_target` (Recipe A, LogicBank >= 1.36.01) |
+| A reason, or a record whose content depends on logic the copy cannot express | A hand-written event that inserts the audit row (Recipe B) |
 | A decision or an event recorded (a credit controller let a document through, an approval was used) | The same event form, inserted when the decision is taken (Recipe B) |
 | A caller asks for something and reads a result back | The Request Pattern (PATTERN 3) - **not** an audit |
 
@@ -364,10 +367,29 @@ def declare_logic():
                                    logic_row.are_attributes_changed([Employee.Salary, Employee.Title]))
 ```
 
-Like-named columns are copied and the new row is linked to its parent. Details:
-- It copies the row **after** the change. It does not record the old value.
-- `copy_row` has an `initialize_target` argument. As of LogicBank 1.34 it is accepted and **never called**: do not use
-  it to set extra columns. Use Recipe B.
+Like-named columns are copied (the values **after** the change) and the new row is linked to its parent. For the
+rest of the audit row:
+
+- **Old values, and the action:** `initialize_target(target, source)` runs after the copy and before the insert (LogicBank
+  >= 1.36.01; earlier versions accepted it and never called it). `source.old_row` is the row before this change, and
+  `source.row` includes transient attributes such as a `Rule.state` action:
+
+  ```python
+  RuleExtension.copy_row(copy_from=models.Declaration, copy_to=models.DeclarationActivity,
+                         copy_when=lambda logic_row: logic_row.is_updated() and
+                                 logic_row.are_attributes_changed([models.Declaration.status]),
+                         initialize_target=lambda target, source: setattr(target.row, "old_status", source.old_row.status))
+  ```
+  Keep `initialize_target` to setting columns. Anything with conditions or lookups is Recipe B.
+- **Values from another parent of the audit row:** `Rule.copy`, **never** `Rule.formula`. A formula on a parent value
+  re-fires whenever that parent changes, and rewrites every earlier audit row; a copy takes the value once, at insert.
+- **When and who:** a formula that reads no column (`datetime.datetime.now()`) runs only at insert. For who, see below.
+- **Columns every writer sets belong to the audit table.** When several rules insert audit or activity rows (copy_row,
+  an event, an ignored message), the who and the when are formulas on the audit table, declared once, not lines in each
+  writer. Each writer sets only what is its own (type, before and after, description). Limit: the formula always wins.
+  If a writer must supply its own value (a backdated import), the formula keeps a given one: `row.act_time or now()`.
+- Several paths change the audited row: `copy_when` is one condition for all of them, which is the point. Decide what
+  makes a change worth a row, and what the record says when several columns change in one save.
 
 **Recipe B - old and new values, who, when, why** (the manual form, written as an event):
 
@@ -376,21 +398,7 @@ import datetime
 from logic_bank.exec_row_logic.logic_row import LogicRow
 from logic_bank.logic_bank import Rule
 from database import models
-
-def _current_user_id() -> str:
-    """The signed-in user's login, or 'system' when there is none (seed script, message consumer, security off).
-    SQL-provider users carry the login in `id`; Keycloak users (a DotMap built from the token) carry it in `name`
-    and have NO `id` - reading `.id` there returns an empty DotMap, not an error, and would be stored as 'DotMapX()'."""
-    try:
-        from security.system.authorization import Security
-        user = Security.current_user()
-        for attr in ('id', 'name'):
-            value = user.get(attr) if hasattr(user, 'get') else getattr(user, attr, None)
-            if value not in (None, '') and not hasattr(value, 'keys'):
-                return str(value)
-        return 'system'
-    except Exception:
-        return 'system'
+from security.system.authorization import Security
 
 def audit_credit_limit(row: models.CustomerCompany, old_row: models.CustomerCompany, logic_row: LogicRow):
     """CustomerCompany event: when credit_limit changes, records the old and new value, who and when."""
@@ -399,7 +407,7 @@ def audit_credit_limit(row: models.CustomerCompany, old_row: models.CustomerComp
         audit.link(to_parent=logic_row)                                  # sets the foreign key
         audit.row.old_limit = old_row.credit_limit
         audit.row.new_limit = row.credit_limit
-        audit.row.changed_by = _current_user_id()
+        audit.row.changed_by = Security.current_user_name()   # 'public' when security is off or there is no user
         audit.row.changed_on = datetime.datetime.now()
         audit.insert(reason="credit limit change")                      # triggers rules on the audit row
 
@@ -415,7 +423,7 @@ row, so a rename of a row that is already over the limit would record a decision
 `CreatedOn` / `CreatedBy` on any row that has those columns, but it is **off by default** (`enable_stamping := False`).
 Do not assume it ran. Set `changed_by` / `changed_on` explicitly in the event, as above, or switch stamping on.
 (Known problem: the handler reads `Security.current_user().id`, which under Keycloak is an empty DotMap, so stamped
-`CreatedBy` / `UpdatedBy` come out as `DotMapX()`. Use `_current_user_id()` above.)
+`CreatedBy` / `UpdatedBy` come out as `DotMapX()`. Use `Security.current_user_name()` above.)
 No signed-in user is a real case (seed script, message consumer): decide what to record and list it in ad-libs.
 
 **Record the choice in ad-libs.** Which mechanism, which attributes trigger it, and (🔴) anything the requirement did

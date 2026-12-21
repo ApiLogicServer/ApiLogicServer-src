@@ -1,9 +1,4 @@
----
-created: 2026-11-19T19:05:00
-created_by: claude-opus-5-5
-use_case: order_flow_dashboard
-source: docs/requirements/demo_eai/requirements.md
----
+<!-- Verbatim excerpt of docs/requirements/demo_eai/requirements.md, section 6: drives logic/logic_discovery/order_flow_dashboard.py -->
 
 ## 6. Operations Dashboard — Order flow
 

@@ -30,14 +30,14 @@
 :Customer.OrderList a owl:ObjectProperty ; rdfs:domain :Customer ; rdfs:range :Order .
 :DailyFlow.order_count a owl:DatatypeProperty , owl:FunctionalProperty ; rdfs:domain :DailyFlow ; rdfs:range xsd:integer ; gl:derivedBy :rule_06 .
 :DailyFlow.order_amount a owl:DatatypeProperty , owl:FunctionalProperty ; rdfs:domain :DailyFlow ; rdfs:range xsd:decimal ; gl:derivedBy :rule_07 .
-:DailyFlow.message_received a owl:DatatypeProperty , owl:FunctionalProperty ; rdfs:domain :DailyFlow ; rdfs:range xsd:integer ; gl:derivedBy :rule_08 .
-:DailyFlow.message_processed a owl:DatatypeProperty , owl:FunctionalProperty ; rdfs:domain :DailyFlow ; rdfs:range xsd:integer ; gl:derivedBy :rule_09 .
-:DailyFlow.message_rejected a owl:DatatypeProperty , owl:FunctionalProperty ; rdfs:domain :DailyFlow ; rdfs:range xsd:integer ; gl:derivedBy :rule_10 .
-:DailyFlow.message_pending a owl:DatatypeProperty , owl:FunctionalProperty ; rdfs:domain :DailyFlow ; rdfs:range xsd:integer ; gl:derivedBy :rule_11 .
-:DailyFlow.request_received a owl:DatatypeProperty , owl:FunctionalProperty ; rdfs:domain :DailyFlow ; rdfs:range xsd:integer ; gl:derivedBy :rule_12 .
-:DailyFlow.request_processed a owl:DatatypeProperty , owl:FunctionalProperty ; rdfs:domain :DailyFlow ; rdfs:range xsd:integer ; gl:derivedBy :rule_13 .
-:DailyFlow.request_rejected a owl:DatatypeProperty , owl:FunctionalProperty ; rdfs:domain :DailyFlow ; rdfs:range xsd:integer ; gl:derivedBy :rule_14 .
-:DailyFlow.request_pending a owl:DatatypeProperty , owl:FunctionalProperty ; rdfs:domain :DailyFlow ; rdfs:range xsd:integer ; gl:derivedBy :rule_15 .
+:DailyFlow.message_received_count a owl:DatatypeProperty , owl:FunctionalProperty ; rdfs:domain :DailyFlow ; rdfs:range xsd:integer ; gl:derivedBy :rule_08 .
+:DailyFlow.message_processed_count a owl:DatatypeProperty , owl:FunctionalProperty ; rdfs:domain :DailyFlow ; rdfs:range xsd:integer ; gl:derivedBy :rule_09 .
+:DailyFlow.message_rejected_count a owl:DatatypeProperty , owl:FunctionalProperty ; rdfs:domain :DailyFlow ; rdfs:range xsd:integer ; gl:derivedBy :rule_10 .
+:DailyFlow.message_pending_count a owl:DatatypeProperty , owl:FunctionalProperty ; rdfs:domain :DailyFlow ; rdfs:range xsd:integer ; gl:derivedBy :rule_11 .
+:DailyFlow.request_received_count a owl:DatatypeProperty , owl:FunctionalProperty ; rdfs:domain :DailyFlow ; rdfs:range xsd:integer ; gl:derivedBy :rule_12 .
+:DailyFlow.request_processed_count a owl:DatatypeProperty , owl:FunctionalProperty ; rdfs:domain :DailyFlow ; rdfs:range xsd:integer ; gl:derivedBy :rule_13 .
+:DailyFlow.request_rejected_count a owl:DatatypeProperty , owl:FunctionalProperty ; rdfs:domain :DailyFlow ; rdfs:range xsd:integer ; gl:derivedBy :rule_14 .
+:DailyFlow.request_pending_count a owl:DatatypeProperty , owl:FunctionalProperty ; rdfs:domain :DailyFlow ; rdfs:range xsd:integer ; gl:derivedBy :rule_15 .
 :DailyFlow.OrderList a owl:ObjectProperty ; rdfs:domain :DailyFlow ; rdfs:range :Order .
 :DailyFlow.OrderB2bMessageList a owl:ObjectProperty ; rdfs:domain :DailyFlow ; rdfs:range :OrderB2bMessage .
 :DailyFlow.OrderB2bRequestList a owl:ObjectProperty ; rdfs:domain :DailyFlow ; rdfs:range :OrderB2bRequest .
@@ -112,13 +112,13 @@
     gl:derives :Customer.balance ;
     gl:dependsOn :Order.amount_total , :Order.date_shipped .
 :rule_05 a gl:Constraint ;
-    rdfs:label "Customer balance exceeds credit limit" ;
+    rdfs:label "balance exceeds credit" ;
     gl:useCase "check_credit" ;
     gl:sourceFile "logic/logic_discovery/check_credit.py" ;
     gl:origin "specified" ;
     gl:requirement "And reject if balance exceeds the credit limit" ;
-    gl:expression "Rule.constraint(validate=models.Customer, as_condition=lambda row: row.balance <= row.credit_limit, error_msg=\"Customer balance ({row.balance}) exceeds credit limit ({row.credit_limit})\", name=\"credit_limit_check\")" ;
-    gl:errorMessage "Customer balance ({row.balance}) exceeds credit limit ({row.credit_limit})" ;
+    gl:expression "Rule.constraint(validate=models.Customer, as_condition=lambda row: row.balance <= row.credit_limit, error_msg=\"balance ({row.balance}) exceeds credit ({row.credit_limit})\", name=\"credit_limit_check\")" ;
+    gl:errorMessage "balance ({row.balance}) exceeds credit ({row.credit_limit})" ;
     gl:validates :Customer ;
     gl:shape :shape_rule_05 .
 :rule_06 a gl:Count ;
@@ -138,66 +138,66 @@
     gl:derives :DailyFlow.order_amount ;
     gl:dependsOn :Order.amount_total .
 :rule_08 a gl:Count ;
-    rdfs:label "DailyFlow.message_received = count(OrderB2bMessage)" ;
+    rdfs:label "DailyFlow.message_received_count = count(OrderB2bMessage)" ;
     gl:useCase "order_flow_dashboard" ;
     gl:sourceFile "logic/logic_discovery/order_flow_dashboard.py" ;
     gl:origin "inferred" ;
-    gl:expression "Rule.count(derive=models.DailyFlow.message_received, as_count_of=models.OrderB2bMessage, insert_parent=True)" ;
-    gl:derives :DailyFlow.message_received ;
+    gl:expression "Rule.count(derive=models.DailyFlow.message_received_count, as_count_of=models.OrderB2bMessage, insert_parent=True)" ;
+    gl:derives :DailyFlow.message_received_count ;
     gl:dependsOn :OrderB2bMessage .
 :rule_09 a gl:Count ;
-    rdfs:label "DailyFlow.message_processed = count(OrderB2bMessage)" ;
+    rdfs:label "DailyFlow.message_processed_count = count(OrderB2bMessage)" ;
     gl:useCase "order_flow_dashboard" ;
     gl:sourceFile "logic/logic_discovery/order_flow_dashboard.py" ;
     gl:origin "inferred" ;
-    gl:expression "Rule.count(derive=models.DailyFlow.message_processed, as_count_of=models.OrderB2bMessage, where=lambda row: row.is_processed == True, insert_parent=True)" ;
-    gl:derives :DailyFlow.message_processed ;
+    gl:expression "Rule.count(derive=models.DailyFlow.message_processed_count, as_count_of=models.OrderB2bMessage, where=lambda row: row.is_processed == True, insert_parent=True)" ;
+    gl:derives :DailyFlow.message_processed_count ;
     gl:dependsOn :OrderB2bMessage , :OrderB2bMessage.is_processed .
 :rule_10 a gl:Count ;
-    rdfs:label "DailyFlow.message_rejected = count(OrderB2bMessage)" ;
+    rdfs:label "DailyFlow.message_rejected_count = count(OrderB2bMessage)" ;
     gl:useCase "order_flow_dashboard" ;
     gl:sourceFile "logic/logic_discovery/order_flow_dashboard.py" ;
     gl:origin "inferred" ;
-    gl:expression "Rule.count(derive=models.DailyFlow.message_rejected, as_count_of=models.OrderB2bMessage, where=lambda row: row.error_text is not None, insert_parent=True)" ;
-    gl:derives :DailyFlow.message_rejected ;
+    gl:expression "Rule.count(derive=models.DailyFlow.message_rejected_count, as_count_of=models.OrderB2bMessage, where=lambda row: row.error_text is not None, insert_parent=True)" ;
+    gl:derives :DailyFlow.message_rejected_count ;
     gl:dependsOn :OrderB2bMessage , :OrderB2bMessage.error_text .
 :rule_11 a gl:Formula ;
-    rdfs:label "DailyFlow.message_pending derived by formula" ;
+    rdfs:label "DailyFlow.message_pending_count derived by formula" ;
     gl:useCase "order_flow_dashboard" ;
     gl:sourceFile "logic/logic_discovery/order_flow_dashboard.py" ;
     gl:origin "inferred" ;
-    gl:expression "Rule.formula(derive=models.DailyFlow.message_pending, as_expression=lambda row: (row.message_received or 0) - (row.message_processed or 0) - (row.message_rejected or 0))" ;
-    gl:derives :DailyFlow.message_pending ;
-    gl:dependsOn :DailyFlow.message_rejected , :DailyFlow.message_received , :DailyFlow.message_processed .
+    gl:expression "Rule.formula(derive=models.DailyFlow.message_pending_count, as_expression=lambda row: (row.message_received_count or 0) - (row.message_processed_count or 0) - (row.message_rejected_count or 0))" ;
+    gl:derives :DailyFlow.message_pending_count ;
+    gl:dependsOn :DailyFlow.message_rejected_count , :DailyFlow.message_received_count , :DailyFlow.message_processed_count .
 :rule_12 a gl:Count ;
-    rdfs:label "DailyFlow.request_received = count(OrderB2bRequest)" ;
+    rdfs:label "DailyFlow.request_received_count = count(OrderB2bRequest)" ;
     gl:useCase "order_flow_dashboard" ;
     gl:sourceFile "logic/logic_discovery/order_flow_dashboard.py" ;
     gl:origin "inferred" ;
-    gl:expression "Rule.count(derive=models.DailyFlow.request_received, as_count_of=models.OrderB2bRequest, insert_parent=True)" ;
-    gl:derives :DailyFlow.request_received ;
+    gl:expression "Rule.count(derive=models.DailyFlow.request_received_count, as_count_of=models.OrderB2bRequest, insert_parent=True)" ;
+    gl:derives :DailyFlow.request_received_count ;
     gl:dependsOn :OrderB2bRequest .
 :rule_13 a gl:Count ;
-    rdfs:label "DailyFlow.request_processed = count(OrderB2bRequest)" ;
+    rdfs:label "DailyFlow.request_processed_count = count(OrderB2bRequest)" ;
     gl:useCase "order_flow_dashboard" ;
     gl:sourceFile "logic/logic_discovery/order_flow_dashboard.py" ;
     gl:origin "inferred" ;
-    gl:expression "Rule.count(derive=models.DailyFlow.request_processed, as_count_of=models.OrderB2bRequest, where=lambda row: row.is_processed == True, insert_parent=True)" ;
-    gl:derives :DailyFlow.request_processed ;
+    gl:expression "Rule.count(derive=models.DailyFlow.request_processed_count, as_count_of=models.OrderB2bRequest, where=lambda row: row.is_processed == True, insert_parent=True)" ;
+    gl:derives :DailyFlow.request_processed_count ;
     gl:dependsOn :OrderB2bRequest , :OrderB2bRequest.is_processed .
 :rule_14 a gl:Count ;
-    rdfs:label "DailyFlow.request_rejected = count(OrderB2bRequest)" ;
+    rdfs:label "DailyFlow.request_rejected_count = count(OrderB2bRequest)" ;
     gl:useCase "order_flow_dashboard" ;
     gl:sourceFile "logic/logic_discovery/order_flow_dashboard.py" ;
     gl:origin "inferred" ;
-    gl:expression "Rule.count(derive=models.DailyFlow.request_rejected, as_count_of=models.OrderB2bRequest, where=lambda row: row.error_text is not None, insert_parent=True)" ;
-    gl:derives :DailyFlow.request_rejected ;
+    gl:expression "Rule.count(derive=models.DailyFlow.request_rejected_count, as_count_of=models.OrderB2bRequest, where=lambda row: row.error_text is not None, insert_parent=True)" ;
+    gl:derives :DailyFlow.request_rejected_count ;
     gl:dependsOn :OrderB2bRequest , :OrderB2bRequest.error_text .
 :rule_15 a gl:Formula ;
-    rdfs:label "DailyFlow.request_pending derived by formula" ;
+    rdfs:label "DailyFlow.request_pending_count derived by formula" ;
     gl:useCase "order_flow_dashboard" ;
     gl:sourceFile "logic/logic_discovery/order_flow_dashboard.py" ;
     gl:origin "inferred" ;
-    gl:expression "Rule.formula(derive=models.DailyFlow.request_pending, as_expression=lambda row: (row.request_received or 0) - (row.request_processed or 0) - (row.request_rejected or 0))" ;
-    gl:derives :DailyFlow.request_pending ;
-    gl:dependsOn :DailyFlow.request_rejected , :DailyFlow.request_received , :DailyFlow.request_processed .
+    gl:expression "Rule.formula(derive=models.DailyFlow.request_pending_count, as_expression=lambda row: (row.request_received_count or 0) - (row.request_processed_count or 0) - (row.request_rejected_count or 0))" ;
+    gl:derives :DailyFlow.request_pending_count ;
+    gl:dependsOn :DailyFlow.request_rejected_count , :DailyFlow.request_received_count , :DailyFlow.request_processed_count .

@@ -1,7 +1,9 @@
 ---
 title: Logic Diagram — Generation and Viewing Guide
-version: 1.4
+version: 1.6
 changelog:
+  - 1.6 (2026-12-20) - The generator is in the project, docs/generators/logic_diagram_gv.py (it was a Manager tool in
+                        system/ApiLogicServer-Internal-Dev/, which keeps a stub); run it from the project root.
   - 1.5 (2026-11-03) - Documented STI subtype groups (tinted blocks inside a table). Groups are now inferred from the
                         rule code (admin.yaml show_when no longer required, still honored)
   - 1.4 (2026-05-21) - Intra-table arcs injected directly into SVG (Graphviz drops self-loops
@@ -51,18 +53,19 @@ brew install graphviz          # macOS
 # sudo apt install graphviz   # Linux
 ```
 
-Then from the **Manager root**:
+Then from the **project root** (the generator is `docs/generators/logic_diagram_gv.py`, and finds the project
+from its own location; from a Manager root, prefix the path with the project folder):
 
 ```bash
 # Full diagram — all rules, all tables:
-python system/ApiLogicServer-Internal-Dev/logic_diagram_gv.py basic_demo
+python docs/generators/logic_diagram_gv.py
 
 # Scoped to one requirement (only tables/rules for that use case):
-python system/ApiLogicServer-Internal-Dev/logic_diagram_gv.py basic_demo check_credit
-python system/ApiLogicServer-Internal-Dev/logic_diagram_gv.py basic_demo place_order
+python docs/generators/logic_diagram_gv.py check_credit
+python docs/generators/logic_diagram_gv.py place_order
 
 # One scoped diagram per logic file (use case) - "create logic diagram for each requirement":
-python system/ApiLogicServer-Internal-Dev/logic_diagram_gv.py basic_demo --each
+python docs/generators/logic_diagram_gv.py --each
 ```
 
 Output: full diagram `docs/requirements/logic_diagrams/logic_diagram.svg`; scoped (and each `--each` diagram)
@@ -80,14 +83,11 @@ Run after adding or changing logic rules.
 
 ## Shortcut: generate_logic_diagram.py
 
-Each project includes a convenience script so you don't need to remember the Manager path:
+`docs/training/logic_diagrams/generate_logic_diagram.py` still works (it runs `docs/generators/logic_diagram_gv.py`):
 
 ```bash
-# From inside the project directory:
-python docs/generate_logic_diagram.py
-
-# Scoped:
-python docs/generate_logic_diagram.py check_credit
+python docs/training/logic_diagrams/generate_logic_diagram.py              # full
+python docs/training/logic_diagrams/generate_logic_diagram.py check_credit # scoped
 ```
 
 ## How the Diagram is Built

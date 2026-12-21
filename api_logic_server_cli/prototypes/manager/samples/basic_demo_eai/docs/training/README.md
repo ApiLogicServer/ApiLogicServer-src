@@ -90,6 +90,7 @@ This directory also contains:
   - `logic_bank_api.md` - LogicBank API reference
   - `probabilistic_logic.md` - Probabilistic extensions
   - `logic_bank_patterns.md` - Pattern library
+  - `logic_patterns.md` - Logic patterns to recognize in requirements, named or not (states, audit, stamping, ...); extend with `logic_patterns_<name>.md`
 
 - **Admin App Documentation:**
   - `admin_app_1_context.prompt.md` - Admin app context

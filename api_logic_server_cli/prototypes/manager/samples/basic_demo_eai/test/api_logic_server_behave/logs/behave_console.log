@@ -1,0 +1,14 @@
+
+behave_run 1.0 started at: /Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/demo_eai/test/api_logic_server_behave
+
+Failing scenarios:
+  features/order_flow_dashboard.feature:72  The dashboard charts the last 30 days
+
+6 features passed, 1 failed, 0 skipped
+33 scenarios passed, 1 failed, 0 skipped
+159 steps passed, 1 failed, 0 skipped, 0 undefined
+Took 0m6.953s
+
+Behave Run Exit -- /Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/demo_eai/test/api_logic_server_behave/behave_run.py at December 20, 2026 16:47:02, run time: 7.154 s, result: 1
+
+

@@ -8,64 +8,60 @@ Feature: Kafka Subscribe Order Integration
     And map Items.Name to Product by name
     And map Items.QuantityOrdered to Item.quantity
 
+Kafka subscribe order_b2b: inbound orders from the sales channel, in the 2-message design.
+
 Basic Design:
   1. integration/kafka/kafka_subscribe_discovery/order_b2b.py  - order_b2b
-       reads message, inserts raw payload into OrderB2bMessage blob (Tx 1)
+       reads the message, inserts the raw payload into the OrderB2bMessage blob (Tx 1)
   2. logic/logic_discovery/order_b2b_consume.py
-       insert -> publishes payload to topic: order_b2b_processed
+       insert -> publishes the payload to topic order_b2b_processed
   3. integration/kafka/kafka_subscribe_discovery/order_b2b.py  - order_b2b_processed
-       parses payload -> Order + Items (lookups + LogicBank rules) (Tx 2)
+       parses the payload -> Order and Items (lookups + LogicBank rules) (Tx 2)
   4. api/api_discovery/order_b2b_kafka_consume_debug.py
-       /consume_debug/order_b2b sends the sample live, or calls the same parse function directly (simulated)
+       /consume_debug/order_b2b: live through Kafka, or simulated (calls process_order_b2b_payload directly)
 
 Creating prompt: docs/requirements/demo_eai/requirements.md, section 3 (Kafka Subscribe).
 
-Test without Kafka (simulated):
+Test without Kafka:
     curl "http://localhost:5656/consume_debug/order_b2b?file=docs/requirements/demo_eai/message_formats/order_b2b.json&mode=simulated"
-Tests: test/api_logic_server_behave/features/ (Feature: Kafka Subscribe Order Integration)
 
-Enable Kafka: in config/default.env set
+Enable Kafka (config/default.env), then restart the server:
     KAFKA_SERVER = localhost:9092
     KAFKA_CONSUMER_GROUP = demo_eai-group1
-then, before the first live start:  bash integration/kafka/order_b2b_reset.sh   (resets topics + log)
+Reset the topics and the log between runs:  bash integration/kafka/order_b2b_reset.sh
+Send a message without the server's debug endpoint:  python test/send_order_b2b.py
 """
 import json
 import logging
-
 import safrs
-
 from database import models
 from integration.system.EaiSubscribeMapper import resolve_lookups, record_error_text
 
 logger = logging.getLogger('integration.kafka')
 
-ORDER_B2B_PARENT_LOOKUPS = [
-    (models.Customer, models.Customer.name, 'Account', 'customer_id'),
-]
-ORDER_B2B_CHILD_LOOKUPS = [
-    (models.Product, models.Product.name, 'Name', 'product_id'),
-]
+ORDER_B2B_PARENT_LOOKUPS = [(models.Customer, models.Customer.name, 'Account', 'customer_id')]
+ORDER_B2B_CHILD_LOOKUPS  = [(models.Product, models.Product.name, 'Name', 'product_id')]
 ORDER_B2B_CHILD_KEY = 'Items'
 
 
 def process_order_b2b_payload(payload: str, session, blob_id: int = None):
     """
-    Kafka subscribe order_b2b: parse the message, resolve lookups, persist Order + Items, mark the blob processed.
-    Single function called by both consumer 2 (Kafka) and /consume_debug (simulated).
+    Kafka subscribe order_b2b: parse the payload, resolve lookups, persist the Order and Items, mark the blob processed.
+    Called by Consumer 2 (Kafka) and by /consume_debug (simulated).
 
-    blob_id=None (debug path): blob created here, in the same Tx, already processed.
-    blob_id set  (Kafka path): existing blob fetched and is_processed set to True.
+    blob_id=None (simulated): the blob is created here, already processed, in the same Tx.
+    blob_id set  (Kafka): the existing blob is read and is_processed set to True.
     """
-    from integration.OrderB2bKafkaMapper import parse
+    from integration.OrderB2BMessageMapper import parse
     raw = json.loads(payload)
-    order, items = parse(payload)
-    if items and not hasattr(items[0], '__tablename__'):
-        raise TypeError(f"parse() must return list[model_instance]; got {type(items[0]).__name__}")
-    resolve_lookups(order, raw, ORDER_B2B_PARENT_LOOKUPS, session)
-    for item, item_src in zip(items, raw.get(ORDER_B2B_CHILD_KEY, [])):
-        resolve_lookups(item, item_src, ORDER_B2B_CHILD_LOOKUPS, session)
-        order.ItemList.append(item)
-    session.add(order)
+    parent_row, detail_rows = parse(payload)
+    if detail_rows and not hasattr(detail_rows[0], '__tablename__'):
+        raise TypeError(f"parse() must return list[model_instance]; got {type(detail_rows[0]).__name__} - check OrderB2BMessageMapper.parse()")
+    resolve_lookups(parent_row, raw, ORDER_B2B_PARENT_LOOKUPS, session)
+    for child_row, child_src in zip(detail_rows, raw.get(ORDER_B2B_CHILD_KEY, [])):
+        resolve_lookups(child_row, child_src, ORDER_B2B_CHILD_LOOKUPS, session)
+        parent_row.ItemList.append(child_row)
+    session.add(parent_row)
     if blob_id:
         blob = session.get(models.OrderB2bMessage, blob_id)
         if blob:
@@ -74,24 +70,24 @@ def process_order_b2b_payload(payload: str, session, blob_id: int = None):
         blob = models.OrderB2bMessage(payload=payload, is_processed=True)
         session.add(blob)
     session.commit()
-    return order, blob
+    return parent_row, blob
 
 
 def register(bus):
-    """Kafka subscribe order_b2b: registers consumer 1 (order_b2b) and consumer 2 (order_b2b_processed)."""
+    """Kafka subscribe order_b2b: called by kafka_subscribe_discovery/auto_discovery.py before bus.run()."""
 
     @bus.handle('order_b2b')
     def order_b2b(msg, safrs_api):
-        """Kafka subscribe order_b2b: consumer 1 saves the raw message as an OrderB2bMessage blob (Tx 1)."""
+        """Kafka subscribe order_b2b (Consumer 1): saves the blob and commits; the bridge publishes to order_b2b_processed."""
         with safrs_api.app.app_context():
             session = safrs.DB.session
             blob = models.OrderB2bMessage(payload=msg.value().decode('utf-8'), is_processed=False)
             session.add(blob)
-            session.commit()   # blob.id assigned; the bridge publishes it to order_b2b_processed
+            session.commit()
 
     @bus.handle('order_b2b_processed')
     def order_b2b_processed(msg, safrs_api):
-        """Kafka subscribe order_b2b_processed: consumer 2 parses the blob into Order + Items (Tx 2)."""
+        """Kafka subscribe order_b2b_processed (Consumer 2): parses and persists the Order, marks the blob processed (Tx 2)."""
         with safrs_api.app.app_context():
             session = safrs.DB.session
             blob_id = int(msg.key().decode('utf-8')) if msg.key() else None
@@ -102,5 +98,5 @@ def register(bus):
                 if blob_id:
                     try:
                         record_error_text(models.OrderB2bMessage, blob_id, str(e))
-                    except Exception:   # never let error-recording end the consumer
+                    except Exception:
                         logger.exception(f"could not record error_text for blob_id={blob_id}")

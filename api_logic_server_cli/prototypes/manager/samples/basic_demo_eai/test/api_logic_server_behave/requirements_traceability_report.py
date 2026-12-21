@@ -42,6 +42,11 @@ Tips
 * for tab: & emsp;
 
 Changelog:
+  2.43 - The logic diagram how-to gives the project's own generator, run from the project root
+         (python docs/generators/logic_diagram_gv.py --each); it was a Manager tool (Dec 20 2026).
+  2.42 - Modernization: like-for-like code counts. Legacy code lines are split into data model (entities, mapped
+         classes, DDL) and other code; code written also shows the total without tests and test data, and without
+         models. Read alone, 'legacy N' next to a total that includes the tests made the new system look larger.
   2.41 - Subtitle: 'rules, not code: declarations you can read, enforced on every update' as its own sentence (Val, Dec 15 2026).
   2.40 - A requirement folder's context-free excerpt merges into the full prompt's block of the same name (no
          duplicate rows); a helper subfolder (place_order/ai_requests/) no longer makes its parent a process.
@@ -209,7 +214,7 @@ Changelog:
 
 """
 
-__version__ = "2.41"
+__version__ = "2.42"
 
 tab = "&emsp;"
 behave_debug_info = " # "
@@ -1077,12 +1082,8 @@ TABLE_HEAD = ["| Rule / item | Type | Logic | Description | Where |", "|---|---|
 def diagram_howto(root: Path, missing: bool) -> list:
     """ hide/show block: how to create (or refresh) the per-requirement logic diagrams, with this
         project's real command """
-    manager = next((p for p in root.parents
-                    if (p / "system" / "ApiLogicServer-Internal-Dev" / "logic_diagram_gv.py").is_file()), None)
-    project = root.relative_to(manager).as_posix() if manager else "<project>"
     title = "How to create the missing logic diagrams" if missing else "How to create or refresh the logic diagrams"
-    return fill(TEXT.get("diagrams-howto", []), diagram_title=title, project=project,
-                manager_clause=(f" (`{manager.name}`)" if manager else "")) + [""]
+    return fill(TEXT.get("diagrams-howto", []), diagram_title=title, project=root.name, manager_clause="") + [""]
 
 
 def scenario_results(behave_log: str):
@@ -3061,10 +3062,10 @@ Needs Graphviz (`brew install graphviz`). Tell your AI assistant:
 create logic diagram for each requirement
 ```
 
-or run this from the Manager root{{manager_clause}}:
+or run this from the project root:
 
 ```
-python system/ApiLogicServer-Internal-Dev/logic_diagram_gv.py {{project}} --each
+python docs/generators/logic_diagram_gv.py --each
 ```
 
 Each diagram is saved under `docs/requirements/<name>/logic_diagrams/`. Then regenerate this report (`python requirements_traceability_report.py run`, from `test/api_logic_server_behave`).
@@ -3616,9 +3617,23 @@ def _legacy_read(inventory: str) -> tuple:
     return files, lines
 
 
+DATA_MODEL_ANNOTATIONS = re.compile(r'@(Entity|Table|Embeddable|MappedSuperclass)\b|\[Table\(|__tablename__')
+NOT_DDL = re.compile(r'\b(SELECT|INSERT|UPDATE|DELETE|MERGE|BEGIN|DECLARE|EXEC|EXECUTE|PROCEDURE|FUNCTION|TRIGGER)\b', re.I)
+
+
+def _is_data_model(path: Path, code: list) -> bool:
+    """ a legacy file that only describes the data: a mapped entity class (JPA @Entity, EF [Table], SQLAlchemy), or a
+        SQL file of DDL only (CREATE TABLE, its columns and keys; no SELECT, INSERT, UPDATE or DELETE). Its counterpart
+        is the generated models, so it is counted apart from the logic (2.42) """
+    if path.suffix.lower() == ".sql":
+        return any(l.upper().startswith("CREATE TABLE") for l in code) and not any(NOT_DDL.search(l) for l in code)
+    return bool(DATA_MODEL_ANNOTATIONS.search("\n".join(code)))
+
+
 def _legacy_code_lines(inventory: str, root: Path):
-    """ code lines (see _code_lines) of the legacy files code_inventory.md lists, when the legacy source can be found
-        from its 'Citation base:' path (relative to the Manager root, a folder above the project); None otherwise """
+    """ (code lines, of which data model) of the legacy files code_inventory.md lists (code lines: see _code_lines;
+        data model: see _is_data_model), when the legacy source can be found from its 'Citation base:' path (relative
+        to the Manager root, a folder above the project); None otherwise """
     base = re.search(r'Citation base:\s*`([^`]+)`', inventory)
     paths = re.findall(r'^\|\s*`([^`]+)`\s*\|\s*[\d,]+\s*\|', inventory, re.M)
     if not base or not paths:
@@ -3626,7 +3641,12 @@ def _legacy_code_lines(inventory: str, root: Path):
     for up in [root] + list(root.parents)[:5]:
         legacy = up / base.group(1)
         if legacy.is_dir() and all((legacy / p).is_file() for p in paths):
-            return sum(len(_code_lines(legacy / p)) for p in paths)
+            total = model = 0
+            for p in paths:
+                code = _code_lines(legacy / p)
+                total += len(code)
+                model += len(code) if _is_data_model(legacy / p, code) else 0
+            return total, model
     return None
 
 
@@ -3843,7 +3863,8 @@ def sec_modernization(root: Path, rules: list) -> list:
                              + "; project: " + "; ".join(f"{k} {v}" for k, v in versions[2:] if v)
                              + "; installed when this report ran: " + "; ".join(f"{k} {v}" for k, v in versions[:2] if v)),
                 ("Legacy code read", f"{files} files, {n_lines:,} lines"
-                                     + (f", {legacy_code:,} of them code" if legacy_code is not None else "")
+                                     + (f", {legacy_code[0]:,} of them code: {legacy_code[0] - legacy_code[1]:,} logic and other, "
+                                        f"{legacy_code[1]:,} data model (entities, DDL)" if legacy_code is not None else "")
                                      + (f" ({share.group(1)}% of the system, as the extraction states)" if share else "")
                                      + " (from `code_inventory.md`)"),
                 ("Requirements", f"{n_reqs}" + (f"; legacy patterns named: {n_patterns}" if n_patterns else "")),
@@ -3884,8 +3905,12 @@ def sec_modernization(root: Path, rules: list) -> list:
             rows.append(("Why not rules", "⚠ no \"Why not rules\" table in ad-libs.md: the requirements built as code do not say why"))
         code = non_scaffold_code(root)
         if code:
+            by_area = {area: n for area, _, n in code}
+            no_tests = sum(by_area.values()) - by_area.get("tests", 0) - by_area.get("test data", 0)
             rows.append(("Code written (not scaffold)", f"{sum(c[2] for c in code):,} code lines in {sum(c[1] for c in code)} files: "
-                         + ", ".join(f"{area} {n:,}" for area, _, n in code)))
+                         + ", ".join(f"{area} {n:,}" for area, _, n in code)
+                         + f"<br>without tests and test data: {no_tests:,}; without the models as well: "
+                           f"{no_tests - by_area.get('models', 0):,} (compare with the legacy's logic and other code)"))
         f = FACTS
         if f and f.get("passed") is not None:
             rows.append(("Tests", f"{f['passed'] + f['failed'] + f['skipped']} scenarios: {f['passed']} passed, {f['failed']} failed"))
@@ -3913,7 +3938,9 @@ def sec_modernization(root: Path, rules: list) -> list:
     lines += ["_Declarative rules (sum, count, formula, copy, constraint, Allocate) are enforced by the engine on every path. "
               "Python functions and events are code: review them as code. Code written counts the project's own files "
               "(rules, services, APIs, integration, tests), not the generated scaffold. Code lines leave out blank lines, comments "
-              "and docstrings, on both sides; the legacy total from the inventory counts every line._", "",
+              "and docstrings, on both sides; the legacy total from the inventory counts every line. To compare like with like, set "
+              "the legacy's logic and other code against code written without tests and models: the data model is generated "
+              "here, and the inventory lists the code the extraction read, not its tests._", "",
               "_Lines compare code, not capability. The generated parts (API, Admin App, optimistic locking, OpenAPI, MCP) "
               "cost no lines here, and usually do more than the legacy code they replace: a hand-written API often omits "
               "sorting, filter operators, related rows or locking. So a line count understates the difference._", ""]

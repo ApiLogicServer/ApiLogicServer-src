@@ -3,23 +3,19 @@
     "mode": "live",
     "broker": "localhost:9092"
   },
-  "Kafka Subscribe Order Integration / Order message with an unknown product is rejected": {
+  "Kafka Subscribe Order Integration / Order message for an unknown customer is kept with its error (live Kafka only)": {
     "mode": "live",
     "broker": "localhost:9092"
   },
-  "Kafka Subscribe Order Integration / Rejected message stays on the blob with its error (live Kafka only)": {
+  "Order Flow Dashboard / A processed message is counted": {
     "mode": "live",
     "broker": "localhost:9092"
   },
-  "Order Flow Dashboard / An accepted message is counted": {
+  "Order Flow Dashboard / A message set back to not processed is pending": {
     "mode": "live",
     "broker": "localhost:9092"
   },
-  "Order Flow Dashboard / A message set back to not processed counts as not yet done": {
-    "mode": "live",
-    "broker": "localhost:9092"
-  },
-  "Order Flow Dashboard / A rejected message is counted (live Kafka only)": {
+  "Order Flow Dashboard / A rejected message is counted, and clearing its error makes it pending (live Kafka only)": {
     "mode": "live",
     "broker": "localhost:9092"
   }

@@ -1,70 +1,63 @@
 # Test Plan — demo_eai
 
-Coverage plan written before any test file (testing.md Step 2b). One row per rule (or requirement clause without a
-rule), with the scenarios the coverage matrix requires. The **Scenario** column is filled in at close-out (Step 4d).
+Coverage plan for `create tests from rules` (docs/training/testing.md, Step 2b): one row per rule, with the scenarios
+the coverage matrix requires. Written before any test file; the Scenario column is the close-out (Step 4d).
 
-Features are named exactly as the `Feature:` lines in `requirements.md` (default names).
-Test data is fresh per scenario (timestamped customer names); dashboard checks assert **deltas** on today's
-`DailyFlow` bucket, so the suite is repeatable.
+Features are named as the requirement `Feature:` lines in `requirements.md`. Test data is unique per scenario
+(timestamped customers), so the suite is repeatable. Prices checked in the database first: Gadget 150, Widget 90,
+Doodad 110, Thingamajig 5075.
 
-## Check Credit (`logic/logic_discovery/check_credit.py`)
+## Check Credit (§1)
 
-| # | Rule | Planned scenarios | Scenario (close-out) |
-|---|---|---|---|
-| 1 | `Rule.copy` Item.unit_price ← Product.unit_price | create (copied); change the item's product (re-copied) || Good order is priced and added to the balance; Changing an item's product re-copies the price |
-| 2 | `Rule.formula` Item.amount = quantity * unit_price | change quantity; change unit_price (via product change) || Changing an item quantity re-derives amount, total and balance; Changing an item's product re-copies the price |
-| 3 | `Rule.sum` Order.amount_total = sum(Item.amount) | create item; change item value; delete item; move item to another order (both adjust) || Good order...; Changing an item quantity...; Deleting an item reduces the order total and balance; Moving an item to another order adjusts both orders |
-| 4 | `Rule.sum` Customer.balance = sum(Order.amount_total where date_shipped is None) | create order; change (qty); delete order; move order to another customer (both adjust); where leaves (ship); where enters (unship) || Good order...; Changing an item quantity...; Deleting an order reduces the balance; Moving an order to another customer adjusts both balances; Shipping an order removes it from the balance; Unshipping an order adds it back to the balance |
-| 5 | `Rule.constraint` balance <= credit_limit | accepted; accepted at the boundary (equal); rejected on create; rejected on update || Good order...; Order exactly at the credit limit is accepted; Order over the credit limit is rejected; Raising a quantity over the credit limit is rejected |
+| Rule | Required scenarios | Scenario |
+|---|---|---|
+| `Item.unit_price` copy from Product | create (copied); change the item's product (re-copied) |Order within the credit limit is accepted; Changing an item's product re-copies the price |
+| `Item.amount` formula (quantity * unit_price) | change quantity; change unit_price (via product) |Changing an item quantity adjusts the totals; Changing an item's product re-copies the price |
+| `Order.amount_total` sum of Item.amount | create item; change item amount; delete item; move item to another order |Adding an item adjusts the totals; Changing an item quantity adjusts the totals; Deleting an item adjusts the totals; Moving an item to another order adjusts both orders |
+| `Customer.balance` sum of Order.amount_total where date_shipped is None | create order; change order total; delete order; move order to another customer; enters where (unship); leaves where (ship) |Order within the credit limit is accepted; Changing an item quantity adjusts the totals; Deleting an order reduces the balance; Moving an order to another customer adjusts both balances; Unshipping an order adds it back to the balance; Shipping an order removes it from the balance |
+| `Customer.credit_limit_check` constraint balance <= credit_limit | accepted; accepted at the boundary (equal); rejected on create; rejected on a change (quantity raised) |Order within the credit limit is accepted; Order exactly at the credit limit is accepted; Order over the credit limit is rejected; Raising an item quantity over the credit limit is rejected |
 
-## B2B Order Integration (`api/api_discovery/order_b2b_service.py`, `integration/row_dict_maps/OrderB2BMapper.py`)
+## B2B API — Accept orders from external partners (§2)
 
-| # | Clause | Planned scenarios | Scenario (close-out) |
-|---|---|---|---|
-| 6 | OrderB2B endpoint; Account → Customer, Items.Name → Product, QuantityOrdered → quantity | accepted order is mapped (customer, products, quantities) || Partner order is mapped and the request recorded as processed |
-| 7 | Record each request, with its outcome | accepted request recorded as processed; rejected request (unknown product) recorded with error_text, HTTP 400; unknown account rejected || Partner order is mapped and the request recorded as processed; Partner order with an unknown product is rejected and the request recorded with its error; Partner order for an unknown account is rejected |
+| Rule / artifact | Required scenarios | Scenario |
+|---|---|---|
+| OrderB2B service (mapper, lookups by name) | accepted order (totals by rules); rejected over credit (400, request kept with error_text) |Partner order is accepted and priced by the rules; Partner order over the credit limit is rejected |
 
-## Kafka Subscribe Order Integration (`integration/kafka/kafka_subscribe_discovery/order_b2b.py`, `logic/logic_discovery/order_b2b_consume.py`)
+## Kafka Subscribe — order_b2b (§3)
 
-| # | Clause / rule | Planned scenarios | Scenario (close-out) |
-|---|---|---|---|
-| 8 | order_b2b message → Order (mode-aware: live or simulated) | message for a known customer creates the order, mapped by name || Order message for a known customer creates the order |
-| 9 | Lookup failure | message with an unknown product is rejected with the reason || Order message with an unknown product is rejected |
-| 10 | `Rule.after_flush_row_event` bridge (Tx 1 → Tx 2) | rejected message leaves a blob with is_processed = 0 and error_text (live Kafka only) || Rejected message stays on the blob with its error (live Kafka only) |
+| Rule / artifact | Required scenarios | Scenario |
+|---|---|---|
+| Consumer 1 + bridge (`OrderB2bMessage.order_b2b_publish`) + Consumer 2 | message for a known customer creates the order (mode-aware) |Order message for a known customer creates the order |
+| rejected message | unknown customer leaves a blob with error_text, is_processed 0 (live Kafka only) |Order message for an unknown customer is kept with its error (live Kafka only) |
 
-## Kafka Publish Shipping Notification (`logic/logic_discovery/shipping_notification.py`)
+## Kafka Publish — order_shipping (§4)
 
-| # | Rule | Planned scenarios | Scenario (close-out) |
-|---|---|---|---|
-| 11 | `Rule.after_flush_row_event` Order, on the date_shipped transition, by-example mapper | fires when date_shipped is set (message has the order_shipping.json shape); does NOT fire on a change that does not set date_shipped || Shipping an order publishes the shipping message; Changing an order without shipping it publishes nothing; Changing an already shipped order does not publish again |
+| Rule | Required scenarios | Scenario |
+|---|---|---|
+| `Order.shipping_publish` after_flush, when_condition date_shipped set | fires on ship; does not fire while unshipped; does not fire again while shipped (edit a shipped order) |Shipping an order publishes it to order_shipping; An unshipped order is not published; Changing a shipped order does not publish it again |
 
-## Row-Level Security (`security/declare_security.py`)
+## Row-Level Security (§5)
 
-| # | Grant | Planned scenarios | Scenario (close-out) |
-|---|---|---|---|
-| 12 | sales: credit_limit >= 3000 | visible to sales || Sales sees a customer with a credit limit of 3000 or more |
-| 13 | sales: balance > 0 (OR'd) | low limit, balance > 0 → visible; low limit, balance 0 → hidden (but visible to admin) || Sales sees a low-limit customer who has a balance; Sales does not see a low-limit customer with no balance |
+| Rule | Required scenarios | Scenario |
+|---|---|---|
+| Grant Customer to sales: credit_limit >= 3000 or balance > 0 | high-limit customer visible; balance > 0 visible; low limit and no balance hidden |Sales sees customers with a high credit limit; Sales sees customers with a balance; Sales does not see low-limit customers with no balance |
 
-## Order Flow Dashboard (`logic/logic_discovery/order_flow_dashboard.py`, `api/api_discovery/dashboard_services.py`)
+## Order Flow Dashboard (§6)
 
-| # | Rule / clause | Planned scenarios | Scenario (close-out) |
-|---|---|---|---|
-| 14 | `Rule.count` DailyFlow.order_count (insert_parent) | create order (count +1, dated today); delete order (−1); move order to another day (both buckets adjust, new bucket created) || A new order is dated today and counted in today's totals; Deleting an order removes it from today's totals; Moving an order to another day adjusts both days |
-| 15 | `Rule.sum` DailyFlow.order_amount (insert_parent) | create; change value (item qty); delete; move to another day || A new order is dated today...; Changing an order's value adjusts today's order amount; Deleting an order...; Moving an order to another day... |
-| 16 | `Rule.count` message_received / message_processed (where is_processed) | accepted message: received +1, processed +1 (message dated today) || An accepted message is counted |
-| 17 | `Rule.count` message_rejected (where error_text) | rejected message: rejected +1 (live Kafka only: simulated leaves no blob) || A rejected message is counted (live Kafka only) |
-| 18 | `Rule.formula` message_pending | message set back to not processed: processed −1 (leaves where), pending +1 || A message set back to not processed counts as not yet done |
-| 19 | `Rule.count` request_received / request_processed / request_rejected | accepted request: received +1, processed +1; rejected request: received +1, rejected +1 (request dated today) || Accepted and rejected B2B requests are counted |
-| 20 | `Rule.formula` request_pending | request set back to not processed: processed −1 (leaves where), pending +1 || A request set back to not processed counts as not yet done |
-| 21 | Chart the last 30 days, zero-filled | chart has 31 days ending today; a day with no DailyFlow row shows 0 || The chart shows the last 30 days with quiet days as zero |
-| 22 | Show current data each time | after a new order, the chart's today value equals DailyFlow (no cache) || The chart shows current data each time it is opened |
+Per-day totals: "move" = change the stamped day key (CreatedOnDay) to another day; both days adjust.
 
-## Close-out
+| Rule | Required scenarios | Scenario |
+|---|---|---|
+| `DailyFlow.order_count` count of Order, insert_parent | create; delete; move to another day |A new order is counted in today's totals; Deleting an order removes it from today's totals; Moving an order to another day adjusts both days |
+| `DailyFlow.order_amount` sum of Order.amount_total, insert_parent | create; change the order's amount; delete; move to another day |A new order is counted in today's totals; Changing an order's amount adjusts today's amount; Deleting an order removes it from today's totals; Moving an order to another day adjusts both days |
+| `DailyFlow.message_received_count` count of OrderB2bMessage | create (message delivered) |A processed message is counted |
+| `DailyFlow.message_processed_count` count where is_processed | enters (processed); leaves (set back to not processed) |A processed message is counted; A message set back to not processed is pending |
+| `DailyFlow.message_rejected_count` count where error_text is not None | enters (error recorded); leaves (error cleared) |A rejected message is counted, and clearing its error makes it pending (live Kafka only) |
+| `DailyFlow.message_pending_count` formula received − processed − rejected | each input: received, processed, rejected |A message set back to not processed is pending (processed); A rejected message is counted, and clearing its error makes it pending (received, rejected) |
+| `DailyFlow.request_received_count` count of OrderB2bRequest | create (request posted) |Accepted and rejected requests are counted |
+| `DailyFlow.request_processed_count` count where is_processed | enters (accepted request); leaves (set back) |Accepted and rejected requests are counted; A request set back to not processed is pending |
+| `DailyFlow.request_rejected_count` count where error_text is not None | enters (rejected request) |Accepted and rejected requests are counted. NOT covered: leaves (an error cleared on a request); the API never clears one |
+| `DailyFlow.request_pending_count` formula received − processed − rejected | each input: received, processed, rejected |Accepted and rejected requests are counted (received, rejected); A request set back to not processed is pending (processed) |
+| day with no activity shows zero (chart service) | the dashboard chart answers, with 30 days |The dashboard charts the last 30 days |
 
-All 22 rows have a scenario: **0 rows NOT covered.** 36 scenarios in 6 features (plus the generated `about.feature`).
-
-Notes:
-- Rows 10 and 17 are live-only: they are skipped (not verified, not passed) when no broker is reachable.
-- Kafka subscribe scenarios are mode-aware (`logs/delivery_modes.json` records live or simulated per scenario).
-- The publish rows check `logs/als.log` (the message JSON is logged whether or not a broker answers): that proves the
-  content, not delivery.
+**Close-out:** 33 scenarios in 6 features; every row names its scenarios. NOT covered: 1 cell (a request's error cleared: no path in the API does it).

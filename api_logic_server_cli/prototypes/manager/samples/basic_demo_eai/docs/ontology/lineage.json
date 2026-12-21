@@ -1,16 +1,16 @@
 {
  "nodes": [
   "Customer.balance",
-  "DailyFlow.message_pending",
-  "DailyFlow.message_processed",
-  "DailyFlow.message_received",
-  "DailyFlow.message_rejected",
+  "DailyFlow.message_pending_count",
+  "DailyFlow.message_processed_count",
+  "DailyFlow.message_received_count",
+  "DailyFlow.message_rejected_count",
   "DailyFlow.order_amount",
   "DailyFlow.order_count",
-  "DailyFlow.request_pending",
-  "DailyFlow.request_processed",
-  "DailyFlow.request_received",
-  "DailyFlow.request_rejected",
+  "DailyFlow.request_pending_count",
+  "DailyFlow.request_processed_count",
+  "DailyFlow.request_received_count",
+  "DailyFlow.request_rejected_count",
   "Item.amount",
   "Item.quantity",
   "Item.unit_price",
@@ -77,112 +77,112 @@
   },
   {
    "source": "OrderB2bMessage (rows)",
-   "target": "DailyFlow.message_received",
+   "target": "DailyFlow.message_received_count",
    "rule": "rule_08",
    "kind": "count",
    "use_case": "order_flow_dashboard"
   },
   {
    "source": "OrderB2bMessage (rows)",
-   "target": "DailyFlow.message_processed",
+   "target": "DailyFlow.message_processed_count",
    "rule": "rule_09",
    "kind": "count",
    "use_case": "order_flow_dashboard"
   },
   {
    "source": "OrderB2bMessage.is_processed",
-   "target": "DailyFlow.message_processed",
+   "target": "DailyFlow.message_processed_count",
    "rule": "rule_09",
    "kind": "count",
    "use_case": "order_flow_dashboard"
   },
   {
    "source": "OrderB2bMessage (rows)",
-   "target": "DailyFlow.message_rejected",
+   "target": "DailyFlow.message_rejected_count",
    "rule": "rule_10",
    "kind": "count",
    "use_case": "order_flow_dashboard"
   },
   {
    "source": "OrderB2bMessage.error_text",
-   "target": "DailyFlow.message_rejected",
+   "target": "DailyFlow.message_rejected_count",
    "rule": "rule_10",
    "kind": "count",
    "use_case": "order_flow_dashboard"
   },
   {
-   "source": "DailyFlow.message_rejected",
-   "target": "DailyFlow.message_pending",
+   "source": "DailyFlow.message_rejected_count",
+   "target": "DailyFlow.message_pending_count",
    "rule": "rule_11",
    "kind": "formula",
    "use_case": "order_flow_dashboard"
   },
   {
-   "source": "DailyFlow.message_received",
-   "target": "DailyFlow.message_pending",
+   "source": "DailyFlow.message_received_count",
+   "target": "DailyFlow.message_pending_count",
    "rule": "rule_11",
    "kind": "formula",
    "use_case": "order_flow_dashboard"
   },
   {
-   "source": "DailyFlow.message_processed",
-   "target": "DailyFlow.message_pending",
+   "source": "DailyFlow.message_processed_count",
+   "target": "DailyFlow.message_pending_count",
    "rule": "rule_11",
    "kind": "formula",
    "use_case": "order_flow_dashboard"
   },
   {
    "source": "OrderB2bRequest (rows)",
-   "target": "DailyFlow.request_received",
+   "target": "DailyFlow.request_received_count",
    "rule": "rule_12",
    "kind": "count",
    "use_case": "order_flow_dashboard"
   },
   {
    "source": "OrderB2bRequest (rows)",
-   "target": "DailyFlow.request_processed",
+   "target": "DailyFlow.request_processed_count",
    "rule": "rule_13",
    "kind": "count",
    "use_case": "order_flow_dashboard"
   },
   {
    "source": "OrderB2bRequest.is_processed",
-   "target": "DailyFlow.request_processed",
+   "target": "DailyFlow.request_processed_count",
    "rule": "rule_13",
    "kind": "count",
    "use_case": "order_flow_dashboard"
   },
   {
    "source": "OrderB2bRequest (rows)",
-   "target": "DailyFlow.request_rejected",
+   "target": "DailyFlow.request_rejected_count",
    "rule": "rule_14",
    "kind": "count",
    "use_case": "order_flow_dashboard"
   },
   {
    "source": "OrderB2bRequest.error_text",
-   "target": "DailyFlow.request_rejected",
+   "target": "DailyFlow.request_rejected_count",
    "rule": "rule_14",
    "kind": "count",
    "use_case": "order_flow_dashboard"
   },
   {
-   "source": "DailyFlow.request_rejected",
-   "target": "DailyFlow.request_pending",
+   "source": "DailyFlow.request_rejected_count",
+   "target": "DailyFlow.request_pending_count",
    "rule": "rule_15",
    "kind": "formula",
    "use_case": "order_flow_dashboard"
   },
   {
-   "source": "DailyFlow.request_received",
-   "target": "DailyFlow.request_pending",
+   "source": "DailyFlow.request_received_count",
+   "target": "DailyFlow.request_pending_count",
    "rule": "rule_15",
    "kind": "formula",
    "use_case": "order_flow_dashboard"
   },
   {
-   "source": "DailyFlow.request_processed",
-   "target": "DailyFlow.request_pending",
+   "source": "DailyFlow.request_processed_count",
+   "target": "DailyFlow.request_pending_count",
    "rule": "rule_15",
    "kind": "formula",
    "use_case": "order_flow_dashboard"

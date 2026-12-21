@@ -29,7 +29,7 @@ stop a bad transaction. The rule engine does, on every change from every path. T
 From the Manager root:
 
 ```bash
-python system/ApiLogicServer-Internal-Dev/ontology_gv.py demo_emp_types      # or samples/data_modeling/demo_emp_types
+python demo_emp_types/docs/generators/ontology_gv.py      # or samples/data_modeling/demo_emp_types
 ```
 
 No packages are needed to generate. If `rdflib` and `pyshacl` are installed, the files are parsed and the project's own

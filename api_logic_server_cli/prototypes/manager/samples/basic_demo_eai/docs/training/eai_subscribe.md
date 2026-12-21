@@ -3,13 +3,15 @@ title: EAI Consume Pattern — Kafka + XML/JSON → DB
 description: Two-message Kafka consume pattern with generic by-name XML/JSON mapper. Covers blob-row bridge, 3-tier mapping contract, local debug mode, and generated test data.
 source: Generic training for ApiLogicServer projects with GenAI integration
 usage: AI assistants read this when detecting Kafka consume, EAI, or XML/JSON-to-DB patterns in a user prompt
-version: 1.8
-date: April 4, 2026
+version: 1.10
+date: December 9, 2026
 related:
   - implement_requirements.md (Kafka outbound, row_event patterns)
   - logic_bank_patterns.md (row_event, commit_row_event)
   - logic_bank_api.md (full rule API)
 changelog:
+  - 1.10 (Dec 9 2026) - Row-event bridge: the "new blob with a payload" test moves to the rule's if_condition, which takes (row, logic_row) from LogicBank 1.34.13; the rule is named (order_b2b_publish style). The is_processed guard stays in the function, so its skip is still logged (1.3).
+  - 1.9 (Nov 21 2026) - Mapper templates (XML, JSON) start with the requirement's Feature: docstring, so the traceability report links the mapper (two demo_eai builds in a row listed it as not traced).
   - 1.8 (Nov 19, 2026): (1) `record_error_text` now rolls back the failed Tx 2 and writes `error_text` through the GOVERNED
     session (`safrs.DB.session`), not a fresh `Session(engine)`: the fresh session was invisible to the rules, so a rule
     counting failed messages (an order-flow dashboard's daily totals) never moved. (2) Consumers COMMIT offsets after each
@@ -234,8 +236,6 @@ def register(bus):
 def _publish_xyz(row: models.XyzMessage, old_row, logic_row: LogicRow):
     """XyzMessage event: publishes the raw blob to xyz_processed after Tx 1 commits, so
     Consumer 2 can parse it in a clean Tx 2 (2-message pattern)."""
-    if not logic_row.is_inserted() or not row.payload:
-        return
     if row.is_processed:
         # debug path: process_xyz_payload() already ran Tx 2 inline (blob created with is_processed=True)
         # do NOT re-publish — Consumer 2 would attempt a duplicate insert and crash on UNIQUE constraint
@@ -250,7 +250,8 @@ def _publish_xyz(row: models.XyzMessage, old_row, logic_row: LogicRow):
     kafka_producer.producer.flush(timeout=10)
 
 def declare_logic():
-    Rule.after_flush_row_event(on_class=models.XyzMessage, calling=_publish_xyz)
+    Rule.after_flush_row_event(on_class=models.XyzMessage, calling=_publish_xyz, if_condition=lambda row, logic_row: logic_row.is_inserted() and bool(row.payload), name="xyz_publish")
+    # if_condition (row, logic_row) needs LogicBank >= 1.34.13; on older versions test logic_row.is_inserted() in the function
 ```
 
 > 🚨 **`is_processed` guard is mandatory in the row-event bridge.**
@@ -271,6 +272,11 @@ def declare_logic():
 > **Why `after_flush_row_event`, not `row_event`?** `row_event` fires during `before_flush` — before SQLite/Postgres assigns the autoincrement `id`. Publishing `key=str(row.id)` at that point sends the string `'None'`, causing Consumer 2 to crash on `int(key)`. `after_flush_row_event` fires after the flush assigns the id, so the key is always a valid integer. Additionally, any new rows added to the session mid-flush (inside `row_event`) miss the fresh LogicBank rule pass — Copy and Formula rules will not fire for those rows. Tx 2 (consumer 2 or `/consume_debug`) commits independently in a clean `before_flush`, so all rules fire correctly.
 
 ### 4. Mapper (`integration/XyzMapper.py`) — see 3-tier contract below
+
+The mapper's module docstring starts with the requirement's `Feature:` line and its Scenario text, verbatim, like the
+subscribe handler and the debug service. `integration/*.py` is scanned by the Requirements Traceability Report: a
+mapper without the line is listed as "not traced to a requirement" (real case, demo_eai, Nov 2026: two builds in a
+row, because the templates below had no docstring).
 
 ---
 
@@ -435,6 +441,11 @@ XYZ_CHILD_KEY = 'Items'   # key in raw payload that holds the child array
 **XML format** (`ET.fromstring` + element children):
 ```python
 # integration/XyzMapper.py
+"""
+Feature: <the requirement's Feature name, as in requirements.md>   <- the Scenario text follows, verbatim
+
+Xyz mapper (Kafka topic xyz): <what it maps, in one line>.
+"""
 import xml.etree.ElementTree as ET
 from database import models
 from integration.system.EaiSubscribeMapper import populate_row, _local
@@ -468,6 +479,11 @@ def parse(payload: str, exceptions: dict = None) -> tuple:
 **JSON format** (flat parent dict + child array — most common case):
 ```python
 # integration/XyzMapper.py  (JSON variant)
+"""
+Feature: <the requirement's Feature name, as in requirements.md>   <- the Scenario text follows, verbatim
+
+Xyz mapper (Kafka topic xyz): <what it maps, in one line>.
+"""
 import json
 from database import models
 from integration.system.EaiSubscribeMapper import populate_row_from_dict

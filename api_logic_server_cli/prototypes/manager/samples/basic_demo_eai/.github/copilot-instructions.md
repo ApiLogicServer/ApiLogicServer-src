@@ -1,5 +1,26 @@
 ---
-version: 3.71 - 11/19/26 - Opt-in B2B request log ("record each request, with its outcome"): request row committed first, failure recorded on the governed session. Verify Message Subscriptions: offsets are now committed (FlaskKafka 1.02), so only the first start reads old messages. Order-flow dashboards: see queries_dashboards.md 1.6 (rule-maintained daily totals, stamping keys, zero days, no cache).
+version: 3.94 - 12/20/26 - Logic diagram and ontology generators live in each project, docs/generators/ (they were Manager tools in system/ApiLogicServer-Internal-Dev/, which keeps stubs for older projects). Run them from the project root; they find the project from their own location, so nested projects and projects outside a Manager work.
+version: 3.93 - 12/14/26 - Requirement folders mirror the logic path, process included (docs/requirements/<process>/<use_case>/requirements.md); STEP 4: a colon-terminated phrase is a requirement (a file), not a use case. See logic_bank_api.md 1.0.50 (use case = one sitting; rule = the executable declaration).
+version: 3.92 - 12/14/26 - New on-demand trigger "write the admin tour": the Admin App's info text, from the requirements, scenarios and seed data; recipe in docs/training/admin_tour.md (read only then).
+version: 3.91 - 12/14/26 - project_creation_prompt.md: a prompt copied there goes inside a ```text fence after a line naming its source (verbatim and readable; Manager CE 2.54).
+version: 3.90 - 12/14/26 - Before-you're-done scan: no uncalled logic. Every logic_discovery file either declares Rule.* (rules and events register when discovery loads it) or is imported by the project's own code outside test/ (an API, an event, another logic file). A file only tests import never runs in the system. From a modernization trial: a 1,100-line lifecycle service was called only by its unit tests, so the tests passed and the system did nothing. The traceability report (2.31) flags it.
+version: 3.89 - 12/14/26 - (1) Phase 1: a database, DDL or modernization package with no foreign keys is not a frozen schema; only the user's words freeze it. (2) Before-you're-done scan: ad-libs.md has a "Why not rules" table, one row per requirement built with no Rule.* (what was built, and the rule that was considered and why it cannot express it); "no relationship" or "no column" is not a reason (go back to Phase 1). (3) The ad-libs walkthrough names the assistant and model. From a modernization trial: the package said "adds no foreign keys", the build treated that as frozen, wrote a 1,100-line service and no rules, and the reason surfaced only when the user asked the AI why.
+version: 3.88 - 12/13/26 - STEP 2.6 (EAI Publish) now teaches the one-line form, as logic_bank_api.md and basic_demo_eai do: calling=send_row_to_kafka, when_condition, topic and mapper in with_args. It taught a wrapper calling publish_kafka_message with an old_row guard, which re-publishes on a changed ship date (demo_eai level 1 run).
+version: 3.87 - 12/13/26 - Keycloak bootstrap: use one already running (realm URL answers) instead of compose up, which fails on the container name. rebuild-from-database replaces an unedited admin.yaml itself (with admin.yaml.bak) and writes admin-merge.yaml only when admin.yaml was edited: offer the swap only then (logic_bank_api.md said it never overwrites admin.yaml).
+version: 3.86 - 12/13/26 - implement reqs STEP 7: write the readme TL;DR ("What it is" plus a key image) while it still carries the TLDR_GENERATED marker from create, then remove the marker; never touch a TL;DR without it. Feeds the Admin App landing page and the Requirements Traceability Report.
+version: 3.85 - 12/11/26 - Before-you're-done scan: ad-libs.md must have the "Patterns recognized" table (or "None"); a blind rebuild put the patterns among the FYIs only.
+version: 3.84 - 12/11/26 - Security.current_user_has_role() returns False when there is no user (it raised), and Security.current_user_name() is new; security.md, logic_bank_api.md and logic_bank_patterns.md call them directly instead of teaching a per-project _current_user_is_manager() / _current_user_id() helper (every generated project had copies of it).
+version: 3.83 - 12/10/26 - Logic patterns, named or not: new docs/training/logic_patterns.md (the starter kit: pattern, how a requirement says it, what else sounds like it, the construct, where it is explained). "implement reqs" Phase 1 compares every requirement with it by meaning, puts each pattern's schema on the DDL list, and records each unnamed pattern in ad-libs (Patterns recognized, with the phrase that matched). Organizations add rows with logic_patterns_<name>.md in system/project_context_engineering/. Before this, a pattern was found only when named (a requirement describing states without the word got dicts and events).
+version: 3.82 - 12/9/26 - Executable Requirements Phase 1 (schema impact) checks that every copy, parent reference, sum and count goes over a relationship in models.py; a missing one becomes a real foreign key on the DDL list, added without asking (customize_models.py only for a frozen schema or a non-unique parent key), each a 🟡 FYI. implement_requirements.md gains "Relationships: a Foreign Key for Every Rule Path", with the SQLite table-copy recipe (SQLite cannot add a foreign key to an existing column). From a modernization trial on a legacy schema with no foreign keys: relationships were improvised in customize_models.py and one was missed. A natural key the legacy code treats as unique gets a unique constraint and a real foreign key, as a 🔴 ad-lib with its implications. Same rule in extraction.md 1.6.
+version: 3.81 - 12/6/26 - tldr answer: "spreadsheet-like rules", and the known enterprise architecture is one you "evaluate once, and know what you're getting" (not "approve once"). Same wording as the Architecture Brief and the Manager CE (2.48).
+version: 3.80 - 12/5/26 - New trigger "why this" / "product summary" / "elevator pitch" / "tldr": a panel-sized canned answer (problem, Executable Requirements into rules inside a known enterprise architecture, the three pieces) that links the reader to the Architecture Brief (Docs Tech-Architects.md). The text is an excerpt of that page's tldr box; edit the two together. Same block in the Manager CE (2.45).
+version: 3.79 - 12/3/26 - Asked for examples of events or customization, point first to samples/nw_sample (events in every phase, custom APIs, security); file list in customize_and_extend.md 1.1, section 1. Same in the Manager CE (2.44).
+version: 3.78 - 12/2/26 - Customization vs extensibility, defined. New trigger (how do I customize / extend, extensibility, plug-ins, project templates, my own rule type) answers with a two-row table: customization = adding code to a project (events, APIs, security, integration, admin.yaml, customize_models.py); extensibility = extending the automation (new LogicBank rule types, as Allocate is built; --from_git org template; system/project_context_engineering/ overlay; --extended_builder), then offers each. Detail in the new docs/training/customize_and_extend.md, read only when the user picks. "extensibility" moved out of the events trigger, whose answer now opens "Customization is part of the model" (events are customization). Capability 19 and welcome.md item 15 added ("how can you help me" added to the capabilities trigger); welcome.md item 3 no longer names the retired genai-add-app. Same block in the Manager CE (2.43).
+version: 3.77 - 11/29/26 - Logic directories get a process level: process > use case > requirement (> rule), the Versata method. A process named in the requirements (process, business process, subsystem, system, module, application area, domain, department: "HR process", "Order to Cash") becomes logic/logic_discovery/<process>/, use cases go beneath it; an unnamed level is left out, never invented. See logic_bank_api.md "Directory Structure".
+version: 3.76 - 11/29/26 - Executable Requirements records time and AI usage: STEP 1 notes the start (`date -u`); STEP 7 runs the Manager's new system/ApiLogicServer-Internal-Dev/ai_usage.py, which reads the AI tool's session record (Claude Code transcripts) and prints Started, Ended, Active Time (wall time minus waiting for the user), User Wait, Model, AI Responses and tokens for the ad-libs Execution Metrics. Measured, never estimated; "not available" where the assistant keeps no record.
+version: 3.75 - 11/29/26 - Executable Requirements STEP 1: when a requirements.md copied in from outside the project is restructured (for example into the numbered Feature sections the traceability report reads), keep the text as received as requirements_as_given.md, point to it from project_creation_prompt.md, and never modify the source outside the project.
+version: 3.74 - 11/29/26 - Vital Signs / Governance Report: the report is now written to docs/requirements/Governance Report.md (overwritten each run) as well as summarized in chat; "governance report" added as a trigger. Before, it existed only in the chat reply and was lost with the session (asked "where is this report?", an ERP modernization, Nov 2026).
+version: 3.73 - 11/21/26 - Rule names and reuse (LogicBank 1.34.06): "implement reqs" names every constraint and event (name=), and checks for an existing rule before writing one; a redundant requirement is linked to it (Uses:, and a placeholder logic file with no rules as its content anchor) and logged as an ad-lib, with the path it names noted as a test to write when tests are created - no duplicate rule, and no tests created unasked. 3.72 - 11/21/26 - B2B APIs log partner values through api_utils.safe_log() (CodeQL log-injection). 3.71 - 11/19/26 - Opt-in B2B request log ("record each request, with its outcome"): request row committed first, failure recorded on the governed session. Verify Message Subscriptions: offsets are now committed (FlaskKafka 1.02), so only the first start reads old messages. Order-flow dashboards: see queries_dashboards.md 1.6 (rule-maintained daily totals, stamping keys, zero days, no cache).
 version: 3.70 - 11/17/26 - Executable Requirements: "implement reqs" now finds the existing logic file by content (the `Feature:` line, or the verbatim requirement text in its docstring), not by name; the naming convention is the fallback. One match: edit it; none: new use case; several: ask. A renamed or moved logic file was otherwise missed, and a second file written beside it: duplicate derivations stop the server, but duplicate constraints and events run twice.
 version: 3.69 - 11/13/26 - Requirements Traceability Report (generator 2.15+): each "Logic diagram" fold now shows the numbered rules beside the diagram (the same list as logic_flow_<req>.md), so the numbers on the diagram arrows can be matched to rules. The list is read from logic_flow_<req>.md, which `logic_diagram_gv.py --each` writes with the SVG; without it the fold shows the diagram alone.
 version: 3.68 - 11/10/26 - "Migrate AI Rules": two gaps found by migrating samples/allocate_dept_account_demo by hand. (1) The sequence assumed `integration/ai/llm_client.py` exists; older projects lack it, so STEP 2b copies it from the installed package first. (2) Detection now also looks for other key variable names (`OPENAI_API_KEY`, `os.environ`/`os.getenv` reads of a key) and STEP 4 / the summary must tell the user that the old variable is no longer read; failures the old handler swallowed are now logged.
@@ -409,6 +430,29 @@ User: "load .github/copilot-instructions.md"
 
 ## 📖 Content Organization Protocol
 
+<!-- Source of the next answer: the tldr box of Docs/docs/Tech-Architects.md (Architecture Brief). Same text in the Manager CE.
+     Edit the page and both CEs together, or they drift. -->
+**WHEN USER ASKS: "why this", "why GenAI-Logic", "why use this", "product summary", "summarize the product", "elevator pitch", "tldr", "what does this do"**
+(Not bare "what is this" - the Manager uses that for its welcome. "why rules" is the next trigger; "why not let AI write the code" is its own answer further below.)
+**PRIMARY ANSWER**: Respond with exactly this:
+
+---
+AI generates code fast, but you can't govern it: the guesses are hidden, the code is hard to read, and testing is the new bottleneck.
+
+&nbsp;
+
+GenAI-Logic turns requirements (from interviews, regulations, legacy code, etc.) into **spreadsheet-like rules (not code)** inside a **known enterprise architecture** (logic, security, API, messaging): evaluate it once, and know what you're getting.
+
+- **Rules engine** - think of a DBMS: the rules are the DDL, and the engine applies them at commit to every incoming request, from any app, API, agent or message. Same lineage as Wang PACE and Versata. In an informal A/B test: 5 rules vs ~220 lines of procedural code.
+- **Context Engineering** - steers the AI to rules, and flags the assumptions it made.
+- **Generated proof** - tests and a requirements traceability report.
+
+Full brief: [For Architects](https://apilogicserver.github.io/Docs/Tech-Architects/)
+
+---
+
+**FOLLOW-UP OFFER**: "Want to see what we mean by rules, how the engine works, why rules rather than AI-generated code, or the rules for this project?"
+
 **WHEN USER ASKS: "what are rules", "what is a rule", "explain rules", "why rules"**
 **PRIMARY ANSWER**: Respond with exactly this:
 
@@ -444,11 +488,32 @@ Taken together: ~40X less code to write, maintain, and debug (measured: ~220 lin
 
 **FOLLOW-UP OFFER**: "Would you like to see how rules get created, how the engine works under the hood, or see the rules for this project?"
 
-**WHEN USER ASKS: "can I add code", "what if a rule can't express it", "extensibility", "what are events", "how do rules and Python fit together", "declarative vs procedural events"**
+**WHEN USER ASKS: "how do I customize", "how do I extend", "customization", "extensibility", "is it extensible", "customize vs extend", "plug-ins", "can I change what gets generated", "project templates", "can I add my own rule type"**
+(Questions about what is possible. A task is not this trigger: "customize the API to add an endpoint" is capability 2, do it.)
 **PRIMARY ANSWER**: Respond with exactly this:
 
 ---
-Extensibility is part of the model. When a requirement does not fit a sum, count, formula, copy or constraint — publish a Kafka message, look up a value, call an AI or an external service — you write a Python **event** (`early_row_event`, `row_event`, `commit_row_event`, `after_flush_row_event`).
+There are two ways to add to GenAI-Logic, and the terms are easy to confuse:
+
+| | What it means | Examples |
+|---|---|---|
+| **Customization** | Adding your code to **a project** | Python events in `logic/logic_discovery/`, custom endpoints in `api/api_discovery/`, security grants, Kafka and MCP integration, `admin.yaml`, `database/customize_models.py` |
+| **Extensibility** | Extending **the automation itself**, for every project | **New rule types** (Allocate is built this way), your organization's **project template** (`--from_git`), **training-file overlays** for every new project, **extra build steps** (`--extended_builder`) |
+
+&nbsp;
+
+Customization changes a system; extensibility changes how systems get built.
+
+---
+
+**FOLLOW-UP OFFER**: "Which would you like to pursue: adding code to this project (events, APIs), a new rule type, a project template for your organization, your own training files, or an extended builder?"
+**THEN**: read `docs/training/customize_and_extend.md` and answer from its matching section; for events, give the "can I add code" answer below. Do not read that file before the user picks.
+
+**WHEN USER ASKS: "can I add code", "what if a rule can't express it", "what are events", "how do rules and Python fit together", "declarative vs procedural events"**
+**PRIMARY ANSWER**: Respond with exactly this:
+
+---
+Customization is part of the model. When a requirement does not fit a sum, count, formula, copy or constraint — publish a Kafka message, look up a value, call an AI or an external service — you write a Python **event** (`early_row_event`, `row_event`, `commit_row_event`, `after_flush_row_event`).
 
 &nbsp;
 
@@ -461,6 +526,8 @@ That integration is the part to get right, which is why the context engineering 
 ---
 
 **FOLLOW-UP OFFER**: "Want to see the events in this project, or how to choose the phase for one?"
+
+**WHEN USER ASKS for examples** ("show me examples of events", "good examples of Python events", "customization examples"): point first to the Manager's `samples/nw_sample` (`../samples/nw_sample` from this project), which has events in every phase, custom APIs and security. Tell the user that each key example there is marked with an `#als:` comment, so searching the project for `#als` lists them; the file list is in `docs/training/customize_and_extend.md`, section 1, "Examples". Read it, never edit it (it is the LogicBank regression test).
 
 **WHEN USER ASKS: "how does logic become rules", "how do rules get created", "how does the AI write rules", "how do I get from a requirement to a rule"**
 **PRIMARY ANSWER**: Respond with exactly this:
@@ -546,7 +613,7 @@ If a file has no version/front matter, say so rather than omitting it. This is a
 
 ## Capabilities Reference
 
-When user asks "what can I do here", "what can you help me with", "what can you do", or similar, list these capabilities:
+When user asks "what can I do here", "what can you help me with", "how can you help me", "what can you do", or similar, list these capabilities:
 
 ### Here Are Some Things I Can Help You With
 
@@ -565,9 +632,10 @@ When user asks "what can I do here", "what can you help me with", "what can you 
 13. **FAQs / Eval info** - Common questions: what is this, why rules matter, 3-legged stool (rules + AI + context engineering)
 14. **EAI Consume** - Consume XML/JSON messages from a Kafka topic and persist to your existing tables.
 15. **Executable Requirements** - Name a requirements set (a path, or a folder already in `docs/requirements/`), say "implement reqs" — I copy it in if needed —, and I execute the spec end-to-end — logic, APIs, Kafka integration — reporting any "ad libs" (decisions I made beyond the spec). Phase 2 of the two-phase workflow: infrastructure first (Phase 1, from Manager), then behavior here.
-16. **Governance Report** - Say "vital signs" or "health check" — I scan your logic files and report rule adoption, dependency tracking correctness, docstring hygiene, and logic organization. For each finding I offer to fix it.
+16. **Governance Report** - Say "vital signs", "health check" or "governance report" — I scan your logic files and report rule adoption, dependency tracking correctness, docstring hygiene, and logic organization, written to `docs/requirements/Governance Report.md`. For each finding I offer to fix it.
 17. **Logic Diagram** - Say "create logic diagram" or "create logic diagram from <requirement>" — I generate an SVG showing the rule chain: which tables/columns are involved, how data flows from the trigger event through copy/formula/sum rules. Requires `brew install graphviz` once. See `docs/training/logic_diagrams/logic_diagram.md`.
 18. **Queries and Dashboards** - Ask for a query, report, or a dashboard/chart ("graph sales by category") — I write a custom API endpoint (aggregate SQLAlchemy query), and for dashboards also wire the chart into the Admin App home page. See `docs/training/queries_dashboards.md`.
+19. **Customize vs extend** - Ask "how do I customize or extend this?" — the difference between adding code to this project (customization) and extending the automation itself (extensibility: new rule types, your organization's project template, your own training files, extra build steps), and where each lives. See `docs/training/customize_and_extend.md`.
 
     **2-message design** (prevents data loss on parse failure):
 
@@ -623,7 +691,8 @@ When user asks "what can I do here", "what can you help me with", "what can you 
 STEP 1: Run rebuild-from-database (see docs/training/logic_bank_api.md
         "AFTER DATABASE SCHEMA CHANGES" section for command + full details)
 STEP 2: Confirm database/models.py and docs/db.dbml were updated
-STEP 3: Check if ui/admin/admin-merge.yaml was generated
+STEP 3: Check if ui/admin/admin-merge.yaml was generated (only when admin.yaml had been edited:
+        an unedited admin.yaml is replaced by the rebuild itself, with admin.yaml.bak; then skip STEPs 4-5)
 STEP 4: ⛔ MANDATORY — present the Admin UI swap dialog (exact wording in
         logic_bank_api.md) — Replace vs Merge manually. NEVER silently
         report "rebuild complete" without this offer.
@@ -645,6 +714,7 @@ the new schema even though `admin-merge.yaml` has the correct config.
 - "how's my project doing"
 - "doc, how am I doing"
 - "check my logic"
+- "governance report" / "create the governance report"
 - Any similar phrase requesting project health or quality assessment
 
 **MANDATORY SEQUENCE:**
@@ -652,7 +722,10 @@ the new schema even though `admin-merge.yaml` has the correct config.
 ```
 STEP 1: Read docs/training/health_check.md COMPLETELY (silently)
 STEP 2: Follow the five checks and report format defined there
-STEP 3: Offer to fix each ⚠️ finding
+STEP 3: WRITE the report to docs/requirements/Governance Report.md (overwrite the previous one), then give the
+        summary table and findings in chat with the file's path. The file is the deliverable: a report only in chat
+        is lost with the session and cannot be shared or compared with the next run.
+STEP 4: Offer to fix each ⚠️ finding
 ```
 
 ---
@@ -830,19 +903,22 @@ STEP 1b: Subtype groups appear automatically; the user never has to ask for them
         inputs all sit in one subtype joins it. `show_when` entries in admin.yaml are honored too. The Requirements
         Traceability Report's ER diagram uses the same inference, so it shows the same groups. Nothing to do here but run STEP 2.
 
-STEP 2: Run from Manager root:
+STEP 2: Run the project's generator, from the project root (from a Manager root, prefix the path with
+        the project folder: python <project_name>/docs/generators/logic_diagram_gv.py ...):
         # Full diagram (all rules):
-        python system/ApiLogicServer-Internal-Dev/logic_diagram_gv.py <project_name>
+        python docs/generators/logic_diagram_gv.py
 
         # Scoped to one requirement:
-        python system/ApiLogicServer-Internal-Dev/logic_diagram_gv.py <project_name> <requirement>
-        # e.g.: python system/ApiLogicServer-Internal-Dev/logic_diagram_gv.py basic_demo check_credit
+        python docs/generators/logic_diagram_gv.py <requirement>
+        # e.g.: python docs/generators/logic_diagram_gv.py check_credit
 
         # One diagram per logic file (use case) — for "for each requirement" / "create logic diagrams":
-        python system/ApiLogicServer-Internal-Dev/logic_diagram_gv.py <project_name> --each
+        python docs/generators/logic_diagram_gv.py --each
 
-        # Or use the per-project shortcut (from Manager root):
-        python <project_name>/docs/training/logic_diagrams/generate_logic_diagram.py [<requirement> | --each]
+        The generator finds its project from its own location, so a nested project (samples/...) needs no
+        project name. A project created before Dec 2026 has no docs/generators/: from the Manager root, run
+        python system/ApiLogicServer-Internal-Dev/logic_diagram_gv.py <project_name> [<requirement> | --each]
+        (a stub that runs the installed package's generator).
 
 STEP 3: Tell user where the diagram(s) are (drag into browser, or VSCode SVG Preview extension):
         Full:    <project_name>/docs/requirements/logic_diagrams/logic_diagram.svg
@@ -853,8 +929,10 @@ STEP 3: Tell user where the diagram(s) are (drag into browser, or VSCode SVG Pre
 
 **What "each requirement" means here:** one diagram per **logic file** under `logic/logic_discovery/`
 (files are named for their use case, e.g. `check_credit.py`). `system/` files are skipped. The
-`<requirement>` argument is matched as a case-insensitive **substring of the logic file path** — it
-matches file or directory names (`check_credit`, `place_order`), **not** requirement numbers like §3 or
+`<requirement>` argument is matched, case-insensitively, as a **whole file or folder name** under
+`logic/logic_discovery/` (`check_credit`, `place_order`, or a process folder such as `order_to_cash`, which
+selects all its files); only when no name matches is it taken as a substring of the path. It is **not** a
+requirement number like §3 or
 `Feature:` names. If the user names a requirement by number or title, map it to the logic file that
 implements it (the file's module docstring carries the requirement text) and pass that file's name.
 
@@ -878,6 +956,14 @@ python docs/training/logic_diagrams/generate_logic_diagram.py --each       # one
 
 ---
 
+## 🗺️ Admin App Tour
+
+**ACTIVATION TRIGGERS:** "write the admin tour", "add a tour to the admin app", "explain the rules in the admin app".
+Only on request (for samples and demos). Read `docs/training/admin_tour.md` now and follow it: it writes each page's
+info text (try / you'll see / because) from the requirements, the Behave scenarios and the seed data, and checks it.
+
+---
+
 ## 🧬 Ontology and Lineage
 
 **ACTIVATION TRIGGERS:**
@@ -888,8 +974,11 @@ python docs/training/logic_diagrams/generate_logic_diagram.py --each       # one
 **MANDATORY SEQUENCE:**
 
 ```
-STEP 1: Run from Manager root (no packages are needed to generate):
-        python system/ApiLogicServer-Internal-Dev/ontology_gv.py <project_name>
+STEP 1: Run the project's generator, from the project root (no packages are needed to generate):
+        python docs/generators/ontology_gv.py
+        From a Manager root: python <project_name>/docs/generators/ontology_gv.py. A project created before
+        Dec 2026 has no docs/generators/: from the Manager root, run
+        python system/ApiLogicServer-Internal-Dev/ontology_gv.py <project_name> (a stub for the installed package's generator).
         It reads database/models.py and logic/logic_discovery (subtype groups come from the rule code; admin.yaml show_when is honored too), and writes
         docs/ontology/: genai-logic.ttl (shared rule vocabulary), <project>.ttl (OWL: classes, subtypes, properties,
         every rule as a linked individual), <project>.shapes.ttl (SHACL), <project>.html, lineage.csv, lineage.json.
@@ -965,10 +1054,19 @@ Use the naming convention (`<name>.py`) to find a file only when no logic file c
 **MANDATORY SEQUENCE:**
 
 ```
-STEP 1: Locate docs/requirements/<name>/ — confirm it exists
+STEP 1: Record the start time FIRST: run `date -u +%Y-%m-%dT%H:%M:%SZ` and keep the value (for ad-libs.md, STEP 7).
+        Locate docs/requirements/<name>/ — confirm it exists
         If the user gave a path OUTSIDE the project (e.g. samples/requirements/<x>/docs/requirements/<name>), copy
         that directory into the project first (docs/requirements/<name>/): the traceability report and every later
         step read the requirements from the project's own docs/requirements/. Say you copied it.
+        KEEP THE AS-GIVEN TEXT: if you restructure that requirements.md (for example into numbered `## N. Title`
+        sections with `Feature:` lines, which the traceability report reads), first save the text as received as
+        docs/requirements/<name>/requirements_as_given.md, verbatim, and point to it from
+        docs/requirements/project_creation_prompt.md (a prompt copied there goes inside a ```text fence, after a line
+        naming its source, so it stays verbatim and readable). Never modify the source outside the project: it is the
+        provenance record. REAL CASE (an ERP modernization, Nov 2026): requirements written as four use-case headings were
+        restructured into Feature sections mid-build, and the restructured file was also copied over the source,
+        so the requirements as written existed nowhere until rebuilt by hand.
 STEP 2: Read README.md if present (narrative context — do NOT implement)
 STEP 3: Read requirements.md — ALL steps, completely, before doing anything else
 STEP 4: Read message_formats/* if present — Kafka topic shapes / field mappings
@@ -989,7 +1087,27 @@ STEP 5: Read docs/training/implement_requirements.md COMPLETELY (silently)
                Services" step 4c. Create it with SQL DDL + rebuild-from-database, never by editing models.py by hand.
                REAL CASE (demo_ai_rules_supplier, Nov 2026): the table was created only because the build script said
                to; this checklist did not ask for it.
+           [ ] LOGIC PATTERNS, named or not: read docs/training/logic_patterns.md, then any logic_patterns_*.md (their
+               rows add to it; same Pattern name replaces). Compare EVERY requirement with it, by meaning: "once the
+               manager signs off, it goes to the warehouse" is States; "we need to see what it used to be" is Audit.
+               Put each pattern's schema on the DDL list now (sys_ state and transition tables, audit table, sys_config
+               columns, type column, ledger). Record each one the requirement did not name under "Patterns recognized"
+               in ad-libs.md (🟡 clear, 🔴 a judgment call), with the phrase that matched.
            [ ] Any requirement references a column that does not exist in models.py? → add it now
+           [ ] Every copy, parent reference, sum and count goes over a relationship in models.py? If one is missing
+               (a legacy database often declares no foreign keys): add a real foreign key to the DDL list now, without
+               asking, so rebuild-from-database generates the relationship. A parent natural key (a code, not the primary
+               key) that the legacy code treats as unique (a lookup that expects exactly one row and fails otherwise)
+               gets a unique constraint and a real foreign key too, as a 🔴 ad-lib stating the implications
+               (duplicates, other writers, scope of uniqueness: implement_requirements.md). Only if the user said the
+               schema is frozen, or there is no evidence the natural key is unique: declare it in
+               database/customize_models.py instead.
+               SQLite cannot add a foreign key to an existing column: recreate the table (the recipe in
+               implement_requirements.md, "Relationships: a Foreign Key for Every Rule Path"). Each added relationship
+               is a 🟡 FYI in ad-libs.md, with its evidence. Without this, rules fall back to queries in events.
+               A database, DDL or package that declares no foreign keys is NOT a frozen schema: only the user's words
+               ("frozen schema", "do not change the schema") freeze it. REAL CASE (Dec 2026): a modernization package
+               said "the builder adds no foreign keys"; the build read that as frozen and wrote a service, no rules.
            Produce a complete list of ALL DDL changes needed across ALL steps.
            Run DDL + rebuild-from-database ONCE before writing any logic or mapper files.
            Do NOT discover missing columns step-by-step while coding — that causes loops.
@@ -1006,6 +1124,31 @@ STEP 5: Read docs/training/implement_requirements.md COMPLETELY (silently)
 STEP 6: Implement all steps in requirements.md in sequence.
          Schema is already correct from the assessment above — no DDL surprises mid-implementation.
          LOGIC FILES: before writing each logic file:
+           [ ] EXISTING RULE FIRST — before writing any rule, look for one that already does the job, in every logic
+               file: the same derived column; a constraint on the same table that reads the same columns; an event on
+               the same table with the same topic or purpose. If one exists, do NOT write another (a second derivation
+               stops the server; a second constraint or event is not detected and runs twice). Instead:
+                 1. link the requirement to it: add `Uses: <Table.name> (<its requirement>)` under the requirement in
+                    docs/requirements/<use_case_name>/requirements.md (rule names: logic_bank_api.md, "RULE NAMES");
+                 1b. still write the requirement's logic file, in its use-case folder as usual
+                    (logic/logic_discovery/<use_case>/<name>.py), as a PLACEHOLDER with no rules: the module docstring is
+                    the verbatim requirement (the content anchor, so a later "implement reqs" finds it and adds nothing),
+                    and declare_logic() holds only a docstring naming what it uses, for example:
+                        def declare_logic():
+                            """No rules of its own: covered by existing rules, which run on every write path.
+                            Uses: Customer.balance (Check Credit), Customer.credit_limit_check (Check Credit)"""
+                    Name the rules, not the files that hold them (names survive renames). The traceability report reads
+                    this Uses: line too, and shows the requirement as "covered by existing rules";
+                 2. if the requirement names a path ("on moving an order to another customer"), note that path in the
+                    ad-lib below as the test to write. Do NOT create tests now: tests are created only when the user
+                    asks ("create tests"), and testing.md ("Requirements with only Uses:") turns the note into a scenario;
+                 3. log it in ad-libs.md: "redundant: <Table.name> already enforces this on every path; no new rule
+                    added; test to write: <the path>" (🟡 FYI if it restates the rule; 🔴 if it seems to want something different - then ask, and
+                    never change the existing rule silently).
+               Do not decide that two different expressions are equivalent: if the target matches but the condition
+               differs, show both and ask. A requirement that names one path for a rule that runs on every path is
+               the common case: rules are not per path.
+           [ ] NAME constraints and events (`name=`, logic_bank_api.md "RULE NAMES"); derivations are named by their column.
            [ ] A clause that names something the data does not define ("authorized courier", "designated
                office", "approved supplier") is IMPLEMENTED, never skipped. Pick the closest column the
                data does carry, put the compared value in a SysConfig column (Step 4a), default it to what the
@@ -1099,12 +1242,56 @@ STEP 6: Implement all steps in requirements.md in sequence.
              `show_when` shipped as 0 entries (11 in the reference) because the old rule read "existing
              project: only on request".
 STEP 7: Write completed ad-libs report to docs/requirements/<name>/ad-libs.md AND summarize in chat
+        TIME AND TOKENS: just before the hand-off, from the project root run
+            python ../system/ApiLogicServer-Internal-Dev/ai_usage.py --since <the STEP 1 start>
+        and paste its rows into the Execution Metrics table (Started, Ended, Active Time, User Wait, Model, AI Responses,
+        tokens). Active Time is the measure of the build: wall time includes the hours a question can wait for an answer.
+        No Manager, or another assistant: tokens "not available", Wall Time from the two `date` values. Never estimate
+        tokens or time: the AI cannot see its own usage (real case, an ERP modernization, Nov 2026: nothing was recorded, and
+        the build had to be reconstructed from the session record: 134 min wall time, of which 123 min waited on one
+        question; 11 min active, 76K output tokens).
         ⛔ ALSO MANDATORY: append a link to it from docs/requirements/project_creation_report.md's
         "Use Cases" section — see implement_requirements.md for the exact line format.
         project_creation_report.md is the project's live index of every use case implemented;
         skipping this leaves it silently out of date after the first "impl req" run.
 
-        🚨 Before-you're-done scan — verify, do not assume: for every file just written in
+        📋 README TL;DR — the `<blockquote>` at the top of readme.md (readme_standard.md for demo-named projects; check
+        both). It is the system's summary: the Admin App landing page shows it, and the Requirements Traceability Report
+        opens with it. Touch it ONLY while it contains the comment `TLDR_GENERATED` (written by `genai-logic create`).
+        A TL;DR without that marker is a sample's, a Docs-fetched demo readme's, or the user's own text: never edit it.
+        While the marker is there:
+        - Replace the "**What it is:**" paragraph with 2-4 plain sentences on what THIS system does, for a business
+          reader: its tables and what the rules enforce, grounded in the Rule.* calls built, not the prompt's wording.
+          No product pitch, no build mechanics.
+        - Key image: if requirements.md references an image (eg `docs/images/<x>.png`), copy that image into the
+          project's docs/images/ (it may already be there) and put the first one at the start of the TL;DR; otherwise
+          write a small Mermaid flowchart of the main tables and the rules between them. Float it right:
+          `<div style="float: right; width: 400px; margin: 0 0 1em 1.5em" markdown>` ... `</div>` before "What it is",
+          and `<div style="clear: both"></div>` before `</blockquote>`. Blank lines around both, so markdown renders.
+        - Leave "**How it's created:**" as is, and remove the `<!-- TLDR_GENERATED ... -->` comment: from now on the
+          TL;DR is the user's. A later "implement reqs" does not rewrite it.
+        REAL CASE (Dec 2026): projects built with create + "implement reqs" (demo_eai, the modernization projects) never
+        got a summary, because only Method 4 wrote one; the landing page said "no summary yet".
+
+        🚨 Before-you're-done scan — verify, do not assume: ad-libs.md has a "Patterns recognized" table
+        (`grep -n "Patterns recognized" docs/requirements/**/ad-libs.md`), with one row per pattern the build applied
+        from logic_patterns.md, or the line "None". A pattern listed only among the FYIs does not count: the table is
+        what a reviewer checks. REAL CASE (basic_demo_states blind rebuild, Dec 2026): states and sys_config were
+        applied and mentioned as FYIs, but the table was missing.
+        Also "Why not rules": ad-libs.md has a "Why not rules" table, one row per requirement built with no Rule.*
+        (only services, functions or events): the requirement, what was built, the rule considered (sum, count,
+        formula, copy, constraint, state) and why it cannot express it. "No relationship", "no column" or "the schema
+        has no foreign keys" is not a reason: add it (Phase 1) and write the rule. If every requirement has a rule,
+        write "None". REAL CASE (Dec 2026): a modernization build wrote 1,100 lines of service and 0 rules; the reason
+        ("no foreign keys") came out only when the user asked the AI why, and it was not a reason.
+        Also: the ad-libs walkthrough names the assistant and model that did the build.
+        🚨 Also NO UNCALLED LOGIC: every file in logic/logic_discovery/ (not system/) either declares Rule.* or is
+        imported by the project's own code outside test/ (an API in api/api_discovery/, an event, another logic file).
+        Check each file with no Rule.*: `grep -rn "<module name>" --include=*.py . | grep -v "^./test/"`. A file only
+        tests import NEVER RUNS in the system: its tests pass and the system does nothing. Make it rules, or call it
+        from where the requirement happens (an event on the row, a custom API). REAL CASE (Dec 2026): a modernization
+        build wrote a 1,100-line lifecycle service (validation, status changes) that only its unit tests called.
+        Also: for every file just written in
         `logic/logic_discovery/` this run (excluding `system/`, `auto_discovery.py`,
         `use_case.py`), confirm a matching `docs/requirements/<use_case_name>/requirements.md`
         exists (STEP 6's per-use-case mandate above). List each logic file and its matching
@@ -1691,7 +1878,8 @@ default>` fallback that would have used the wrong value forever with no error). 
 ```python
 threshold = models.SysConfig.current(logic_row.session).high_systolic_threshold
 ```
-over repeating the raw query, and never write a `... if config else <default>` fallback —
+(In a one-line lambda, which has no logic_row, `models.SysConfig.current()` with no session uses the request's session.)
+Prefer this over repeating the raw query, and never write a `... if config else <default>` fallback —
 let `.current()`'s `RuntimeError` surface a genuinely missing row instead of silently
 guessing. If you add a fallback anyway because a specific case needs it, say so explicitly as
 an ad-lib — do not do it silently.
@@ -2401,43 +2589,36 @@ STEP 2.6: Check for EAI Publish pattern:
    - "outbound Kafka message"
    - "Kafka publish" / "kafka outbound" / "produce to kafka"
    IF YES →
-      Use `kafka_producer.publish_kafka_message(topic=..., logic_row=logic_row)` — NOT send_kafka_message, NOT send_row_to_kafka.
-      Two patterns:
-        KEY ONLY (no mapper): publish_kafka_message(topic="order_shipping", logic_row=logic_row)
-          → sends primary key dict only: {"id": 42}
-        BY-EXAMPLE (with mapper): publish_kafka_message(topic="order_shipping", logic_row=logic_row, mapper=order_shipping)
+      ONE Rule line, no wrapper function: `calling=kafka_producer.send_row_to_kafka`, with the topic (and the mapper, for a
+      shaped message) in `with_args`. Same form as docs/training/logic_bank_api.md (after_flush_row_event) and the
+      basic_demo_eai sample.
+        WHOLE ROW (no mapper):  with_args={"topic": "order_shipping"}
+        BY-EXAMPLE (mapper):    with_args={"topic": "order_shipping", "mapper": order_shipping}
           → mapper file lives in integration/kafka/kafka_publish_discovery/<topic>.py
           → mapper imports from integration.system.EaiPublishMapper import serialize_row
-      Guard condition: `if row.date_shipped is not None and (old_row is None or row.date_shipped != old_row.date_shipped):`
-        → fires on insert-with-value OR update-where-value-changed; NOT on every save
-        ⚠️ The `old_row is None or` clause is MANDATORY, not optional style — on INSERT,
-        `old_row` is `None` (not a stub object with `None` attributes), so
-        `old_row.date_shipped` without the guard raises
-        `AttributeError: 'NoneType' object has no attribute 'date_shipped'`. This is not
-        a rare case: it fires on the FIRST insert of a row that already has the tracked
-        column set (e.g. importing an already-shipped historical Order) — exactly the
-        insert-with-value half of the guard's own stated purpose. CONFIRMED REAL FAILURE
-        (Aug 2026): this exact guard, missing the `old_row is None or` clause, crashed a
-        live API with `POST /api/Order/` setting `date_shipped` on insert — reproduced
-        across independent project builds that copied this example verbatim.
-      Rule type: Rule.after_flush_row_event (Phase 3c — DB-assigned PKs available)
-      Generated file: logic/logic_discovery/<use_case>.py (e.g., app_integration.py)
+          → with a mapper, send_row_to_kafka calls publish_kafka_message (mapped payload, broker check, log note)
+      Condition: "when X is set" / "once" / "on shipping" → `when_condition=lambda row: row.date_shipped is not None`.
+        It fires once, when the condition goes from False to True (an insert with the value set counts). No old_row
+        guard: a later edit of a shipped order does not publish again. `if_condition` would publish on EVERY commit
+        while true (a notes edit re-publishes) — use it only when the requirement says so.
+        Re-publishing when the value changes again (eg a corrected ship date) is a separate requirement: ask, don't guess.
+      Rule type: Rule.after_flush_row_event (Phase 3c — DB-assigned PKs available); always pass name=
+      Generated file: logic/logic_discovery/<use_case>.py (e.g., shipping_notification.py)
 
-      EXAMPLE (key only):
+      EXAMPLE (by-example):
         from logic_bank.logic_bank import Rule
-        from logic_bank.exec_row_logic.logic_row import LogicRow
-        from integration.kafka import kafka_producer
         from database import models
+        from integration.kafka import kafka_producer
+        from integration.kafka.kafka_publish_discovery import order_shipping
 
         def declare_logic():
-            def send_order_to_kafka(row: models.Order, old_row: models.Order, logic_row: LogicRow):
-                """Order event: publish to Kafka topic 'order_shipping' when date_shipped is set
-                and differs from its prior value (old_row is None on insert)."""
-                if row.date_shipped is not None and (old_row is None or row.date_shipped != old_row.date_shipped):
-                    kafka_producer.publish_kafka_message(
-                        topic="order_shipping",
-                        logic_row=logic_row)
-            Rule.after_flush_row_event(on_class=models.Order, calling=send_order_to_kafka)
+            """Publish the shipped Order to Kafka, shaped by message_formats/order_shipping.json."""
+            Rule.after_flush_row_event(on_class=models.Order, calling=kafka_producer.send_row_to_kafka,
+                                       when_condition=lambda row: row.date_shipped is not None,
+                                       with_args={"topic": "order_shipping", "mapper": order_shipping},
+                                       name="shipping_publish")
+      Projects created before Dec 2026: their send_row_to_kafka takes no mapper; copy kafka_producer.py from the
+      installed package first.
    IF NO  → Continue to Step 2.7
 
 STEP 2.7: Check for Insert-Only Constraint (Grandfather Clause) pattern:
@@ -2496,8 +2677,10 @@ STEP 3: Analyze the prompt for Request Pattern signals:
       ("letter", "alert", "flag"). That's plain domain data + Rule.count + Rule.constraint.
 
 STEP 4: Parse the prompt following logic_bank_api.md instructions:
+   - Identify a process ("HR process", "Order to Cash", "Payroll module", "Subsystem: Procurement"; also system,
+     business process, application area, domain, department) → creates the top directory (see "Directory Structure")
    - Identify context phrase ("When X", "For Y", "On Z") → creates directory
-   - Identify colon-terminated use cases → creates files
+   - Identify colon-terminated requirements → creates files (a requirement is a file; a use case is a folder)
    - Follow directory structure rules EXACTLY as specified
 
    **IF NO CONTEXT PHRASE IS PRESENT** (raw rules only, no "When X" / "On Y" framing):
@@ -2517,6 +2700,10 @@ STEP 4: Parse the prompt following logic_bank_api.md instructions:
 STEP 4: Create the directory structure and logic files as instructed
 
 STEP 5: ⛔ Create `docs/requirements/<use_case_name>/requirements.md` — MANDATORY, NO EXCEPTIONS
+   `<use_case_name>` is the logic folder's path below logic/logic_discovery/, process included:
+   logic/logic_discovery/order_to_cash/place_order/ → docs/requirements/order_to_cash/place_order/requirements.md.
+   No use case (a requirement file directly in a process folder, or no folders at all): name the folder for the
+   requirement, under its process if there is one (docs/requirements/order_to_cash/order_payment/).
    Use YAML front matter for traceability, then copy the user's prompt verbatim. Do NOT paraphrase.
    Format:
    ```
@@ -2530,7 +2717,7 @@ STEP 5: ⛔ Create `docs/requirements/<use_case_name>/requirements.md` — MANDA
    ```
    This is the anchor for the logic diagram and requirements traceability chain:
      requirements.md → logic file → logic diagram → behave tests → execution trace
-   Use the same directory name as the logic discovery directory.
+   Use the same path as the logic discovery directory (the process folder too), so requirements and logic line up.
    If the use case name is unknown, use `docs/requirements/unknown_use_case/requirements.md`.
 
 STEP 6: Implement the rules following the training patterns
@@ -3234,7 +3421,7 @@ Read docs/training/security.md FIRST — it contains the full DSL reference:
   - NL → declaration mapping table
   - Complete example (basic_demo pattern)
   - Executable Requirements integration
-  - Roles inside business rules (a role may exceed a limit or skip a check): Security.current_user_has_role(...)
+  - Roles inside business rules (a role may exceed a limit or skip a check): Security.current_user_has_role(...) (False with no user); who did it: Security.current_user_name(); call both directly, no per-project helper
 THEN implement security/declare_security.py
 ```
 
@@ -3244,8 +3431,8 @@ THEN implement security/declare_security.py
 
 **Bootstrap CLI commands:**
 ```bash
-# Keycloak
-cd devops/keycloak && docker compose up
+# Keycloak (already running for another project? if http://localhost:8080/realms/kcals answers 200, skip compose up)
+cd devops/keycloak && docker compose up -d
 genai-logic add-auth --provider-type=keycloak --db-url=localhost
 
 # SQL (no Keycloak) — uses the project's own pre-built User/Role/UserRole schema; omit --db-url
@@ -3454,6 +3641,8 @@ When creating new B2B APIs, follow this proven pattern:
 - Provide meaningful success messages with key information (ID, customer, item count)
 - Use YAML format in docstrings for clean Swagger documentation
 - Always use actual database data in examples (check with sqlite3 queries)
+- Log partner-supplied values through `api_utils.safe_log()` (`from api.system import api_utils`): it strips line breaks, so a
+  partner cannot forge lines in `logs/als.log` (CWE-117; CodeQL `py/log-injection`, real case: demo_eai, Nov 2026)
 
 **Opt-in: record each request (B2B request log).** Only when the requirement asks for it — phrasing like "record each
 request, with its outcome" — keep a row per call, the same shape as an EAI blob table: `<Api>Request` (id, `CreatedOn`
@@ -3595,7 +3784,7 @@ To add tables / columns to the database (highly impactful - request permission):
    ```bash
    alembic upgrade head
    ```
-5. After rebuild, offer the admin.yaml swap: back up `admin.yaml` → `admin.yaml.bak`, copy `admin-merge.yaml` → `admin.yaml`. If user declines, they merge manually.
+5. After rebuild, if it wrote `admin-merge.yaml` (admin.yaml had been edited), offer the admin.yaml swap: back up `admin.yaml` → `admin.yaml.bak`, copy `admin-merge.yaml` → `admin.yaml`. If user declines, they merge manually.
 
 **General Migration Notes**:
 - Stop the server before running migrations to avoid database locking

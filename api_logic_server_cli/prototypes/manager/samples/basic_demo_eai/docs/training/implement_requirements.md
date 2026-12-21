@@ -18,6 +18,9 @@ Before generating any database schema or DDL, you MUST create a structured plan 
 1. Which lookup tables are missing but implied by the domain?
 2. Which derived columns (sums, formulas) need to be added to support downstream LogicBank rules?
 If you skip this planning step, you will be forced into procedural workarounds later.
+3. Which **logic patterns** does each requirement describe, named or not (states, audit, stamping, types, disbursal,
+   constants...)? Read `docs/training/logic_patterns.md` (and any `logic_patterns_*.md`); each pattern's schema goes on
+   the DDL list.
 
 **This is the most important principle in this guide.**
 
@@ -274,6 +277,73 @@ class SurtaxOrder(Base):
 - Referential integrity enforced at the DB level
 
 ---
+
+### Relationships: a Foreign Key for Every Rule Path
+
+Rules travel over relationships: `Rule.copy` and a formula reading `row.<parent>` need the child-to-parent relationship,
+and `Rule.sum` / `Rule.count` need the parent-to-children one. `rebuild-from-database` generates those relationships from
+the database's **foreign keys**. A database without them (common in legacy systems, where the application enforced them)
+generates models with no relationships, and the build falls back to `session.query()` in events: code, not rules.
+
+**Before writing any logic (Phase 1 of "implement reqs"),** for every requirement that copies from a parent, reads a
+parent, or sums or counts children, find the relationship in `database/models.py`. If it is missing:
+
+- **Default: add a real foreign key** to the database, then `rebuild-from-database`. Everything generated from the schema
+  (models, API `include=`, Admin App, diagrams, ontology) then has it. Do this without asking: rules depend on it.
+- **Only if the user said the schema is frozen**, or the parent side is a natural key with no evidence that it is
+  unique: declare the relationship in `database/customize_models.py` instead (model only; see logic_bank_api.md,
+  "Application-generated keys", item 2, for the form).
+
+Evidence for a missing relationship, most reliable first: a modernization package's relationships table (its
+requirements.md, section 1), ORM mappings in legacy code, joins in SQL and views, then the column names (`customer_id`
+beside a `customer` table). Record each one you add as a 🟡 FYI in ad-libs.md, with its evidence.
+
+**A natural key that the code treats as unique** (the parent side is not the primary key, eg a code or number): if
+the legacy code shows it is unique, add a unique constraint on it and a real foreign key to it, and record it as a 🔴 item
+in ad-libs.md for review. Evidence of uniqueness is a lookup that expects exactly one row and fails otherwise: `SELECT
+... INTO` (raises TOO_MANY_ROWS), JPA `getSingleResult()`, a Spring Data `findBy...` returning one entity, SQLAlchemy
+`.one()`, Django `.get()`. Not evidence: `.first()`, `LIMIT 1`, `ROWNUM = 1`, or a loop over the results (they tolerate
+duplicates). Without that evidence, declare the relationship in `customize_models.py`.
+
+The 🔴 item states the implications, which are not trivial:
+
+- **Existing duplicates fail it.** Check first (`SELECT <key>, COUNT(*) ... GROUP BY <key> HAVING COUNT(*) > 1`); any
+  rows found are a finding, and the constraint waits for a decision.
+- **Other writers.** In production, a legacy program still writing the table is rejected when it inserts a duplicate
+  the old code tolerated somewhere.
+- **The scope of uniqueness.** Unique per tenant or company (`ad_client_id`), per period, or only among active rows means
+  a composite or partial key, not the code alone. A case-insensitive lookup (`UPPER(code) = ...`) is not the same as a
+  case-sensitive constraint. Nullable key columns allow several nulls.
+- **Composite keys.** The foreign key then has every key column, on both sides.
+
+SQLite: `CREATE UNIQUE INDEX` works on an existing table; the child's foreign key on an existing column still needs the
+table-copy recipe below.
+
+**SQLite cannot add a foreign key to an existing column** (`ALTER TABLE ... ADD COLUMN ... REFERENCES` works only for a new
+column). Recreate the table, from the project directory, after copying the database:
+
+```bash
+cp database/db.sqlite database/db.sqlite.bak
+sqlite3 database/db.sqlite ".schema orders"          # the CREATE TABLE and CREATE INDEX statements to copy
+```
+```sql
+PRAGMA foreign_keys=OFF;
+BEGIN;
+CREATE TABLE orders_new (                            -- the CREATE TABLE above, unchanged, plus:
+    ...,
+    FOREIGN KEY (customer_id) REFERENCES customer (id)
+);
+INSERT INTO orders_new SELECT * FROM orders;         -- same columns, same order
+DROP TABLE orders;
+ALTER TABLE orders_new RENAME TO orders;
+CREATE INDEX ix_orders_customer_id ON orders (customer_id);   -- and the table's other indexes, from .schema
+COMMIT;
+PRAGMA foreign_keys=ON;
+PRAGMA foreign_key_check;                            -- must print nothing: orphan rows are a finding, not ignored
+```
+
+Then `genai-logic rebuild-from-database --db_url=sqlite:///database/db.sqlite`, and confirm the relationship appears in
+`models.py`. Orphan rows (a child whose parent does not exist) are reported to the user, not deleted.
 
 ### Allocate Pattern: Junction Tables Must Be in the DDL
 
@@ -967,6 +1037,8 @@ session.add(entry)  # all computed fields remain 0
 | `ModuleNotFoundError: No module named 'config'` | Project root not on `sys.path` | Ensure `sys.path.insert(0, str(Path(__file__).parent.parent.parent))` is the first lines — `alp_init.py` already has this |
 | All computed fields are 0 | `APILOGICPROJECT_NO_FLASK=1` set but `LogicBank.activate()` never called | Add `LogicBank.activate(session=session, activator=declare_logic.declare_logic)` after session creation |
 | Seed amounts drift from actual rules | Pre-computed values in raw sqlite3 script not updated when rules change | Use `alp_init.py` pattern instead — rules compute the values |
+| Every update in the seed raises `ALSError` (optimistic locking) | A script sends no client checksum | Set `os.environ["OPT_LOCKING"] = "ignored"` at the top of the seed script, for its own run only |
+| An update saves, but a `where=` count or sum on that column is not adjusted (no error) | The row was expired by an earlier `commit()`, and was updated without being read: LogicBank gets no old value, so it cannot see the change | Read the row before changing it after a commit (`session.refresh(row)`, or read any attribute first). REAL CASE (demo_eai, Dec 2026): a seed set `is_processed = True` after a commit and the daily processed counts stayed 0 |
 | Shell heredoc garbled (`cmdand heredoc>`) | Terminal tool mangles multi-line heredocs | Write a `.py` file with `create_file`, then run `python script.py` — never `sqlite3 db << 'SQL'` |
 
 ---
@@ -1286,6 +1358,23 @@ Create a fully functional application and database
 
    *If no DDL needed: "None — all required columns already present in models.py"*
 
+   Patterns recognized *(from `logic_patterns.md`; only patterns the requirement did NOT name)*:
+
+   | Step | Phrase that matched | Pattern → construct | |
+   |---|---|---|---|
+   | Step N — [title] | "[the requirement's words]" | [States → Rule.state + sys_<col>_state / sys_<col>_transition tables] | 🟡 clear / 🔴 judgment call: [alternative rejected] |
+
+   *If none: "None — every pattern used was named in the requirements"*
+
+   Why not rules *(one row per requirement built with no Rule.*: only services, functions or events)*:
+
+   | Requirement | What was built | Rule considered | Why it cannot express it |
+   |---|---|---|---|
+   | [R4 / IID-05 — title] | [service function, event] | [constraint / sum / formula / copy / state] | [eg an external call, a message, a schedule] |
+
+   *"No relationship", "no column" or "the schema has no foreign keys" is not a reason: add it in Phase 1 and write the
+   rule. If every requirement has a rule: "None".*
+
    **Phase 2 — CE / Pattern Assessment**
    Files read: `eai_subscribe.md` *(if EAI)*, `logic_bank_api.md`, `logic_bank_patterns.md`
 
@@ -1316,6 +1405,15 @@ Create a fully functional application and database
 
    | Metric | Value |
    |---|---|
+   | Started | [local time, from the `date -u` recorded at STEP 1] |
+   | Ended | [local time, at the hand-off] |
+   | Active Time | [N min: wall time minus time waiting for the user — from ai_usage.py] |
+   | User Wait | [N min (questions and turn ends; wall time N min) — from ai_usage.py] |
+   | Phase Times | [assessment N min, DDL + rebuild N, logic N, verification N — from `date` at each phase; omit if not recorded] |
+   | Model | [from ai_usage.py] |
+   | AI Responses | [from ai_usage.py] |
+   | Output Tokens | [from ai_usage.py] |
+   | Input Tokens | [from ai_usage.py: N new + N from cache] |
    | Strategy Used | [Brief summary of architectural strategy] |
    | CE Files Loaded | [Exact list of docs/training/*.md files read] |
    | Schema Read First | [Yes — models.py read before any logic or mapper / No] |
@@ -1327,6 +1425,12 @@ Create a fully functional application and database
    | Gate Test Purpose | [Final verification / Diagnostic] |
    | Error Correction Loops | [N — "None" if zero] |
    | Long-Run Diagnostics | [Anomalies, token pressure, context drops — "None" if clean] |
+
+   **Time and tokens are measured, never estimated.** The Started to Input Tokens rows are the output of
+   `python <Manager>/system/ApiLogicServer-Internal-Dev/ai_usage.py --since <the STEP 1 start>` (it reads the AI tool's
+   own session record: Claude Code transcripts). Paste its rows as printed. If it says "not available" (another
+   assistant, or no Manager), write that, and give Wall Time from the two `date` values, saying it includes any time waiting for the user. An AI cannot see its own token
+   counts: a number it estimates is invented.
 
    **Error Correction Loops** *(one block per loop; delete section if none)*:
 

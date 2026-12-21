@@ -1,7 +1,10 @@
 ---
 title: Project Health Check — Vital Signs
-version: 1.9 (Oct 2026) — "Missing docstring" demerit now covers every action function (all event types, Allocate callbacks, Kafka publish/subscribe handlers, API services), not just Rule.formula/early_row_event calling= (see logic_bank_api.md); previously: 1.8 (July 2026) — Corrected "Broken dependency tracking" demerit: calling= itself is scanned correctly (not inherently suspect); clarified the actual failure is helper-hidden refs, and added the old_row.<attr>-never-tracked gap (see logic_bank_api.md v1.0.20)
+version: 1.10 (Nov 2026) — the report is written to docs/requirements/Governance Report.md (overwritten each run), not only shown in chat; previously: 1.9 (Oct 2026) — "Missing docstring" demerit now covers every action function (all event types, Allocate callbacks, Kafka publish/subscribe handlers, API services), not just Rule.formula/early_row_event calling= (see logic_bank_api.md); previously: 1.8 (July 2026) — Corrected "Broken dependency tracking" demerit: calling= itself is scanned correctly (not inherently suspect); clarified the actual failure is helper-hidden refs, and added the old_row.<attr>-never-tracked gap (see logic_bank_api.md v1.0.20)
 # Changelog:
+#   1.10 (Nov 2026) - STEP 7 writes the report to docs/requirements/Governance Report.md (overwrite) and then
+#     summarizes it in chat with the path. Before, the report existed only in the chat reply: it was lost with the
+#     session and could not be shared or compared with the next run ("trend matters more than absolute score").
 #   1.9 (Oct 2026) - Missing-docstring demerit widened from Rule.formula/early_row_event calling= to
 #     every function a Rule.*, Allocate, or integration discovery file calls. Reason: the Behave Logic
 #     Report and logic diagram describe each action by its docstring's first line.
@@ -24,6 +27,8 @@ Inspired by the Versata Automation Analyzer. Produces two scores plus red flag d
 4. **Effective LOC** — how much code the project actually adds beyond the generated scaffold, broken down per table
 
 Report all of these, all findings with file:line, and offer to fix each one.
+The report is a file: `docs/requirements/Governance Report.md` (next to the Requirements Traceability Report),
+overwritten on each run. Keep it in version control to see the trend between runs.
 
 **Governance policy, score reference ranges, and manager roll-up guidance:**  
 → `docs/training/governance.md`
@@ -55,7 +60,8 @@ STEP 4: Compute Coverage Score
 STEP 5: Compute Integrity Score
 STEP 6: Check Red Flag (see below) — read docs/training/governance.md for full policy
 STEP 6b: Compute Effective LOC (see below)
-STEP 7: Present report (format below)
+STEP 7: WRITE the report (format below) to docs/requirements/Governance Report.md, overwriting the previous one,
+        then present the summary table and findings in chat, with the file's path. Do not leave it only in chat.
 STEP 8: Offer to fix each unreviewed finding
 ```
 
@@ -464,8 +470,14 @@ See `docs/training/governance.md` for full policy, thresholds, and manager roll-
 
 ## Report Format
 
+Write this to `docs/requirements/Governance Report.md` (markdown; the block below is the content), with a first line
+naming the project, then `*Generated <date> by the vital-signs health check*`. The chat reply is a short summary
+(the summary table and the findings) plus the path; the file has everything.
+
 ```
-## 🩺 Project Governance Report
+# 🩺 Project Governance Report — <project_name>
+
+*Generated <YYYY-MM-DD> by the vital-signs health check (docs/training/health_check.md).*
 
 ## Summary
 

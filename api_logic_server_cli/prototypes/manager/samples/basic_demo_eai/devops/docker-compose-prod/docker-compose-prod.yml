@@ -3,7 +3,7 @@
 #   docker compose -f devops/docker-compose-prod/docker-compose-prod.yml up
 services:
   api-logic-server:
-    image: apilogicserver/basicdemoeai:latest
+    image: apilogicserver/demoeai:latest
     ports:
       - "5656:5656"
     environment:                              # non-secret settings (a real cloud: the service's settings / ConfigMap)

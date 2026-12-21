@@ -39,7 +39,7 @@ def _simulate(payload: str, session) -> dict:
     """order_b2b debug: runs the live consumer's parse-and-save function directly (no Kafka); returns the outcome."""
     from integration.kafka.kafka_subscribe_discovery.order_b2b import process_order_b2b_payload
     order, blob = process_order_b2b_payload(payload, session)
-    return {"blob_id": blob.id, "order_id": order.id, "amount_total": float(order.amount_total or 0)}
+    return {"blob_id": blob.id, "order_id": order.id}
 
 
 def add_service(app, api, project_dir, swagger_host: str, PORT: str, method_decorators=[]):

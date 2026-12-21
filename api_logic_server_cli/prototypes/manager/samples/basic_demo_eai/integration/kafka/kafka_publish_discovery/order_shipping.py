@@ -7,10 +7,12 @@ Feature: Kafka Publish Shipping Notification
     Then publish to Kafka topic order_shipping
     And use message_formats/order_shipping.json as the message shape
     And use by-example publish rather than key-only publish
+
+Order publish mapper (Kafka topic order_shipping): shapes the Order as message_formats/order_shipping.json.
 """
 from integration.system.EaiPublishMapper import serialize_row
 
-# The message shape, by example (docs/requirements/demo_eai/message_formats/order_shipping.json)
+# The message shape, from docs/requirements/demo_eai/message_formats/order_shipping.json
 SAMPLE = {
     "order_id": 1,
     "order_date": "2026-04-06",
@@ -21,7 +23,7 @@ SAMPLE = {
     ]
 }
 
-# sample key -> column / relationship (keys not listed match a column of the same name: quantity, unit_price)
+# sample key -> column, relationship.column, or (for a list) the child relationship
 FIELD_EXCEPTIONS = {
     "order_id": "id",
     "order_date": "CreatedOn",
@@ -32,6 +34,6 @@ FIELD_EXCEPTIONS = {
 }
 
 
-def row_to_dict(row):
-    """Order mapper: shapes an Order and its Items as the order_shipping message (by example)."""
+def row_to_dict(row) -> dict:
+    """Order mapper: the shipped Order as the order_shipping message (by example)."""
     return serialize_row(row, sample=SAMPLE, exceptions=FIELD_EXCEPTIONS)

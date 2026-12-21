@@ -3,11 +3,12 @@ title: Security - Role-Based Access Control
 description: Translate NL security requirements into declare_security.py declarations
 source: Generic training for ApiLogicServer projects
 usage: AI assistants read this before implementing security declarations
-version: 1.1
-date: Oct 29, 2026
+version: 1.2
+date: Dec 11, 2026
 related:
   - logic_bank_patterns.md (analogous pattern for logic declarations)
 changelog:
+  - 1.2 (Dec 11, 2026): Roles inside business rules: call `Security.current_user_has_role()` directly (it returns False with no user; it used to raise, so every rule wrapped it in a per-project helper). New `Security.current_user_name()` for who-did-it columns. From basic_demo_states.
   - 1.1 (Oct 29, 2026): New section "Roles inside business rules": `Security.current_user_has_role(name)` in a rule or event (a role may exceed a limit, approve, bypass). It existed in every generated project but no doc mentioned it for business rules; a blind run found it only by reading security/system/authorization.py. Includes the no-user case (the call raises).
   - 1.0 (Apr 21, 2026): Initial - roles, DefaultRolePermission, Grant, GlobalFilter
 ---
@@ -219,21 +220,13 @@ SQL provider: the user's role rows).
 ```python
 from logic_bank.logic_bank import Rule
 from database import models
-
-
-def _current_user_is_manager() -> bool:
-    """True only if a request user exists and holds the manager role; no user -> False."""
-    try:
-        from security.system.authorization import Security   # import here: logic loads before security
-        return Security.current_user_has_role('manager')
-    except Exception:
-        return False        # no request / no signed-in user: not a manager, so the rule is enforced
+from security.system.authorization import Security
 
 
 def _total_salary_within_budget(row, old_row, logic_row):
     if row.total_salary <= row.budget:
         return True
-    if _current_user_is_manager():
+    if Security.current_user_has_role('manager'):
         logic_row.log(f"over budget ({row.total_salary} > {row.budget}) - allowed for manager role")
         return True
     return False
@@ -246,8 +239,11 @@ Rule.constraint(validate=models.Department,
 
 **Rules for this pattern**
 - **No user is a real case.** A seed script, a Kafka consumer, a direct insert, or `SECURITY_ENABLED = False` has no signed-in
-  user, and `Security.current_user()` then **raises**. Wrap the call as above and decide what no-user means. The safe default is
-  "not authorized": the rule is enforced. Record the choice as a 🔴 ad-lib.
+  user. `Security.current_user_has_role()` then returns **False** (not authorized: the rule is enforced), so call it directly:
+  no wrapper, no try/except. Record the choice as a 🔴 ad-lib.
+- **Who did it** (`approved_by`, `changed_by`): `Security.current_user_name()` returns the signed-in user's name, or `'public'`
+  when security is off or there is no user. Use it; do not read `Security.current_user().id` (under Keycloak the user has no
+  `id`, and the read returns an empty DotMap that is stored as `DotMapX()`).
 - **Use the exact role name from the auth data** (for Keycloak, the realm role; see `devops/keycloak/import`). `sa` and `admin`
   are not "manager". Only the named role is exempt unless the requirement says otherwise.
 - **The role belongs to whoever commits the transaction**, not to who created the data. Nothing records that a role holder

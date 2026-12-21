@@ -10,7 +10,7 @@ from sqlalchemy.ext.declarative import declarative_base
 # Alter this file per your database maintenance policy
 #    See https://apilogicserver.github.io/Docs/Project-Rebuild/#rebuilding
 #
-# Created:  November 19, 2026 18:51:34
+# Created:  December 20, 2026 16:34:39
 # Database: sqlite:////Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/demo_eai/database/db.sqlite
 # Dialect:  sqlite
 #
@@ -69,14 +69,14 @@ class DailyFlow(Base):  # type: ignore
     day = Column(Text, primary_key=True)
     order_count = Column(Integer, server_default=text("0"))
     order_amount = Column(Numeric(15, 2), server_default=text("0"))
-    message_received = Column(Integer, server_default=text("0"))
-    message_processed = Column(Integer, server_default=text("0"))
-    message_rejected = Column(Integer, server_default=text("0"))
-    message_pending = Column(Integer, server_default=text("0"))
-    request_received = Column(Integer, server_default=text("0"))
-    request_processed = Column(Integer, server_default=text("0"))
-    request_rejected = Column(Integer, server_default=text("0"))
-    request_pending = Column(Integer, server_default=text("0"))
+    message_received_count = Column(Integer, server_default=text("0"))
+    message_processed_count = Column(Integer, server_default=text("0"))
+    message_rejected_count = Column(Integer, server_default=text("0"))
+    message_pending_count = Column(Integer, server_default=text("0"))
+    request_received_count = Column(Integer, server_default=text("0"))
+    request_processed_count = Column(Integer, server_default=text("0"))
+    request_rejected_count = Column(Integer, server_default=text("0"))
+    request_pending_count = Column(Integer, server_default=text("0"))
     allow_client_generated_ids = True
 
     # parent relationships (access parent)

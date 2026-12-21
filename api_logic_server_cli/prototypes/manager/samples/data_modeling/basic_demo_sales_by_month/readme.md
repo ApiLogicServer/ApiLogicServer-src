@@ -37,7 +37,7 @@ rep/month adjusts it in place.
 Generated from the actual `Rule.*` declarations (not hand-drawn) via:
 ```bash
 # from the Manager root:
-python system/ApiLogicServer-Internal-Dev/logic_diagram_gv.py basic_demo_sales_by_month place_order
+python basic_demo_sales_by_month/docs/generators/logic_diagram_gv.py place_order
 ```
 
 <table>

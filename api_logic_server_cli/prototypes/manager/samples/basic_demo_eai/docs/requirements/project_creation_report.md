@@ -4,7 +4,7 @@ This project was created by `genai-logic create`.
 
 - **Project name:** demo_eai
 - **Database:** `sqlite:///samples/dbs/basic_demo.sqlite`
-- **Created:** November 19, 2026 18:49:15
+- **Created:** December 20, 2026 16:32:26
 
 ## Scaffold
 
@@ -13,7 +13,6 @@ This project's scaffold:
 
 - **Base template:** `/Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/venv/lib/python3.13/site-packages/api_logic_server_cli/prototypes/base` (always the foundation - every project starts here)
 - **Overlay:** none - this project is the unmodified base template
-- **Overlay (Project Context Engineering):** `/Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/system/project_context_engineering` (training file additions/overrides copied into `docs/training/` - see this project's `docs/training/$readme.md` for the exact overlay timestamp/version)
 
 The scaffold provides, out of the box:
 
@@ -43,4 +42,5 @@ You can still add business logic at any time - say **"implement requirements"** 
 ## Use Cases
 
 *(each `impl req` run appends a link here to its `docs/requirements/<use_case>/ad-libs.md`)*
-- [demo_eai](demo_eai/ad-libs.md) — Check Credit, B2B API with request log, Kafka subscribe/publish, sales row security, order flow dashboard, 2026-11-19
+
+- [demo_eai](demo_eai/ad-libs.md) — check credit, B2B API, Kafka subscribe and publish, row-level security, order flow dashboard, 2026-12-20

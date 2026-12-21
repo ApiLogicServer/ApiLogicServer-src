@@ -1,0 +1,89 @@
+  Order within the credit limit is accepted - starting  - 2026-12-20 16:58:42,817 - logic_logger - INFO
+
+Logic Phase:		ROW LOGIC		(session=0x10a3a1bf0) (sqlalchemy before_flush)			 - 2026-12-20 16:58:42,818 - logic_logger - INFO
+..Customer[None] {Insert - client} id: None, name: Test Customer 1797814722817, balance: None, credit_limit: 1000, email: None, email_opt_out: None  row: 0x10a3603d0  session: 0x10a3a1bf0  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,818 - logic_logger - INFO
+..Customer[None] {server aggregate_defaults: balance } id: None, name: Test Customer 1797814722817, balance: 0, credit_limit: 1000, email: None, email_opt_out: None  row: 0x10a3603d0  session: 0x10a3a1bf0  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,818 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a3a1bf0)   										 - 2026-12-20 16:58:42,818 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a3a1bf0)   										 - 2026-12-20 16:58:42,818 - logic_logger - INFO
+
+These Rules Fired (see Logic Phases, above, for actual order):		## - 2026-12-20 16:58:42,818 - logic_logger - INFO
+
+Logic Phase:		COMPLETE(session=0x10a3a1bf0))       	 - 2026-12-20 16:58:42,818 - logic_logger - INFO
+
+Logic Phase:		ROW LOGIC		(session=0x10a3a2be0) (sqlalchemy before_flush)			 - 2026-12-20 16:58:42,821 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: test order 1797814722820, customer_id: 110, CreatedOn: None, date_shipped: None, amount_total: None, CreatedOnDay: None  row: 0x10a6643b0  session: 0x10a3a2be0  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,821 - logic_logger - INFO
+..Order[None] {early_row_event_all_classes - handle_all did stamping} id: None, notes: test order 1797814722820, customer_id: 110, CreatedOn: 2026-12-20, date_shipped: None, amount_total: None, CreatedOnDay: 2026-12-20  row: 0x10a6643b0  session: 0x10a3a2be0  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,821 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total } id: None, notes: test order 1797814722820, customer_id: 110, CreatedOn: 2026-12-20, date_shipped: None, amount_total: 0, CreatedOnDay: 2026-12-20  row: 0x10a6643b0  session: 0x10a3a2be0  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,821 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Update - Adjusting daily_flow: order_count} day: 2026-12-20, order_count:  [79-->] 80, order_amount: 21870.00, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38ef10  session: 0x10a3a2be0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,822 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count:  [79-->] 80, order_amount: 21870.00, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38ef10  session: 0x10a3a2be0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,822 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count:  [79-->] 80, order_amount: 21870.00, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38ef10  session: 0x10a3a2be0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,822 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a3a2be0)   										 - 2026-12-20 16:58:42,822 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a3a2be0)   										 - 2026-12-20 16:58:42,822 - logic_logger - INFO
+..Order[203] {AfterFlush Event} id: 203, notes: test order 1797814722820, customer_id: 110, CreatedOn: 2026-12-20, date_shipped: None, amount_total: 0, CreatedOnDay: 2026-12-20  row: 0x10a6643b0  session: 0x10a3a2be0  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,822 - logic_logger - INFO
+
+These Rules Fired (see Logic Phases, above, for actual order):		## - 2026-12-20 16:58:42,823 - logic_logger - INFO
+  Customer		## - 2026-12-20 16:58:42,823 - logic_logger - INFO
+    1. Derive <class 'database.models.Customer'>.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None) - <function declare_logic.<locals>.<lambda> at 0x10a0cbf60>)		## - 2026-12-20 16:58:42,823 - logic_logger - INFO
+  DailyFlow		## - 2026-12-20 16:58:42,823 - logic_logger - INFO
+    2. Derive <class 'database.models.DailyFlow'>.order_amount as Sum(Order.amount_total Where  - None, insert_parent)		## - 2026-12-20 16:58:42,823 - logic_logger - INFO
+    3. Derive <class 'database.models.DailyFlow'>.order_count as Count(<class 'database.models.Order'> Where  - None, insert_parent)		## - 2026-12-20 16:58:42,823 - logic_logger - INFO
+  Order		## - 2026-12-20 16:58:42,823 - logic_logger - INFO
+    4. RowEvent Order.send_row_to_kafka() name: shipping_publish 		## - 2026-12-20 16:58:42,823 - logic_logger - INFO
+
+Logic Phase:		COMPLETE(session=0x10a3a2be0))       	 - 2026-12-20 16:58:42,823 - logic_logger - INFO
+
+Logic Phase:		ROW LOGIC		(session=0x10a3a2690) (sqlalchemy before_flush)			 - 2026-12-20 16:58:42,828 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 203, product_id: 2, quantity: 2, amount: None, unit_price: None  row: 0x10a363850  session: 0x10a3a2690  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,828 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 203, product_id: 2, quantity: 2, amount: None, unit_price: 90.0000000000  row: 0x10a363850  session: 0x10a3a2690  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,829 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 203, product_id: 2, quantity: 2, amount: 180.0000000000, unit_price: 90.0000000000  row: 0x10a363850  session: 0x10a3a2690  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,829 - logic_logger - INFO
+....Order[203] {Update - Adjusting order: amount_total} id: 203, notes: test order 1797814722820, customer_id: 110, CreatedOn: 2026-12-20, date_shipped: None, amount_total:  [0E-10-->] 180.0000000000, CreatedOnDay: 2026-12-20  row: 0x10a664710  session: 0x10a3a2690  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,829 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Update - Adjusting daily_flow: order_amount} day: 2026-12-20, order_count: 80, order_amount:  [21870.00-->] 22050.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38f330  session: 0x10a3a2690  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,830 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count: 80, order_amount:  [21870.00-->] 22050.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38f330  session: 0x10a3a2690  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,830 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count: 80, order_amount:  [21870.00-->] 22050.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38f330  session: 0x10a3a2690  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,830 - logic_logger - INFO
+......Customer[110] {Update - Adjusting customer: balance} id: 110, name: Test Customer 1797814722817, balance:  [0E-10-->] 180.0000000000, credit_limit: 1000.0000000000, email: None, email_opt_out: None  row: 0x10a4176d0  session: 0x10a3a2690  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,830 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a3a2690)   										 - 2026-12-20 16:58:42,830 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a3a2690)   										 - 2026-12-20 16:58:42,831 - logic_logger - INFO
+....Order[203] {AfterFlush Event} id: 203, notes: test order 1797814722820, customer_id: 110, CreatedOn: 2026-12-20, date_shipped: None, amount_total:  [0E-10-->] 180.0000000000, CreatedOnDay: 2026-12-20  row: 0x10a664710  session: 0x10a3a2690  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,831 - logic_logger - INFO
+
+These Rules Fired (see Logic Phases, above, for actual order):		## - 2026-12-20 16:58:42,831 - logic_logger - INFO
+  Customer		## - 2026-12-20 16:58:42,831 - logic_logger - INFO
+    1. Derive <class 'database.models.Customer'>.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None) - <function declare_logic.<locals>.<lambda> at 0x10a0cbf60>)		## - 2026-12-20 16:58:42,831 - logic_logger - INFO
+  DailyFlow		## - 2026-12-20 16:58:42,831 - logic_logger - INFO
+    2. Derive <class 'database.models.DailyFlow'>.order_amount as Sum(Order.amount_total Where  - None, insert_parent)		## - 2026-12-20 16:58:42,831 - logic_logger - INFO
+    3. Derive <class 'database.models.DailyFlow'>.order_count as Count(<class 'database.models.Order'> Where  - None, insert_parent)		## - 2026-12-20 16:58:42,831 - logic_logger - INFO
+  Item		## - 2026-12-20 16:58:42,831 - logic_logger - INFO
+    4. Derive <class 'database.models.Item'>.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]		## - 2026-12-20 16:58:42,831 - logic_logger - INFO
+    5. Derive <class 'database.models.Item'>.unit_price as Copy(product.unit_price)		## - 2026-12-20 16:58:42,831 - logic_logger - INFO
+  Order		## - 2026-12-20 16:58:42,831 - logic_logger - INFO
+    6. Derive <class 'database.models.Order'>.amount_total as Sum(Item.amount Where  - None)		## - 2026-12-20 16:58:42,831 - logic_logger - INFO
+    7. RowEvent Order.send_row_to_kafka() name: shipping_publish 		## - 2026-12-20 16:58:42,831 - logic_logger - INFO
+
+Logic Phase:		COMPLETE(session=0x10a3a2690))       	 - 2026-12-20 16:58:42,831 - logic_logger - INFO
+
+Logic Phase:		ROW LOGIC		(session=0x10a3a2cf0) (sqlalchemy before_flush)			 - 2026-12-20 16:58:42,834 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 203, product_id: 1, quantity: 1, amount: None, unit_price: None  row: 0x10a363cd0  session: 0x10a3a2cf0  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,834 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 203, product_id: 1, quantity: 1, amount: None, unit_price: 150.0000000000  row: 0x10a363cd0  session: 0x10a3a2cf0  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,834 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 203, product_id: 1, quantity: 1, amount: 150.0000000000, unit_price: 150.0000000000  row: 0x10a363cd0  session: 0x10a3a2cf0  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,834 - logic_logger - INFO
+....Order[203] {Update - Adjusting order: amount_total} id: 203, notes: test order 1797814722820, customer_id: 110, CreatedOn: 2026-12-20, date_shipped: None, amount_total:  [180.0000000000-->] 330.0000000000, CreatedOnDay: 2026-12-20  row: 0x10a664950  session: 0x10a3a2cf0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,834 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Update - Adjusting daily_flow: order_amount} day: 2026-12-20, order_count: 80, order_amount:  [22050.00-->] 22200.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38c310  session: 0x10a3a2cf0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,835 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count: 80, order_amount:  [22050.00-->] 22200.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38c310  session: 0x10a3a2cf0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,835 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count: 80, order_amount:  [22050.00-->] 22200.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38c310  session: 0x10a3a2cf0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,835 - logic_logger - INFO
+......Customer[110] {Update - Adjusting customer: balance} id: 110, name: Test Customer 1797814722817, balance:  [180.0000000000-->] 330.0000000000, credit_limit: 1000.0000000000, email: None, email_opt_out: None  row: 0x10a6890d0  session: 0x10a3a2cf0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,835 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a3a2cf0)   										 - 2026-12-20 16:58:42,835 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a3a2cf0)   										 - 2026-12-20 16:58:42,836 - logic_logger - INFO
+....Order[203] {AfterFlush Event} id: 203, notes: test order 1797814722820, customer_id: 110, CreatedOn: 2026-12-20, date_shipped: None, amount_total:  [180.0000000000-->] 330.0000000000, CreatedOnDay: 2026-12-20  row: 0x10a664950  session: 0x10a3a2cf0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,836 - logic_logger - INFO
+
+These Rules Fired (see Logic Phases, above, for actual order):		## - 2026-12-20 16:58:42,836 - logic_logger - INFO
+  Customer		## - 2026-12-20 16:58:42,836 - logic_logger - INFO
+    1. Derive <class 'database.models.Customer'>.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None) - <function declare_logic.<locals>.<lambda> at 0x10a0cbf60>)		## - 2026-12-20 16:58:42,836 - logic_logger - INFO
+  DailyFlow		## - 2026-12-20 16:58:42,836 - logic_logger - INFO
+    2. Derive <class 'database.models.DailyFlow'>.order_amount as Sum(Order.amount_total Where  - None, insert_parent)		## - 2026-12-20 16:58:42,836 - logic_logger - INFO
+    3. Derive <class 'database.models.DailyFlow'>.order_count as Count(<class 'database.models.Order'> Where  - None, insert_parent)		## - 2026-12-20 16:58:42,836 - logic_logger - INFO
+  Item		## - 2026-12-20 16:58:42,836 - logic_logger - INFO
+    4. Derive <class 'database.models.Item'>.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]		## - 2026-12-20 16:58:42,836 - logic_logger - INFO
+    5. Derive <class 'database.models.Item'>.unit_price as Copy(product.unit_price)		## - 2026-12-20 16:58:42,836 - logic_logger - INFO
+  Order		## - 2026-12-20 16:58:42,836 - logic_logger - INFO
+    6. Derive <class 'database.models.Order'>.amount_total as Sum(Item.amount Where  - None)		## - 2026-12-20 16:58:42,836 - logic_logger - INFO
+    7. RowEvent Order.send_row_to_kafka() name: shipping_publish 		## - 2026-12-20 16:58:42,836 - logic_logger - INFO
+
+Logic Phase:		COMPLETE(session=0x10a3a2cf0))       	 - 2026-12-20 16:58:42,836 - logic_logger - INFO

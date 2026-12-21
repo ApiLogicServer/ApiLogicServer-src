@@ -23,8 +23,9 @@ Source: ApiLogicServer-src/prototypes/manager/.github/copilot-instructions.md
 Propagation: BLT process → Manager workspace
 Usage: AI assistants read this when user opens Manager workspace
 User Activation: Say "What can I do here?" or "Help me get started"
-version: 2.54
+version: 2.55
 changelog:
+  - 2.55 (Dec 20 2026) - "create the ontology" runs the project's own generator, <project>/docs/generators/ontology_gv.py (the logic diagram generator moved there too). system/ApiLogicServer-Internal-Dev/ keeps stubs for projects created earlier.
   - 2.54 (Dec 14 2026) - STEP 5a: project_creation_prompt.md holds the prompt inside a ```text fence, after a line naming its source. A verbatim .prompt copied as plain Markdown rendered as run-together paragraphs (demo_form_validation, basic_demo_states).
   - 2.53 (Dec 14 2026) - Modernization: the extraction trigger names the package's files exactly (tables.yml, schema_changes.sql, cutover.md, extraction_log.md ...) and stops if system/modernization/extraction.md is missing; this file's one-line summary is not the guide. Running a package (first or later process) checks it first: a package without a relationships table, an "Extracted with:" line or extraction_log.md was not made by extraction.md, so say so before building; and a package or DDL with no foreign keys is not a frozen schema (only the user's words freeze it). From a trial whose package was improvised from that summary (tables.md, schema_additions.sql, "adds no foreign keys"): the build then added no relationships and wrote no rules.
   - 2.52 (Dec 13 2026) - "add security": if Keycloak is already running (another project's container), use it: check the realm URL first; `docker compose up` would fail on the container name. From the demo_eai level 1 run.
@@ -357,8 +358,10 @@ Report the command's output; do not summarize or paraphrase it.
 **ACTION**: Say which project (Active Project rule; ask if it is ambiguous), then run from the Manager root:
 ```bash
 source venv/bin/activate        # local Manager only; skip if there is no venv/
-python system/ApiLogicServer-Internal-Dev/ontology_gv.py <project>      # e.g. demo_emp_types or samples/data_modeling/demo_emp_types
+python <project>/docs/generators/ontology_gv.py      # e.g. demo_emp_types or samples/data_modeling/demo_emp_types
 ```
+The generator is in each project, `docs/generators/` (Dec 2026). A project created earlier has none: then run
+`python system/ApiLogicServer-Internal-Dev/ontology_gv.py <project>`, a stub that uses the installed package's generator.
 It writes `<project>/docs/ontology/`: the OWL ontology, SHACL shapes, column lineage (`lineage.csv`, `lineage.json`) and a
 business-readable page `<project>.html`. Generating needs no packages. If `rdflib` and `pyshacl` are installed it also
 checks the project's data against the shapes; if they are missing it says so and skips only that. Never install them unless the

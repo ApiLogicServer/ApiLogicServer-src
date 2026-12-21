@@ -341,7 +341,7 @@ create logic diagram for each requirement
 or run this from the Manager root (`manager`):
 
 ```
-python system/ApiLogicServer-Internal-Dev/logic_diagram_gv.py samples/basic_demo_rule_reuse --each
+python samples/basic_demo_rule_reuse/docs/generators/logic_diagram_gv.py --each
 ```
 
 Each diagram is saved under `docs/requirements/<name>/logic_diagrams/`. Then regenerate this report (`python requirements_traceability_report.py run`, from `test/api_logic_server_behave`).

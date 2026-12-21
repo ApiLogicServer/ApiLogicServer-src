@@ -11,4 +11,4 @@
 :shape_required_Order a sh:NodeShape ; sh:targetClass :Order ; sh:property [ sh:path :Order.customer ; sh:minCount 1 ] ; sh:message "Order: required columns are present" .
 :shape_required_OrderB2bMessage a sh:NodeShape ; sh:targetClass :OrderB2bMessage ; sh:property [ sh:path :OrderB2bMessage.payload ; sh:minCount 1 ] ; sh:message "OrderB2bMessage: required columns are present" .
 :shape_required_Item a sh:NodeShape ; sh:targetClass :Item ; sh:property [ sh:path :Item.product ; sh:minCount 1 ] ; sh:property [ sh:path :Item.quantity ; sh:minCount 1 ] ; sh:message "Item: required columns are present" .
-:shape_rule_05 a sh:NodeShape ; sh:targetClass :Customer ; sh:message "Customer balance exceeds credit limit" ; gl:origin "specified" ; sh:property [ sh:path :Customer.balance ; sh:lessThanOrEquals :Customer.credit_limit ] ; rdfs:comment "translated" .
+:shape_rule_05 a sh:NodeShape ; sh:targetClass :Customer ; sh:message "balance exceeds credit" ; gl:origin "specified" ; sh:property [ sh:path :Customer.balance ; sh:lessThanOrEquals :Customer.credit_limit ] ; rdfs:comment "translated" .

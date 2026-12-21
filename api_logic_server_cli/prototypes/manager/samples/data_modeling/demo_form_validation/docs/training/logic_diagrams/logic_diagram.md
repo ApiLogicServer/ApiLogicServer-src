@@ -55,14 +55,14 @@ Then from the **Manager root**:
 
 ```bash
 # Full diagram — all rules, all tables:
-python system/ApiLogicServer-Internal-Dev/logic_diagram_gv.py basic_demo
+python basic_demo/docs/generators/logic_diagram_gv.py
 
 # Scoped to one requirement (only tables/rules for that use case):
-python system/ApiLogicServer-Internal-Dev/logic_diagram_gv.py basic_demo check_credit
-python system/ApiLogicServer-Internal-Dev/logic_diagram_gv.py basic_demo place_order
+python basic_demo/docs/generators/logic_diagram_gv.py check_credit
+python basic_demo/docs/generators/logic_diagram_gv.py place_order
 
 # One scoped diagram per logic file (use case) - "create logic diagram for each requirement":
-python system/ApiLogicServer-Internal-Dev/logic_diagram_gv.py basic_demo --each
+python basic_demo/docs/generators/logic_diagram_gv.py --each
 ```
 
 Output: full diagram `docs/requirements/logic_diagrams/logic_diagram.svg`; scoped (and each `--each` diagram)

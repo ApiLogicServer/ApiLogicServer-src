@@ -144,7 +144,7 @@ ai-rules = [
 ]
 
 # opt in with: pip install apilogicserver[ontology]
-# lets system/ApiLogicServer-Internal-Dev/ontology_gv.py parse the generated Turtle files and validate the
+# lets each project's docs/generators/ontology_gv.py parse the generated Turtle files and validate the
 # project's data against the generated SHACL shapes. Generating the ontology needs neither; without them
 # the generator says so and skips only that step. Pure Python (about 20 MB with their dependencies).
 ontology = [

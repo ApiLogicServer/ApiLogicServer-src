@@ -15,14 +15,14 @@ Table DailyFlow {
     day TEXT [primary key]
     order_count INTEGER 
     order_amount NUMERIC(15, 2) 
-    message_received INTEGER 
-    message_processed INTEGER 
-    message_rejected INTEGER 
-    message_pending INTEGER 
-    request_received INTEGER 
-    request_processed INTEGER 
-    request_rejected INTEGER 
-    request_pending INTEGER 
+    message_received_count INTEGER 
+    message_processed_count INTEGER 
+    message_rejected_count INTEGER 
+    message_pending_count INTEGER 
+    request_received_count INTEGER 
+    request_processed_count INTEGER 
+    request_rejected_count INTEGER 
+    request_pending_count INTEGER 
     }
 
 Table Item {

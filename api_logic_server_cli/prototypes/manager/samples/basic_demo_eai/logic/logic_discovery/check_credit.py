@@ -11,7 +11,7 @@ Feature: Check Credit
     And reject if balance exceeds the credit limit
 
 version: 1.0
-created: 2026-11-19T18:55:00
+created: 2026-12-20T16:35:00
 created_by: claude-opus-5-5
 """
 
@@ -20,7 +20,7 @@ from database import models
 
 
 def declare_logic():
-    """Business logic rules for the Check Credit use case."""
+    """Check Credit: the order's amounts roll up to the customer's balance, which may not exceed the credit limit."""
     # TODO: Review parent-value rules below.
     #   Rule.copy  = snapshot (value frozen at transaction time, no cascade on parent change) ← default
     #   Rule.formula referencing row.parent.attr = live (re-derives if parent changes)
@@ -29,4 +29,4 @@ def declare_logic():
     Rule.formula(derive=models.Item.amount, as_expression=lambda row: row.quantity * row.unit_price)
     Rule.sum(derive=models.Order.amount_total, as_sum_of=models.Item.amount)
     Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None)
-    Rule.constraint(validate=models.Customer, as_condition=lambda row: row.balance <= row.credit_limit, error_msg="Customer balance ({row.balance}) exceeds credit limit ({row.credit_limit})", name="credit_limit_check")
+    Rule.constraint(validate=models.Customer, as_condition=lambda row: row.balance <= row.credit_limit, error_msg="balance ({row.balance}) exceeds credit ({row.credit_limit})", name="credit_limit_check")

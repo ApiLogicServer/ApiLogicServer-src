@@ -42,6 +42,8 @@ Tips
 * for tab: & emsp;
 
 Changelog:
+  2.43 - The logic diagram how-to gives the project's own generator, run from the project root
+         (python docs/generators/logic_diagram_gv.py --each); it was a Manager tool (Dec 20 2026).
   2.42 - Modernization: like-for-like code counts. Legacy code lines are split into data model (entities, mapped
          classes, DDL) and other code; code written also shows the total without tests and test data, and without
          models. Read alone, 'legacy N' next to a total that includes the tests made the new system look larger.
@@ -212,7 +214,7 @@ Changelog:
 
 """
 
-__version__ = "2.42"
+__version__ = "2.43"
 
 tab = "&emsp;"
 behave_debug_info = " # "
@@ -1080,12 +1082,8 @@ TABLE_HEAD = ["| Rule / item | Type | Logic | Description | Where |", "|---|---|
 def diagram_howto(root: Path, missing: bool) -> list:
     """ hide/show block: how to create (or refresh) the per-requirement logic diagrams, with this
         project's real command """
-    manager = next((p for p in root.parents
-                    if (p / "system" / "ApiLogicServer-Internal-Dev" / "logic_diagram_gv.py").is_file()), None)
-    project = root.relative_to(manager).as_posix() if manager else "<project>"
     title = "How to create the missing logic diagrams" if missing else "How to create or refresh the logic diagrams"
-    return fill(TEXT.get("diagrams-howto", []), diagram_title=title, project=project,
-                manager_clause=(f" (`{manager.name}`)" if manager else "")) + [""]
+    return fill(TEXT.get("diagrams-howto", []), diagram_title=title, project=root.name, manager_clause="") + [""]
 
 
 def scenario_results(behave_log: str):
@@ -3064,10 +3062,10 @@ Needs Graphviz (`brew install graphviz`). Tell your AI assistant:
 create logic diagram for each requirement
 ```
 
-or run this from the Manager root{{manager_clause}}:
+or run this from the project root:
 
 ```
-python system/ApiLogicServer-Internal-Dev/logic_diagram_gv.py {{project}} --each
+python docs/generators/logic_diagram_gv.py --each
 ```
 
 Each diagram is saved under `docs/requirements/<name>/logic_diagrams/`. Then regenerate this report (`python requirements_traceability_report.py run`, from `test/api_logic_server_behave`).

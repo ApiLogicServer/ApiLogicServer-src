@@ -1,26 +1,19 @@
 """
-Convenience wrapper — generate the logic diagram for this project.
+Convenience wrapper - generate the logic diagram for this project.
+The generator is docs/generators/logic_diagram_gv.py (Dec 2026; it was a Manager tool). This wrapper runs it.
 
-Usage (from the project root or docs/ folder):
+Usage (from anywhere inside the project):
     python docs/generate_logic_diagram.py              # full diagram
-    python docs/generate_logic_diagram.py check_credit # scoped to one requirement
+    python docs/generate_logic_diagram.py check_credit # scoped
+    python docs/generate_logic_diagram.py --each       # one per logic file (use case)
 """
+import runpy
 import sys
 from pathlib import Path
 
-# Locate the generator relative to this file
-this_dir    = Path(__file__).resolve().parent          # project/docs/
-project_dir = this_dir.parent                          # project/
-manager_dir = project_dir.parent                       # Manager root
-
-gen = manager_dir / "system" / "ApiLogicServer-Internal-Dev" / "logic_diagram_gv.py"
+gen = Path(__file__).resolve().parent / "generators" / "logic_diagram_gv.py"   # <project>/docs/generators/ (this file is docs/generate_logic_diagram.py)
 if not gen.exists():
     print(f"ERROR: generator not found at {gen}")
     sys.exit(1)
-
-# Import and run
-sys.path.insert(0, str(gen.parent))
-from logic_diagram_gv import generate
-
-requirement = sys.argv[1] if len(sys.argv) > 1 else None
-generate(project_dir.name, requirement=requirement, manager_root=manager_dir)
+sys.argv[0] = str(gen)
+runpy.run_path(str(gen), run_name="__main__")

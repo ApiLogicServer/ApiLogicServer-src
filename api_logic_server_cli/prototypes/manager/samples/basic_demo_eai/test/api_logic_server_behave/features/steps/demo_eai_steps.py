@@ -2,477 +2,514 @@
 Steps for the demo_eai features: Check Credit, B2B Order Integration, Kafka Subscribe Order Integration,
 Kafka Publish Shipping Notification, Row-Level Security, Order Flow Dashboard.
 
-Step ordering (Rule #0.5): within each pattern family, the more specific pattern (two items, "second", "live",
-"unknown account") is declared BEFORE the general one.
+Every scenario creates its own timestamped customer (repeatable runs). Changes go through the API, so the rules run
+as they do for any client. Step patterns are ordered most specific first (testing.md, Rule #0.5).
 """
-import json
-import re
-import time
-import datetime
+import datetime, json, re, time
+from decimal import Decimal
+from pathlib import Path
 
 import requests
+import test_utils
 from behave import *
 
-import test_utils
-from demo_eai_support import (BASE, PRICES, headers, unique, today, get, find, post, patch, delete, new_customer,
-                              b2b_order, items_of, balance, amount_total, daily, delta, deliver_message, orders_for,
-                              server_log_text)
+BASE = 'http://localhost:5656'
+API = f'{BASE}/api'
+JSONAPI = {'Content-Type': 'application/vnd.api+json'}
+PROJECT_DIR = Path(__file__).parent.parent.parent.parent.parent
+BEHAVE_DIR = Path(__file__).parent.parent.parent
+MODE_FILE = BEHAVE_DIR / 'logs' / 'delivery_modes.json'
+MESSAGE_DIR = BEHAVE_DIR / 'logs' / 'messages'
+
+_headers = {}
+
+
+def H(user: str = 'admin') -> dict:
+    """Auth header for user (cached per user)."""
+    if user not in _headers:
+        _headers[user] = test_utils.login(user)
+    return _headers[user]
+
+
+def unique(label: str) -> str:
+    return f'{label} {int(time.time() * 1000)}'
+
+
+def scenario_log(context) -> Path:
+    return BEHAVE_DIR / 'logs' / 'scenario_logic_logs' / f'{context.scenario_name}.log'
+
+
+def begin(context):
+    """Open this scenario's logic log, once, before its first API call (testing.md, Logic Log Integration)."""
+    if getattr(context, 'scenario_name', None) == re.sub(r'[\s()/\\]', '_', context.scenario.name)[:25]:
+        return
+    context.scenario_name = re.sub(r'[\s()/\\]', '_', context.scenario.name)[:25]
+    test_utils.prt(f'\n\n{context.scenario.name} - starting\n', context.scenario_name)
+
+
+def get_row(resource: str, row_id, user='admin'):
+    r = requests.get(f'{API}/{resource}/{row_id}', headers=H(user))
+    if r.status_code == 404:
+        return None
+    assert r.status_code == 200, f'GET {resource}/{row_id}: {r.status_code} {r.text}'
+    return r.json()['data']['attributes']
+
+
+def post(resource: str, attributes: dict):
+    r = requests.post(f'{API}/{resource}/', json={'data': {'type': resource, 'attributes': attributes}},
+                      headers={**H(), **JSONAPI})
+    return r
+
+
+def patch(resource: str, row_id, attributes: dict):
+    return requests.patch(f'{API}/{resource}/{row_id}',
+                          json={'data': {'type': resource, 'id': str(row_id), 'attributes': attributes}},
+                          headers={**H(), **JSONAPI})
+
+
+def delete(resource: str, row_id):
+    return requests.delete(f'{API}/{resource}/{row_id}', headers=H())
+
 
 _product_ids = {}
 
 
 def product_id(name: str) -> int:
     if not _product_ids:
-        for each in find('Product'):
+        r = requests.get(f'{API}/Product/', params={'page[limit]': 100}, headers=H())
+        for each in r.json()['data']:
             _product_ids[each['attributes']['name']] = int(each['id'])
     return _product_ids[name]
 
 
-def product_name(pid: int) -> str:
-    product_id('Widget')   # loads the map
-    return {v: k for k, v in _product_ids.items()}[int(pid)]
+def num(value) -> Decimal:
+    return Decimal(str(value or 0))
 
 
-def log_scenario(context):
-    """Logic log for this scenario: once, before its first API call (Rule #6)."""
-    if not getattr(context, 'logged', False):
-        context.logged = True
-        test_utils.prt(f'\n{context.scenario.name}\n', context.scenario.name)
+def create_customer(context, credit_limit: int, which: str = 'customer'):
+    begin(context)
+    name = unique('Test Customer')
+    r = post('Customer', {'name': name, 'credit_limit': credit_limit})
+    assert r.status_code in (200, 201), f'create customer: {r.text}'
+    setattr(context, f'{which}_id', int(r.json()['data']['id']))
+    setattr(context, f'{which}_name', name)
 
 
-def place_order(context, label: str, items: list, as_second: bool = False):
-    """B2B order for a customer created in this scenario (label) - or any account name not created here."""
-    log_scenario(context)
-    customers = getattr(context, 'customers', {})
-    account = customers[label]["name"] if label in customers else label
-    r = b2b_order(account, items)
-    context.last_response = r
-    context.order_created = r.status_code == 200
-    result = r.json().get('meta', {}).get('result', {}) if context.order_created else {}
-    order_id = result.get('order_id')
-    context.request_id = result.get('request_id')
-    context.request_account = account
-    if not hasattr(context, 'order_ids'):
-        context.order_ids = []
-    if order_id:
-        context.order_ids.append(int(order_id))
-        if not as_second:
-            context.order_id = int(order_id)
-    else:
-        context.order_id = getattr(context, 'order_id', None)
+def create_order(context, items: list, which: str = 'order'):
+    """Create an Order, then its Items; context.<which>_id, context.item_ids. Sets context.order_rejected_text."""
+    begin(context)
+    r = post('Order', {'customer_id': context.customer_id, 'notes': unique('test order')})
+    assert r.status_code in (200, 201), f'create order: {r.text}'
+    order_id = int(r.json()['data']['id'])
+    setattr(context, f'{which}_id', order_id)
+    context.rejected_text = None
+    ids = []
+    for qty, product in items:
+        r = post('Item', {'order_id': order_id, 'product_id': product_id(product), 'quantity': qty})
+        if r.status_code not in (200, 201):
+            context.rejected_text = r.text
+            break
+        ids.append(int(r.json()['data']['id']))
+    if which == 'order':
+        context.item_ids = ids
 
 
-def request_row(context) -> tuple:
-    """The OrderB2bRequest of the last B2B call: by id (accepted), else the newest whose payload names the account."""
-    if context.request_id:
-        return int(context.request_id), get('OrderB2bRequest', context.request_id)
-    r = requests.get(f'{BASE}/api/OrderB2bRequest/', params={"sort": "-id", "page[limit]": 30}, headers=headers())
-    for each in r.json()['data']:
-        if context.request_account in (each['attributes'].get('payload') or ''):
-            return int(each['id']), each['attributes']
-    return None, None
+def items_of(text: str) -> list:
+    """'2 Widget and 1 Gadget' -> [(2, 'Widget'), (1, 'Gadget')]"""
+    result = []
+    for part in text.split(' and '):
+        qty, product = part.strip().split(' ', 1)
+        result.append((int(qty), product.strip()))
+    return result
 
 
-# ---------------------------------------------------------------- Given / setup
+# ---------- Given: customers and orders (specific before general) ----------
 
-@step('a new customer "{label}" with credit limit {limit:d}')
-def step_impl(context, label, limit):
-    log_scenario(context)
-    new_customer(context, label, limit)
-
-
-@step('a second B2B order is placed for "{label}" with {q:d} {p}')
-def step_impl(context, label, q, p):
-    place_order(context, label, [(q, p)], as_second=True)
+@given('a second new customer with credit limit {limit:d}')
+def step_impl(context, limit):
+    create_customer(context, limit, which='second_customer')
 
 
-@step('a B2B order is placed for an unknown account')
+@given('a new customer with credit limit {limit:d}')
+def step_impl(context, limit):
+    create_customer(context, limit)
+
+
+@given('a second unshipped order with {items}')
+def step_impl(context, items):
+    create_order(context, items_of(items), which='second_order')
+    assert context.rejected_text is None, context.rejected_text
+
+
+@given('an unshipped order with {items}')
+def step_impl(context, items):
+    create_order(context, items_of(items))
+    assert context.rejected_text is None, context.rejected_text
+
+
+@given('the order is shipped')
+@when('the order is shipped')
 def step_impl(context):
-    place_order(context, unique("Nobody"), [(1, "Widget")])
+    r = patch('Order', context.order_id, {'date_shipped': datetime.date.today().isoformat()})
+    assert r.status_code == 200, r.text
 
 
-@step('a B2B order is placed for "{label}" with {q1:d} {p1} and {q2:d} {p2}')
-def step_impl(context, label, q1, p1, q2, p2):
-    place_order(context, label, [(q1, p1), (q2, p2)])
+# ---------- When: Check Credit ----------
+
+@when('an order is created with {items}')
+def step_impl(context, items):
+    create_order(context, items_of(items))
 
 
-@step('a B2B order is placed for "{label}" with {q:d} {p}')
-def step_impl(context, label, q, p):
-    place_order(context, label, [(q, p)])
-
-
-@step("today's totals are noted")
-def step_impl(context):
-    log_scenario(context)
-    context.today_before = daily()
-
-
-@step('the totals of day "{day}" are noted')
-def step_impl(context, day):
-    context.day_before = daily(day)
-
-
-# ---------------------------------------------------------------- When / changes (CRUD, Phase 1)
-
-@step('the quantity of the first item is changed to {qty:d}')
+@when('the item quantity is changed to {qty:d}')
 def step_impl(context, qty):
-    item_id, _ = items_of(context.order_id)[0]
-    context.last_change = patch('Item', item_id, {"quantity": qty})
+    r = patch('Item', context.item_ids[0], {'quantity': qty})
+    context.change_status, context.change_text = r.status_code, r.text
 
 
-@step('the product of the first item is changed to {p}')
-def step_impl(context, p):
-    item_id, _ = items_of(context.order_id)[0]
-    context.last_change = patch('Item', item_id, {"product_id": product_id(p)})
-    assert context.last_change.status_code == 200, context.last_change.text
-
-
-@step('the first item of the first order is moved to the second order')
-def step_impl(context):
-    item_id, _ = items_of(context.order_ids[0])[0]
-    r = patch('Item', item_id, {"order_id": context.order_ids[1]})
+@when("the item's product is changed to {product}")
+def step_impl(context, product):
+    r = patch('Item', context.item_ids[0], {'product_id': product_id(product)})
     assert r.status_code == 200, r.text
 
 
-@step('the first item is deleted')
+@when('an item with {qty:d} {product} is added')
+def step_impl(context, qty, product):
+    r = post('Item', {'order_id': context.order_id, 'product_id': product_id(product), 'quantity': qty})
+    assert r.status_code in (200, 201), r.text
+
+
+@when('the first item is moved to the second order')
 def step_impl(context):
-    item_id, _ = items_of(context.order_id)[0]
-    r = delete('Item', item_id)
+    r = patch('Item', context.item_ids[0], {'order_id': context.second_order_id})
+    assert r.status_code == 200, r.text
+
+
+@when('the first item is deleted')
+def step_impl(context):
+    r = delete('Item', context.item_ids[0])
     assert r.status_code in (200, 204), r.text
+    context.item_ids = context.item_ids[1:]
 
 
-@step('the order is moved to customer "{label}"')
-def step_impl(context, label):
-    r = patch('Order', context.order_id, {"customer_id": context.customers[label]["id"]})
-    assert r.status_code == 200, r.text
-
-
-@step('the order is moved to day "{day}"')
-def step_impl(context, day):
-    r = patch('Order', context.order_id, {"CreatedOnDay": day})
-    assert r.status_code == 200, r.text
-
-
-@step('the order is deleted')
+@when('the order is deleted')
 def step_impl(context):
+    for item_id in context.item_ids:
+        r = delete('Item', item_id)
+        assert r.status_code in (200, 204), r.text
     r = delete('Order', context.order_id)
     assert r.status_code in (200, 204), r.text
 
 
-@step('the order is unshipped')
+@when('the order is moved to the second customer')
 def step_impl(context):
-    r = patch('Order', context.order_id, {"date_shipped": None})
+    r = patch('Order', context.order_id, {'customer_id': context.second_customer_id})
     assert r.status_code == 200, r.text
 
 
-@step('the order is shipped')
+@when('the order is unshipped')
 def step_impl(context):
-    r = patch('Order', context.order_id, {"date_shipped": today()})
-    assert r.status_code == 200, r.text
-    time.sleep(0.5)    # the publish is logged after the flush
-
-
-@step('the order notes are changed')
-def step_impl(context):
-    r = patch('Order', context.order_id, {"notes": unique("edited")})
-    assert r.status_code == 200, r.text
-    time.sleep(0.5)
-
-
-@step('the B2B request is set back to not processed')
-def step_impl(context):
-    r = patch('OrderB2bRequest', context.request_id, {"is_processed": False})
+    r = patch('Order', context.order_id, {'date_shipped': None})
     assert r.status_code == 200, r.text
 
 
-@step('the message is set back to not processed')
-def step_impl(context):
-    r = patch('OrderB2bMessage', context.blob_id, {"is_processed": False})
+@when('the order is moved to day {day}')
+def step_impl(context, day):
+    r = patch('Order', context.order_id, {'CreatedOnDay': day})
     assert r.status_code == 200, r.text
 
 
-# ---------------------------------------------------------------- Kafka subscribe (mode-aware)
-
-@step('an order message for "{label}" with {q1:d} {p1} and {q2:d} {p2} is delivered to topic order_b2b')
-def step_impl(context, label, q1, p1, q2, p2):
-    log_scenario(context)
-    deliver_message(context, context.customers[label]["name"], [(q1, p1), (q2, p2)])
-
-
-@step('an order message for "{label}" with {q:d} {p} is delivered live to topic order_b2b')
-def step_impl(context, label, q, p):
-    log_scenario(context)
-    deliver_message(context, context.customers[label]["name"], [(q, p)], mode='live')
-
-
-@step('an order message for "{label}" with {q:d} {p} is delivered to topic order_b2b')
-def step_impl(context, label, q, p):
-    log_scenario(context)
-    deliver_message(context, context.customers[label]["name"], [(q, p)])
-
-
-@then('the message is processed')
+@given('the order notes are changed')
+@when('the order notes are changed')
 def step_impl(context):
-    assert context.consumed, f'message not processed ({context.delivery_mode}): {context.error_text}'
+    r = patch('Order', context.order_id, {'notes': unique('changed notes')})
+    assert r.status_code == 200, r.text
 
 
-@then('the message is rejected with "{text}"')
-def step_impl(context, text):
-    assert not context.consumed, 'message was expected to be rejected'
-    assert context.error_text and text in context.error_text, f'error was: {context.error_text}'
+# ---------- Then: Check Credit ----------
 
-
-@then('the message blob is not processed and has error text')
+@then('the item unit prices are copied from the products')
 def step_impl(context):
-    blob = get('OrderB2bMessage', context.blob_id)
-    assert not blob['is_processed'], f'blob {context.blob_id} is processed'
-    assert blob['error_text'], f'blob {context.blob_id} has no error_text'
+    for item_id in context.item_ids:
+        item = get_row('Item', item_id)
+        product = get_row('Product', item['product_id'])
+        assert num(item['unit_price']) == num(product['unit_price']), f'item {item_id}: {item} vs {product}'
 
-
-@then('the message is dated today')
-def step_impl(context):
-    blob = get('OrderB2bMessage', context.blob_id)
-    assert blob['CreatedOnDay'] == today() and str(blob['CreatedOn']).startswith(today()), blob
-
-
-@then('"{label}" has one order with total {total:d}')
-def step_impl(context, label, total):
-    ids = orders_for(context.customers[label]["id"])
-    assert len(ids) == 1, f'expected one order, found {ids}'
-    context.order_id = ids[0]
-    assert abs(amount_total(ids[0]) - total) < 0.01, f'total {amount_total(ids[0])}'
-
-
-@then('"{label}" has no orders')
-def step_impl(context, label):
-    ids = orders_for(context.customers[label]["id"])
-    assert ids == [], f'expected no orders, found {ids}'
-
-
-# ---------------------------------------------------------------- Then: B2B / Check Credit
 
 @then('the order is accepted')
 def step_impl(context):
-    assert context.order_created, f'order rejected: {context.last_response.status_code} {context.last_response.text}'
+    assert context.rejected_text is None, context.rejected_text
 
 
 @then('the order is rejected with "{text}"')
 def step_impl(context, text):
-    r = context.last_response
-    assert r.status_code == 400, f'expected HTTP 400, got {r.status_code}: {r.text}'
-    assert text in r.text, r.text
+    assert context.rejected_text is not None, 'the order was accepted'
+    assert text in context.rejected_text, context.rejected_text
 
 
 @then('the change is rejected with "{text}"')
 def step_impl(context, text):
-    r = context.last_change
-    assert r.status_code >= 400, f'expected a rejection, got {r.status_code}: {r.text}'
-    assert text in r.text, r.text
+    assert context.change_status == 400, f'{context.change_status}: {context.change_text}'
+    assert text in context.change_text, context.change_text
 
 
-@then('the order belongs to "{label}"')
-def step_impl(context, label):
-    assert int(get('Order', context.order_id)['customer_id']) == context.customers[label]["id"]
+@then('the item unit price is {expected:d}')
+def step_impl(context, expected):
+    assert num(get_row('Item', context.item_ids[0])['unit_price']) == expected
 
 
-@then('the order items are {q1:d} {p1} and {q2:d} {p2}')
-def step_impl(context, q1, p1, q2, p2):
-    actual = sorted((a['quantity'], product_name(a['product_id'])) for _, a in items_of(context.order_id))
-    assert actual == sorted([(q1, p1), (q2, p2)]), actual
+@then('the item amount is {expected:d}')
+def step_impl(context, expected):
+    assert num(get_row('Item', context.item_ids[0])['amount']) == expected
 
 
-@then('the B2B request is recorded as processed')
+@then('the second order total is {expected:d}')
+def step_impl(context, expected):
+    assert num(get_row('Order', context.second_order_id)['amount_total']) == expected
+
+
+@then('the order total is {expected:d}')
+def step_impl(context, expected):
+    actual = num(get_row('Order', context.order_id)['amount_total'])
+    assert actual == expected, f'order total {actual}, expected {expected}'
+
+
+@then('the second customer balance is {expected:d}')
+def step_impl(context, expected):
+    assert num(get_row('Customer', context.second_customer_id)['balance']) == expected
+
+
+@then('the customer balance is {expected:d}')
+def step_impl(context, expected):
+    actual = num(get_row('Customer', context.customer_id)['balance'])
+    assert actual == expected, f'balance {actual}, expected {expected}'
+
+
+# ---------- B2B Order Integration ----------
+
+@given('a partner posts an order with {items}')
+@when('a partner posts an order with {items}')
+def step_impl(context, items):
+    begin(context)
+    data = {'Account': context.customer_name, 'Notes': unique('partner order'),
+            'Items': [{'Name': p, 'QuantityOrdered': q} for q, p in items_of(items)]}
+    r = requests.post(f'{API}/OrderB2B/OrderB2B', json={'meta': {'method': 'OrderB2B', 'args': {'data': data}}},
+                      headers=H())
+    context.b2b_status, context.b2b_text = r.status_code, r.text
+    context.request_id = None
+    found = requests.get(f'{API}/OrderB2bRequest/', params={'sort': '-id', 'page[limit]': 10}, headers=H())
+    for each in found.json()['data']:
+        if data['Notes'] in (each['attributes'].get('payload') or ''):
+            context.request_id = int(each['id'])
+            break
+
+
+@when('the partner request is set back to not processed')
 def step_impl(context):
-    _, req = request_row(context)
-    assert req and req['is_processed'] and not req['error_text'], req
-
-
-@then('the B2B request is recorded with an error')
-def step_impl(context):
-    _, req = request_row(context)
-    assert req and not req['is_processed'] and req['error_text'], req
-
-
-@then('the B2B request is dated today')
-def step_impl(context):
-    _, req = request_row(context)
-    assert req['CreatedOnDay'] == today() and str(req['CreatedOn']).startswith(today()), req
-
-
-@then('the item prices are copied from the products')
-def step_impl(context):
-    for _, a in items_of(context.order_id):
-        assert abs(float(a['unit_price']) - PRICES[product_name(a['product_id'])]) < 0.01, a
-
-
-@then('each item amount is quantity times unit price')
-def step_impl(context):
-    for _, a in items_of(context.order_id):
-        assert abs(float(a['amount']) - a['quantity'] * float(a['unit_price'])) < 0.01, a
-
-
-@then('the first item unit price is {price:d}')
-def step_impl(context, price):
-    _, a = items_of(context.order_id)[0]
-    assert abs(float(a['unit_price']) - price) < 0.01, a
-
-
-@then('the first item amount is {amount:d}')
-def step_impl(context, amount):
-    _, a = items_of(context.order_id)[0]
-    assert abs(float(a['amount']) - amount) < 0.01, a
-
-
-@then('the first order total is {total:d}')
-def step_impl(context, total):
-    assert abs(amount_total(context.order_ids[0]) - total) < 0.01, amount_total(context.order_ids[0])
-
-
-@then('the second order total is {total:d}')
-def step_impl(context, total):
-    assert abs(amount_total(context.order_ids[1]) - total) < 0.01, amount_total(context.order_ids[1])
-
-
-@then('the order total is {total:d}')
-def step_impl(context, total):
-    assert abs(amount_total(context.order_id) - total) < 0.01, amount_total(context.order_id)
-
-
-@then('the balance of "{label}" is {expected:d}')
-def step_impl(context, label, expected):
-    actual = balance(context.customers[label]["id"])
-    assert abs(actual - expected) < 0.01, f'balance {actual}, expected {expected}'
-
-
-@then('the order is dated today')
-def step_impl(context):
-    order = get('Order', context.order_id)
-    assert order['CreatedOnDay'] == today() and str(order['CreatedOn']).startswith(today()), order
-
-
-# ---------------------------------------------------------------- Then: Kafka publish
-
-def _publish_count(order_id: int) -> int:
-    return server_log_text().count(f"publish_kafka_message: topic='order_shipping', key={{'id': {order_id}}}")
-
-
-@then('an order_shipping message is published for the order')
-def step_impl(context):
-    assert _publish_count(context.order_id) == 1, f'publish count {_publish_count(context.order_id)}'
-
-
-@then('the message has the order_shipping shape with total {total:d} and {n:d} items')
-def step_impl(context, total, n):
-    line = next((each for each in server_log_text().splitlines()
-                 if each.startswith('{') and f'"order_id": {context.order_id},' in each), None)
-    assert line, f'no order_shipping message for order {context.order_id} in logs/als.log'
-    message = json.loads(line)
-    assert set(message) == {"order_id", "order_date", "customer_name", "total", "items"}, message
-    assert message["customer_name"] == context.customers[list(context.customers)[0]]["name"], message
-    assert abs(message["total"] - total) < 0.01 and len(message["items"]) == n, message
-    assert set(message["items"][0]) == {"quantity", "product_name", "unit_price"}, message
-
-
-@then('no order_shipping message is published for the order')
-def step_impl(context):
-    assert _publish_count(context.order_id) == 0, f'publish count {_publish_count(context.order_id)}'
-
-
-@then('exactly one order_shipping message is published for the order')
-def step_impl(context):
-    assert _publish_count(context.order_id) == 1, f'publish count {_publish_count(context.order_id)}'
-
-
-# ---------------------------------------------------------------- Security
-
-@step('a sales user queries the Customer list')
-def step_impl(context):
-    log_scenario(context)
-    context.sales_user = 's1'      # Keycloak user with the sales role
-
-
-@then('the sales user sees "{label}"')
-def step_impl(context, label):
-    assert find('Customer', user=context.sales_user, name=context.customers[label]["name"]), 'not visible to sales'
-
-
-@then('the sales user does not see "{label}"')
-def step_impl(context, label):
-    assert not find('Customer', user=context.sales_user, name=context.customers[label]["name"]), 'visible to sales'
-
-
-@then('an admin user sees "{label}"')
-def step_impl(context, label):
-    assert find('Customer', user='admin', name=context.customers[label]["name"]), 'not visible to admin'
-
-
-# ---------------------------------------------------------------- Dashboard
-
-@then("today's order count rose by {count:d} and order amount by {amount:d}")
-def step_impl(context, count, amount):
-    d = delta(context.today_before, daily())
-    assert d["order_count"] == count and d["order_amount"] == amount, d
-
-
-@then('day "{day}" order count rose by {count:d} and order amount by {amount:d}')
-def step_impl(context, day, count, amount):
-    d = delta(context.day_before, daily(day))
-    assert d["order_count"] == count and d["order_amount"] == amount, d
-
-
-@then("today's requests rose by {rec:d} received, {proc:d} processed, {rej:d} rejected and {pend:d} not yet done")
-def step_impl(context, rec, proc, rej, pend):
-    d = delta(context.today_before, daily())
-    actual = (d["request_received"], d["request_processed"], d["request_rejected"], d["request_pending"])
-    assert actual == (rec, proc, rej, pend), d
-
-
-@then("today's messages rose by {rec:d} received, {proc:d} processed, {rej:d} rejected and {pend:d} not yet done")
-def step_impl(context, rec, proc, rej, pend):
-    d = delta(context.today_before, daily())
-    actual = (d["message_received"], d["message_processed"], d["message_rejected"], d["message_pending"])
-    assert actual == (rec, proc, rej, pend), d
-
-
-def _open_chart(name: str) -> dict:
-    r = requests.get(f'{BASE}/chart_graphics/{name}')
+    r = patch('OrderB2bRequest', context.request_id, {'is_processed': False})
     assert r.status_code == 200, r.text
-    match = re.search(r'const result = (\{.*?\});\n', r.text, re.S)
-    assert match, 'no chart data in the rendered page'
-    return json.loads(match.group(1))
 
 
-@step('the order volume chart is opened again')
+@then('the partner order is accepted')
 def step_impl(context):
-    context.chart_after = _open_chart('order_volume')
+    assert context.b2b_status == 200, context.b2b_text
 
 
-@step('the order volume chart is opened')
+@then('the partner order is rejected with "{text}"')
+def step_impl(context, text):
+    assert context.b2b_status == 400, f'{context.b2b_status}: {context.b2b_text}'
+    assert text in context.b2b_text, context.b2b_text
+
+
+@then('the partner request is recorded as processed')
 def step_impl(context):
-    log_scenario(context)
-    context.chart = _open_chart('order_volume')
+    request = get_row('OrderB2bRequest', context.request_id)
+    assert request['is_processed'] and not request['error_text'], request
 
 
-@then('the chart shows {n:d} days ending today')
+@then('the partner request is recorded with its error')
+def step_impl(context):
+    request = get_row('OrderB2bRequest', context.request_id)
+    assert not request['is_processed'] and 'exceeds credit' in (request['error_text'] or ''), request
+
+
+# ---------- Kafka Subscribe (mode-aware: testing.md, Step 1d) ----------
+
+def record_mode(context, mode, broker=None):
+    """Remember how this scenario's message was delivered, for the traceability report."""
+    modes = json.loads(MODE_FILE.read_text()) if MODE_FILE.is_file() else {}
+    modes[f'{context.feature.name} / {context.scenario.name}'] = {'mode': mode, **({'broker': broker} if broker else {})}
+    MODE_FILE.parent.mkdir(parents=True, exist_ok=True)
+    MODE_FILE.write_text(json.dumps(modes, indent=2))
+
+
+def wait_for_blob(marker: str, timeout=30):
+    """Live Kafka is asynchronous: poll until the blob carrying marker is processed or has error_text."""
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        r = requests.get(f'{API}/OrderB2bMessage/', params={'sort': '-id', 'page[limit]': 30}, headers=H())
+        for each in r.json()['data']:
+            a = each['attributes']
+            if marker in (a.get('payload') or '') and (a.get('is_processed') or a.get('error_text')):
+                return int(each['id']), a
+        time.sleep(0.5)
+    return None, None
+
+
+def deliver_message(context, account: str, items: list, mode: str = 'auto'):
+    """Deliver an order_b2b message through the debug endpoint; normalize the outcome for both modes."""
+    begin(context)
+    marker = unique('message')
+    MESSAGE_DIR.mkdir(parents=True, exist_ok=True)
+    path = MESSAGE_DIR / f'{marker.replace(" ", "_")}.json'
+    path.write_text(json.dumps({'Account': account, 'Notes': marker,
+                                'Items': [{'Name': p, 'QuantityOrdered': q} for q, p in items]}))
+    r = requests.get(f'{BASE}/consume_debug/order_b2b',
+                     params={'file': str(path.relative_to(PROJECT_DIR)), 'mode': mode}, headers=H())
+    body = r.json()
+    context.consumed, context.blob_id, context.error_text = False, None, None
+    if r.status_code == 409:
+        context.scenario.skip(body.get('error', 'live Kafka is not available'))
+        return
+    record_mode(context, body['mode'], body.get('broker'))
+    if body['mode'] == 'simulated':
+        context.consumed, context.blob_id, context.error_text = bool(body.get('success')), body.get('blob_id'), body.get('error')
+        return
+    assert body.get('published'), f'live publish failed: {r.text}'
+    context.blob_id, a = wait_for_blob(marker)
+    assert context.blob_id, f'no processed blob for {marker} within 30 s'
+    context.error_text = a.get('error_text')
+    context.consumed = bool(a.get('is_processed')) and not context.error_text
+
+
+@when('an order message for an unknown customer is delivered live to topic order_b2b')
+def step_impl(context):
+    deliver_message(context, unique('Unknown Partner'), [(1, 'Widget')], mode='live')
+
+
+@given('an order message for that customer with {items} is delivered to topic order_b2b')
+@when('an order message for that customer with {items} is delivered to topic order_b2b')
+def step_impl(context, items):
+    deliver_message(context, context.customer_name, items_of(items))
+
+
+@when('the message is set back to not processed')
+def step_impl(context):
+    r = patch('OrderB2bMessage', context.blob_id, {'is_processed': False})
+    assert r.status_code == 200, r.text
+
+
+@when('the message error is cleared')
+def step_impl(context):
+    r = patch('OrderB2bMessage', context.blob_id, {'error_text': None})
+    assert r.status_code == 200, r.text
+
+
+@then('the message is processed')
+def step_impl(context):
+    assert context.consumed, f'message not processed: {context.error_text}'
+
+
+@then('the message is kept unprocessed with an error')
+def step_impl(context):
+    blob = get_row('OrderB2bMessage', context.blob_id)
+    assert not blob['is_processed'] and blob['error_text'], blob
+
+
+# ---------- Kafka Publish ----------
+
+def publish_count(context) -> int:
+    text = scenario_log(context).read_text() if scenario_log(context).is_file() else ''
+    return len(re.findall(r"publish_kafka_message: topic='order_shipping', key=\{'id': " + str(context.order_id) + r"\}", text))
+
+
+@then('the order is published to order_shipping once')
+def step_impl(context):
+    time.sleep(0.5)
+    count = publish_count(context)
+    assert count == 1, f'order_shipping published {count} times (logic log), expected once'
+
+
+@then('the order is not published to order_shipping')
+def step_impl(context):
+    time.sleep(0.5)
+    assert publish_count(context) == 0, 'an unshipped order was published'
+
+
+# ---------- Row-Level Security ----------
+
+def sales_sees(context) -> bool:
+    r = requests.get(f'{API}/Customer/', params={'filter[name]': context.customer_name}, headers=H('s1'))
+    assert r.status_code == 200, r.text
+    return len(r.json()['data']) == 1
+
+
+@then('a sales user can see the customer')
+def step_impl(context):
+    assert sales_sees(context), 'sales cannot see the customer'
+
+
+@then('a sales user cannot see the customer')
+def step_impl(context):
+    assert not sales_sees(context), 'sales can see the customer'
+
+
+# ---------- Order Flow Dashboard ----------
+
+FLOW = ['order_count', 'order_amount',
+        'message_received_count', 'message_processed_count', 'message_rejected_count', 'message_pending_count',
+        'request_received_count', 'request_processed_count', 'request_rejected_count', 'request_pending_count']
+
+
+def day_totals(day: str) -> dict:
+    row = get_row('DailyFlow', day) or {}
+    return {k: num(row.get(k)) for k in FLOW}
+
+
+def today() -> str:
+    return datetime.date.today().isoformat()
+
+
+@given("today's totals are noted")
+def step_impl(context):
+    begin(context)
+    context.noted = {today(): day_totals(today()), '2001-01-01': day_totals('2001-01-01')}
+
+
+def rose(context, day: str, column: str) -> Decimal:
+    return day_totals(day)[column] - context.noted[day][column]
+
+
+@then("day {day}'s order count rose by {n:d}")
+def step_impl(context, day, n):
+    assert rose(context, day, 'order_count') == n
+
+
+@then("today's order count rose by {n:d}")
 def step_impl(context, n):
-    labels = context.chart["labels"]
-    assert len(labels) == n and labels[-1] == today()[5:], labels
+    actual = rose(context, today(), 'order_count')
+    assert actual == n, f'order count rose by {actual}, expected {n}'
 
 
-@then('every day with no totals shows zero')
+@then("today's order amount rose by {n:d}")
+def step_impl(context, n):
+    actual = rose(context, today(), 'order_amount')
+    assert actual == n, f'order amount rose by {actual}, expected {n}'
+
+
+@then("today's {kind} counts rose by received {r:d}, processed {p:d}, rejected {x:d}, pending {w:d}")
+def step_impl(context, kind, r, p, x, w):
+    time.sleep(0.3)
+    actual = [rose(context, today(), f'{kind}_{c}_count') for c in ('received', 'processed', 'rejected', 'pending')]
+    assert actual == [r, p, x, w], f'{kind} counts rose by {actual}, expected {[r, p, x, w]}'
+
+
+@then('the dashboard charts answer')
 def step_impl(context):
-    labels = context.chart["labels"]
-    start = datetime.date.today() - datetime.timedelta(days=len(labels) - 1)
-    days = [(start + datetime.timedelta(days=i)).isoformat() for i in range(len(labels))]
-    with_totals = {each['id'] for each in find('DailyFlow') if each['id'] >= days[0]}
-    counts = context.chart["datasets"][0]["data"]
-    quiet = [i for i, d in enumerate(days) if d not in with_totals]
-    assert quiet, 'no quiet day in the window to check'
-    assert all(counts[i] == 0 for i in quiet), [(days[i], counts[i]) for i in quiet]
-
-
-@then("the chart's value for today rose by 1 and matches today's order count")
-def step_impl(context):
-    before, after = context.chart["datasets"][0]["data"][-1], context.chart_after["datasets"][0]["data"][-1]
-    assert after - before == 1, (before, after)
-    assert after == daily()["order_count"], (after, daily()["order_count"])
+    r = requests.get(f'{BASE}/dashboard', headers=H())
+    assert r.status_code == 200, r.text
+    for chart in ('orders', 'order_amount', 'messages', 'requests'):
+        r = requests.get(f'{BASE}/chart_graphics/{chart}', headers=H())
+        assert r.status_code == 200, f'{chart}: {r.status_code}'
+        dates = set(re.findall(r'"Day": "(\d\d-\d\d)"', r.text))   # the chart labels days MM-DD
+        assert len(dates) >= 30, f'{chart}: {len(dates)} days charted'

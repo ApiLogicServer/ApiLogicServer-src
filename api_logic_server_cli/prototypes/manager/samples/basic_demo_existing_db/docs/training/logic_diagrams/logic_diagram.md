@@ -50,11 +50,11 @@ Then from the **Manager root**:
 
 ```bash
 # Full diagram — all rules, all tables:
-python system/ApiLogicServer-Internal-Dev/logic_diagram_gv.py basic_demo
+python basic_demo/docs/generators/logic_diagram_gv.py
 
 # Scoped to one requirement (only tables/rules for that use case):
-python system/ApiLogicServer-Internal-Dev/logic_diagram_gv.py basic_demo check_credit
-python system/ApiLogicServer-Internal-Dev/logic_diagram_gv.py basic_demo place_order
+python basic_demo/docs/generators/logic_diagram_gv.py check_credit
+python basic_demo/docs/generators/logic_diagram_gv.py place_order
 ```
 
 Output: `docs/requirements/logic_diagram[_<requirement>].svg` + matching `.dot` source.

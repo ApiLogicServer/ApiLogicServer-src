@@ -1,9 +1,4 @@
----
-created: 2026-11-19T19:05:00
-created_by: claude-opus-5-5
-use_case: shipping_notification
-source: docs/requirements/demo_eai/requirements.md
----
+<!-- Verbatim excerpt of docs/requirements/demo_eai/requirements.md, section 4: drives logic/logic_discovery/shipping_notification.py -->
 
 ## 4. Kafka Publish — Notify shipping on dispatch
 

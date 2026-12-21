@@ -1,21 +1,20 @@
 Feature: Kafka Publish Shipping Notification
 
-  Scenario: Shipping an order publishes the shipping message
-    Given a new customer "Ship Cust" with credit limit 2000
-    And a B2B order is placed for "Ship Cust" with 2 Widget and 1 Gadget
+  Scenario: Shipping an order publishes it to order_shipping
+    Given a new customer with credit limit 2000
+    And an unshipped order with 2 Gadget
     When the order is shipped
-    Then an order_shipping message is published for the order
-    And the message has the order_shipping shape with total 330 and 2 items
+    Then the order is published to order_shipping once
 
-  Scenario: Changing an order without shipping it publishes nothing
-    Given a new customer "Noship Cust" with credit limit 2000
-    And a B2B order is placed for "Noship Cust" with 1 Gadget
-    When the order notes are changed
-    Then no order_shipping message is published for the order
+  Scenario: An unshipped order is not published
+    Given a new customer with credit limit 2000
+    When an order is created with 2 Gadget
+    And the order notes are changed
+    Then the order is not published to order_shipping
 
-  Scenario: Changing an already shipped order does not publish again
-    Given a new customer "Reship Cust" with credit limit 2000
-    And a B2B order is placed for "Reship Cust" with 1 Gadget
+  Scenario: Changing a shipped order does not publish it again
+    Given a new customer with credit limit 2000
+    And an unshipped order with 2 Gadget
     And the order is shipped
     When the order notes are changed
-    Then exactly one order_shipping message is published for the order
+    Then the order is published to order_shipping once

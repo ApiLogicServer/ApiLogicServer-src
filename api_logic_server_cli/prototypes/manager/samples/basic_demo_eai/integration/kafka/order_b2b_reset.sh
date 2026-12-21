@@ -14,10 +14,8 @@ BROKER_CONTAINER=${BROKER_CONTAINER:-broker1}
 BROKER_BOOTSTRAP=${BROKER_BOOTSTRAP:-localhost:9092}
 TOPICS="$CONTAINER_CLI exec $BROKER_CONTAINER /opt/kafka/bin/kafka-topics.sh --bootstrap-server $BROKER_BOOTSTRAP"
 
-# Truncate log
 if [ -f logs/als.log ]; then > logs/als.log && echo "Log cleared."; fi
 
-# Delete + recreate topics so consumer offsets start fresh
 $TOPICS --topic order_b2b --delete --if-exists || true
 $TOPICS --topic order_b2b_processed --delete --if-exists || true
 sleep 2
@@ -25,8 +23,9 @@ $TOPICS --create --replication-factor 1 --partitions 1 --topic order_b2b
 $TOPICS --create --replication-factor 1 --partitions 1 --topic order_b2b_processed
 echo "Kafka topics reset."
 
-# Useful inspection commands (substitute `podman` for `docker` if that's what's installed):
+# Inspect (substitute podman for docker if that is what is installed):
 #   docker exec broker1 /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list
-#   docker exec broker1 /opt/kafka/bin/kafka-console-consumer.sh \
-#     --bootstrap-server localhost:9092 --topic order_b2b --from-beginning --group fresh-group-1
-#   (increment the group number each time - Kafka tracks the last-read offset per consumer group)
+#   docker exec broker1 /opt/kafka/bin/kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic order_b2b --from-beginning --group fresh-group-1
+#   (increment the group number each time: Kafka remembers the last offset read per group)
+# Copied projects: set a project-unique KAFKA_CONSUMER_GROUP in config/default.env.
+# Keep exactly one API server process during consume tests.

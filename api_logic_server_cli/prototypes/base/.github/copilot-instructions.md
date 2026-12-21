@@ -1,4 +1,5 @@
 ---
+version: 3.94 - 12/20/26 - Logic diagram and ontology generators live in each project, docs/generators/ (they were Manager tools in system/ApiLogicServer-Internal-Dev/, which keeps stubs for older projects). Run them from the project root; they find the project from their own location, so nested projects and projects outside a Manager work.
 version: 3.93 - 12/14/26 - Requirement folders mirror the logic path, process included (docs/requirements/<process>/<use_case>/requirements.md); STEP 4: a colon-terminated phrase is a requirement (a file), not a use case. See logic_bank_api.md 1.0.50 (use case = one sitting; rule = the executable declaration).
 version: 3.92 - 12/14/26 - New on-demand trigger "write the admin tour": the Admin App's info text, from the requirements, scenarios and seed data; recipe in docs/training/admin_tour.md (read only then).
 version: 3.91 - 12/14/26 - project_creation_prompt.md: a prompt copied there goes inside a ```text fence after a line naming its source (verbatim and readable; Manager CE 2.54).
@@ -902,19 +903,22 @@ STEP 1b: Subtype groups appear automatically; the user never has to ask for them
         inputs all sit in one subtype joins it. `show_when` entries in admin.yaml are honored too. The Requirements
         Traceability Report's ER diagram uses the same inference, so it shows the same groups. Nothing to do here but run STEP 2.
 
-STEP 2: Run from Manager root:
+STEP 2: Run the project's generator, from the project root (from a Manager root, prefix the path with
+        the project folder: python <project_name>/docs/generators/logic_diagram_gv.py ...):
         # Full diagram (all rules):
-        python system/ApiLogicServer-Internal-Dev/logic_diagram_gv.py <project_name>
+        python docs/generators/logic_diagram_gv.py
 
         # Scoped to one requirement:
-        python system/ApiLogicServer-Internal-Dev/logic_diagram_gv.py <project_name> <requirement>
-        # e.g.: python system/ApiLogicServer-Internal-Dev/logic_diagram_gv.py basic_demo check_credit
+        python docs/generators/logic_diagram_gv.py <requirement>
+        # e.g.: python docs/generators/logic_diagram_gv.py check_credit
 
         # One diagram per logic file (use case) — for "for each requirement" / "create logic diagrams":
-        python system/ApiLogicServer-Internal-Dev/logic_diagram_gv.py <project_name> --each
+        python docs/generators/logic_diagram_gv.py --each
 
-        # Or use the per-project shortcut (from Manager root):
-        python <project_name>/docs/training/logic_diagrams/generate_logic_diagram.py [<requirement> | --each]
+        The generator finds its project from its own location, so a nested project (samples/...) needs no
+        project name. A project created before Dec 2026 has no docs/generators/: from the Manager root, run
+        python system/ApiLogicServer-Internal-Dev/logic_diagram_gv.py <project_name> [<requirement> | --each]
+        (a stub that runs the installed package's generator).
 
 STEP 3: Tell user where the diagram(s) are (drag into browser, or VSCode SVG Preview extension):
         Full:    <project_name>/docs/requirements/logic_diagrams/logic_diagram.svg
@@ -970,8 +974,11 @@ info text (try / you'll see / because) from the requirements, the Behave scenari
 **MANDATORY SEQUENCE:**
 
 ```
-STEP 1: Run from Manager root (no packages are needed to generate):
-        python system/ApiLogicServer-Internal-Dev/ontology_gv.py <project_name>
+STEP 1: Run the project's generator, from the project root (no packages are needed to generate):
+        python docs/generators/ontology_gv.py
+        From a Manager root: python <project_name>/docs/generators/ontology_gv.py. A project created before
+        Dec 2026 has no docs/generators/: from the Manager root, run
+        python system/ApiLogicServer-Internal-Dev/ontology_gv.py <project_name> (a stub for the installed package's generator).
         It reads database/models.py and logic/logic_discovery (subtype groups come from the rule code; admin.yaml show_when is honored too), and writes
         docs/ontology/: genai-logic.ttl (shared rule vocabulary), <project>.ttl (OWL: classes, subtypes, properties,
         every rule as a linked individual), <project>.shapes.ttl (SHACL), <project>.html, lineage.csv, lineage.json.

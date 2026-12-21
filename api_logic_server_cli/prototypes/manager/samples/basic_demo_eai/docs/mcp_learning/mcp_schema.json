@@ -43,27 +43,27 @@
                 "day",
                 "order_count",
                 "order_amount",
-                "message_received",
-                "message_processed",
-                "message_rejected",
-                "message_pending",
-                "request_received",
-                "request_processed",
-                "request_rejected",
-                "request_pending"
+                "message_received_count",
+                "message_processed_count",
+                "message_rejected_count",
+                "message_pending_count",
+                "request_received_count",
+                "request_processed_count",
+                "request_rejected_count",
+                "request_pending_count"
             ],
             "filterable": [
                 "day",
                 "order_count",
                 "order_amount",
-                "message_received",
-                "message_processed",
-                "message_rejected",
-                "message_pending",
-                "request_received",
-                "request_processed",
-                "request_rejected",
-                "request_pending"
+                "message_received_count",
+                "message_processed_count",
+                "message_rejected_count",
+                "message_pending_count",
+                "request_received_count",
+                "request_processed_count",
+                "request_rejected_count",
+                "request_pending_count"
             ]
         },
         {

@@ -1,232 +1,232 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="690pt" height="378pt" viewBox="18.80 18.80 689.75 378.40">
+<svg xmlns="http://www.w3.org/2000/svg" width="749pt" height="378pt" viewBox="18.80 18.80 749.18 378.40">
 <g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(28.8 387.55)">
 <title>logic</title>
-<polygon fill="white" stroke="none" points="-28.8,28.8 -28.8,-387.55 692.05,-387.55 692.05,28.8 -28.8,28.8" />
-<text xml:space="preserve" text-anchor="start" x="142.62" y="-343.4" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="13.00">Logic Diagram — basic_demo_eai  [order_flow_dashboard]</text>
+<polygon fill="white" stroke="none" points="-28.8,28.8 -28.8,-387.55 723.85,-387.55 723.85,28.8 -28.8,28.8" />
+<text xml:space="preserve" text-anchor="start" x="158.53" y="-343.4" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="13.00">Logic Diagram — basic_demo_eai  [order_flow_dashboard]</text>
 
 <g id="node1" class="node">
 <title>TRIGGER</title>
-<polygon fill="#e8f5e9" stroke="none" points="8,-14.5 8,-47.5 116,-47.5 116,-14.5 8,-14.5" />
-<text xml:space="preserve" text-anchor="start" x="17" y="-29.05" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#27ae60">⚡ Order inserted</text>
-<polygon fill="none" stroke="#27ae60" stroke-width="2" points="9,-15.5 9,-46.5 115,-46.5 115,-15.5 9,-15.5" />
-</g>
-
-<g id="node3" class="node">
-<title>Order</title>
-<polygon fill="#4a6fa5" stroke="none" points="204.88,-32 204.88,-48 293.12,-48 293.12,-32 204.88,-32" />
-<text xml:space="preserve" text-anchor="start" x="231" y="-36.55" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="white"> Order </text>
-<polygon fill="#b8cce8" stroke="none" points="204.88,-14 204.88,-32 211.88,-32 211.88,-14 204.88,-14" />
-<text xml:space="preserve" text-anchor="start" x="206.88" y="-20" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
-<polygon fill="#dbe4f0" stroke="none" points="211.88,-14 211.88,-32 286.12,-32 286.12,-14 211.88,-14" />
-<text xml:space="preserve" text-anchor="start" x="214.88" y="-20" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> amount_total </text>
-<polygon fill="#b8cce8" stroke="none" points="286.12,-14 286.12,-32 293.12,-32 293.12,-14 286.12,-14" />
-<text xml:space="preserve" text-anchor="start" x="288.12" y="-20" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
-<polygon fill="none" stroke="#4a6fa5" points="203.88,-13 203.88,-49 294.12,-49 294.12,-13 203.88,-13" />
-</g>
-
-<g id="edge4" class="edge">
-<title>TRIGGER-&gt;Order</title>
-<path fill="none" stroke="#27ae60" stroke-width="2" d="M123.72,-31C143.81,-31 163.9,-31 183.98,-31" />
-<polygon fill="#27ae60" stroke="#27ae60" stroke-width="2" points="193.71,-31 183.71,-35.5 191.15,-31.5 183.71,-31.5 183.71,-31 183.71,-30.5 191.15,-30.5 183.71,-26.5 193.71,-31" />
-</g>
-
-<g id="node2" class="node">
-<title>DailyFlow</title>
-<polygon fill="#4a6fa5" stroke="none" points="379.25,-316.25 379.25,-332.25 622.75,-332.25 622.75,-316.25 379.25,-316.25" />
-<text xml:space="preserve" text-anchor="start" x="472.5" y="-320.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="white"> DailyFlow </text>
-<polygon fill="#b8cce8" stroke="none" points="379.25,-298.25 379.25,-316.25 386.25,-316.25 386.25,-298.25 379.25,-298.25" />
-<text xml:space="preserve" text-anchor="start" x="381.25" y="-304.25" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
-<polygon fill="#dbe4f0" stroke="none" points="386.25,-298.25 386.25,-316.25 615.75,-316.25 615.75,-298.25 386.25,-298.25" />
-<text xml:space="preserve" text-anchor="start" x="389.25" y="-303.8" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> order_amount </text>
-<text xml:space="preserve" text-anchor="start" x="462.75" y="-303.8" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
-<text xml:space="preserve" text-anchor="start" x="465.75" y="-303.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#e67e22">= sum(Order.amount_total)</text>
-<polygon fill="#b8cce8" stroke="none" points="615.75,-298.25 615.75,-316.25 622.75,-316.25 622.75,-298.25 615.75,-298.25" />
-<text xml:space="preserve" text-anchor="start" x="617.75" y="-304.25" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
-<polygon fill="#b8cce8" stroke="none" points="379.25,-280.25 379.25,-298.25 386.25,-298.25 386.25,-280.25 379.25,-280.25" />
-<text xml:space="preserve" text-anchor="start" x="381.25" y="-286.25" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
-<polygon fill="#dbe4f0" stroke="none" points="386.25,-280.25 386.25,-298.25 615.75,-298.25 615.75,-280.25 386.25,-280.25" />
-<text xml:space="preserve" text-anchor="start" x="389.25" y="-285.8" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> order_count </text>
-<text xml:space="preserve" text-anchor="start" x="453" y="-285.8" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
-<text xml:space="preserve" text-anchor="start" x="456" y="-285.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#e67e22">= count(Order)</text>
-<polygon fill="#b8cce8" stroke="none" points="615.75,-280.25 615.75,-298.25 622.75,-298.25 622.75,-280.25 615.75,-280.25" />
-<text xml:space="preserve" text-anchor="start" x="617.75" y="-286.25" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
-<polygon fill="#b8cce8" stroke="none" points="379.25,-262.25 379.25,-280.25 386.25,-280.25 386.25,-262.25 379.25,-262.25" />
-<text xml:space="preserve" text-anchor="start" x="381.25" y="-268.25" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
-<polygon fill="#dbe4f0" stroke="none" points="386.25,-262.25 386.25,-280.25 615.75,-280.25 615.75,-262.25 386.25,-262.25" />
-<text xml:space="preserve" text-anchor="start" x="389.25" y="-267.8" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> message_received </text>
-<text xml:space="preserve" text-anchor="start" x="485.25" y="-267.8" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
-<text xml:space="preserve" text-anchor="start" x="488.25" y="-267.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#e67e22">= count(OrderB2bMessage)</text>
-<polygon fill="#b8cce8" stroke="none" points="615.75,-262.25 615.75,-280.25 622.75,-280.25 622.75,-262.25 615.75,-262.25" />
-<text xml:space="preserve" text-anchor="start" x="617.75" y="-268.25" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
-<polygon fill="#b8cce8" stroke="none" points="379.25,-244.25 379.25,-262.25 386.25,-262.25 386.25,-244.25 379.25,-244.25" />
-<text xml:space="preserve" text-anchor="start" x="381.25" y="-250.25" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
-<polygon fill="#dbe4f0" stroke="none" points="386.25,-244.25 386.25,-262.25 615.75,-262.25 615.75,-244.25 386.25,-244.25" />
-<text xml:space="preserve" text-anchor="start" x="389.25" y="-249.8" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> message_processed </text>
-<text xml:space="preserve" text-anchor="start" x="494.25" y="-249.8" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
-<text xml:space="preserve" text-anchor="start" x="497.25" y="-249.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#e67e22">= count(OrderB2bMessage)</text>
-<polygon fill="#b8cce8" stroke="none" points="615.75,-244.25 615.75,-262.25 622.75,-262.25 622.75,-244.25 615.75,-244.25" />
-<text xml:space="preserve" text-anchor="start" x="617.75" y="-250.25" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
-<polygon fill="#b8cce8" stroke="none" points="379.25,-226.25 379.25,-244.25 386.25,-244.25 386.25,-226.25 379.25,-226.25" />
-<text xml:space="preserve" text-anchor="start" x="381.25" y="-232.25" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
-<polygon fill="#dbe4f0" stroke="none" points="386.25,-226.25 386.25,-244.25 615.75,-244.25 615.75,-226.25 386.25,-226.25" />
-<text xml:space="preserve" text-anchor="start" x="389.25" y="-231.8" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> message_rejected </text>
-<text xml:space="preserve" text-anchor="start" x="483" y="-231.8" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
-<text xml:space="preserve" text-anchor="start" x="486" y="-231.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#e67e22">= count(OrderB2bMessage)</text>
-<polygon fill="#b8cce8" stroke="none" points="615.75,-226.25 615.75,-244.25 622.75,-244.25 622.75,-226.25 615.75,-226.25" />
-<text xml:space="preserve" text-anchor="start" x="617.75" y="-232.25" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
-<polygon fill="#b8cce8" stroke="none" points="379.25,-208.25 379.25,-226.25 386.25,-226.25 386.25,-208.25 379.25,-208.25" />
-<text xml:space="preserve" text-anchor="start" x="381.25" y="-214.25" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
-<polygon fill="#dbe4f0" stroke="none" points="386.25,-208.25 386.25,-226.25 615.75,-226.25 615.75,-208.25 386.25,-208.25" />
-<text xml:space="preserve" text-anchor="start" x="389.25" y="-213.8" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> request_received </text>
-<text xml:space="preserve" text-anchor="start" x="477.75" y="-213.8" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
-<text xml:space="preserve" text-anchor="start" x="480.75" y="-213.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#e67e22">= count(OrderB2bRequest)</text>
-<polygon fill="#b8cce8" stroke="none" points="615.75,-208.25 615.75,-226.25 622.75,-226.25 622.75,-208.25 615.75,-208.25" />
-<text xml:space="preserve" text-anchor="start" x="617.75" y="-214.25" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
-<polygon fill="#b8cce8" stroke="none" points="379.25,-190.25 379.25,-208.25 386.25,-208.25 386.25,-190.25 379.25,-190.25" />
-<text xml:space="preserve" text-anchor="start" x="381.25" y="-196.25" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
-<polygon fill="#dbe4f0" stroke="none" points="386.25,-190.25 386.25,-208.25 615.75,-208.25 615.75,-190.25 386.25,-190.25" />
-<text xml:space="preserve" text-anchor="start" x="389.25" y="-195.8" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> request_processed </text>
-<text xml:space="preserve" text-anchor="start" x="486.75" y="-195.8" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
-<text xml:space="preserve" text-anchor="start" x="489.75" y="-195.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#e67e22">= count(OrderB2bRequest)</text>
-<polygon fill="#b8cce8" stroke="none" points="615.75,-190.25 615.75,-208.25 622.75,-208.25 622.75,-190.25 615.75,-190.25" />
-<text xml:space="preserve" text-anchor="start" x="617.75" y="-196.25" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
-<polygon fill="#b8cce8" stroke="none" points="379.25,-172.25 379.25,-190.25 386.25,-190.25 386.25,-172.25 379.25,-172.25" />
-<text xml:space="preserve" text-anchor="start" x="381.25" y="-178.25" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
-<polygon fill="#dbe4f0" stroke="none" points="386.25,-172.25 386.25,-190.25 615.75,-190.25 615.75,-172.25 386.25,-172.25" />
-<text xml:space="preserve" text-anchor="start" x="389.25" y="-177.8" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> request_rejected </text>
-<text xml:space="preserve" text-anchor="start" x="475.5" y="-177.8" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
-<text xml:space="preserve" text-anchor="start" x="478.5" y="-177.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#e67e22">= count(OrderB2bRequest)</text>
-<polygon fill="#b8cce8" stroke="none" points="615.75,-172.25 615.75,-190.25 622.75,-190.25 622.75,-172.25 615.75,-172.25" />
-<text xml:space="preserve" text-anchor="start" x="617.75" y="-178.25" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
-<polygon fill="#b8cce8" stroke="none" points="379.25,-154.25 379.25,-172.25 386.25,-172.25 386.25,-154.25 379.25,-154.25" />
-<text xml:space="preserve" text-anchor="start" x="381.25" y="-160.25" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
-<polygon fill="#dbe4f0" stroke="none" points="386.25,-154.25 386.25,-172.25 615.75,-172.25 615.75,-154.25 386.25,-154.25" />
-<text xml:space="preserve" text-anchor="start" x="389.25" y="-159.8" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> message_pending </text>
-<text xml:space="preserve" text-anchor="start" x="483" y="-159.8" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
-<text xml:space="preserve" text-anchor="start" x="486" y="-159.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#e67e22">= (message_received or 0) - (...</text>
-<polygon fill="#b8cce8" stroke="none" points="615.75,-154.25 615.75,-172.25 622.75,-172.25 622.75,-154.25 615.75,-154.25" />
-<text xml:space="preserve" text-anchor="start" x="617.75" y="-160.25" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
-<polygon fill="#b8cce8" stroke="none" points="379.25,-136.25 379.25,-154.25 386.25,-154.25 386.25,-136.25 379.25,-136.25" />
-<text xml:space="preserve" text-anchor="start" x="381.25" y="-142.25" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
-<polygon fill="#dbe4f0" stroke="none" points="386.25,-136.25 386.25,-154.25 615.75,-154.25 615.75,-136.25 386.25,-136.25" />
-<text xml:space="preserve" text-anchor="start" x="389.25" y="-141.8" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> request_pending </text>
-<text xml:space="preserve" text-anchor="start" x="475.5" y="-141.8" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
-<text xml:space="preserve" text-anchor="start" x="478.5" y="-141.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#e67e22">= (request_received or 0) - (...</text>
-<polygon fill="#b8cce8" stroke="none" points="615.75,-136.25 615.75,-154.25 622.75,-154.25 622.75,-136.25 615.75,-136.25" />
-<text xml:space="preserve" text-anchor="start" x="617.75" y="-142.25" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
-<polygon fill="none" stroke="#4a6fa5" points="378.25,-135.25 378.25,-333.25 623.75,-333.25 623.75,-135.25 378.25,-135.25" />
-</g>
-
-<g id="edge1" class="edge">
-<title>Order-&gt;DailyFlow</title>
-<path fill="none" stroke="#e0e0e0" stroke-width="0.7" d="M186.48,-48.45C154.35,-60.17 125.13,-78.14 142,-102.25 193.34,-175.64 290.37,-208.06 370.62,-222.3" />
-<polygon fill="#e0e0e0" stroke="#e0e0e0" stroke-width="0.7" points="186.37,-48.49 197.29,-49.49 191.32,-46.78 195.6,-45.31 195.6,-45.31 195.6,-45.31 191.32,-46.78 194.36,-40.98 186.37,-48.49" />
-</g>
-
-<g id="edge5" class="edge">
-<title>Order:Order_amount_total_w-&gt;DailyFlow:DailyFlow_order_amount_w</title>
-<path fill="none" stroke="#444444" stroke-width="2" stroke-dasharray="5,2" d="M203.88,-23C133.53,-23 287.08,-279.11 366.23,-305.13" />
-<polygon fill="#444444" stroke="#444444" stroke-width="2" points="375.85,-306.83 365.22,-309.52 373.24,-306.87 365.92,-305.58 366,-305.09 366.09,-304.59 373.41,-305.89 366.79,-300.65 375.85,-306.83" />
-<text xml:space="preserve" text-anchor="middle" x="202.3" y="-92.75" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#444444">3</text>
-</g>
-
-<g id="edge6" class="edge">
-<title>Order:w-&gt;DailyFlow:DailyFlow_order_count_w</title>
-<path fill="none" stroke="#444444" stroke-width="2" stroke-dasharray="5,2" d="M194.93,-31C58.15,-31 227.37,-274.83 366.2,-288.64" />
-<polygon fill="#444444" stroke="#444444" stroke-width="2" points="375.82,-289.13 365.6,-293.12 373.23,-289.5 365.8,-289.12 365.83,-288.62 365.85,-288.12 373.28,-288.5 366.06,-284.13 375.82,-289.13" />
-<text xml:space="preserve" text-anchor="middle" x="151.24" y="-92.75" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#444444">4</text>
+<polygon fill="#e8f5e9" stroke="none" points="157.43,-14.5 157.43,-47.5 332.18,-47.5 332.18,-14.5 157.43,-14.5" />
+<text xml:space="preserve" text-anchor="start" x="166.43" y="-29.05" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#27ae60">⚡ OrderB2bMessage inserted</text>
+<polygon fill="none" stroke="#27ae60" stroke-width="2" points="158.43,-15.5 158.43,-46.5 331.18,-46.5 331.18,-15.5 158.43,-15.5" />
 </g>
 
 <g id="node4" class="node">
 <title>OrderB2bMessage</title>
-<polygon fill="#4a6fa5" stroke="none" points="368.62,-41 368.62,-57 475.38,-57 475.38,-41 368.62,-41" />
-<text xml:space="preserve" text-anchor="start" x="370.62" y="-45.55" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="white"> OrderB2bMessage </text>
-<polygon fill="#b8cce8" stroke="none" points="368.62,-23 368.62,-41 381.54,-41 381.54,-23 368.62,-23" />
-<text xml:space="preserve" text-anchor="start" x="373.58" y="-29" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
-<polygon fill="#dbe4f0" stroke="none" points="381.54,-23 381.54,-41 462.46,-41 462.46,-23 381.54,-23" />
-<text xml:space="preserve" text-anchor="start" x="384.54" y="-29" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> is_processed </text>
-<polygon fill="#b8cce8" stroke="none" points="462.46,-23 462.46,-41 475.38,-41 475.38,-23 462.46,-23" />
-<text xml:space="preserve" text-anchor="start" x="467.42" y="-29" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
-<polygon fill="#b8cce8" stroke="none" points="368.62,-5 368.62,-23 381.54,-23 381.54,-5 368.62,-5" />
-<text xml:space="preserve" text-anchor="start" x="373.58" y="-11" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
-<polygon fill="#dbe4f0" stroke="none" points="381.54,-5 381.54,-23 462.46,-23 462.46,-5 381.54,-5" />
-<text xml:space="preserve" text-anchor="start" x="384.54" y="-11" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> error_text </text>
-<polygon fill="#b8cce8" stroke="none" points="462.46,-5 462.46,-23 475.38,-23 475.38,-5 462.46,-5" />
-<text xml:space="preserve" text-anchor="start" x="467.42" y="-11" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
-<polygon fill="none" stroke="#4a6fa5" points="367.62,-4 367.62,-58 476.38,-58 476.38,-4 367.62,-4" />
+<polygon fill="#4a6fa5" stroke="none" points="420.43,-41 420.43,-57 527.18,-57 527.18,-41 420.43,-41" />
+<text xml:space="preserve" text-anchor="start" x="422.43" y="-45.55" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="white"> OrderB2bMessage </text>
+<polygon fill="#b8cce8" stroke="none" points="420.43,-23 420.43,-41 433.34,-41 433.34,-23 420.43,-23" />
+<text xml:space="preserve" text-anchor="start" x="425.39" y="-29" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#dbe4f0" stroke="none" points="433.34,-23 433.34,-41 514.26,-41 514.26,-23 433.34,-23" />
+<text xml:space="preserve" text-anchor="start" x="436.34" y="-29" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> is_processed </text>
+<polygon fill="#b8cce8" stroke="none" points="514.26,-23 514.26,-41 527.18,-41 527.18,-23 514.26,-23" />
+<text xml:space="preserve" text-anchor="start" x="519.22" y="-29" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#b8cce8" stroke="none" points="420.43,-5 420.43,-23 433.34,-23 433.34,-5 420.43,-5" />
+<text xml:space="preserve" text-anchor="start" x="425.39" y="-11" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#dbe4f0" stroke="none" points="433.34,-5 433.34,-23 514.26,-23 514.26,-5 433.34,-5" />
+<text xml:space="preserve" text-anchor="start" x="436.34" y="-11" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> error_text </text>
+<polygon fill="#b8cce8" stroke="none" points="514.26,-5 514.26,-23 527.18,-23 527.18,-5 514.26,-5" />
+<text xml:space="preserve" text-anchor="start" x="519.22" y="-11" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="none" stroke="#4a6fa5" points="419.43,-4 419.43,-58 528.18,-58 528.18,-4 419.43,-4" />
+</g>
+
+<g id="edge4" class="edge">
+<title>TRIGGER-&gt;OrderB2bMessage</title>
+<path fill="none" stroke="#27ae60" stroke-width="2" d="M340.07,-31C359.83,-31 379.58,-31 399.34,-31" />
+<polygon fill="#27ae60" stroke="#27ae60" stroke-width="2" points="409.2,-31 399.2,-35.5 406.64,-31.5 399.2,-31.5 399.2,-31 399.2,-30.5 406.64,-30.5 399.2,-26.5 409.2,-31" />
+</g>
+
+<g id="node2" class="node">
+<title>DailyFlow</title>
+<polygon fill="#4a6fa5" stroke="none" points="397.43,-316.25 397.43,-332.25 682.18,-332.25 682.18,-316.25 397.43,-316.25" />
+<text xml:space="preserve" text-anchor="start" x="511.3" y="-320.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="white"> DailyFlow </text>
+<polygon fill="#b8cce8" stroke="none" points="397.43,-298.25 397.43,-316.25 404.43,-316.25 404.43,-298.25 397.43,-298.25" />
+<text xml:space="preserve" text-anchor="start" x="399.43" y="-304.25" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#dbe4f0" stroke="none" points="404.43,-298.25 404.43,-316.25 675.18,-316.25 675.18,-298.25 404.43,-298.25" />
+<text xml:space="preserve" text-anchor="start" x="407.43" y="-303.8" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> order_amount </text>
+<text xml:space="preserve" text-anchor="start" x="480.93" y="-303.8" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<text xml:space="preserve" text-anchor="start" x="483.93" y="-303.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#e67e22">= sum(Order.amount_total)</text>
+<polygon fill="#b8cce8" stroke="none" points="675.18,-298.25 675.18,-316.25 682.18,-316.25 682.18,-298.25 675.18,-298.25" />
+<text xml:space="preserve" text-anchor="start" x="677.18" y="-304.25" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#b8cce8" stroke="none" points="397.43,-280.25 397.43,-298.25 404.43,-298.25 404.43,-280.25 397.43,-280.25" />
+<text xml:space="preserve" text-anchor="start" x="399.43" y="-286.25" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#dbe4f0" stroke="none" points="404.43,-280.25 404.43,-298.25 675.18,-298.25 675.18,-280.25 404.43,-280.25" />
+<text xml:space="preserve" text-anchor="start" x="407.43" y="-285.8" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> order_count </text>
+<text xml:space="preserve" text-anchor="start" x="471.18" y="-285.8" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<text xml:space="preserve" text-anchor="start" x="474.18" y="-285.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#e67e22">= count(Order)</text>
+<polygon fill="#b8cce8" stroke="none" points="675.18,-280.25 675.18,-298.25 682.18,-298.25 682.18,-280.25 675.18,-280.25" />
+<text xml:space="preserve" text-anchor="start" x="677.18" y="-286.25" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#b8cce8" stroke="none" points="397.43,-262.25 397.43,-280.25 404.43,-280.25 404.43,-262.25 397.43,-262.25" />
+<text xml:space="preserve" text-anchor="start" x="399.43" y="-268.25" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#dbe4f0" stroke="none" points="404.43,-262.25 404.43,-280.25 675.18,-280.25 675.18,-262.25 404.43,-262.25" />
+<text xml:space="preserve" text-anchor="start" x="407.43" y="-267.8" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> message_received_count </text>
+<text xml:space="preserve" text-anchor="start" x="535.68" y="-267.8" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<text xml:space="preserve" text-anchor="start" x="538.68" y="-267.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#e67e22">= count(OrderB2bMessage)</text>
+<polygon fill="#b8cce8" stroke="none" points="675.18,-262.25 675.18,-280.25 682.18,-280.25 682.18,-262.25 675.18,-262.25" />
+<text xml:space="preserve" text-anchor="start" x="677.18" y="-268.25" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#b8cce8" stroke="none" points="397.43,-244.25 397.43,-262.25 404.43,-262.25 404.43,-244.25 397.43,-244.25" />
+<text xml:space="preserve" text-anchor="start" x="399.43" y="-250.25" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#dbe4f0" stroke="none" points="404.43,-244.25 404.43,-262.25 675.18,-262.25 675.18,-244.25 404.43,-244.25" />
+<text xml:space="preserve" text-anchor="start" x="407.43" y="-249.8" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> message_processed_count </text>
+<text xml:space="preserve" text-anchor="start" x="544.68" y="-249.8" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<text xml:space="preserve" text-anchor="start" x="547.68" y="-249.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#e67e22">= count(OrderB2bMessage)</text>
+<polygon fill="#b8cce8" stroke="none" points="675.18,-244.25 675.18,-262.25 682.18,-262.25 682.18,-244.25 675.18,-244.25" />
+<text xml:space="preserve" text-anchor="start" x="677.18" y="-250.25" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#b8cce8" stroke="none" points="397.43,-226.25 397.43,-244.25 404.43,-244.25 404.43,-226.25 397.43,-226.25" />
+<text xml:space="preserve" text-anchor="start" x="399.43" y="-232.25" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#dbe4f0" stroke="none" points="404.43,-226.25 404.43,-244.25 675.18,-244.25 675.18,-226.25 404.43,-226.25" />
+<text xml:space="preserve" text-anchor="start" x="407.43" y="-231.8" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> message_rejected_count </text>
+<text xml:space="preserve" text-anchor="start" x="533.43" y="-231.8" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<text xml:space="preserve" text-anchor="start" x="536.43" y="-231.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#e67e22">= count(OrderB2bMessage)</text>
+<polygon fill="#b8cce8" stroke="none" points="675.18,-226.25 675.18,-244.25 682.18,-244.25 682.18,-226.25 675.18,-226.25" />
+<text xml:space="preserve" text-anchor="start" x="677.18" y="-232.25" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#b8cce8" stroke="none" points="397.43,-208.25 397.43,-226.25 404.43,-226.25 404.43,-208.25 397.43,-208.25" />
+<text xml:space="preserve" text-anchor="start" x="399.43" y="-214.25" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#dbe4f0" stroke="none" points="404.43,-208.25 404.43,-226.25 675.18,-226.25 675.18,-208.25 404.43,-208.25" />
+<text xml:space="preserve" text-anchor="start" x="407.43" y="-213.8" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> request_received_count </text>
+<text xml:space="preserve" text-anchor="start" x="528.18" y="-213.8" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<text xml:space="preserve" text-anchor="start" x="531.18" y="-213.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#e67e22">= count(OrderB2bRequest)</text>
+<polygon fill="#b8cce8" stroke="none" points="675.18,-208.25 675.18,-226.25 682.18,-226.25 682.18,-208.25 675.18,-208.25" />
+<text xml:space="preserve" text-anchor="start" x="677.18" y="-214.25" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#b8cce8" stroke="none" points="397.43,-190.25 397.43,-208.25 404.43,-208.25 404.43,-190.25 397.43,-190.25" />
+<text xml:space="preserve" text-anchor="start" x="399.43" y="-196.25" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#dbe4f0" stroke="none" points="404.43,-190.25 404.43,-208.25 675.18,-208.25 675.18,-190.25 404.43,-190.25" />
+<text xml:space="preserve" text-anchor="start" x="407.43" y="-195.8" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> request_processed_count </text>
+<text xml:space="preserve" text-anchor="start" x="537.18" y="-195.8" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<text xml:space="preserve" text-anchor="start" x="540.18" y="-195.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#e67e22">= count(OrderB2bRequest)</text>
+<polygon fill="#b8cce8" stroke="none" points="675.18,-190.25 675.18,-208.25 682.18,-208.25 682.18,-190.25 675.18,-190.25" />
+<text xml:space="preserve" text-anchor="start" x="677.18" y="-196.25" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#b8cce8" stroke="none" points="397.43,-172.25 397.43,-190.25 404.43,-190.25 404.43,-172.25 397.43,-172.25" />
+<text xml:space="preserve" text-anchor="start" x="399.43" y="-178.25" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#dbe4f0" stroke="none" points="404.43,-172.25 404.43,-190.25 675.18,-190.25 675.18,-172.25 404.43,-172.25" />
+<text xml:space="preserve" text-anchor="start" x="407.43" y="-177.8" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> request_rejected_count </text>
+<text xml:space="preserve" text-anchor="start" x="525.93" y="-177.8" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<text xml:space="preserve" text-anchor="start" x="528.93" y="-177.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#e67e22">= count(OrderB2bRequest)</text>
+<polygon fill="#b8cce8" stroke="none" points="675.18,-172.25 675.18,-190.25 682.18,-190.25 682.18,-172.25 675.18,-172.25" />
+<text xml:space="preserve" text-anchor="start" x="677.18" y="-178.25" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#b8cce8" stroke="none" points="397.43,-154.25 397.43,-172.25 404.43,-172.25 404.43,-154.25 397.43,-154.25" />
+<text xml:space="preserve" text-anchor="start" x="399.43" y="-160.25" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#dbe4f0" stroke="none" points="404.43,-154.25 404.43,-172.25 675.18,-172.25 675.18,-154.25 404.43,-154.25" />
+<text xml:space="preserve" text-anchor="start" x="407.43" y="-159.8" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> message_pending_count </text>
+<text xml:space="preserve" text-anchor="start" x="533.43" y="-159.8" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<text xml:space="preserve" text-anchor="start" x="536.43" y="-159.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#e67e22">= (message_received_count or ...</text>
+<polygon fill="#b8cce8" stroke="none" points="675.18,-154.25 675.18,-172.25 682.18,-172.25 682.18,-154.25 675.18,-154.25" />
+<text xml:space="preserve" text-anchor="start" x="677.18" y="-160.25" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#b8cce8" stroke="none" points="397.43,-136.25 397.43,-154.25 404.43,-154.25 404.43,-136.25 397.43,-136.25" />
+<text xml:space="preserve" text-anchor="start" x="399.43" y="-142.25" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#dbe4f0" stroke="none" points="404.43,-136.25 404.43,-154.25 675.18,-154.25 675.18,-136.25 404.43,-136.25" />
+<text xml:space="preserve" text-anchor="start" x="407.43" y="-141.8" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> request_pending_count </text>
+<text xml:space="preserve" text-anchor="start" x="525.93" y="-141.8" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<text xml:space="preserve" text-anchor="start" x="528.93" y="-141.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#e67e22">= (request_received_count or ...</text>
+<polygon fill="#b8cce8" stroke="none" points="675.18,-136.25 675.18,-154.25 682.18,-154.25 682.18,-136.25 675.18,-136.25" />
+<text xml:space="preserve" text-anchor="start" x="677.18" y="-142.25" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="none" stroke="#4a6fa5" points="396.43,-135.25 396.43,-333.25 683.18,-333.25 683.18,-135.25 396.43,-135.25" />
+</g>
+
+<g id="node3" class="node">
+<title>Order</title>
+<polygon fill="#4a6fa5" stroke="none" points="15.68,-32 15.68,-48 103.93,-48 103.93,-32 15.68,-32" />
+<text xml:space="preserve" text-anchor="start" x="41.8" y="-36.55" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="white"> Order </text>
+<polygon fill="#b8cce8" stroke="none" points="15.68,-14 15.68,-32 22.68,-32 22.68,-14 15.68,-14" />
+<text xml:space="preserve" text-anchor="start" x="17.68" y="-20" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#dbe4f0" stroke="none" points="22.68,-14 22.68,-32 96.93,-32 96.93,-14 22.68,-14" />
+<text xml:space="preserve" text-anchor="start" x="25.68" y="-20" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> amount_total </text>
+<polygon fill="#b8cce8" stroke="none" points="96.93,-14 96.93,-32 103.93,-32 103.93,-14 96.93,-14" />
+<text xml:space="preserve" text-anchor="start" x="98.93" y="-20" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="none" stroke="#4a6fa5" points="14.68,-13 14.68,-49 104.93,-49 104.93,-13 14.68,-13" />
+</g>
+
+<g id="edge1" class="edge">
+<title>Order-&gt;DailyFlow</title>
+<path fill="none" stroke="#e0e0e0" stroke-width="0.7" d="M74.42,-61.62C82.74,-75.73 94.4,-91.78 108.8,-102.25 190.89,-161.9 300.48,-194.74 388.62,-212.62" />
+<polygon fill="#e0e0e0" stroke="#e0e0e0" stroke-width="0.7" points="74.43,-61.63 73.48,-50.71 71.88,-57.06 69.67,-53.1 69.67,-53.1 69.67,-53.1 71.88,-57.06 65.63,-55.09 74.43,-61.63" />
+</g>
+
+<g id="edge5" class="edge">
+<title>Order:Order_amount_total_w-&gt;DailyFlow:DailyFlow_order_amount_w</title>
+<path fill="none" stroke="#444444" stroke-width="2" stroke-dasharray="5,2" d="M14.68,-23C1.34,-23 7.29,-42.62 15.68,-53 59.48,-107.2 106.68,-57.52 167.8,-91 286.75,-156.17 258.47,-298.3 384.19,-306.85" />
+<polygon fill="#444444" stroke="#444444" stroke-width="2" points="393.99,-307.17 383.85,-311.34 391.41,-307.58 383.98,-307.34 384,-306.84 384.01,-306.34 391.45,-306.59 384.15,-302.34 393.99,-307.17" />
+<text xml:space="preserve" text-anchor="middle" x="187.69" y="-92.75" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#444444">3</text>
+</g>
+
+<g id="edge6" class="edge">
+<title>Order:w-&gt;DailyFlow:DailyFlow_order_count_w</title>
+<path fill="none" stroke="#444444" stroke-width="2" stroke-dasharray="5,2" d="M5.73,-31C-4.06,-31 0.9,-45.14 6.73,-53 36.79,-93.58 68.93,-67.84 113.8,-91 246.43,-159.43 243.28,-282.3 384.2,-288.97" />
+<polygon fill="#444444" stroke="#444444" stroke-width="2" points="393.99,-289.19 383.89,-293.46 391.42,-289.63 383.98,-289.46 383.99,-288.96 384.01,-288.46 391.44,-288.63 384.1,-284.46 393.99,-289.19" />
+<text xml:space="preserve" text-anchor="middle" x="135.84" y="-92.75" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#444444">4</text>
 </g>
 
 <g id="edge2" class="edge">
 <title>OrderB2bMessage-&gt;DailyFlow</title>
-<path fill="none" stroke="#e0e0e0" stroke-width="0.7" d="M350.53,-52.77C318.61,-63.63 286.11,-77.45 277,-91 274.21,-95.15 274.51,-97.91 277,-102.25 298.02,-138.89 333.68,-166.26 370.44,-186.24" />
-<polygon fill="#e0e0e0" stroke="#e0e0e0" stroke-width="0.7" points="350.23,-52.87 361.14,-53.99 355.2,-51.22 359.5,-49.79 359.5,-49.79 359.5,-49.79 355.2,-51.22 358.3,-45.45 350.23,-52.87" />
+<path fill="none" stroke="#e0e0e0" stroke-width="0.7" d="M402,-50.95C354.13,-64.3 298.75,-81.45 291.8,-91 288.86,-95.04 289.22,-97.97 291.8,-102.25 313.98,-139.05 350.34,-166.05 388.47,-185.63" />
+<polygon fill="#e0e0e0" stroke="#e0e0e0" stroke-width="0.7" points="401.91,-50.97 412.75,-52.65 406.95,-49.58 411.32,-48.37 411.32,-48.37 411.32,-48.37 406.95,-49.58 410.35,-43.97 401.91,-50.97" />
 </g>
 
 <g id="edge7" class="edge">
-<title>OrderB2bMessage:w-&gt;DailyFlow:DailyFlow_message_received_w</title>
-<path fill="none" stroke="#444444" stroke-width="2" stroke-dasharray="5,2" d="M358.68,-31C326.65,-31 328.02,-60.34 318.75,-91 295.57,-167.65 293.99,-261.19 366.05,-270.5" />
-<polygon fill="#444444" stroke="#444444" stroke-width="2" points="375.82,-271.1 365.56,-274.97 373.23,-271.44 365.81,-270.98 365.84,-270.48 365.87,-269.98 373.29,-270.44 366.11,-265.99 375.82,-271.1" />
-<text xml:space="preserve" text-anchor="middle" x="321.38" y="-92.75" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#444444">5</text>
+<title>OrderB2bMessage:w-&gt;DailyFlow:DailyFlow_message_received_count_w</title>
+<path fill="none" stroke="#444444" stroke-width="2" stroke-dasharray="5,2" d="M410.49,-31C389.5,-31 346.51,-72.02 337.55,-91 303.39,-163.34 311.2,-260.75 384.16,-270.46" />
+<polygon fill="#444444" stroke="#444444" stroke-width="2" points="394,-271.09 383.73,-274.94 391.41,-271.43 383.98,-270.95 384.02,-270.45 384.05,-269.95 391.47,-270.43 384.3,-265.96 394,-271.09" />
+<text xml:space="preserve" text-anchor="middle" x="340.18" y="-92.75" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#444444">5</text>
 </g>
 
 <g id="edge8" class="edge">
-<title>OrderB2bMessage:w-&gt;DailyFlow:DailyFlow_message_processed_w</title>
-<path fill="none" stroke="#444444" stroke-width="2" stroke-dasharray="5,2" d="M358.68,-31C313.17,-31 325.93,-218.28 366.68,-249.01" />
-<polygon fill="#444444" stroke="#444444" stroke-width="2" points="375.96,-252.41 365.02,-253.2 373.38,-252 366.4,-249.44 366.57,-248.97 366.74,-248.5 373.73,-251.06 368.12,-244.75 375.96,-252.41" />
-<text xml:space="preserve" text-anchor="middle" x="332.82" y="-92.75" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#444444">6</text>
+<title>OrderB2bMessage:w-&gt;DailyFlow:DailyFlow_message_processed_count_w</title>
+<path fill="none" stroke="#444444" stroke-width="2" stroke-dasharray="5,2" d="M410.49,-31C365.25,-31 349.62,-216.69 385.06,-248.61" />
+<polygon fill="#444444" stroke="#444444" stroke-width="2" points="394.17,-252.33 383.21,-252.71 391.61,-251.82 384.72,-249.01 384.91,-248.55 385.1,-248.09 391.99,-250.9 386.61,-244.38 394.17,-252.33" />
+<text xml:space="preserve" text-anchor="middle" x="374.75" y="-92.75" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#444444">6</text>
 </g>
 
 <g id="edge9" class="edge">
-<title>OrderB2bMessage:w-&gt;DailyFlow:DailyFlow_message_rejected_w</title>
-<path fill="none" stroke="#444444" stroke-width="2" stroke-dasharray="5,2" d="M358.68,-31C338.78,-31 351.17,-186.68 369.8,-226.21" />
-<polygon fill="#444444" stroke="#444444" stroke-width="2" points="376.59,-233.47 366.47,-229.23 374.47,-231.94 369.39,-226.5 369.76,-226.16 370.12,-225.82 375.2,-231.26 373.05,-223.09 376.59,-233.47" />
-<text xml:space="preserve" text-anchor="middle" x="351.52" y="-92.75" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#444444">7</text>
+<title>OrderB2bMessage:w-&gt;DailyFlow:DailyFlow_message_rejected_count_w</title>
+<path fill="none" stroke="#444444" stroke-width="2" stroke-dasharray="5,2" d="M410.49,-31C390.76,-31 377.57,-184.6 389.25,-225.4" />
+<polygon fill="#444444" stroke="#444444" stroke-width="2" points="394.99,-233.28 385.46,-227.85 393.08,-231.5 388.7,-225.49 389.1,-225.2 389.51,-224.91 393.89,-230.92 392.74,-222.55 394.99,-233.28" />
+<text xml:space="preserve" text-anchor="middle" x="393.23" y="-92.75" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#444444">7</text>
 </g>
 
 <g id="node5" class="node">
 <title>OrderB2bRequest</title>
-<polygon fill="#4a6fa5" stroke="none" points="549.75,-41 549.75,-57 654.25,-57 654.25,-41 549.75,-41" />
-<text xml:space="preserve" text-anchor="start" x="551.75" y="-45.55" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="white"> OrderB2bRequest </text>
-<polygon fill="#b8cce8" stroke="none" points="549.75,-23 549.75,-41 561.92,-41 561.92,-23 549.75,-23" />
-<text xml:space="preserve" text-anchor="start" x="554.33" y="-29" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
-<polygon fill="#dbe4f0" stroke="none" points="561.92,-23 561.92,-41 642.08,-41 642.08,-23 561.92,-23" />
-<text xml:space="preserve" text-anchor="start" x="564.92" y="-29" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> is_processed </text>
-<polygon fill="#b8cce8" stroke="none" points="642.08,-23 642.08,-41 654.25,-41 654.25,-23 642.08,-23" />
-<text xml:space="preserve" text-anchor="start" x="646.67" y="-29" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
-<polygon fill="#b8cce8" stroke="none" points="549.75,-5 549.75,-23 561.92,-23 561.92,-5 549.75,-5" />
-<text xml:space="preserve" text-anchor="start" x="554.33" y="-11" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
-<polygon fill="#dbe4f0" stroke="none" points="561.92,-5 561.92,-23 642.08,-23 642.08,-5 561.92,-5" />
-<text xml:space="preserve" text-anchor="start" x="564.92" y="-11" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> error_text </text>
-<polygon fill="#b8cce8" stroke="none" points="642.08,-5 642.08,-23 654.25,-23 654.25,-5 642.08,-5" />
-<text xml:space="preserve" text-anchor="start" x="646.67" y="-11" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
-<polygon fill="none" stroke="#4a6fa5" points="548.75,-4 548.75,-58 655.25,-58 655.25,-4 548.75,-4" />
+<polygon fill="#4a6fa5" stroke="none" points="581.55,-41 581.55,-57 686.05,-57 686.05,-41 581.55,-41" />
+<text xml:space="preserve" text-anchor="start" x="583.55" y="-45.55" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="white"> OrderB2bRequest </text>
+<polygon fill="#b8cce8" stroke="none" points="581.55,-23 581.55,-41 593.72,-41 593.72,-23 581.55,-23" />
+<text xml:space="preserve" text-anchor="start" x="586.14" y="-29" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#dbe4f0" stroke="none" points="593.72,-23 593.72,-41 673.89,-41 673.89,-23 593.72,-23" />
+<text xml:space="preserve" text-anchor="start" x="596.72" y="-29" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> is_processed </text>
+<polygon fill="#b8cce8" stroke="none" points="673.89,-23 673.89,-41 686.05,-41 686.05,-23 673.89,-23" />
+<text xml:space="preserve" text-anchor="start" x="678.47" y="-29" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#b8cce8" stroke="none" points="581.55,-5 581.55,-23 593.72,-23 593.72,-5 581.55,-5" />
+<text xml:space="preserve" text-anchor="start" x="586.14" y="-11" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#dbe4f0" stroke="none" points="593.72,-5 593.72,-23 673.89,-23 673.89,-5 593.72,-5" />
+<text xml:space="preserve" text-anchor="start" x="596.72" y="-11" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> error_text </text>
+<polygon fill="#b8cce8" stroke="none" points="673.89,-5 673.89,-23 686.05,-23 686.05,-5 673.89,-5" />
+<text xml:space="preserve" text-anchor="start" x="678.47" y="-11" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="none" stroke="#4a6fa5" points="580.55,-4 580.55,-58 687.05,-58 687.05,-4 580.55,-4" />
 </g>
 
 <g id="edge3" class="edge">
 <title>OrderB2bRequest-&gt;DailyFlow</title>
-<path fill="none" stroke="#e0e0e0" stroke-width="0.7" d="M531.38,-52.7C499.56,-63.6 467.08,-77.47 458,-91 449.73,-103.32 447.35,-117.28 448.63,-131.53" />
-<polygon fill="#e0e0e0" stroke="#e0e0e0" stroke-width="0.7" points="531.05,-52.81 541.96,-53.91 536.02,-51.15 540.31,-49.72 540.31,-49.72 540.31,-49.72 536.02,-51.15 539.11,-45.37 531.05,-52.81" />
+<path fill="none" stroke="#e0e0e0" stroke-width="0.7" d="M563.06,-58.52C521.44,-74.14 476.89,-90.87 476.8,-91 468.11,-103.55 466.33,-117.48 468.83,-131.59" />
+<polygon fill="#e0e0e0" stroke="#e0e0e0" stroke-width="0.7" points="563.12,-58.5 574.07,-59.2 568.02,-56.66 572.27,-55.07 572.27,-55.07 572.27,-55.07 568.02,-56.66 570.9,-50.77 563.12,-58.5" />
 </g>
 
 <g id="edge10" class="edge">
-<title>OrderB2bRequest:w-&gt;DailyFlow:DailyFlow_request_received_w</title>
-<path fill="none" stroke="#444444" stroke-width="2" stroke-dasharray="5,2" d="M539.81,-31C538.27,-31 456.33,-101.47 455,-102.25 423.94,-120.54 399.85,-101.67 379.25,-131.25 360.22,-158.57 344.58,-203.55 366.13,-214.69" />
-<polygon fill="#444444" stroke="#444444" stroke-width="2" points="375.87,-216.75 365.15,-219.09 373.25,-216.71 365.98,-215.17 366.08,-214.68 366.18,-214.19 373.46,-215.73 367.01,-210.28 375.87,-216.75" />
-<text xml:space="preserve" text-anchor="middle" x="470.28" y="-92.75" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#444444">8</text>
+<title>OrderB2bRequest:w-&gt;DailyFlow:DailyFlow_request_received_count_w</title>
+<path fill="none" stroke="#444444" stroke-width="2" stroke-dasharray="5,2" d="M571.61,-31C555.72,-31 565.34,-51.08 553.8,-62 524.89,-89.36 510.23,-86.22 473.8,-102.25 440.57,-116.87 418.22,-101.48 397.43,-131.25 378.36,-158.55 362.75,-203.54 384.31,-214.69" />
+<polygon fill="#444444" stroke="#444444" stroke-width="2" points="394.04,-216.75 383.33,-219.09 391.43,-216.71 384.16,-215.17 384.26,-214.68 384.36,-214.19 391.64,-215.73 385.19,-210.28 394.04,-216.75" />
+<text xml:space="preserve" text-anchor="middle" x="505.89" y="-92.75" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#444444">8</text>
 </g>
 
 <g id="edge11" class="edge">
-<title>OrderB2bRequest:w-&gt;DailyFlow:DailyFlow_request_processed_w</title>
-<path fill="none" stroke="#444444" stroke-width="2" stroke-dasharray="5,2" d="M539.81,-31C499.03,-31 516.06,-79.83 482,-102.25 442.36,-128.34 408.16,-93.63 379.25,-131.25 363.85,-151.28 352.38,-185.34 366.68,-195.98" />
-<polygon fill="#444444" stroke="#444444" stroke-width="2" points="375.91,-198.59 365.06,-200.19 373.3,-198.37 366.15,-196.35 366.28,-195.86 366.42,-195.38 373.57,-197.41 367.51,-191.53 375.91,-198.59" />
-<text xml:space="preserve" text-anchor="middle" x="496.23" y="-92.75" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#444444">9</text>
+<title>OrderB2bRequest:w-&gt;DailyFlow:DailyFlow_request_processed_count_w</title>
+<path fill="none" stroke="#444444" stroke-width="2" stroke-dasharray="5,2" d="M571.61,-31C555.72,-31 563.11,-49.12 553.8,-62 539.75,-81.46 538.4,-89.94 517.8,-102.25 470.57,-130.48 431.8,-88.27 397.43,-131.25 381.65,-150.98 370.43,-185.24 384.83,-195.95" />
+<polygon fill="#444444" stroke="#444444" stroke-width="2" points="394.08,-198.58 383.23,-200.18 391.48,-198.36 384.33,-196.33 384.46,-195.85 384.6,-195.37 391.75,-197.4 385.7,-191.52 394.08,-198.58" />
+<text xml:space="preserve" text-anchor="middle" x="535.34" y="-92.75" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#444444">9</text>
 </g>
 
 <g id="edge12" class="edge">
-<title>OrderB2bRequest:w-&gt;DailyFlow:DailyFlow_request_rejected_w</title>
-<path fill="none" stroke="#444444" stroke-width="2" stroke-dasharray="5,2" d="M539.81,-31C505.13,-31 534.83,-80.28 508,-102.25 462.62,-139.42 416.34,-85.81 379.25,-131.25 368.71,-144.16 360.91,-165.83 367.05,-175.86" />
-<polygon fill="#444444" stroke="#444444" stroke-width="2" points="376.05,-180.19 365.09,-179.91 373.53,-179.53 366.83,-176.31 367.04,-175.85 367.26,-175.4 373.96,-178.63 369,-171.8 376.05,-180.19" />
-<text xml:space="preserve" text-anchor="middle" x="521.53" y="-92.75" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#444444">10</text>
+<title>OrderB2bRequest:w-&gt;DailyFlow:DailyFlow_request_rejected_count_w</title>
+<path fill="none" stroke="#444444" stroke-width="2" stroke-dasharray="5,2" d="M571.61,-31C538.08,-31 572.15,-80.3 546.8,-102.25 495.68,-146.52 440.97,-79.5 397.43,-131.25 386.58,-144.14 378.84,-166.21 385.39,-176.14" />
+<polygon fill="#444444" stroke="#444444" stroke-width="2" points="394.22,-180.23 383.25,-180.11 391.68,-179.6 384.93,-176.48 385.14,-176.02 385.35,-175.57 392.1,-178.7 387.03,-171.94 394.22,-180.23" />
+<text xml:space="preserve" text-anchor="middle" x="559.55" y="-92.75" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#444444">10</text>
 </g>
-<path d="M623.75,-267.8 C645.75,-267.8 645.75,-159.8 623.75,-159.8" stroke="#445544" stroke-width="1.2" fill="none" /><polygon points="623.75,-159.8 627.75,-163.8 627.75,-155.8" stroke="#445544" fill="#445544" /><text x="648.8" y="-209.8" font-family="Helvetica,sans-Serif" font-size="10" fill="#445544">1</text><path d="M623.75,-213.8 C669.75,-213.8 669.75,-141.8 623.75,-141.8" stroke="#445544" stroke-width="1.2" fill="none" /><polygon points="623.75,-141.8 627.75,-145.8 627.75,-137.8" stroke="#445544" fill="#445544" /><text x="672.8" y="-173.8" font-family="Helvetica,sans-Serif" font-size="10" fill="#445544">2</text></g>
+<path d="M683.18,-267.8 C705.18,-267.8 705.18,-159.8 683.18,-159.8" stroke="#445544" stroke-width="1.2" fill="none" /><polygon points="683.18,-159.8 687.18,-163.8 687.18,-155.8" stroke="#445544" fill="#445544" /><text x="708.2" y="-209.8" font-family="Helvetica,sans-Serif" font-size="10" fill="#445544">1</text><path d="M683.18,-213.8 C729.18,-213.8 729.18,-141.8 683.18,-141.8" stroke="#445544" stroke-width="1.2" fill="none" /><polygon points="683.18,-141.8 687.18,-145.8 687.18,-137.8" stroke="#445544" fill="#445544" /><text x="732.2" y="-173.8" font-family="Helvetica,sans-Serif" font-size="10" fill="#445544">2</text></g>
 </svg>

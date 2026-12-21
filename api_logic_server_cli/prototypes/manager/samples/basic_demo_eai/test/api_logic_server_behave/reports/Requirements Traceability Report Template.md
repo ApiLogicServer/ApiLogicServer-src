@@ -254,10 +254,10 @@ Needs Graphviz (`brew install graphviz`). Tell your AI assistant:
 create logic diagram for each requirement
 ```
 
-or run this from the Manager root{{manager_clause}}:
+or run this from the project root:
 
 ```
-python system/ApiLogicServer-Internal-Dev/logic_diagram_gv.py {{project}} --each
+python docs/generators/logic_diagram_gv.py --each
 ```
 
 Each diagram is saved under `docs/requirements/<name>/logic_diagrams/`. Then regenerate this report (`python requirements_traceability_report.py run`, from `test/api_logic_server_behave`).

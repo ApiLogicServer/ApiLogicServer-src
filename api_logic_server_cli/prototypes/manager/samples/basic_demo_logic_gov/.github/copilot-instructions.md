@@ -386,11 +386,11 @@ STEP 1: Check graphviz is installed: dot -V
 
 STEP 2: Run from Manager root:
         # Full diagram (all rules):
-        python system/ApiLogicServer-Internal-Dev/logic_diagram_gv.py <project_name>
+        python <project_name>/docs/generators/logic_diagram_gv.py
 
         # Scoped to one requirement:
-        python system/ApiLogicServer-Internal-Dev/logic_diagram_gv.py <project_name> <requirement>
-        # e.g.: python system/ApiLogicServer-Internal-Dev/logic_diagram_gv.py basic_demo check_credit
+        python <project_name>/docs/generators/logic_diagram_gv.py <requirement>
+        # e.g.: python basic_demo/docs/generators/logic_diagram_gv.py check_credit
 
         # Or use the per-project shortcut (from Manager root):
         python <project_name>/docs/training/logic_diagrams/generate_logic_diagram.py [<requirement>]

@@ -1,0 +1,11 @@
+  The dashboard charts the last 30 days - starting  - 2026-12-20 16:58:49,593 - logic_logger - INFO
+
+Logic Phase:		ROW LOGIC		(session=0x10a3a3130) (sqlalchemy before_flush)			 - 2026-12-20 16:58:49,595 - logic_logger - INFO
+..Customer[None] {Insert - client} id: None, name: Test Customer 1797814729593, balance: None, credit_limit: 2000, email: None, email_opt_out: None  row: 0x10b1255d0  session: 0x10a3a3130  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:49,595 - logic_logger - INFO
+..Customer[None] {server aggregate_defaults: balance } id: None, name: Test Customer 1797814729593, balance: 0, credit_limit: 2000, email: None, email_opt_out: None  row: 0x10b1255d0  session: 0x10a3a3130  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:49,596 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a3a3130)   										 - 2026-12-20 16:58:49,596 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a3a3130)   										 - 2026-12-20 16:58:49,596 - logic_logger - INFO
+
+These Rules Fired (see Logic Phases, above, for actual order):		## - 2026-12-20 16:58:49,596 - logic_logger - INFO
+
+Logic Phase:		COMPLETE(session=0x10a3a3130))       	 - 2026-12-20 16:58:49,596 - logic_logger - INFO

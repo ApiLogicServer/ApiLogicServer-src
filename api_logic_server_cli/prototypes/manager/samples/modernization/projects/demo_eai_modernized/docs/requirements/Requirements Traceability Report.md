@@ -359,7 +359,7 @@ create logic diagram for each requirement
 or run this from the Manager root (`manager`):
 
 ```
-python system/ApiLogicServer-Internal-Dev/logic_diagram_gv.py samples/modernization/projects/demo_eai_modernized --each
+python samples/modernization/projects/demo_eai_modernized/docs/generators/logic_diagram_gv.py --each
 ```
 
 Each diagram is saved under `docs/requirements/<name>/logic_diagrams/`. Then regenerate this report (`python requirements_traceability_report.py run`, from `test/api_logic_server_behave`).

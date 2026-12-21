@@ -1,17 +1,12 @@
 about:
-  date: November 19, 2026 18:49:15
-  merged:
-    at: November 19, 2026 18:51:34
-    new_attributes: 'Order.CreatedOnDay '
-    new_resources: 'DailyFlow OrderB2bMessage OrderB2bRequest '
-    new_tab_groups: 'Order.daily_flow '
+  date: December 20, 2026 16:34:39
   recent_changes: works with modified safrs-react-admin
   version: 0.0.0
 api_root: '{http_type}://{swagger_host}:{port}/{api}'
 authentication: '{system-default}'
 info:
-  number_relationships: 5
-  number_tables: 6
+  number_relationships: 8
+  number_tables: 9
 info_toggle_checked: true
 resources:
   Customer:
@@ -45,14 +40,14 @@ resources:
       sort: true
     - name: order_count
     - name: order_amount
-    - name: message_pending
-    - name: request_pending
-    - name: message_received
-    - name: message_processed
-    - name: message_rejected
-    - name: request_received
-    - name: request_processed
-    - name: request_rejected
+    - name: message_received_count
+    - name: message_processed_count
+    - name: message_rejected_count
+    - name: message_pending_count
+    - name: request_received_count
+    - name: request_processed_count
+    - name: request_rejected_count
+    - name: request_pending_count
     tab_groups:
     - direction: tomany
       fks:
@@ -105,6 +100,7 @@ resources:
       name: id
       search: true
       sort: true
+    - name: CreatedOnDay
     - name: customer_id
       required: true
     - name: notes
@@ -114,7 +110,6 @@ resources:
       type: DECIMAL
     - name: date_shipped
       type: DATE
-    - name: CreatedOnDay
     tab_groups:
     - direction: tomany
       fks:
@@ -232,6 +227,7 @@ settings:
   HomeJS: /admin-app/home.js
   max_list_columns: 8
   style_guide:
+    admin_theme: forest
     applicationLocales:
     - en
     - es

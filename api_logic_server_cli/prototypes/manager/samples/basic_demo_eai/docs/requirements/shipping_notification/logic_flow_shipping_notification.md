@@ -30,11 +30,7 @@ Feature: Kafka Publish Shipping Notification
     Then publish to Kafka topic order_shipping
     And use message_formats/order_shipping.json as the message shape
     And use by-example publish rather than key-only publish
-
-version: 1.0
-created: 2026-11-19T19:00:00
-created_by: claude-opus-5-5
 ```
 
 ---
-_Generated 2026-12-10 13:07_
+_Generated 2026-12-20 16:58_
