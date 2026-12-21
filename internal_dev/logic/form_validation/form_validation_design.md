@@ -187,3 +187,15 @@ we need a sample to illustrate, but small that users can review, probably under 
 as with basic_demo_states, we need a requirements file (or folder).
 
 Users will probably not look under nw, so add examples of the nw helpers.
+
+&nbsp;
+
+## Decision: direct changes of a state column (Dec 20 2026)
+
+An IID build skipped Rule.state because other processes (B3, delete, clone) still set `IID_FLG` directly. We considered
+letting Rule.state accept any direct change that matches a transition, whatever its action. Rejected: checks gated on
+the action (basic_demo_states: "manager only" on approve_discount, "at least one Item" on submit) would be bypassed by
+setting the state directly.
+
+Kept: a direct change needs a transition row with no action. Added to the CE (logic_bank_api.md 1.0.56, extraction.md
+"List outside writers"): other writers are not a reason to skip Rule.state; add a no-action row for each move they make.

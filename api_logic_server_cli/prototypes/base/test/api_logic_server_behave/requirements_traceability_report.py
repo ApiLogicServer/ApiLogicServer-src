@@ -42,6 +42,11 @@ Tips
 * for tab: & emsp;
 
 Changelog:
+  2.44 - Logic log rows are shortened in the report: an update shows its changed columns (old --> new), an insert its
+         non-empty columns, then how many were left out; the full rows stay in logs/. A 150-column legacy table made
+         a 7 MB report, almost all of it unchanged columns.
+         A requirement's Feature: line must start the line: a note saying 'No `Feature:` line' was read as a feature,
+         so a data section was reported as an unimplemented requirement.
   2.43 - The logic diagram how-to gives the project's own generator, run from the project root
          (python docs/generators/logic_diagram_gv.py --each); it was a Manager tool (Dec 20 2026).
   2.42 - Modernization: like-for-like code counts. Legacy code lines are split into data model (entities, mapped
@@ -214,7 +219,7 @@ Changelog:
 
 """
 
-__version__ = "2.43"
+__version__ = "2.44"
 
 tab = "&emsp;"
 behave_debug_info = " # "
@@ -252,6 +257,29 @@ def remove_trailer(line: str) -> str:
     end_here = line.find("\t\t##")
     result = line[0:end_here]
     return result
+
+
+ROW_LINE = re.compile(r'^(\s*\.*\w+\[[^\]]*\] \{[^}]*\} )(.*?)(\s{2}row: 0x.*)?$')
+ROW_SHORTEN_ABOVE = 12          # columns: a row with more is shortened
+
+
+def shorten_row_line(line: str) -> str:
+    """ an engine row line, shortened for the report (2.44): an update keeps its changed columns (NAME:  [old-->] new),
+        an insert its non-empty ones, then '(+N not shown)'. Rows of up to ROW_SHORTEN_ABOVE columns are left whole;
+        the full line stays in logs/. """
+    m = ROW_LINE.match(line)
+    if not m:
+        return line
+    head, body = m.group(1), m.group(2)
+    parts = re.split(r', (?=[A-Za-z_][A-Za-z0-9_]*: )', body)
+    if len(parts) <= ROW_SHORTEN_ABOVE:
+        return line
+    if '{Insert' in head or 'ins_upd_dlt: ins' in (m.group(3) or ''):
+        keep = [p for p in parts if not p.rstrip().endswith(': None')]
+    else:
+        keep = [p for p in parts if '-->' in p]
+    left_out = len(parts) - len(keep)
+    return head + ", ".join(keep) + (f"  (+{left_out} not shown)" if left_out else "")
 
 
 def clean_rule_line(line: str) -> str:
@@ -368,7 +396,7 @@ def show_logic(scenario: str, logic_logs_dir: str):
             wiki_data.append("")
         start, end = sec["log"]
         for each_logic_log in logic_lines[start:end]:
-            wiki_data.append(clean_rule_line(remove_trailer(each_logic_log)))
+            wiki_data.append(shorten_row_line(clean_rule_line(remove_trailer(each_logic_log))))
     wiki_data.append("```")
     wiki_data.append("</details>")
 
@@ -920,7 +948,7 @@ def parse_requirements(root: Path) -> list:
                 key = (int(m.group(1)), m.group(2))
                 item = items.setdefault(key, {"num": int(m.group(1)), "title": m.group(2),
                                               "features": set(), "sources": []})
-                item["features"] |= {f.strip() for f in re.findall(r'Feature:\s*(.+)', section)}
+                item["features"] |= {f.strip() for f in re.findall(r'^\s*Feature:\s*(.+)', section, re.M)}
                 item["uses"] = list(dict.fromkeys(item.get("uses", []) + _uses(section)))
                 if not item.get("text"):
                     item["text"] = _requirement_text(section)
@@ -950,7 +978,7 @@ def parse_requirements(root: Path) -> list:
         use_case = each.parent.name
         item = items.setdefault((None, _norm(use_case)), {"num": None, "title": _humanize(use_case),
                                                           "features": set(), "sources": []})
-        item["features"] |= {f.strip() for f in re.findall(r'Feature:\s*(.+)', text)}
+        item["features"] |= {f.strip() for f in re.findall(r'^\s*Feature:\s*(.+)', text, re.M)}
         item["uses"] = list(dict.fromkeys(item.get("uses", []) + _uses(text)))
         if not item.get("text"):
             item["text"] = _requirement_text(text)

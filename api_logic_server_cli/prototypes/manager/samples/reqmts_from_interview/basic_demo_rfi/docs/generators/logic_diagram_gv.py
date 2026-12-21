@@ -27,6 +27,9 @@ Output:
 Requires: graphviz dot binary (brew install graphviz)
 
 Changelog:
+  2.1 - The column note of a formula (= <expr>) and of a sum or count is HTML-escaped, like the "set on" note: a
+        formula such as 'Customer' if won_count > 0 else 'Prospect' put a raw > into the label, and dot failed with
+        a syntax error (the full diagram, and the requirement's diagram reported as "no rules"). Dec 2026, sample_crm.
   2.0 - Lives in each project (docs/generators/), and finds its project from its own location: it works for nested
         projects (samples/data_modeling/...) and for projects outside a Manager. It was a Manager tool in
         system/ApiLogicServer-Internal-Dev/, which keeps a stub that runs this one (Dec 2026).
@@ -775,7 +778,7 @@ def build_dot(rules, project_name, fk_edges, fk_parents, req_label=None, subtype
                 if len(expr) > 30:
                     expr = expr[:27] + "..."
                 ann = (f' <FONT COLOR="{C_FORMULA_ANN}" POINT-SIZE="9">'
-                       f'= {expr}</FONT>')
+                       f'= {_html_escape(expr)}</FONT>')
             elif (agg_rule := next((r for r in rules if r["type"] in ("sum", "count")
                                     and r["derive"] == full_col), None)):     # 1.7: sum / count reminder
                 src_name = agg_rule["source"]
@@ -783,7 +786,7 @@ def build_dot(rules, project_name, fk_edges, fk_parents, req_label=None, subtype
                 if len(expr) > 30:
                     expr = expr[:27] + "..."
                 ann = (f' <FONT COLOR="{C_FORMULA_ANN}" POINT-SIZE="9">'
-                       f'= {expr}</FONT>')
+                       f'= {_html_escape(expr)}</FONT>')
             elif full_col in intra_formula:
                 deps = intra_formula[full_col][:3]
                 deps_str = ", ".join(deps)

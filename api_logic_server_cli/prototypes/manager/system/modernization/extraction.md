@@ -1,6 +1,9 @@
 ---
 title: Requirements Extraction from a Legacy System (modernization, stage 1)
-version: 1.8 (Dec 14 2026) - Diagnostics: the extraction writes <process>/extraction_log.md (the extraction.md version
+version: 1.9 (Dec 20 2026) - List outside writers: for a state column, list each writer's direct move; the build adds a
+  transition row with no action for each and still uses Rule.state. An IID build skipped Rule.state because other
+  processes set the state column directly.
+  1.8 (Dec 14 2026) - Diagnostics: the extraction writes <process>/extraction_log.md (the extraction.md version
   it read, genai-logic version, assistant and model, start and end, each STEP done or skipped with its result, the STEP 8
   checks), and create_script.txt writes a build_log.md (each step's start, end and result). The package file names are
   fixed (the build and the Modernization Report read them). From a trial whose package used other names (tables.md,
@@ -86,6 +89,8 @@ organized as **process > use case > requirement > rule**:
   value come before the processes that only read it. Record the order in the package README.
 - **List outside writers.** A value written by several processes (an ERP's credit used: invoices, payments, cash) is
   not finished until every writer is modernized. The code inventory lists the writers still in legacy code.
+  For a state column, list each outside writer's move (from, to): the build adds a transition row with no action for
+  each, so the process still uses Rule.state (logic_bank_api.md, "Work in Progress, then Actions").
 - **Plain maintenance tables need no process**: they come with the API and admin app.
 
 **The database is the legacy database, plus additions.** The modernized project keeps the legacy tables, keys, column

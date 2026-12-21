@@ -1,9 +1,11 @@
 ---
 # LogicBank API Reference
-# Version: 1.0.55
-# Last Updated: December 15, 2026
+# Version: 1.0.57
+# Last Updated: December 20, 2026
 # Description: The Logic Rosetta Stone: simplified API for creating declarative business logic rules
 # Changelog:
+#   1.0.57 (Dec 20 2026) - Commit events: a value set there does not update the formulas, sums or constraints that read it. Set it in row logic when you can; else re-apply by hand and flag it 🔴.
+#   1.0.56 (Dec 20 2026) - States: other processes that set the state column directly are no reason to skip Rule.state; add a row with no action for each move they make.
 #   1.0.55 (Dec 15 2026) - The 'FK set by an early_row_event' warning applies only to FKs an event sets; a client-sent FK (clone) uses its relationship.
 #   1.0.54 (Dec 15 2026) - Required on child rows at a parent's action: counts by default; child Rule.required when the line must be named; never when_condition.
 #   1.0.53 (Dec 15 2026) - States: a message that requests an action asks Rule.state_allows first, keeps the message, records why it was ignored.
@@ -463,6 +465,23 @@ CRITICAL — DOCSTRING ON EVERY calling= FUNCTION:
   WHY: Without a docstring the logic flow diagram shows only the function name.
   With one it shows: `clvs_eligible = _clvs_eligible(row) — "1 if shipment meets all CLVS criteria"`
   Developers reading the diagram immediately understand intent without opening the file.
+
+CRITICAL — A VALUE SET IN A COMMIT EVENT DOES NOT UPDATE WHAT READS IT.
+  commit_row_event runs after Row Logic: the formulas, sums, counts and constraints of the transaction have already
+  run, and they do not run again for what the commit event sets. A column it sets is saved, but every rule that reads
+  that column keeps the value it computed before: a stored derivation is stale, a parent sum misses it, a constraint
+  never sees it. No error, just wrong data.
+
+  - Set a value the rules read in Row Logic (early_row_event, or a formula) whenever you can. Use a commit event only
+    when the value must come after every check has passed (an outside service that issues a number, a message to send).
+  - Before deciding it must be late, ask what an early value would cost. Often only a wasted number on a refused save,
+    which the legacy may already accept.
+  - If it must be late and a rule reads it: set the dependent values in the same event (call the formula's own calling=
+    function rather than copying its logic), and list it as 🔴 in ad-libs.md, naming each rule that would be stale.
+
+  REAL CASE (an IID modernization, Dec 2026): a commit event set the shipment's transaction number from an outside
+  service, after every check. A formula reads that number to say "the IID already exists"; it stayed empty, so the grid
+  showed the shipment as still eligible. The build re-applied the formula's function in the event and flagged it.
 
 CRITICAL — DOCSTRING ON EVERY EVENT (early_row_event, row_event, commit_row_event,
 after_flush_row_event) — SAME REQUIREMENT AS calling= FUNCTIONS, STATED SEPARATELY
@@ -1850,6 +1869,10 @@ and cannot tell it is the button, not a column):
 - Enforced on every path: a new row starts in an initial state (set if not given); an action needs a row from the
   current state; setting the state column directly needs a row with no action (none: always rejected, which is right
   for most documents).
+- Other writers that set the state column directly (processes not yet built as actions, a batch job, a legacy screen)
+  are NOT a reason to skip Rule.state. Add a row with no action for each move they make (eg `Y | (none) | N` for a
+  delete), and use Rule.state. A direct move is then allowed only where that row exists. Never allow every move
+  directly: the action-gated checks (eg "manager only" on approve) would be bypassed by setting the state.
 
 **4. What an action does: your rules, gated on the state (Edge) or on the action.** Rule.state changes the state; the
 requirement's checks and side effects stay ordinary rules:
