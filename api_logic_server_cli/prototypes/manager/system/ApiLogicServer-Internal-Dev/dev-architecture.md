@@ -4,8 +4,11 @@ Description: Enables AI assistants to be co-designers for GenAI-Logic features
 Source: ApiLogicServer-src/prototypes/manager/system/ApiLogicServer-Internal-Dev/dev-architecture.md
 Propagation: BLT process → Manager workspace
 Usage: AI assistants read this to understand project structure, development workflow, and recent additions
-version: 2.50
+version: 2.51
 changelog:
+  - 2.51 (Dec 21 2026) - New "Diagnosing a modernization run": a pointer to the on-demand Manager command "review the
+    modernization of <project>" (system/modernization/review.md), which checks the build's self-report against the code. From a customs modernization review, where the
+    three missed rules were all listed in ad-libs "Why not rules", each with a plausible reason that did not hold.
   - 2.50 (Dec 9 2026) - New "How to test an SRA build": build outside the repo, serve from a scratch project with
     APILOGICPROJECT_SRA, clear the browser's site storage first (the stale-config trap), walk the nw tour, compare
     with the installed build before blaming the change. Checklist in the new sra-test-plan.md.
@@ -678,7 +681,7 @@ together when a bug spans the GL/LB boundary, not independently.
 **`clean/genai-logic` — also produced by BLT.** Sibling of this BLT Manager, at
 `ApiLogicServer-dev/clean/genai-logic`. Same BLT run regenerates both;
 `build_install.sh` empties it, then installs the new build there in its own venv, with no projects.
-**Purpose (Val, Nov 2026): upgrading an older Manager.** Users with projects of their own (e.g. FedEx) want the
+**Purpose (Val, Nov 2026): upgrading an older Manager.** Users with projects of their own want the
 updated system software (venv, CE) without rebuilding; `clean/` is that update, applied to an older Manager install.
 It also serves as a project-free baseline to diff against. Not a git repo, like this one.
 
@@ -1575,6 +1578,14 @@ Three generated report types that together provide full traceability from NL req
     new project, when the new run had actually connection-refused instantly and the real,
     root-cause bug (why BLT's own run reported PASS despite a real failure) was still
     unresolved underneath the stale-log red herring.
+
+### Diagnosing a modernization run (Dec 2026)
+
+On demand, in a new conversation: **"review the modernization of `<project>`"** (Manager CE trigger). The procedure is
+`system/modernization/review.md`: it checks the build's self-report (Modernization Report, `ad-libs.md`) against the
+code, and writes an appendix to `ad-libs.md`. Not part of every build: it takes real reading. Users can run it on their
+own builds too. Each missed rule it finds is a gap in the build guidance: fix the CE file it names, then prefer a
+build-only rerun to hand edits.
 
 ### Key Convention: `calling=` Function Docstrings
 

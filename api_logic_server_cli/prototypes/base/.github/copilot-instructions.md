@@ -1,4 +1,6 @@
 ---
+version: 3.96 - 12/21/26 - "Why not rules": four more reasons that do not count (it settles later; it inserts rows; only on this action; the source is a chosen child), each with the rule that does it. An IID build gave three of them, for its status, its activities and its notices.
+version: 3.95 - 12/21/26 - ad-libs.md "Why not rules": each item in "What was built" starts with its file:line (the def line), as the Review Required table does. An IID build listed `post_activity` with no file, and the reviewer could not find it.
 version: 3.94 - 12/20/26 - Logic diagram and ontology generators live in each project, docs/generators/ (they were Manager tools in system/ApiLogicServer-Internal-Dev/, which keeps stubs for older projects). Run them from the project root; they find the project from their own location, so nested projects and projects outside a Manager work.
 version: 3.93 - 12/14/26 - Requirement folders mirror the logic path, process included (docs/requirements/<process>/<use_case>/requirements.md); STEP 4: a colon-terminated phrase is a requirement (a file), not a use case. See logic_bank_api.md 1.0.50 (use case = one sitting; rule = the executable declaration).
 version: 3.92 - 12/14/26 - New on-demand trigger "write the admin tour": the Admin App's info text, from the requirements, scenarios and seed data; recipe in docs/training/admin_tour.md (read only then).
@@ -1279,9 +1281,13 @@ STEP 7: Write completed ad-libs report to docs/requirements/<name>/ad-libs.md AN
         what a reviewer checks. REAL CASE (basic_demo_states blind rebuild, Dec 2026): states and sys_config were
         applied and mentioned as FYIs, but the table was missing.
         Also "Why not rules": ad-libs.md has a "Why not rules" table, one row per requirement built with no Rule.*
-        (only services, functions or events): the requirement, what was built, the rule considered (sum, count,
+        (only services, functions or events): the requirement, what was built (each item as `file:line` and its name,
+        so a reviewer can click to it), the rule considered (sum, count,
         formula, copy, constraint, state) and why it cannot express it. "No relationship", "no column" or "the schema
-        has no foreign keys" is not a reason: add it (Phase 1) and write the rule. If every requirement has a rule,
+        has no foreign keys" is not a reason: add it (Phase 1) and write the rule. Nor are "it settles later in the
+        transaction" (ordering is the engine's job), "it inserts rows" (posting: formulas on the target table), "only on
+        this action" (when_condition) or "the source is a chosen child" (derive its key, then Rule.copy): see the table
+        in implement_requirements.md. If every requirement has a rule,
         write "None". REAL CASE (Dec 2026): a modernization build wrote 1,100 lines of service and 0 rules; the reason
         ("no foreign keys") came out only when the user asked the AI why, and it was not a reason.
         Also: the ad-libs walkthrough names the assistant and model that did the build.

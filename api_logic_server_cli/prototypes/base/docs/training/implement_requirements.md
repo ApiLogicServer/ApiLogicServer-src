@@ -1370,10 +1370,22 @@ Create a fully functional application and database
 
    | Requirement | What was built | Rule considered | Why it cannot express it |
    |---|---|---|---|
-   | [R4 / IID-05 — title] | [service function, event] | [constraint / sum / formula / copy / state] | [eg an external call, a message, a schedule] |
+   | [R4 / IID-05 — title] | [`file.py:line` `function`, one per thing built, eg `create_iid.py:149` `post_activity`] | [constraint / sum / formula / copy / state] | [eg an external call, a message, a schedule] |
+
+   *"What was built" starts each item with its `file:line` (the def line), like the Review Required table: a reviewer
+   must be able to click to the code. A function or event name alone is not enough, nor "request mapping in the API".*
 
    *"No relationship", "no column" or "the schema has no foreign keys" is not a reason: add it in Phase 1 and write the
-   rule. If every requirement has a rule: "None".*
+   rule. Nor are these:*
+
+   | Reason given | Why it is not one |
+   |---|---|
+   | "It settles later in the transaction" (counts change during row logic) | Ordering is the engine's job: a formula re-derives when what it reads changes. |
+   | "It inserts rows" (an activity, a notice, a log entry) | Posting: the event inserts only its own values; formulas on the target table derive the rest (logic_bank_patterns.md PATTERN 3c). |
+   | "Only on this action, not every writer" | `when_condition` on the action. |
+   | "The source is a chosen child, not a parent" | Derive the chosen row's key (a formula or early event), then `Rule.copy` from it. |
+
+   *If every requirement has a rule: "None".*
 
    **Phase 2 — CE / Pattern Assessment**
    Files read: `eai_subscribe.md` *(if EAI)*, `logic_bank_api.md`, `logic_bank_patterns.md`

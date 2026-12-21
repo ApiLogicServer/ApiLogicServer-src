@@ -23,8 +23,9 @@ Source: ApiLogicServer-src/prototypes/manager/.github/copilot-instructions.md
 Propagation: BLT process → Manager workspace
 Usage: AI assistants read this when user opens Manager workspace
 User Activation: Say "What can I do here?" or "Help me get started"
-version: 2.55
+version: 2.56
 changelog:
+  - 2.56 (Dec 21 2026) - New trigger "review the modernization of <project>": an on-demand check of a modernization build's self-report (Modernization Report, ad-libs.md) against the code, guided by system/modernization/review.md. Writes an appendix to ad-libs.md (missed rules, file:line, questions for the user, guidance gaps) and changes nothing else. Run it in a new conversation. From a customs run whose three missed rules were all listed in ad-libs with reasons that did not hold.
   - 2.55 (Dec 20 2026) - "create the ontology" runs the project's own generator, <project>/docs/generators/ontology_gv.py (the logic diagram generator moved there too). system/ApiLogicServer-Internal-Dev/ keeps stubs for projects created earlier.
   - 2.54 (Dec 14 2026) - STEP 5a: project_creation_prompt.md holds the prompt inside a ```text fence, after a line naming its source. A verbatim .prompt copied as plain Markdown rendered as run-together paragraphs (demo_form_validation, basic_demo_states).
   - 2.53 (Dec 14 2026) - Modernization: the extraction trigger names the package's files exactly (tables.yml, schema_changes.sql, cutover.md, extraction_log.md ...) and stops if system/modernization/extraction.md is missing; this file's one-line summary is not the guide. Running a package (first or later process) checks it first: a package without a relationships table, an "Extracted with:" line or extraction_log.md was not made by extraction.md, so say so before building; and a package or DDL with no foreign keys is not a frozen schema (only the user's words freeze it). From a trial whose package was improvised from that summary (tables.md, schema_additions.sql, "adds no foreign keys"): the build then added no relationships and wrote no rules.
@@ -403,6 +404,15 @@ adds rules to tables they use), and run the report. ALWAYS end by writing the Mo
 skipped or failed: `cd <system>/test/api_logic_server_behave && python requirements_traceability_report.py modernization`
 (the record of the run: what was read, what was built, the declarative share; extraction.md section 5). If `<system>/` does not exist yet, this is the first process: run the
 script, which creates the project. See extraction.md section 5.
+
+**WHEN USER SAYS: "review the modernization of <project>"** (also "review this modernization", "check the modernization
+build", "diagnose the modernization of <project>")
+**ACTION**: Read `system/modernization/review.md` COMPLETELY and follow its MANDATORY SEQUENCE. If it is not there, STOP
+and say so (refresh the Manager). It checks the build's own account (Modernization Report, `ad-libs.md`) against the
+code: uncalled code, each "Why not rules" reason, events and functions that could be rules. It changes no code; it
+writes an appendix to each process's `ad-libs.md` and prints one verdict line. On demand only, never as part of a
+build. If this conversation built the project, say: "This review is best run in a new conversation" and offer to
+continue anyway.
 
 **`<name>_modernization/` folders are extraction packages, never projects.** Do not run project commands (create, rebuild,
 add-auth, implement reqs) inside one, and do not offer to open one as a project.

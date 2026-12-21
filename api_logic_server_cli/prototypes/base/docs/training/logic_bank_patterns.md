@@ -3,12 +3,16 @@ title: LogicBank Patterns - The Hitchhiker's Guide
 description: General patterns for working with LogicBank rules (deterministic and probabilistic)
 source: Generic training for ApiLogicServer projects with GenAI integration
 usage: AI assistants read this for general LogicBank patterns across ALL rule types
-version: 1.6
-date: Dec 15, 2026
+version: 1.7
+date: Dec 21, 2026
 related: 
   - logic_bank_api.md (deterministic rule API)
   - probabilistic_logic.md (AI/probabilistic rule API)
 changelog:
+  - 1.7 (Dec 21, 2026): PATTERN 3c: posting an activity / journal / log row is the same pattern. The event inserts the row
+    with only its own values (type, the parent, the reason); formulas on the posted table derive the rest (when, who,
+    configuration codes, the text from a template). Signals now include activity and posting; Recipe B no longer sets
+    who and when in the event. An IID build filled 17 activity columns in one posting function shared by two events.
   - 1.6 (Dec 15, 2026): PATTERN 3c: columns every writer of an audit table sets (who, when) are formulas on that table, declared once; a writer that supplies its own value needs the formula to keep it.
   - 1.5 (Dec 15, 2026): PATTERN 3c Recipe A records old values too: copy_row's initialize_target is called from LogicBank 1.36.01 (it was ignored). Values from another parent of the audit row are Rule.copy, never a formula (a formula would rewrite history when the parent changes). Recipe B is now for reasons and conditional content.
   - 1.4 (Dec 11, 2026): PATTERN 3c records who with Security.current_user_name() (a shipped method) instead of a per-project _current_user_id() helper.
@@ -331,7 +335,8 @@ PATTERN 3c: Recording Changes (Auditing)
 
 **Signals** - any of these in a requirement means "record changes": *audit, auditing, audit trail, audit log,
 history, change history, version history, track changes, keep a record of, log who changed, who and when,
-before and after, old value, record every override / approval / exception.*
+before and after, old value, record every override / approval / exception, post an activity, activity log,
+journal entry, event log, write a history row.*
 
 **Route it - do not default to a Sys*Req table:**
 
@@ -388,6 +393,11 @@ rest of the audit row:
   an event, an ignored message), the who and the when are formulas on the audit table, declared once, not lines in each
   writer. Each writer sets only what is its own (type, before and after, description). Limit: the formula always wins.
   If a writer must supply its own value (a backdated import), the formula keeps a given one: `row.act_time or now()`.
+- **Posting a row (an activity, a journal entry, a log line):** the writer, an event or copy_row, inserts the row with
+  only what is its own: the type (`ACTIVITY_CD`), the parent, the reason. Everything else is a formula on the posted
+  table: the time, the user, codes from SysConfig, the text filled from a template (a formula that reads the template
+  row and the parent). Then every process that posts to that table, now or later, gets them, and no writer can forget
+  one. A posting function that sets a dozen columns, shared by several events, is the sign this was missed.
 - Several paths change the audited row: `copy_when` is one condition for all of them, which is the point. Decide what
   makes a change worth a row, and what the record says when several columns change in one save.
 
@@ -407,11 +417,12 @@ def audit_credit_limit(row: models.CustomerCompany, old_row: models.CustomerComp
         audit.link(to_parent=logic_row)                                  # sets the foreign key
         audit.row.old_limit = old_row.credit_limit
         audit.row.new_limit = row.credit_limit
-        audit.row.changed_by = Security.current_user_name()   # 'public' when security is off or there is no user
-        audit.row.changed_on = datetime.datetime.now()
         audit.insert(reason="credit limit change")                      # triggers rules on the audit row
 
 Rule.commit_row_event(on_class=models.CustomerCompany, calling=audit_credit_limit)
+# who and when: formulas on the audit table, for every writer (see "Columns every writer sets" above)
+Rule.formula(derive=models.CreditLimitChange.changed_by, as_expression=lambda row: Security.current_user_name())
+Rule.formula(derive=models.CreditLimitChange.changed_on, as_expression=lambda row: datetime.datetime.now())
 ```
 
 The same shape records a **decision**: an event that does `new_logic_row(...)`, sets the columns and `insert()`s.
@@ -421,7 +432,7 @@ row, so a rename of a row that is already over the limit would record a decision
 
 **Who and when.** The all-classes stamping handler (`logic/logic_discovery/system/all_classes_stamping.py`) can fill
 `CreatedOn` / `CreatedBy` on any row that has those columns, but it is **off by default** (`enable_stamping := False`).
-Do not assume it ran. Set `changed_by` / `changed_on` explicitly in the event, as above, or switch stamping on.
+Do not assume it ran. Declare `changed_by` / `changed_on` as formulas on the audit table, as above, or switch stamping on.
 (Known problem: the handler reads `Security.current_user().id`, which under Keycloak is an empty DotMap, so stamped
 `CreatedBy` / `UpdatedBy` come out as `DotMapX()`. Use `Security.current_user_name()` above.)
 No signed-in user is a real case (seed script, message consumer): decide what to record and list it in ad-libs.
