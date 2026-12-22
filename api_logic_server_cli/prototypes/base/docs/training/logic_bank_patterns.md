@@ -3,12 +3,13 @@ title: LogicBank Patterns - The Hitchhiker's Guide
 description: General patterns for working with LogicBank rules (deterministic and probabilistic)
 source: Generic training for ApiLogicServer projects with GenAI integration
 usage: AI assistants read this for general LogicBank patterns across ALL rule types
-version: 1.7
+version: 1.8
 date: Dec 21, 2026
 related: 
   - logic_bank_api.md (deterministic rule API)
   - probabilistic_logic.md (AI/probabilistic rule API)
 changelog:
+  - 1.8 (Dec 21, 2026): PATTERN 3c, posting: the formulas are the posted table's constructor. Writers that need different values set a type or reason column and the formulas branch on it: one set of formulas, not one posting function per writer.
   - 1.7 (Dec 21, 2026): PATTERN 3c: posting an activity / journal / log row is the same pattern. The event inserts the row
     with only its own values (type, the parent, the reason); formulas on the posted table derive the rest (when, who,
     configuration codes, the text from a template). Signals now include activity and posting; Recipe B no longer sets
@@ -398,6 +399,11 @@ rest of the audit row:
   table: the time, the user, codes from SysConfig, the text filled from a template (a formula that reads the template
   row and the parent). Then every process that posts to that table, now or later, gets them, and no writer can forget
   one. A posting function that sets a dozen columns, shared by several events, is the sign this was missed.
+  Think of these formulas as the posted table's constructor: OO moved logic from the callers into methods, and rules
+  move it from the methods onto the table, so it runs on every insert without being called. When two writers need
+  different values, the difference is usually a fact the writer knows: make it a column the writer sets (the type,
+  the reason), and let the formulas branch on it or look up a row per type. One set of formulas, not one posting
+  function per writer. Only a value no rule can derive (from the request, or an outside service) is set by the writer.
 - Several paths change the audited row: `copy_when` is one condition for all of them, which is the point. Decide what
   makes a change worth a row, and what the record says when several columns change in one save.
 

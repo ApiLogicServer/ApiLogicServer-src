@@ -1370,7 +1370,7 @@ Create a fully functional application and database
 
    | Requirement | What was built | Rule considered | Why it cannot express it |
    |---|---|---|---|
-   | [R4 / IID-05 — title] | [`file.py:line` `function`, one per thing built, eg `create_iid.py:149` `post_activity`] | [constraint / sum / formula / copy / state] | [eg an external call, a message, a schedule] |
+   | [R4 / IID-05 — title] | [`file.py:line` `function`, one per thing built, eg `order_events.py:42` `post_activity`] | [constraint / sum / formula / copy / state] | [eg an external call, a message, a schedule] |
 
    *"What was built" starts each item with its `file:line` (the def line), like the Review Required table: a reviewer
    must be able to click to the code. A function or event name alone is not enough, nor "request mapping in the API".*
@@ -1386,6 +1386,14 @@ Create a fully functional application and database
    | "The source is a chosen child, not a parent" | Derive the chosen row's key (a formula or early event), then `Rule.copy` from it. |
 
    *If every requirement has a rule: "None".*
+
+   *Under the table (when it has rows), write this note for the reader, as is:*
+
+   > **To have the AI check these rows,** open a new conversation (a fresh look, not the one that built it) and ask:
+   > "Check the Why not rules rows in `<this file>`. For each, read the code at its file:line and say whether rules
+   > could do it, using the reasons that do not count in docs/training/implement_requirements.md. Change no code."
+   > For one row: "Could R4 be built with rules? See `order_events.py:42`." For a modernization, ask the Manager
+   > to "review the modernization of `<project>`": it checks these rows and more, and writes its findings here.
 
    **Phase 2 — CE / Pattern Assessment**
    Files read: `eai_subscribe.md` *(if EAI)*, `logic_bank_api.md`, `logic_bank_patterns.md`
