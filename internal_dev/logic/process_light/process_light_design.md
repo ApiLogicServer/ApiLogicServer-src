@@ -1,82 +1,87 @@
 ---
-title: Process Light (approvals and sweeps) - design proposal
+title: Light Workflow (approvals and deadlines) - proposal
 status: proposal, not implemented; for comments
 created: 2026-12-21
 ---
 
-# Process Light: design proposal
+# Light Workflow: approvals and deadlines
 
 Many business systems need a small amount of process: "send the closed opportunity to an approver; mark it paid only
-once approved; email when approved; escalate if nobody acts in 3 days." Today the options are a full workflow
-product or hand-written code.
+once approved; tell the sales rep when it is approved; escalate if nobody acts in 3 days." Today the options are a
+full workflow product or hand-written code.
 
-**The approach in one line:** a simple approval is **data plus rules, with email as the inbox**. Deadlines are stored
-as **dates**, and the passage of time becomes **an ordinary transaction**: a scheduled **sweep** finds rows whose date
-has passed and sets an **action**, which the rules carry out like any other change.
+**The proposal in one line:** a simple approval is **data plus rules**. Work items sit in a list that people work
+from; deadlines are stored as **dates**; and when a date passes, a scheduled **sweep** requests an **action**, which
+the rules carry out like any other change.
 
-Two parts:
+**Scope: light workflow.** Approvals, team work queues, timeouts and past-due handling on business data. For
+long-running, multi-step orchestration, use one of the leading workflow products (section 5).
 
-1. **Approvals:** a pattern built from what exists today (request object, constraints, events, Admin App).
-2. **Sweep:** one new piece: a declared, scheduled table scan that sets an action on rows whose date has passed.
-
-**Scope: light workflow.** Approvals, timeouts and past-due handling on transactional data. For long-running,
-multi-step orchestration, use one of the leading workflow products (section 6).
-
-Two examples run through this document: **approval timeout** and **order past due**.
+Two examples run through this document: **approval timeout** and **order past due**. Implementation details are in
+Appendix A; how this relates to process standards (BPEL, BPMN) is in Appendix B.
 
 &nbsp;
 
-## 1. Approvals: the pattern
+## 1. Work items
 
-Running example: an Opportunity is closed; an approver must approve it before it can be marked paid; an email goes out
-on approval.
+### The work item list is the inbox
 
-| Need | Built with |
-|---|---|
-| The work item | A request row (the request object pattern, `RequestObjectPattern.md`): `status`, `assignee`, `created_on`, `respond_by`, `decided_by`, `decided_on` |
-| Route to an approver | An event picks the approver (a role member, or a delegate, below) |
-| Notify | An event emails the assignee a link to the row in the Admin App |
-| "What's waiting on me" | An Admin App list filtered to status pending and assignee me (linked from the email) |
-| Enforce the decision | A constraint: Opportunity cannot be marked paid unless its approval is approved |
-| Conditional / multi-level approval | Formulas and constraints, e.g. amount over a threshold (a SysConfig column) needs a VP |
-| Reject and rework | Status transitions guarded by constraints (`Rule.state` where it fits) |
-| Audit | `decided_by` and `decided_on` set at decision; a history row in an event |
-| Delegation / out of office | A backup column on the employee; escalation reassigns to it (section 4) |
-| Process-owner view | A query on status and `respond_by` (what is waiting, what is late) |
+Each process has its own list of **work items** (e.g. the approvals for opportunities). People work from the list:
 
-**The key property:** the approval policy is enforced at commit, on every path. An API call, an agent or a message that
-tries to set paid without an approval is refused, not just a screen that hides the button. A process model attached
-to a UI does not give that.
+- **Durable.** A work item cannot be lost, filtered as spam, or buried in an inbox. It is there until someone decides it.
+- **One list, several uses.** It is each person's inbox, the process owner's view of what is waiting and what is late,
+  and the audit trail of who decided what, and when.
+- **Per process.** Each process's work items carry their own data and rules (an approval knows its opportunity).
 
-**The approver's steps:**
+### Team queues: claim, then work
 
-1. **Email:** a link to the row in the Admin App, e.g. `http://localhost:5656/admin-app/index.html#/Opportunity/2/show`.
-2. **Open:** the Admin App asks the approver to log in, then opens that row (confirmed: works when logged out).
-3. **Approve:** the approver clicks **Approve** or **Reject** (with a comment) on the row.
-4. **Commit:** the rules do the rest:
-   - a constraint checks the user may decide and the status is still pending;
-   - `decided_by` (current user) and `decided_on` are set;
-   - the Opportunity becomes approved, which unblocks "mark paid";
-   - an event sends the "approved" email.
+Work lists are usually worked by a **team**. A work item goes to the team's queue; a member **claims** it (takes it
+off the queue and assigns it to themselves), works it, and decides it. Claiming prevents the real problem with teams:
+two people both starting work on the same item.
 
-**Email as the inbox, the decisions:**
+| From | Action | Who | To |
+|---|---|---|---|
+| Queued (the team's) | **claim** | a team member | Claimed by them. If someone else claimed it first, the claim is refused ("claimed by Ann") |
+| Claimed | **release** | the person who claimed it | back to the queue |
+| Claimed | **approve / reject** | the person who claimed it | Decided, with who and when |
+| Queued or Claimed | **reassign** | a supervisor | Claimed, by the person chosen |
 
-- **No one-click approve buttons in email.** They are bearer-token links (a phishing risk). The email links to the row;
-  the approver logs in and acts in the Admin App.
-- **Approve / Reject buttons on the row** (an Admin App feature). They act on the row, not on the email: an
-  authorized user can act however they reached it (email link, list, search).
-- **Who may approve comes from the requirement.** The user states it ("a sales manager approves", "only the assigned
-  approver"); it becomes a security grant plus the constraint in step 4. If the requirement is silent, the AI uses the
-  role it names and lists that assumption in ad-libs.md.
-- **Claiming.** When an email goes to several people, two may act at once. A constraint makes the first decision win;
-  the second gets a clear message. No locking or claim step.
+- **Two views of one list:** the **team queue** (waiting for someone to claim) and **my work** (what I have claimed).
+- **A work item for one person** (e.g. "the sales manager approves") skips the queue: it starts already claimed by
+  that person. So the model covers both: work for a team, or for a person.
+- **Claiming, not locking.** No records are locked and no lock expires. An abandoned claim is returned to the queue
+  when its deadline passes (section 3).
+
+### Email is optional
+
+Approving is the job of the people who do it daily: they work from the list, and an email per item would be noise.
+Email is for the **occasional** approver, e.g. a manager who approves only very large deals and does not watch the
+list.
+
+- **Who gets email** is a setting per person (or a rule, such as deals over an amount).
+- **Escalation always notifies.** Whoever an item is escalated to is not expecting it, so they are emailed whatever
+  the setting.
+- **The email links to the work item.** The approver logs in and acts there. There are no one-click approve buttons
+  in the email (such links are a phishing risk).
+- **Replaceable.** The same notification could later go to Teams or Slack.
+
+### Deciding
+
+The approver opens the work item (from the list, or from the email link) and clicks **Approve** or **Reject**, with
+a comment. The buttons are on the work item, so an authorized user can act however they reached it.
+
+Who may decide comes from the requirements ("a sales manager approves", "only the assigned approver").
+
+**The key property:** the approval policy is enforced by rules when the change is saved, on every path. An API call,
+an AI agent or a message that tries to mark an opportunity paid without an approval is refused, not just a screen that
+hides the button. A process model attached to a user interface does not give that.
 
 &nbsp;
 
 ## 2. The gap: time
 
-Rules fire on commits. When nobody acts, nothing commits, so nothing fires: no reminder, no escalation, no past-due
-notice. Every other inbox feature above is data; this one is not.
+Rules run when data changes. When nobody acts, nothing changes, so nothing runs: no reminder, no escalation, no
+past-due notice. Everything else in section 1 is data; this is not.
 
 The same gap appears outside approvals, for example an order past due.
 
@@ -84,90 +89,53 @@ The same gap appears outside approvals, for example an order past due.
 
 ## 3. Dates and actions
 
-### State is dates
+### Store dates, not "late"
 
-A deadline is stored as a **date**, and its outcome as another date: `respond_by` and `decided_on`, `due_by` and
-`date_paid`. "Late" and "past due" are **never stored**; they are worked out from the dates when needed.
+A deadline is stored as a **date**, and its outcome as another date: "respond by" and "decided on", "due by" and
+"paid on". **"Late" and "past due" are never stored**; they are worked out from the dates when needed.
 
-A stored past-due flag goes stale between sweeps, and can contradict the dates (someone changes a due date, and the
-flag is now wrong). Dates cannot.
+- A stored past-due flag goes stale between checks, and can contradict the dates (someone changes a due date, and the
+  flag is now wrong). Dates cannot.
+- **Never store an age or a difference** ("days open", "days late"). A stored difference is wrong tomorrow. Store the
+  dates, and compute the difference when it is asked for. A date worked out from a period is fine: "due 30 days after
+  shipping" is a date, and stays true.
 
-Three needs, and only one requires a sweep:
+Three needs, and only one requires anything new:
 
-| Need | How | Sweep? |
+| Need | How | New? |
 |---|---|---|
-| Show or list late items | A query or filter on the dates (`due_by < now and date_paid is null`), or a virtual attribute computed at read | No |
-| Block an action (no new order while one is past due) | A constraint, checked at commit against the dates. Correct at the moment it matters | No |
-| Make something happen when a date passes (escalate, email) | A sweep sets an action; an event does the work | **Yes** |
+| Show what is late | A query on the dates | No |
+| Block something (no new order while one is past due) | A rule, checked against the dates when the change is saved. Correct at the moment it matters | No |
+| Make something happen when a date passes (escalate, notify) | A **sweep** requests an action; the rules carry it out | **Yes** |
 
 ### Sweep
 
-A **sweep** is a declared, scheduled scan of one table. For each row whose date has passed, it sets an **action**
-(e.g. `'escalate'`) and commits. The rules carry out the action.
+A **sweep** is a scheduled check of one list: for each item whose date has passed, it requests an **action** (e.g.
+"escalate") and saves. The rules then do the work, exactly as if a person had requested the action:
 
-A possible declaration, as a new rule type (built the way Allocate is):
+- **The sweep has no business logic.** What "escalate" means (reassign to the backup, set a new deadline, notify)
+  is in the rules, where it is readable, tested and traced to its requirement.
+- **A timed action and a person's action are the same.** "Release" from the sweep is the same action as the Release
+  button, with the same checks.
+- **Safe to run again.** Handling an action moves the date on (a new deadline, a "notified on" date), so an item that
+  has been handled no longer matches. A rerun does nothing twice.
 
-```python
-Sweep(models.Approval,
-      where=lambda now: and_(models.Approval.status == 'pending',
-                             models.Approval.respond_by < now),
-      action='escalate',
-      every='1h')
-```
+The sweeps in this document:
 
-The `where` is a SQL filter, so the scan runs in the database, not row by row in Python.
-
-The reaction is ordinary logic:
-
-```python
-def escalate(row: models.Approval, old_row, logic_row):
-    """Reassign to the backup, give them a new deadline, clear the action."""
-    if row.action == 'escalate':
-        row.assignee_id = backup_of(row.assignee_id)
-        row.respond_by = now() + days(SysConfig.current().escalation_days)
-        row.escalation_count += 1
-        row.action = None
-Rule.early_row_event(on_class=models.Approval, calling=escalate)
-```
-
-### Design rules
-
-1. **State is dates; a sweep only sets an action.** No other column, and no sends, deletes or external calls from the
-   sweep itself. The policy stays in rules and events, where it is readable, tested and traced.
-2. **An action is a request, consumed in the same transaction.** The event does the work, records the result in
-   durable columns (a new `respond_by`, a `notified_on`), and clears the action. If the event fails, the commit rolls
-   back and nothing changes; the next run tries again. So an action is never stored: it is always empty at rest, and
-   cannot get stuck.
-3. **Idempotent by construction.** The `where` reads only durable columns, and the event moves them (a new
-   `respond_by`, a `notified_on` set). Once handled, a row no longer matches; a rerun or overlapping run does nothing.
-4. **One code path, two triggers.**
-   - **Dev:** an in-process scheduler (e.g. APScheduler) in the server. No cluster, no extra service.
-   - **Prod:** an external scheduler (Kubernetes CronJob, GCP Cloud Scheduler, or similar) calls an endpoint, e.g.
-     `POST /sweep/<name>`, which runs the same function. An in-process scheduler on N replicas would fire N times;
-     the external trigger fires once.
-5. **A commit per row, or per small batch.** One row's failure does not roll back the sweep, and a large scan is not
-   loaded at once. Failures are logged and counted.
-6. **A system identity.** The sweep runs as a named system user (e.g. `sweeper`), so the audit says who escalated.
-   The endpoint requires authentication.
-7. **One clock, injectable.** Sweeps, events and constraints all read the time from one `now()` function. Tests set
-   it: Behave can say "when 4 days pass" without waiting, and the past-due constraint sees the same time as the sweep.
-
-### The two examples
-
-| Requirement | Sweep finds | Action | Rules then |
+| Requirement | The sweep finds | Action | The rules then |
 |---|---|---|---|
-| **Approval timeout:** not decided in 3 days | pending, `respond_by < now` | `escalate` | reassign to the backup, new `respond_by`, email the new assignee |
-| **Order past due:** unpaid 30 days after shipping | unpaid, `due_by < now`, not yet notified | `notify_past_due` | email the customer, set `past_due_notified_on` |
-
-The order example shows the sweep is not tied to approvals: it is a scan for dates that have passed.
+| **Approval timeout:** not decided in 3 days | undecided, respond-by passed | escalate | reassign to the backup, new deadline, notify |
+| **Order past due:** unpaid 30 days after shipping | unpaid, due-by passed, not yet notified | notify past due | email the customer, record when |
+| **Queue: unclaimed too long** | queued, claim-by passed | escalate | assign to the supervisor, notify |
+| **Queue: claimed but idle** | claimed, respond-by passed | release | back to the queue |
 
 &nbsp;
 
-## 4. Worked examples: requirements and tests
+## 4. Examples: requirements and tests
 
 ### Approval timeout
 
-**Requirements** (as a user would write them):
+**Requirements:**
 
 ```text
 Opportunity approval
@@ -180,20 +148,7 @@ Opportunity approval
 - Email the person who captured the opportunity when it is approved or rejected.
 ```
 
-**What gets built:**
-
-| Piece | Implementation |
-|---|---|
-| Data | `Approval`: `opportunity_id`, `approver_id` (original), `assignee_id` (current), `status`, `comment`, `created_on`, `respond_by`, `escalation_count`, `decided_by`, `decided_on`, `action`. `Employee.backup_id`. `SysConfig.escalation_days` (3), `SysConfig.escalation_approver_id` |
-| Create the request | Event: when Opportunity status becomes closed won, insert an `Approval`: `approver_id` and `assignee_id` = the capturer's manager, `respond_by` = now + `escalation_days` |
-| Notify | Event: when `assignee_id` changes (including on insert), email the assignee the row link. **One event covers both the first email and every escalation email** |
-| Time | Sweep: pending and `respond_by < now`, action `escalate` |
-| Escalate | Event on action `escalate`: `assignee_id` = the current assignee's backup (or `SysConfig.escalation_approver_id` if none), `respond_by` = now + `escalation_days`, `escalation_count` + 1, clear the action |
-| Decide | Approve / Reject buttons. Constraint: user is the assignee or the original approver, and status is pending (first decision wins). `decided_by`, `decided_on` set |
-| Unblock "paid" | Constraint: an Opportunity cannot be marked paid unless its Approval is approved |
-| Outcome | Event: when `status` changes to approved or rejected, email the capturer |
-
-**So, for Joe on vacation:**
+**Joe is on vacation:**
 
 ```mermaid
 sequenceDiagram
@@ -205,29 +160,23 @@ sequenceDiagram
     actor Joe
     actor Ann
 
-    Sam->>O: status = closed won
-    O->>A: insert (assignee Joe, respond_by day 3)
-    A-->>Joe: email with link to the row
+    Sam->>O: close won
+    O->>A: approval created, for Joe, respond by day 3
+    A-->>Joe: email with link
     Note over Joe: on vacation
-    S->>A: day 4, pending and respond_by passed, set action = escalate
-    A->>A: escalate event, assignee = Ann, respond_by = day 7, clear action
+    S->>A: day 4, undecided and past respond-by, request escalate
+    A->>A: rules reassign to Ann (Joe's backup), respond by day 7
     A-->>Ann: email with the same link
-    Ann->>A: log in, click Approve on the row
-    A->>A: constraint (Ann may decide, still pending), set decided_by and decided_on
-    A->>O: approved, unblocks mark paid
+    Ann->>A: log in, Approve
+    A->>A: rules check Ann may decide and it is still open, record who and when
+    A->>O: approved, so it can be marked paid
     A-->>Sam: email, approved
 ```
 
-1. Day 0: the approval is assigned to Joe, `respond_by` day 3. Joe is emailed.
-2. Day 4: the sweep finds it (pending, `respond_by` passed) and sets `escalate`.
-3. The escalate event reassigns it to Joe's backup, Ann, sets `respond_by` to day 7, and clears the action.
-4. The assignee change fires the notify event: Ann is emailed the same link.
-5. Ann approves. If Ann is away too, on day 8 the sweep escalates again, to Ann's backup or the default approver.
+If Ann is away too, on day 8 the sweep escalates again, to Ann's backup or the default approver. If Joe comes back
+and acts first, that works too: the first decision wins, and the other person is told it has already been decided.
 
-If Joe comes back and acts on his original email first, that works too: whoever decides first wins, and the other gets
-a "this approval has already been decided" message.
-
-**Tests (Gherkin):**
+**Tests:**
 
 ```gherkin
 Feature: Opportunity approval
@@ -260,7 +209,6 @@ Feature: Opportunity approval
     Given a pending approval escalated from Joe to Ann, whose backup is Pat
     When 4 more days pass and the sweep runs
     Then the approval is assigned to Pat
-    And its escalation count is 2
 
   Scenario: Approval escalates to the default approver when there is no backup
     Given a pending approval assigned to Joe, who has no backup
@@ -285,8 +233,6 @@ Feature: Opportunity approval
     Then the update is rejected
 ```
 
-"When 4 days pass" sets the injected `now()`; no test waits.
-
 ### Order past due
 
 **Requirements:**
@@ -299,18 +245,6 @@ Order past due
 - A customer with a past due order cannot place new orders.
 ```
 
-**What gets built:**
-
-| Piece | Implementation |
-|---|---|
-| Data | `Order.due_by`, `Order.date_paid`, `Order.past_due_notified_on`, `Order.action`. `SysConfig.payment_terms_days` (30) |
-| Due date | Formula: `due_by` = `date_shipped` + `payment_terms_days` (it depends only on stored columns, so a formula is right) |
-| Past due | Not stored. A query or filter (`date_paid is null and due_by < now`), or a virtual attribute for the Admin App |
-| Time | Sweep: `date_paid is null and due_by < now and past_due_notified_on is null`, action `notify_past_due` |
-| Notify | Event on action `notify_past_due`: email the customer, set `past_due_notified_on`, clear the action |
-| Credit hold | Constraint on a new Order: the customer has no order with `date_paid is null and due_by < now` |
-| Clear | Nothing to clear: paying sets `date_paid`, so the order is no longer past due and the hold lifts |
-
 **The flow:**
 
 ```mermaid
@@ -321,21 +255,21 @@ sequenceDiagram
     participant S as Sweep (daily)
     actor C as Customer
 
-    Clerk->>O: ship, formula sets due_by = shipped + 30 days
+    Clerk->>O: ship, due date set to 30 days after shipping
     Note over O: day 30 passes unpaid, so it is past due (from the dates, nothing stored)
     C->>O: place a new order
-    O-->>C: rejected by constraint, customer has past due orders
-    S->>O: day 31, unpaid and due_by passed and not notified, set action = notify_past_due
-    O->>O: event, set past_due_notified_on, clear action
+    O-->>C: refused, customer has past due orders
+    S->>O: day 31, unpaid and past due and not yet notified, request notify
+    O->>O: rules record the notice date
     O-->>C: email, order past due
-    C->>O: pay, date_paid set
+    C->>O: pay
     C->>O: place a new order
     O-->>C: accepted
 ```
 
-The rejection (step 3) comes before the sweep (step 5): the hold depends on the dates, not on the sweep.
+The refusal (step 3) comes before the sweep (step 5): the hold depends on the dates, not on the sweep.
 
-**Tests (Gherkin):**
+**Tests:**
 
 ```gherkin
 Feature: Order past due
@@ -374,71 +308,214 @@ Feature: Order past due
     Then no email is sent
 ```
 
-The fourth scenario is the reason for dates over a flag: the hold is correct the moment the due date passes, without
-waiting for the sweep.
-
 &nbsp;
 
-## 5. Context engineering
+## 5. Where we stop
 
-The pattern is only useful if the AI builds it the same way every time from plain requirements.
-
-- Add **Approval** and **Sweep** to `logic_patterns.md`, with their requirement signatures: "send to <role> for
-  approval", "only once approved", "if not <done> within N days", "past due after N days", "expires after".
-- A deadline in a requirement becomes **a date column**, never a stored late / past-due flag.
-- Something that must **happen** when a date passes becomes a Sweep that sets an action, plus an event that handles it.
-  Never hand-written cron code or a background thread.
-- Something that must be **blocked** after a date passes becomes a constraint on the dates, with no sweep.
-- The period (3 days, 30 days) is a SysConfig column, like any other constant.
-- ad-libs.md lists each sweep, its action and its schedule, so a reviewer sees what runs on a timer.
-
-&nbsp;
-
-## 6. Where we stop
-
-This covers **transactional approvals and date-driven actions**. It is not orchestration.
+This covers **approvals, team queues and date-driven actions on business data**. It is not orchestration.
 
 **Use one of the leading workflow products** when you need:
 
-- long-running processes with many steps, where status columns would become the process model;
+- long-running processes with many steps, where status values would become the process model;
 - parallel branches and joins;
 - a visual process designer or BPMN;
-- a dedicated task inbox with claiming, queues and workload balancing.
+- workload balancing, skills-based routing, or service-level management across many queues.
 
-In those cases the workflow product calls our API, and the rules still guard the data. This is the same position we
-take with heavy-duty EAI platforms.
+In those cases the workflow product calls the system's API, and the rules still guard the data. Appendix B explains
+the difference: workflow products model **control flow** (the path of steps); this proposal models what the data
+allows.
 
-**Guard the boundary of the sweep.** Once a scheduler exists, it will be asked to run reports, ETL and cleanup jobs.
-The answer: a sweep sets an action on rows whose date has passed. Anything else belongs to the user's own scheduler.
-
-**Naming.** We say "light workflow", "approvals" and "sweeps", never just "workflow", which suggests a full workflow
-product.
+**The sweep stays narrow.** It requests actions on items whose date has passed. Reports, data loads and cleanup jobs
+belong to the organization's own scheduler.
 
 &nbsp;
 
-## 7. Proof
+## 6. Questions for reviewers
 
-Build both examples:
-
-- **Approval timeout** on `sample_crm` (a small CRM: opportunity close, approval by role, email on approval), plus
-  escalation to the backup. Tests as in section 4.
-- **Order past due** on `basic_demo` (Customer, Order, Item): due date, past-due email, credit hold. Tests as in
-  section 4.
-
-Both use the injected `now()` in the Behave tests.
+1. **Does claim / release / reassign match how your teams work queues?** What is missing (e.g. priorities, or
+   "claim next" rather than choosing an item)?
+2. **Email by default:** off for daily approvers and on for occasional ones, with escalation always notifying. Is that
+   the right default?
+3. **Escalation path:** backup, then a default approver. Is a supervisor chain (backup, then manager, then manager's
+   manager) needed instead?
+4. **Reminders before the deadline** (e.g. a day before): needed in practice?
+5. **The boundary in section 5:** is it in the right place?
 
 &nbsp;
 
-## 8. Open questions (comments welcome)
+---
 
-1. **Rule type or helper?** `Sweep(...)` as a LogicBank rule type (declared with the other rules, visible in the rule
-   report), or a plain helper in the project's integration layer?
-2. **Schedule location:** `every=` in the declaration, or only in config (so ops can change it without a code change)?
-3. **Where `now()` comes from in prod:** server clock or database clock (`CURRENT_TIMESTAMP`)? The database clock
-   avoids skew across replicas.
-4. **The action column:** a real column (always empty at rest), or a non-persisted attribute? A real column is simpler
-   for the engine's change detection; it costs one column per swept table.
-5. **Reminders:** a reminder before the deadline is a second date (`remind_by`) and a second sweep with action
-   `remind`. Is that enough, or should one sweep handle several dates?
-6. **Large tables:** is a per-run row limit needed, so one large backlog does not hold up the next run?
-7. **The Admin App "my approvals" view:** generated for every request table, or declared per project?
+## Appendix A: implementation
+
+For the team building it; not needed to review the proposal.
+
+### A.1 Data
+
+**Work item table** (per process), a request object (`RequestObjectPattern.md`): `status`, `team`, `assignee`,
+`created_on`, `claim_by`, `claimed_on`, `respond_by`, `decided_by`, `decided_on`, `action` (always empty at rest; see
+A.3).
+
+**Approval example:** `Approval`: `opportunity_id`, `approver_id` (original), `assignee_id` (current), `status`,
+`comment`, `created_on`, `respond_by`, `escalation_count`, `decided_by`, `decided_on`, `action`. `Employee.backup_id`,
+`Employee.notify_by_email`. `SysConfig.escalation_days` (3), `SysConfig.escalation_approver_id`.
+
+**Order example:** `Order.due_by`, `Order.date_paid`, `Order.past_due_notified_on`, `Order.action`.
+`SysConfig.payment_terms_days` (30).
+
+### A.2 Rules
+
+| Need | Built with |
+|---|---|
+| Claim / release / approve / reject / reassign | `Rule.state` on `status`: the transitions are rows; the actions are buttons on the row. A claim already taken is rejected (first commit wins) |
+| Route | An event picks the team's queue, or a named person |
+| Notify | An event inserts a row in the generic `SysEmail` request table (a link to the work item in the Admin App), if the person has `notify_by_email`, and always on escalation. Two layers of one pattern: the work item creates a notification request |
+| Enforce the decision | A constraint: an Opportunity cannot be marked paid unless its approval is approved |
+| Conditional / multi-level approval | Formulas and constraints, e.g. amount over a threshold (a SysConfig column) needs a VP |
+| Audit | `decided_by` (current user) and `decided_on` set at decision; a history row in an event |
+| Due date | Formula: `due_by` = `date_shipped` + `payment_terms_days` |
+| Past due | Not stored. A query or filter (`date_paid is null and due_by < now`), or a virtual attribute for the Admin App |
+| Credit hold | Constraint on a new Order: the customer has no order with `date_paid is null and due_by < now` |
+| Who may decide | A security grant plus the `Rule.state` check. If the requirement is silent, the AI uses the role it names and lists that assumption in ad-libs.md |
+
+**Approval example, rule by rule:**
+
+| Piece | Implementation |
+|---|---|
+| Create | Event: when Opportunity status becomes closed won, insert an `Approval`: `approver_id` and `assignee_id` = the capturer's manager, `respond_by` = now + `escalation_days` |
+| Notify | Event: when `assignee_id` changes (including on insert), insert a `SysEmail` row for the assignee. One event covers the first notification and every escalation |
+| Time | Sweep: pending and `respond_by < now`, action `escalate` |
+| Escalate | Event on action `escalate`: `assignee_id` = the current assignee's backup (or `SysConfig.escalation_approver_id`), `respond_by` = now + `escalation_days`, `escalation_count` + 1, clear the action |
+| Decide | Approve / Reject. Check: user is the assignee or the original approver, and status is pending. `decided_by`, `decided_on` set |
+| Outcome | Event: when `status` changes to approved or rejected, insert a `SysEmail` row for the capturer |
+
+**Order example:** sweep `date_paid is null and due_by < now and past_due_notified_on is null`, action
+`notify_past_due`; the event inserts a `SysEmail` row for the customer, sets `past_due_notified_on`, clears the action.
+
+**Demos need no mail setup.** The `SysEmail` rows show what would have been sent; no mail server or credentials.
+
+### A.3 Sweep
+
+A possible declaration, as a new rule type (built the way Allocate is):
+
+```python
+Sweep(models.Approval,
+      where=lambda now: and_(models.Approval.status == 'pending',
+                             models.Approval.respond_by < now),
+      action='escalate',
+      every='1h')
+```
+
+The `where` is a SQL filter, so the scan runs in the database. The reaction is ordinary logic:
+
+```python
+def escalate(row: models.Approval, old_row, logic_row):
+    """Reassign to the backup, give them a new deadline, clear the action."""
+    if row.action == 'escalate':
+        row.assignee_id = backup_of(row.assignee_id)
+        row.respond_by = now() + days(SysConfig.current().escalation_days)
+        row.escalation_count += 1
+        row.action = None
+Rule.early_row_event(on_class=models.Approval, calling=escalate)
+```
+
+For queues, the action is a `Rule.state` action (`release`), so `Rule.state` applies the transition and its checks.
+
+**Design rules:**
+
+1. **State is dates; a sweep only sets an action.** No other column, and no sends, deletes or external calls.
+2. **An action is consumed in the same transaction.** The event does the work, records the result in durable columns,
+   and clears the action. If it fails, the commit rolls back and the next run retries: an action cannot get stuck.
+3. **Idempotent.** The `where` reads only durable columns, which the event moves.
+4. **One code path, two triggers.** Dev: an in-process scheduler (e.g. APScheduler), no cluster. Prod: an external
+   scheduler (Kubernetes CronJob, GCP Cloud Scheduler) calls an endpoint, e.g. `POST /sweep/<name>`, running the same
+   function. An in-process scheduler on N replicas would fire N times.
+5. **A commit per row, or small batch.** One failure does not roll back the sweep; a large scan is not loaded at once.
+6. **A system identity** (e.g. `sweeper`) for the audit. The endpoint requires authentication.
+7. **One clock.** Sweeps, events and constraints read the time from one `now()` function.
+
+### A.4 Testing
+
+"When 4 days pass" in the Gherkin is done by **back-dating the data**, not moving the clock: "shipped 31 days ago" is a
+`date_shipped` 31 days in the past, and the sweep runs against the real time. Dates the API does not let a client set
+(e.g. a `respond_by` written by an event) are set in the database in the test's setup. A test clock (a test-only
+endpoint that sets `now()`) is added only if a scenario cannot be expressed this way.
+
+### A.5 Context engineering
+
+- Add **Approval** and **Sweep** to `logic_patterns.md`, with their requirement signatures: "send to <role> for
+  approval", "only once approved", "if not <done> within N days", "past due after N days", "expires after".
+- A deadline becomes **a date column**: never a stored late / past-due flag, never a stored age or difference.
+- Something that must **happen** when a date passes becomes a Sweep plus an event. Never cron code or a thread.
+- Something that must be **blocked** after a date passes becomes a constraint on the dates, with no sweep.
+- The period (3 days, 30 days) is a SysConfig column.
+- ad-libs.md lists each sweep, its action and its schedule.
+
+### A.6 Proof
+
+- **Order past due** on `basic_demo`: due date, past-due email, credit hold. Smallest proof of dates and actions.
+- **Approval timeout** on `sample_crm`: one-person approval with escalation.
+- **Team queue** (claim, release): after confirming how Behave tests log in as different users.
+
+### A.7 Open technical questions
+
+1. **Rule type or helper?** `Sweep(...)` as a LogicBank rule type, or a project helper (for the first trial)?
+2. **Schedule location:** `every=` in the declaration, or only in config?
+3. **Clock source in prod:** server clock or database clock (`CURRENT_TIMESTAMP`)? The database clock avoids skew
+   across replicas.
+4. **The action column:** a real column (always empty at rest), or a non-persisted attribute?
+5. **Large tables:** a per-run row limit?
+6. **Admin App:** Approve / Reject / Claim buttons on the row (a new Admin App feature); "team queue" and "my work"
+   views generated per work item table, or declared per project; a combined "My work" across processes later.
+
+&nbsp;
+
+---
+
+## Appendix B: relation to process standards
+
+### Control flow
+
+**Control flow is the order of the steps**: what happens next, and what waits for what. A process diagram (BPMN) has
+boxes for steps, arrows for "then", a fork for "in parallel", a join for "when both are done". The engine walks the
+arrows and remembers where each order is.
+
+An order process, described as control flow:
+
+```text
+1. Check credit
+2. Then, in parallel:  warehouse picks the items  |  finance sends the invoice
+3. When BOTH are done: ship
+4. If shipping fails:  undo the invoice
+```
+
+This proposal does not describe the path. It describes **what is allowed, given the data**:
+
+```text
+- An order cannot ship unless it is picked and invoiced.
+- An invoice cannot be sent unless credit is ok.
+```
+
+There is no "step 3": the order of events comes from the rules. Shipping is refused until both conditions hold,
+however the work got done. The join ("when both are done") is a rule.
+
+| Kind | Example | Covered here? |
+|---|---|---|
+| Deadline | "Decide within 3 days, or escalate" | Yes: a sweep |
+| State | "Claimed, then decided" | Yes: state transitions |
+| Gate | "Cannot ship until picked and invoiced" | Yes: a rule |
+| Control flow | "After credit, fork to warehouse and finance, join, then ship; undo on failure" | No: a workflow product |
+
+Rules stop being the clearer description when **the path itself is the point**: many steps, parallel branches that
+must each report back, "undo" steps when something fails late, or a process that runs for months. Then a diagram of the
+path reads better, and that is where a workflow product belongs (section 5).
+
+### The standards
+
+| Standard | What it models | This proposal |
+|---|---|---|
+| **BPEL** (WS-BPEL), and its successor **BPMN 2.0** | Control flow: steps, parallel branches, joins, undo (compensation), long-running processes | **Neither a subset nor in conflict.** No control flow here. A BPMN engine can call the system's API, and the rules still guard the data |
+| **WS-HumanTask** (the human-task extension to BPEL) | The life of a human task: claimed and released, delegated, with deadlines to start and to complete, and escalation | **Close to a subset.** Claim / release and the two deadlines (claim by, respond by) follow the same model |
+| **CMMN** (case management) | Data-driven work: what is allowed depends on the case's state, not on a fixed path | **The closest in spirit.** State plus rules: the data's state decides what can happen next |
+
+**In short:** process standards model the path; this proposal models the data's rules. The two combine: the path can
+live in a workflow product, while the rules guard the data on every path, including that one.
