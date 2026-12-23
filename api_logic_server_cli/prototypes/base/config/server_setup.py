@@ -445,6 +445,13 @@ def api_logic_server_setup(flask_app: Flask, args: Args):
             kafka_producer.kafka_producer()
             kafka_consumer.kafka_consumer(safrs_api = safrs_api)
 
+            try:                                                # timers/: discover, register endpoints, start per TIMER_MODE
+                from timers.system import runner as timer_runner
+            except ImportError:
+                timer_runner = None                             # project without timers/
+            if timer_runner is not None:
+                timer_runner.start(flask_app)
+
             n8n_producer.n8n_producer()
 
             SAFRSBase._s_auto_commit = False

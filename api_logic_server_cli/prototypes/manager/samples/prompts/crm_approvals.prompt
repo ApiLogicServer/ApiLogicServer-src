@@ -1,0 +1,63 @@
+// paste this into your AI Assistant:
+// Source: a CRM prompt used in an analyst comparison of AI app builders, made specific so results are repeatable.
+// The closing workflow is "light workflow": approvals as tasks in a team queue, with deadlines run by timers.
+
+Create a system called crm_approvals.
+
+I want to build a web application that tracks companies, contacts, opportunities, and activities.
+
+Contact data should include: First name, Last name, Email, Contact phone number
+
+Company details should include: Name, Address, Status (prospect or customer)
+
+It should be possible to associate multiple contacts with a specific company.
+
+Opportunities should track: Date created, Person who captured the opportunity, Company contacts, Status (lead, qualified, closed lost, or closed won), Type of deal, Amount, Invoiced/paid status
+
+Multiple opportunities can be associated with a company.
+
+Each opportunity can have multiple activities.
+
+Activities should include: Name of activity, Description, Deliverable, Owner of the activity, A list of others who participated in the activity
+
+Any documents associated with an activity should be stored in Microsoft SharePoint in a folder named after the company.
+
+There should be a workflow that runs when an opportunity is closed. The opportunity should be sent to an approving role for approval before it is marked as paid once invoiced. An email should be sent once approval occurs.
+
+The application should provide both desktop and mobile experiences.
+
+Type of deal is a lookup list (for example: New License, Renewal, Services), browsable on its own.
+
+An opportunity's company contacts are chosen from that company's contacts. Activity participants are also contacts.
+
+The person who captured an opportunity is the logged-in user, recorded when it is created. The owner of an activity is entered by the user.
+
+Opportunity status changes by actions: a new opportunity is a Lead; Qualify makes it Qualified; Win or Lose closes it (Closed Won or Closed Lost), from Lead or Qualified. A closed opportunity cannot be reopened. An opportunity needs an amount to be qualified.
+
+Closing workflow, for Closed Won opportunities: Invoice marks it Invoiced; Mark Paid marks it Paid. It cannot be marked paid until its approval is approved.
+
+Approval, as a task for the approver team:
+    1. When an opportunity is invoiced, an approval task is created for the approver team, with a deadline to respond (Respond By, 3 days later). The task records why it was created, by whom, and the opportunity's status and amount at that moment.
+    2. Approvers work from the task list: the team queue (tasks no one has claimed) and My Work (tasks they have claimed). They do not need email.
+    3. An approver Claims a task to work on it; only one approver can hold a task. Release puts it back in the queue.
+    4. Only the approver holding a task can Approve or Reject it. Reject requires a comment.
+    5. Approve marks the opportunity Approved, and emails the person who captured it. Reject returns the opportunity to Closed Won (so it can be corrected and invoiced again), and emails the person who captured it with the comment.
+    6. When the task is decided, it records the decision, who decided, when, and the opportunity's status and amount at that moment.
+    7. If a task is not decided by its Respond By date, it is escalated: assigned to the escalation approver (a setting), with a new Respond By 3 days later, and the escalation approver is emailed.
+    8. The number of days to respond is a setting.
+
+Build the approval tasks in their own table, sys_task_opportunity_approval, and the escalation as a DeadlineTimer in timers/ (see timers/readme.md).
+
+In this demo, emails are recorded, not sent.
+
+A company shows its pipeline (the total amount of its Lead and Qualified opportunities), its won amount (the total of its Closed Won opportunities), and its counts of opportunities and contacts. An opportunity shows its count of activities.
+
+Each company has a SharePoint folder path, named after the company, under a configurable base path. Documents are not uploaded by this application.
+
+Security: use SQL security. Roles sales and approver. Sales users see only the opportunities they captured; approvers and admins see all. Sample users: sam (sales), joe and ann (approvers), and pat (approver, the escalation approver).
+
+Dashboard, on the home page: the pipeline by status (the amount in each status), won by month (the Closed Won amounts per month), and the closing workflow (how many opportunities are Invoiced and awaiting approval, Approved, and Paid, and how many approval tasks are queued, claimed, and past their Respond By date).
+
+Include sample data: a few companies with contacts, and opportunities in each status, spread over the last six months so the dashboard has a trend; include approval tasks that are queued, claimed, and past their Respond By date.
+
+Also, interview me to work out this general intent: when a company changes from prospect to customer.

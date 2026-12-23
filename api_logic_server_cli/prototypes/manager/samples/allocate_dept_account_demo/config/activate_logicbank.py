@@ -5,6 +5,33 @@ from logic_bank.exceptions import LBActivateException
 
 app_logger = logging.getLogger("api_logic_server_app")
 
+def log_context():
+    """ Who made the transaction, shown in each logic log line "Logic Phase: ... (session=..., user=..., request=...)".
+
+    Called by LogicBank as each logic phase starts (LogicBank 1.36.3).  Returns None when there is no
+    request (startup, test data loads) or no authenticated user (security off); the line then shows only the session.
+    """
+    try:
+        try:
+            from timers.system.timer import timer_context    # a timer run: user=timer, run=<name>@<start time>
+            if timer_context.get() is not None:
+                return timer_context.get()
+        except ImportError:
+            pass                                             # project without timers/
+        from flask import has_request_context, request
+        if not has_request_context():
+            return None
+        context = {"user": None, "request": f"{request.method} {request.path}"}   # None values are not shown
+        try:
+            from flask_jwt_extended import get_jwt, get_jwt_identity    # set by the API's jwt_required check when security is enabled
+            context["user"] = get_jwt().get("preferred_username") or get_jwt_identity()   # Keycloak identity is an id; show the name
+        except Exception:
+            pass                                     # security off, or no token verified in this request
+        return context
+    except Exception:
+        return None
+
+
 def activate_logicbank(session, constraint_handler):
     
     from logic import declare_logic
@@ -17,15 +44,18 @@ def activate_logicbank(session, constraint_handler):
         app_logger.info("LogicBank rules disabled")
         return
 
-    app_logger.info("LogicBank Activation - declare_logic.py")
+    app_logger.info("\nLogicBank Activation - declare_logic.py")
     aggregate_defaults = os.environ.get("AGGREGATE_DEFAULTS") == "True"
     all_defaults = os.environ.get("ALL_DEFAULTS") == "True"
+    trans_update_locking = os.environ.get("TRANS_UPDATE_LOCKING", "ignored")
     try:          # hover activate for info
-        LogicBank.activate(session=session, 
-                           activator=declare_logic.declare_logic, 
+        LogicBank.activate(session=session,
+                           activator=declare_logic.declare_logic,
                            constraint_event=constraint_handler,
                            aggregate_defaults=aggregate_defaults,
-                           all_defaults=all_defaults)
+                           all_defaults=all_defaults,
+                           trans_update_locking=trans_update_locking,
+                           log_context=log_context)
     except LBActivateException as e:
         app_logger.error("\nLogic Bank Activation Error -- see https://apilogicserver.github.io/Docs/WebGenAI-CLI/#recovery-options")
         if e.invalid_rules: logic_logger.error(f"Invalid Rules:  {e.invalid_rules}")
