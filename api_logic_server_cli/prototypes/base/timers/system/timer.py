@@ -36,13 +36,14 @@ def parse_every(every: str) -> int:
 
 class Timer:
 
-    def __init__(self, name: str, every: str, calls=None):
+    def __init__(self, name: str, every: str, calls=None, description: str = None):
         if name in registry:
             raise ValueError(f"Timer '{name}' is declared twice")
         self.name = name
         self.every = every
         self.every_seconds = parse_every(every)
         self.calls = calls
+        self.description = description      # what it does, in business terms (from the requirement); shown in the log
         self.last_run: datetime.datetime = None
         registry[name] = self
 

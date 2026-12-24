@@ -23,8 +23,9 @@ Source: ApiLogicServer-src/prototypes/manager/.github/copilot-instructions.md
 Propagation: BLT process → Manager workspace
 Usage: AI assistants read this when user opens Manager workspace
 User Activation: Say "What can I do here?" or "Help me get started"
-version: 2.56
+version: 2.57
 changelog:
+  - 2.57 (Dec 23 2026) - Method 4 STEP 5c3: a build with tasks or timers writes docs/requirements/<process>/walkthrough.md (project CE 3.99, tasks_and_timers.md 1.2, section 5).
   - 2.56 (Dec 21 2026) - New trigger "review the modernization of <project>": an on-demand check of a modernization build's self-report (Modernization Report, ad-libs.md) against the code, guided by system/modernization/review.md. Writes an appendix to ad-libs.md (missed rules, file:line, questions for the user, guidance gaps) and changes nothing else. Run it in a new conversation. From a customs run whose three missed rules were all listed in ad-libs with reasons that did not hold.
   - 2.55 (Dec 20 2026) - "create the ontology" runs the project's own generator, <project>/docs/generators/ontology_gv.py (the logic diagram generator moved there too). system/ApiLogicServer-Internal-Dev/ keeps stubs for projects created earlier.
   - 2.54 (Dec 14 2026) - STEP 5a: project_creation_prompt.md holds the prompt inside a ```text fence, after a line naming its source. A verbatim .prompt copied as plain Markdown rendered as run-together paragraphs (demo_form_validation, basic_demo_states).
@@ -844,6 +845,10 @@ STEP 5: ⛔ MANDATORY PROVENANCE — before telling the user the project is done
       in the tables and Rule.* calls just built, not the prompt's wording), adds the key image, and
       removes the `TLDR_GENERATED` marker. Only a TL;DR that still carries the marker is touched: a
       sample's or demo's readme fetched from Docs has its own TL;DR and no marker, so leave it as is.
+
+   c3. Tasks or timers built (a sys_task_ table, or a timer in timers/)? Run the project CE's "WALKTHROUGH" step
+      (in its implement-reqs STEP 7): docs/requirements/<process>/walkthrough.md, who logs in, what they do and
+      what they see, checked against the running server and linked from the TL;DR.
 
    d. Append a "CE/Training Files Read" list to project_creation_report.md — a
       lightweight self-report of which CE and training files this run actually

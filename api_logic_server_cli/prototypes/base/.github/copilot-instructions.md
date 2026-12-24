@@ -1,4 +1,8 @@
 ---
+version: 3.100 - 12/23/26 - STEP 7 key image: pick the Mermaid direction (TD for more than 4 nodes, a process chain or long labels; LR only for 2-4 nodes with short labels): a wide chart is unreadable in the 400px box.
+version: 3.99 - 12/23/26 - STEP 7: a build that applied the Task or Deadline pattern writes docs/requirements/<process>/walkthrough.md (who logs in, what they do, what they see; checked against the server), linked from the TL;DR. Recipe: tasks_and_timers.md 1.2, section 5.
+version: 3.98 - 12/23/26 - New trigger "simulate a missed deadline": tasks_and_timers.md 1.1, section 3 (asks which timer and row, back-dates it with the new timer debug service, ends with who to log in as and what they will see). Timer tests use the same service (testing.md Step 1e).
+version: 3.97 - 12/23/26 - Tasks and timers: new docs/training/tasks_and_timers.md (the Task pattern: sys_task_<process> tables, claim, release, decide, snapshots; the Deadline pattern: date columns and a DeadlineTimer in timers/, tested by back-dating), with Task and Deadline rows in logic_patterns.md 1.5. STEP 8 step 4: a deadline on a row that exists is the Deadline pattern, implemented normally; only a row that may never be written is the blocking "Absence of an Event" (logic_bank_api.md 1.0.58). implement_requirements.md: the request-pattern columns are for integration request tables only, not other sys_ tables. From the crm_approvals build, which needed an explicit prompt line for both.
 version: 3.96 - 12/21/26 - "Why not rules": four more reasons that do not count (it settles later; it inserts rows; only on this action; the source is a chosen child), each with the rule that does it. An IID build gave three of them, for its status, its activities and its notices.
 version: 3.95 - 12/21/26 - ad-libs.md "Why not rules": each item in "What was built" starts with its file:line (the def line), as the Review Required table does. An IID build listed `post_activity` with no file, and the reviewer could not find it.
 version: 3.94 - 12/20/26 - Logic diagram and ontology generators live in each project, docs/generators/ (they were Manager tools in system/ApiLogicServer-Internal-Dev/, which keeps stubs for older projects). Run them from the project root; they find the project from their own location, so nested projects and projects outside a Manager work.
@@ -958,6 +962,16 @@ python docs/training/logic_diagrams/generate_logic_diagram.py --each       # one
 
 ---
 
+## ⏰ Simulate a Missed Deadline
+
+**ACTIVATION TRIGGERS:** "simulate a missed deadline", "what happens if nobody approves", "test the escalation",
+"show me a timer work", "pretend <n> days passed". For a person trying the system: read `docs/training/tasks_and_timers.md`,
+section 3, and follow it. It asks which timer and which row (never pick for the user), back-dates that one row with the
+timer debug service (`POST /timers/debug/<timer>?key=<id>`, which saves the SQLite database first), and ends by saying
+who to log in as and what they will see in the Admin App. Never back-date rows by hand.
+
+---
+
 ## 🗺️ Admin App Tour
 
 **ACTIVATION TRIGGERS:** "write the admin tour", "add a tour to the admin app", "explain the rules in the admin app".
@@ -1267,13 +1281,23 @@ STEP 7: Write completed ad-libs report to docs/requirements/<name>/ad-libs.md AN
           No product pitch, no build mechanics.
         - Key image: if requirements.md references an image (eg `docs/images/<x>.png`), copy that image into the
           project's docs/images/ (it may already be there) and put the first one at the start of the TL;DR; otherwise
-          write a small Mermaid flowchart of the main tables and the rules between them. Float it right:
+          write a small Mermaid flowchart of the main tables and the rules between them.
+          Direction: the box is 400px wide, so a wide chart shrinks until its labels cannot be read. Use
+          `flowchart TD` (top-down) when it has more than 4 nodes, or a chain of steps (a process: submit, approve,
+          ship), or edge labels longer than about 3 words; use `flowchart LR` only for 2-4 nodes with short labels.
+          Keep edge labels short in either case. REAL CASE (basic_demo_process, Dec 2026): an LR chart of 7 nodes
+          with long labels rendered as a strip of unreadable text on the landing page. Float it right:
           `<div style="float: right; width: 400px; margin: 0 0 1em 1.5em" markdown>` ... `</div>` before "What it is",
           and `<div style="clear: both"></div>` before `</blockquote>`. Blank lines around both, so markdown renders.
         - Leave "**How it's created:**" as is, and remove the `<!-- TLDR_GENERATED ... -->` comment: from now on the
           TL;DR is the user's. A later "implement reqs" does not rewrite it.
         REAL CASE (Dec 2026): projects built with create + "implement reqs" (demo_eai, the modernization projects) never
         got a summary, because only Method 4 wrote one; the landing page said "no summary yet".
+
+        🚶 WALKTHROUGH — if this build applied the Task or Deadline pattern (a sys_task_ table, or a timer in timers/):
+        write docs/requirements/<process>/walkthrough.md, check it against the running server, and link it from the
+        readme TL;DR. Recipe: docs/training/tasks_and_timers.md, section 5. Several people act in turn and a deadline
+        needs time to pass, so the Admin App alone does not show the process.
 
         🚨 Before-you're-done scan — verify, do not assume: ad-libs.md has a "Patterns recognized" table
         (`grep -n "Patterns recognized" docs/requirements/**/ad-libs.md`), with one row per pattern the build applied
@@ -1341,8 +1365,11 @@ STEP 8: ⛔ MANDATORY BEHAVIORAL VERIFICATION PASS — a SEPARATE pass from STEP
            what the clause's words claim?" — not "does a rule exist for this clause" (that's
            STEP 7's question) and not "does this look like a reasonable rule" (too generous).
         4. Separately ask: "does this clause depend on a row that gets WRITTEN, or on a row
-           that's expected but might never arrive (a no-show, a missed deadline, a failure to
-           renew)?" If the latter, no Rule.* can originate that row — see docs/training/
+           that's expected but might never arrive (a no-show, a failure to renew)?" A DEADLINE ON
+           A ROW THAT EXISTS ("escalate if the task is not decided by its Respond By date", "past
+           due 30 days after it ships") is not this case: it is the Deadline pattern, built with a
+           date column and a DeadlineTimer in timers/ (docs/training/tasks_and_timers.md, section
+           2), and is implemented normally. If the row itself may never exist, no Rule.* can originate that row — see docs/training/
            logic_bank_api.md's "Absence of an Event" section. This is a BLOCKING finding, not
            a flag-and-continue one: if this clause (or one it depends on, e.g. a rollup it
            reads) has no confirmed companion write path, the clause is NOT YET IMPLEMENTABLE.

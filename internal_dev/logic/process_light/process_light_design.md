@@ -641,6 +641,12 @@ endpoint that sets `now()`) is added only if a scenario cannot be expressed this
 
 ### A.5 Context engineering
 
+**Done (Dec 23 2026), after the crm_approvals build:** new `docs/training/tasks_and_timers.md`; Task and Deadline rows
+in `logic_patterns.md` (1.5), with "Absence of an event" narrowed to rows that may never be written; the same carve-out
+in `logic_bank_api.md` (1.0.58) and the project CE's STEP 8 (3.97); the request-pattern columns scoped to integration
+tables in `implement_requirements.md`; timer tests in `testing.md` (Step 1e); and the Docs `sys_` sentence. The list
+below is what was asked for.
+
 - Add **Approval** and **Timer / sweep** to `logic_patterns.md`, with their requirement signatures: "send to <role> for
   approval", "only once approved", "if not <done> within N days", "past due after N days", "expires after".
 - A deadline becomes **a date column**: never a stored late / past-due flag, never a stored age or difference.

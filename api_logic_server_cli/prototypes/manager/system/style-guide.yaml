@@ -4,7 +4,7 @@ new_mode : dialog
 detail_mode: tab
 pick_style : list 
 style : light 
-admin_theme: forest  # Admin App color theme, for new projects: forest, violet, indigo, nano, radiant or house. A theme the user picks in the app wins.
+admin_theme: violet  # Admin App color theme, for new projects: forest, violet, indigo, nano, radiant or house. A theme the user picks in the app wins.
 currency_symbol: '$' # "€" 
 currency_symbol_position: left 
 thousand_separator: ',' 

@@ -333,6 +333,16 @@ def deliver_message(context, account, mode='auto'):
 - **The report reads `logs/delivery_modes.json`** and labels the Kafka rows "simulated (no broker)" or "live", and a skipped live-only scenario shows as skipped, not passed. Do not hide a skip: skipped means "not verified".
 - **Outbound (publish) messages** are checked from the server log (`publish_kafka_message` logs the message JSON whether or not a broker answers), or read back from the topic when live. The log check proves the message content, not delivery.
 
+## Step 1e: Timers (deadlines)
+
+If the project declares timers (`.py` files in `timers/`, outside `timers/system/`), each deadline is tested by
+**back-dating the data**, never by waiting or moving the clock. Create the row as a user would, then one call does the
+rest: `POST /timers/debug/<timer>?key=<id>` sets that row's deadline to just past (a direct UPDATE, so a derived or
+guarded date such as `respond_by` needs no workaround) and runs the timer on that row only. Check what the action did
+(the new state, the email row, the new deadline). Call it again to show it acts once (refused: 409). A block on the
+dates ("no new orders while one is past due") needs no timer call. See tasks_and_timers.md, section 2, "Tests".
+The debug service needs `APILOGICPROJECT_TIMER_DEBUG = true` (config/default.env, the default for development).
+
 ## The Critical Rules (Read FIRST!)
 
 ### Rule #0: TEST REPEATABILITY (MOST CRITICAL!) ⚠️

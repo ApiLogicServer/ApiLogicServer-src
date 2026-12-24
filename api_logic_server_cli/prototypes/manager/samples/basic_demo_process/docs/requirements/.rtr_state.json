@@ -1,0 +1,14 @@
+{
+  "Check Credit": {
+    "logic": "b6035fdb3767b4ec",
+    "requirement": "c73e51679a33e89f"
+  },
+  "Order Approval": {
+    "logic": "199a7efa2bc8f0f1",
+    "requirement": "ef050e549308cd15"
+  },
+  "Order Fulfillment": {
+    "logic": "463620f691c155b6",
+    "requirement": "42caef7b1702d3fb"
+  }
+}

@@ -430,7 +430,10 @@ CREATE TABLE charge_gl_allocation (
 > **🚨 REQUEST PATTERN SCAN — verification before writing any DDL:**  
 > If step 3 of the workflow identified a Request Pattern, confirm ALL of the following before writing any `CREATE TABLE`:
 >
-> **`Sys*` request table — three column groups required:**
+> **`Sys*` request table — three column groups required:**  
+> (Request tables only: integration side effects such as AI, email, Kafka. Other `sys_` tables (`sys_config`, state and
+> transition tables, `sys_task_<process>` task tables) are not request tables and do not get these columns: see
+> tasks_and_timers.md for task tables.)
 >
 > | Group | Columns | Notes |
 > |---|---|---|
@@ -1137,7 +1140,9 @@ Create a fully functional application and database
 
 3. **Complex Inserts:**
    - Direct domain insert — LogicBank rules derive everything
-   - NOT `Sys*` wrapper tables (Request Pattern = integration side-effects only)
+   - NOT `Sys*` wrapper tables (Request Pattern = integration side-effects only). A `sys_task_<process>` task table is
+     different: it is the work item of an approval or review (the Task pattern, tasks_and_timers.md), created by a rule
+     when its subject reaches a state, not a wrapper around the insert
    - NOT custom API services with embedded logic
 
 4. **Seed Data + Admin App:**

@@ -1,0 +1,48 @@
+digraph logic {
+  graph [rankdir=TB, fontname="Helvetica", fontsize=13,
+         label=<<B>Logic Diagram — basic_demo_process  [order_approval]</B>>, labelloc=t,
+         pad=0.4, nodesep=0.50, ranksep=0.80, bgcolor="white",
+         splines=spline]
+  node  [fontname="Helvetica", fontsize=11, shape=plaintext]
+  edge  [fontname="Helvetica", fontsize=10]
+
+  // ── trigger ─────────────────────────────────────────────────────
+  TRIGGER [label=<<TABLE BORDER="2" CELLBORDER="0" CELLPADDING="5" BGCOLOR="#e8f5e9" COLOR="#27ae60"><TR><TD><FONT COLOR="#27ae60"><B>&#9889; SysTaskOrderApproval inserted</B></FONT></TD></TR></TABLE>>, shape=plaintext]
+
+  // ── schema layer ──────────────────────────────────────────────────
+  Order [label=<<TABLE BORDER="3" CELLBORDER="0" CELLSPACING="0" COLOR="#c0392b"><TR><TD COLSPAN="3" BGCOLOR="#4a6fa5"><FONT COLOR="white"><B> Order </B></FONT></TD></TR><TR><TD PORT="Order_amount_total_w" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD><TD PORT="Order_amount_total" ALIGN="LEFT" BGCOLOR="#dbe4f0" CELLPADDING="3"><FONT COLOR="#1a1a2e"> amount_total </FONT></TD><TD PORT="Order_amount_total_e" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD></TR></TABLE>>, group=tables]
+  SysTaskOrderApproval [label=<<TABLE BORDER="3" CELLBORDER="0" CELLSPACING="0" COLOR="#c0392b"><TR><TD COLSPAN="3" BGCOLOR="#4a6fa5"><FONT COLOR="white"><B> SysTaskOrderApproval </B></FONT></TD></TR><TR><TD PORT="SysTaskOrderApproval_assigned_role_w" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD><TD PORT="SysTaskOrderApproval_assigned_role" ALIGN="LEFT" BGCOLOR="#dbe4f0" CELLPADDING="3"><FONT COLOR="#1a1a2e"> assigned_role </FONT> <FONT COLOR="#e67e22" POINT-SIZE="9">set on is_inserted() or tas...</FONT></TD><TD PORT="SysTaskOrderApproval_assigned_role_e" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD></TR><TR><TD PORT="SysTaskOrderApproval_task_action_w" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD><TD PORT="SysTaskOrderApproval_task_action" ALIGN="LEFT" BGCOLOR="#dbe4f0" CELLPADDING="3"><FONT COLOR="#1a1a2e"> task_action </FONT></TD><TD PORT="SysTaskOrderApproval_task_action_e" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD></TR><TR><TD PORT="SysTaskOrderApproval_respond_by_w" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD><TD PORT="SysTaskOrderApproval_respond_by" ALIGN="LEFT" BGCOLOR="#dbe4f0" CELLPADDING="3"><FONT COLOR="#1a1a2e"> respond_by </FONT> <FONT COLOR="#e67e22" POINT-SIZE="9">set on is_inserted() or tas...</FONT></TD><TD PORT="SysTaskOrderApproval_respond_by_e" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD></TR><TR><TD PORT="SysTaskOrderApproval_escalated_on_w" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD><TD PORT="SysTaskOrderApproval_escalated_on" ALIGN="LEFT" BGCOLOR="#dbe4f0" CELLPADDING="3"><FONT COLOR="#1a1a2e"> escalated_on </FONT> <FONT COLOR="#e67e22" POINT-SIZE="9">set on escalate</FONT></TD><TD PORT="SysTaskOrderApproval_escalated_on_e" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD></TR><TR><TD PORT="SysTaskOrderApproval_created_by_w" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD><TD PORT="SysTaskOrderApproval_created_by" ALIGN="LEFT" BGCOLOR="#dbe4f0" CELLPADDING="3"><FONT COLOR="#1a1a2e"> created_by </FONT> <FONT COLOR="#e67e22" POINT-SIZE="9">set on is_inserted()</FONT></TD><TD PORT="SysTaskOrderApproval_created_by_e" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD></TR><TR><TD PORT="SysTaskOrderApproval_SysTaskOrderApproval_w" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD><TD PORT="SysTaskOrderApproval_SysTaskOrderApproval" ALIGN="LEFT" BGCOLOR="#dbe4f0" CELLPADDING="3"><FONT COLOR="#1a1a2e"> SysTaskOrderApproval </FONT></TD><TD PORT="SysTaskOrderApproval_SysTaskOrderApproval_e" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD></TR><TR><TD PORT="SysTaskOrderApproval_created_on_w" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD><TD PORT="SysTaskOrderApproval_created_on" ALIGN="LEFT" BGCOLOR="#dbe4f0" CELLPADDING="3"><FONT COLOR="#1a1a2e"> created_on </FONT> <FONT COLOR="#e67e22" POINT-SIZE="9">set on is_inserted()</FONT></TD><TD PORT="SysTaskOrderApproval_created_on_e" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD></TR><TR><TD PORT="SysTaskOrderApproval_claimed_by_w" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD><TD PORT="SysTaskOrderApproval_claimed_by" ALIGN="LEFT" BGCOLOR="#dbe4f0" CELLPADDING="3"><FONT COLOR="#1a1a2e"> claimed_by </FONT> <FONT COLOR="#e67e22" POINT-SIZE="9">set on task_action in ('cla...</FONT></TD><TD PORT="SysTaskOrderApproval_claimed_by_e" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD></TR><TR><TD PORT="SysTaskOrderApproval_claimed_on_w" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD><TD PORT="SysTaskOrderApproval_claimed_on" ALIGN="LEFT" BGCOLOR="#dbe4f0" CELLPADDING="3"><FONT COLOR="#1a1a2e"> claimed_on </FONT> <FONT COLOR="#e67e22" POINT-SIZE="9">set on task_action in ('cla...</FONT></TD><TD PORT="SysTaskOrderApproval_claimed_on_e" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD></TR><TR><TD PORT="SysTaskOrderApproval_decided_by_w" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD><TD PORT="SysTaskOrderApproval_decided_by" ALIGN="LEFT" BGCOLOR="#dbe4f0" CELLPADDING="3"><FONT COLOR="#1a1a2e"> decided_by </FONT> <FONT COLOR="#e67e22" POINT-SIZE="9">set on task_action in DECIS...</FONT></TD><TD PORT="SysTaskOrderApproval_decided_by_e" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD></TR><TR><TD PORT="SysTaskOrderApproval_decided_on_w" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD><TD PORT="SysTaskOrderApproval_decided_on" ALIGN="LEFT" BGCOLOR="#dbe4f0" CELLPADDING="3"><FONT COLOR="#1a1a2e"> decided_on </FONT> <FONT COLOR="#e67e22" POINT-SIZE="9">set on task_action in DECIS...</FONT></TD><TD PORT="SysTaskOrderApproval_decided_on_e" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD></TR><TR><TD PORT="SysTaskOrderApproval_decided_amount_total_w" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD><TD PORT="SysTaskOrderApproval_decided_amount_total" ALIGN="LEFT" BGCOLOR="#dbe4f0" CELLPADDING="3"><FONT COLOR="#1a1a2e"> decided_amount_total </FONT> <FONT COLOR="#e67e22" POINT-SIZE="9">set on task_action in DECIS...</FONT></TD><TD PORT="SysTaskOrderApproval_decided_amount_total_e" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD></TR><TR><TD PORT="SysTaskOrderApproval_created_amount_total_w" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD><TD PORT="SysTaskOrderApproval_created_amount_total" ALIGN="LEFT" BGCOLOR="#dbe4f0" CELLPADDING="3"><FONT COLOR="#1a1a2e"> created_amount_total </FONT></TD><TD PORT="SysTaskOrderApproval_created_amount_total_e" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD></TR><TR><TD PORT="SysTaskOrderApproval_task_status_w" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD><TD PORT="SysTaskOrderApproval_task_status" ALIGN="LEFT" BGCOLOR="#dbe4f0" CELLPADDING="3"><FONT COLOR="#1a1a2e"> task_status </FONT> <FONT COLOR="#e67e22" POINT-SIZE="9">= state(task_action, SysOrder...</FONT></TD><TD PORT="SysTaskOrderApproval_task_status_e" WIDTH="6" HEIGHT="18" BGCOLOR="#b8cce8"> </TD></TR></TABLE>>, group=tables]
+  // ── rank groupings ────────────────────────────────────────────────
+  { rank=min; Order; evt__create_approval_task }
+  { rank=max; SysTaskOrderApproval; TRIGGER }
+
+  // ── FK relationships ───────────────────────────────────────────
+  SysTaskOrderApproval -> Order [color="#e0e0e0", style=solid, arrowhead=none, arrowtail=crow, dir=both, penwidth=0.7, constraint=false, weight=1]
+
+  // ── trigger edge ──────────────────────────────────────────────
+  TRIGGER -> SysTaskOrderApproval [color="#27ae60", style=bold, arrowhead=vee, penwidth=2, weight=10]
+
+  // ── logic edges ────────────────────────────────────────────────────
+  Order:Order_amount_total_w -> SysTaskOrderApproval:SysTaskOrderApproval_created_amount_total_w [label="1", color="#444444", fontcolor="#444444", arrowhead=vee, penwidth=1.8, weight=8]
+  // INTRA:SysTaskOrderApproval:task_action:assigned_role:2:0
+  // INTRA:SysTaskOrderApproval:task_action:respond_by:3:1
+  // INTRA:SysTaskOrderApproval:task_action:escalated_on:4:2
+  // INTRA:SysTaskOrderApproval:SysTaskOrderApproval:created_by:5:3
+  // INTRA:SysTaskOrderApproval:SysTaskOrderApproval:created_on:6:4
+  // INTRA:SysTaskOrderApproval:task_action:claimed_by:7:5
+  // INTRA:SysTaskOrderApproval:task_action:claimed_on:8:6
+  // INTRA:SysTaskOrderApproval:task_action:decided_by:9:7
+  // INTRA:SysTaskOrderApproval:task_action:decided_on:10:8
+  // INTRA:SysTaskOrderApproval:task_action:decided_amount_total:11:9
+  // INTRA:SysTaskOrderApproval:task_action:task_status:12:10
+
+  // ── events (right cluster) ─────────────────────────────────────
+  subgraph cluster_events {
+    style=invis
+    evt__create_approval_task [label=<<TABLE BORDER="1" CELLBORDER="0" CELLPADDING="4" BGCOLOR="#e8f5e9" COLOR="#27ae60"><TR><TD><FONT COLOR="#27ae60" POINT-SIZE="10">&#9889; _create_approval_task</FONT><BR/><FONT COLOR="#27ae60" POINT-SIZE="8">Order row event</FONT></TD></TR></TABLE>>, shape=plaintext]
+    evt__request_order_decision [label=<<TABLE BORDER="1" CELLBORDER="0" CELLPADDING="4" BGCOLOR="#e8f5e9" COLOR="#27ae60"><TR><TD><FONT COLOR="#27ae60" POINT-SIZE="10">&#9889; _request_order_decision</FONT><BR/><FONT COLOR="#27ae60" POINT-SIZE="8">SysTaskOrderApproval row event</FONT></TD></TR></TABLE>>, shape=plaintext]
+    evt__create_approval_task -> evt__request_order_decision [style=invis, weight=2]
+  }
+  Order -> evt__create_approval_task [style=invis, weight=1]
+  evt__create_approval_task -> SysTaskOrderApproval [label="inserts", color="#27ae60", style=bold, arrowhead=vee, penwidth=1.4, fontcolor="#27ae60", constraint=false]
+}

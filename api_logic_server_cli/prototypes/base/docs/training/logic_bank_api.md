@@ -1,9 +1,10 @@
 ---
 # LogicBank API Reference
-# Version: 1.0.57
-# Last Updated: December 20, 2026
+# Version: 1.0.58
+# Last Updated: December 23, 2026
 # Description: The Logic Rosetta Stone: simplified API for creating declarative business logic rules
 # Changelog:
+#   1.0.58 (Dec 23 2026) - Absence of an Event: a deadline on a row that EXISTS (a task's respond_by, an order's due_by) is not blocked: implement it with a DeadlineTimer (tasks_and_timers.md). The blocking question remains for a row expected but never written; a timer is one of its options.
 #   1.0.57 (Dec 20 2026) - Commit events: a value set there does not update the formulas, sums or constraints that read it. Set it in row logic when you can; else re-apply by hand and flag it 🔴.
 #   1.0.56 (Dec 20 2026) - States: other processes that set the state column directly are no reason to skip Rule.state; add a row with no action for each move they make.
 #   1.0.55 (Dec 15 2026) - The 'FK set by an early_row_event' warning applies only to FKs an event sets; a client-sent FK (clone) uses its relationship.
@@ -2094,6 +2095,15 @@ test before trusting it in production logic; do not assume it from this write-up
 🚫 Absence of an Event — No Rule Can Fire on a Row That Never Arrives
 =============================================================================
 
+FIRST, TELL THE TWO CASES APART (Dec 2026):
+  - A DEADLINE ON A ROW THAT EXISTS ("if the task is not decided by its Respond By date, escalate";
+    "an unpaid order is past due 30 days after it ships"): the row is there, with a date. This is
+    the Deadline pattern, NOT blocked: a date column, a DeadlineTimer in timers/ that requests an
+    action when the date passes, and an event that handles it. See tasks_and_timers.md, section 2.
+  - A ROW THAT IS EXPECTED BUT NEVER WRITTEN (a no-show: no Attendance row at all): the rest of this
+    section applies, unchanged. A timer over the row that does exist (the class, its end time) is
+    one of the options to list for the user; do not choose it unasked.
+
 THE UNDERLYING FACT: every LogicBank rule type — Rule.sum, Rule.count, Rule.formula,
 Rule.constraint, Rule.row_event, Rule.early_row_event, Rule.commit_row_event,
 Rule.after_flush_row_event — fires only in reaction to a row being inserted, updated, or
@@ -2166,8 +2176,9 @@ write the ad-lib and a FIXME, and STOP on this clause:
   (a) A companion write path: a scheduled job or an event tied to some OTHER row's write
       (e.g. a "close out this class" action, or a nightly sweep) that diffs "who was
       expected" against "who checked in" once a deadline passes, and explicitly INSERTS the
-      missing-row fact (e.g. `Attendance(status='absent')`). Ordinary application code, not
-      a LogicBank rule — a rule only takes over once that row exists.
+      missing-row fact (e.g. `Attendance(status='absent')`). In a project, the scheduled part is a
+      Timer in timers/ (tasks_and_timers.md), not a hand-written thread or cron job — a rule only
+      takes over once that row exists.
   (b) An external system (front-desk check-in app, coordinator UI, partner feed) is solely
       responsible for writing the negative-fact row; this project's rules only react to it
       once written.

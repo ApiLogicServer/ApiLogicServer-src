@@ -76,7 +76,7 @@ def json_to_entities(from_row: str | object, to_row):
                     break
 
 
-def rows_to_dict(result: flask_sqlalchemy.BaseQuery) -> list:
+def rows_to_dict(result: flask_sqlalchemy.query.Query) -> list:
     """
     Converts SQLAlchemy result (mapped or raw) to dict array of un-nested rows
 

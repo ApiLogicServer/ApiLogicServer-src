@@ -11,8 +11,12 @@ startup, like logic and APIs.
 DeadlineTimer(name="past_due_orders", every="1d",
               table=models.Order, deadline="due_by",
               condition=lambda q: q.filter(models.Order.date_paid == None, models.Order.past_due_notified_on == None),
-              action="notify_past_due")
+              action="notify_past_due",
+              description="Shipped orders not paid by their due date: notify the customer")
 ```
+
+`description` says, in business terms, which rows the timer looks for and what it does. It is shown in the log at
+startup and on every run, so a reader of `logs/timers.log` need not decode the condition.
 
 **To add a timer:** put a `.py` file with a `declare_timers()` function in this folder (subfolders by process are
 fine, eg `order_to_cash/past_due.py`). Every `.py` here is loaded, except `system/` and files starting with `_`.
@@ -71,6 +75,20 @@ fine, eg `order_to_cash/past_due.py`). Every `.py` here is loaded, except `syste
 4. **Overlaps are safe.** If two runs overlap (a manual call, a retry), each row is re-read with the condition and
    locked before its action is requested; a row another run holds, or that no longer qualifies, is skipped.
 5. **Run ids include the host** (`past_due_orders@2026-12-23T02:00:00/<pod>`), so you can tell replicas apart in the logs.
+
+**Testing a deadline (debug services)** - no waiting: back-date one row and run its timer on it. Development only
+(`APILOGICPROJECT_TIMER_DEBUG = true` in `config/default.env`), DeadlineTimers only:
+
+```bash
+curl http://localhost:5656/timers/debug/past_due_orders                  # the rows the timer could act on
+curl -X POST "http://localhost:5656/timers/debug/past_due_orders?key=2"  # back-date order 2, run the timer on it
+```
+
+The POST sets the row's deadline to just past with a direct UPDATE (no rules run: as if time had passed), runs the
+timer for that row only, and returns the outcome and the row after. A row that does not meet the condition is refused,
+unchanged. It changes the data: the first call saves an SQLite database as `database/db_before_timer_debug.sqlite`
+(to restore: stop the server, copy it over `database/db.sqlite`). Behave tests use the same POST. Or ask the AI:
+"simulate a missed deadline".
 
 **Logs:** `timer_logger` (`logs/als.log`) shows each run: started, each row and its action, and
 `1 rows found, 1 done, 0 failed`. What each row's action did is in the logic log, under `user=timer, run=<name>@<start time>`.

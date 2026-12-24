@@ -10,6 +10,8 @@ See https://apilogicserver.github.io/Docs/Data-Model-Examples/.  The Manager inc
 
 * `samples/basic_demo_sample` is the pre-built demo tutorial.  You can r**ebuild it using the readme's, either by cli (`README.md`) or natural language (`readme_vibe.md`).**
 
+* `samples/basic_demo_process` is a multi-user process: two team queues on one Order (approval, then fulfillment), and an approval that a timer escalates when nobody decides in time.  **Try it with `docs/requirements/order_to_cash/walkthrough.md`; rebuild it with `samples/requirements/basic_demo_process/create_script.txt`.**
+
 ## Sample groups
 
 Some samples are grouped by what they teach. Each group folder has its own `readme_<group>.md`.

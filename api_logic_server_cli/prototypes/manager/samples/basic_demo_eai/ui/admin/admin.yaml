@@ -227,7 +227,7 @@ settings:
   HomeJS: /admin-app/home.js
   max_list_columns: 8
   style_guide:
-    admin_theme: forest
+    admin_theme: violet
     applicationLocales:
     - en
     - es

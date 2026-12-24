@@ -595,7 +595,7 @@ class LacEndpoint(CustomEndpointBaseDef):
     def quoteStr(self, val):
         return val if f"{self.primaryKeyType}" == 'INTEGER' else f"'{val}'"
     
-    def rows_to_dict(self: CustomEndpoint, result: flask_sqlalchemy.BaseQuery) -> list:
+    def rows_to_dict(self: CustomEndpoint, result: flask_sqlalchemy.query.Query) -> list:
         """
         Converts SQLAlchemy result to dict array
 

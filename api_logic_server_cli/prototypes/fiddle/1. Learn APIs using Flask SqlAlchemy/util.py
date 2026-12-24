@@ -203,7 +203,7 @@ def format_nested_object(row
     return row_as_dict
 
 
-def rows_to_dict(result: flask_sqlalchemy.BaseQuery) -> list:
+def rows_to_dict(result: flask_sqlalchemy.query.Query) -> list:
     """
     Converts SQLAlchemy result (mapped or raw) to dict array of un-nested rows
 
