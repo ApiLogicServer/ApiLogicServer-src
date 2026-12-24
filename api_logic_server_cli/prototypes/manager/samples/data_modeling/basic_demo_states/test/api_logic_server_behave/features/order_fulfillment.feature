@@ -146,17 +146,34 @@ Feature: Order Fulfillment
     When Order "O1" discount_percent is set directly to 10
     Then the change is rejected with "set only by Approve Discount"
 
-  Scenario: Item discount set directly is rejected
+  Scenario: Item discount set directly is ignored
     Given a Customer "C1" with credit limit 1000
     And an Order "O1" for "C1" with 2 "Green Part"
     When Item "O1-1" discount_percent is set directly to 10
-    Then the change is rejected with "follows its Order"
+    Then the change is accepted
+    And Item "O1-1" discount_percent is 0
 
   Scenario: date_shipped set directly is rejected
     Given a Customer "C1" with credit limit 1000
     And an Order "O1" for "C1" with 2 "Part"
     When Order "O1" date_shipped is set directly to "2026-12-01"
     Then the change is rejected with "set only by Ship"
+
+  Scenario: Deleting a Started Order reduces the balance
+    Given a Customer "C1" with credit limit 1000
+    And an Order "O1" for "C1" with 2 "Part"
+    When Order "O1" is deleted
+    Then the change is accepted
+    And Order "O1" no longer exists
+    And Customer "C1" balance is 0
+
+  Scenario: Deleting a Submitted Order is rejected
+    Given a Customer "C1" with credit limit 1000
+    And an Order "O1" for "C1" with 2 "Part"
+    And Order "O1" went through "submit"
+    When Order "O1" is deleted
+    Then the change is rejected with "can be changed only by its actions"
+    And Order "O1" fulfillment_status is "Submitted"
 
   Scenario: Notes change while Started is accepted
     Given a Customer "C1" with credit limit 1000

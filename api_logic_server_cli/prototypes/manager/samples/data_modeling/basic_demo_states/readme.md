@@ -314,8 +314,6 @@ def declare_logic():
     Rule.constraint(validate=models.Order, as_condition=lambda row, logic_row: row.fulfillment_action == 'approve_discount' or (not row.discount_percent if logic_row.is_inserted() else not logic_row.are_attributes_changed([models.Order.discount_percent])),
                     error_msg="Order {row.id}: the discount is set only by Approve Discount", name="discount_by_approval")
     Rule.formula(derive=models.Item.discount_percent, as_expression=lambda row: row.order.discount_percent if row.green == True else Decimal(0))
-    Rule.constraint(validate=models.Item, as_condition=lambda row: row.discount_percent == (row.order.discount_percent if row.green == True else 0),
-                    error_msg="Item {row.id}: the discount follows its Order (set only by Approve Discount)", name="item_discount_follows_order")
 
     # 5: ship needs Paid, and sets date_shipped
     Rule.constraint(validate=models.Order, when_condition=lambda row: row.fulfillment_status == 'Shipped',
@@ -324,9 +322,9 @@ def declare_logic():
     Rule.constraint(validate=models.Order, as_condition=lambda row, logic_row: row.fulfillment_action == 'ship' or (not row.date_shipped if logic_row.is_inserted() else not logic_row.are_attributes_changed([models.Order.date_shipped])),
                     error_msg="Order {row.id}: date_shipped is set only by Ship", name="date_shipped_by_ship")
 
-    # 7: the lock - after Started, only the actions change the Order and its Items
+    # 7: the lock - after Started, only the actions change the Order and its Items (so it cannot be deleted either)
     Rule.constraint(validate=models.Order,
-                    as_condition=lambda row, logic_row: logic_row.is_inserted() or logic_row.old_row.fulfillment_status == 'Started' or not logic_row.are_attributes_changed([models.Order.notes, models.Order.customer_id, models.Order.CreatedOn, models.Order.item_count]),
+                    as_condition=lambda row, logic_row: logic_row.is_inserted() or (row if logic_row.is_deleted() else logic_row.old_row).fulfillment_status == 'Started' or logic_row.is_updated() and not logic_row.are_attributes_changed([models.Order.notes, models.Order.customer_id, models.Order.CreatedOn, models.Order.item_count]),
                     error_msg="Order {row.id} is {row.fulfillment_status}: it can be changed only by its actions", name="order_locked")
     Rule.constraint(validate=models.Item,
                     as_condition=lambda row, logic_row: row.order.fulfillment_status == 'Started' or (not logic_row.is_inserted() and not logic_row.are_attributes_changed([models.Item.quantity, models.Item.product_id, models.Item.order_id])),
@@ -341,7 +339,7 @@ Notes:
 - **`when_condition` on a constraint** checks only that change: the checks on Submit and on the discount decision read the action (`row.fulfillment_action == 'submit'`), and the check on Ship reads the new state. Orders already in a state are not re-checked.
 - **Who is asking** comes from the `Security` class that every project ships (`security/system/authorization.py`): `Security.current_user_has_role('manager')` gates the discount decision, and `Security.current_user_name()` records who approved. With no signed-in user the role check is False, so the rule is enforced, and the name is `public`.
 - **The discount is an input, not a patch.** Approve Discount sets the Order's `discount_percent` (from `sys_config`); each green Item's `discount_percent` follows it, and the existing amount formula, sums, balance and credit check re-derive from it.
-- **Guards on what actions set:** three constraints stop a PATCH from doing an action's job. The Order's discount changes only on Approve Discount (`discount_by_approval`), the ship date only on Ship (`date_shipped_by_ship`), and an Item's discount always equals its Order's (`item_discount_follows_order`: a formula whose inputs did not change is not re-derived, so a PATCH of the Item's column alone would otherwise be kept).
+- **Guards on what actions set:** two constraints stop a PATCH from doing an action's job. The Order's discount changes only on Approve Discount (`discount_by_approval`), and the ship date only on Ship (`date_shipped_by_ship`). An Item's discount needs no guard: LogicBank (1.36.04) ignores a direct change to a formula, sum or count.
 - **Settings in one line:** `SysConfig.current()` with no session uses the request's session, so a lambda reads the threshold and the discount percent directly.
 - **Payment** is the same shape, in a few lines (`order_payment.py`):
 
@@ -446,14 +444,14 @@ It starts from the basic demo database, adds the tables and columns the states n
 - **The schema:** the state and transition tables the build added (`sys_fulfillment_state`, `sys_fulfillment_transition`, `sys_payment_state`, `sys_payment_transition`), and the new columns (green Products, the discount, who approved it).
 - **The rules:** `logic/logic_discovery/order_to_cash/`. The prompt names a process (Order to Cash), so its use cases are grouped beneath it.
 - **The report:** the [Requirements Traceability Report](https://apilogicserver.github.io/Docs/Behave-Logic_Report-bd-transitions) for this sample: each requirement, its rules, its logic diagram and its state diagram.
-- **The tests:** `test/api_logic_server_behave/features/`: 37 scenarios, one Feature per requirement, with a `test_plan.md` per use case in `docs/requirements/`.
+- **The tests:** `test/api_logic_server_behave/features/`: 45 scenarios, one Feature per requirement, with a `test_plan.md` per use case in `docs/requirements/`.
 - **The judgment calls:** `docs/requirements/` holds `ad-libs.md`: every decision the AI made beyond the prompt, including how it implemented the actions.
 
 &nbsp;
 
 ## Appendix - Work In Progress
 
-This sample, and the work behind it, are under review. The sample is a blind rebuild from the prompt; its 37 scenarios pass.
+This sample, and the work behind it, are under review. The sample is a blind rebuild from the prompt; its 45 scenarios pass.
 
 &nbsp;
 

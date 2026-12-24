@@ -204,6 +204,17 @@ def step_delete_item(context, item):
     context.response = requests.delete(f'{API}/Item/{context.items[item]}/', headers=headers())
 
 
+@when('Order "{order}" is deleted')
+def step_delete_order(context, order):
+    context.response = requests.delete(f'{API}/Order/{context.orders[order]}/', headers=headers())
+
+
+@then('Order "{order}" no longer exists')
+def step_order_gone(context, order):
+    r = requests.get(f'{API}/Order/{context.orders[order]}/', headers=headers())
+    assert r.status_code == 404, f'expected 404, got {r.status_code} {r.text}'
+
+
 @when('Item "{item}" is moved to Order "{order}"')
 def step_move_item(context, item, order):
     context.response = patch('Item', context.items[item], {"order_id": context.orders[order]})

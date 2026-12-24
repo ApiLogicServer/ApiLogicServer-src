@@ -1389,6 +1389,7 @@ Create a fully functional application and database
    | "It inserts rows" (an activity, a notice, a log entry) | Posting: the event inserts only its own values; formulas on the target table derive the rest (logic_bank_patterns.md PATTERN 3c). |
    | "Only on this action, not every writer" | `when_condition` on the action. |
    | "The source is a chosen child, not a parent" | Derive the chosen row's key (a formula or early event), then `Rule.copy` from it. |
+   | "It is request mapping, in the API" | True for copying a field to a column. Not for a decision a rule could make from the stored data: a row that exists only under a condition (logic_patterns.md, Conditional row), a column set from a count or another row. Those belong in `logic/`, where every caller gets them. What only the request knows stays in the service (eg marking a row deleted because the form no longer lists it); what follows from it is logic. |
 
    *If every requirement has a rule: "None".*
 

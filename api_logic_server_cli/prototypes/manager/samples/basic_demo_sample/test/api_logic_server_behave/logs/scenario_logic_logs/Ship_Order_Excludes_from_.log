@@ -1,28 +1,26 @@
 
-Ship Order Excludes from Balance
- - 2025-10-24 08:44:43,999 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10bb66140, at=09:12:35.131, request=PATCH /api/Order/14/) (sqlalchemy before_flush)			 - 2026-12-24 09:12:35,131 - logic_logger - INFO
+..Order[14] {Update - client} id: 14, notes: Test order - Ship Order Excludes from Balance, customer_id: 13, CreatedOn: 2026-12-24, date_shipped:  [None-->] 2025-10-22 00:00:00, amount_total: 180.0000000000  row: 0x10bb7f350  session: 0x10bb66140  ins_upd_dlt: upd, initial: upd - 2026-12-24 09:12:35,132 - logic_logger - INFO
+....Customer[13] {Update - Adjusting customer: balance} id: 13, name: Charlie 1798132355118, balance:  [180.0000000000-->] 0E-10, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10bbdc6d0  session: 0x10bb66140  ins_upd_dlt: upd, initial: upd - 2026-12-24 09:12:35,132 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10bb66140, at=09:12:35.132, request=PATCH /api/Order/14/)   										 - 2026-12-24 09:12:35,132 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bb66140, at=09:12:35.132, request=PATCH /api/Order/14/)   										 - 2026-12-24 09:12:35,132 - logic_logger - INFO
+..Order[14] {AfterFlush Event} id: 14, notes: Test order - Ship Order Excludes from Balance, customer_id: 13, CreatedOn: 2026-12-24, date_shipped:  [None-->] 2025-10-22 00:00:00, amount_total: 180.0000000000  row: 0x10bb7f350  session: 0x10bb66140  ins_upd_dlt: upd, initial: upd - 2026-12-24 09:12:35,132 - logic_logger - INFO
+..Order[14] {Sending Order to Kafka topic 'order_shipping' [Note: **Kafka not enabled** ]} id: 14, notes: Test order - Ship Order Excludes from Balance, customer_id: 13, CreatedOn: 2026-12-24, date_shipped:  [None-->] 2025-10-22 00:00:00, amount_total: 180.0000000000  row: 0x10bb7f350  session: 0x10bb66140  ins_upd_dlt: upd, initial: upd - 2026-12-24 09:12:35,132 - logic_logger - INFO
 
-Logic Phase:		ROW LOGIC		(session=0x10a377ac0) (sqlalchemy before_flush)			 - 2025-10-24 08:44:44,001 - logic_logger - INFO
-..Order[31] {Update - client} id: 31, notes: Test order - Ship Order Excludes from Balance, customer_id: 36, CreatedOn: 2025-10-24, date_shipped:  [None-->] 2025-10-22 00:00:00, amount_total: 180.0000000000  row: 0x10a44ac50  session: 0x10a377ac0  ins_upd_dlt: upd, initial: upd - 2025-10-24 08:44:44,001 - logic_logger - INFO
-....Customer[36] {Update - Adjusting customer: balance} id: 36, name: Charlie 1761320683984, balance:  [180.0000000000-->] 0E-10, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10a3cb050  session: 0x10a377ac0  ins_upd_dlt: upd, initial: upd - 2025-10-24 08:44:44,002 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10a377ac0)   										 - 2025-10-24 08:44:44,002 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a377ac0)   										 - 2025-10-24 08:44:44,002 - logic_logger - INFO
-..Order[31] {AfterFlush Event} id: 31, notes: Test order - Ship Order Excludes from Balance, customer_id: 36, CreatedOn: 2025-10-24, date_shipped:  [None-->] 2025-10-22 00:00:00, amount_total: 180.0000000000  row: 0x10a44ac50  session: 0x10a377ac0  ins_upd_dlt: upd, initial: upd - 2025-10-24 08:44:44,002 - logic_logger - INFO
+These Rules Fired (see Logic Phases, above, for actual order):		## - 2026-12-24 09:12:35,133 - logic_logger - INFO
+  Customer		## - 2026-12-24 09:12:35,133 - logic_logger - INFO
+    1. Derive <class 'database.models.Customer'>.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None) - <function declare_logic.<locals>.<lambda> at 0x10b913ec0>)		## - 2026-12-24 09:12:35,133 - logic_logger - INFO
+  Order		## - 2026-12-24 09:12:35,133 - logic_logger - INFO
+    2. RowEvent Order.send_row_to_kafka() 		## - 2026-12-24 09:12:35,133 - logic_logger - INFO
 
-These Rules Fired (see Logic Phases, above, for actual order):		## - 2025-10-24 08:44:44,002 - logic_logger - INFO
-  Customer		## - 2025-10-24 08:44:44,002 - logic_logger - INFO
-    1. Derive <class 'database.models.Customer'>.balance as Sum(Order.amount_total Where Rule.sum(derive=Customer.balance, as_sum_of=Order.amount_total, where=lambda row: row.date_shipped is None) - <function declare_logic.<locals>.<lambda> at 0x109355260>)		## - 2025-10-24 08:44:44,002 - logic_logger - INFO
-  Order		## - 2025-10-24 08:44:44,002 - logic_logger - INFO
-    2. RowEvent Order.send_order_to_shipping() 		## - 2025-10-24 08:44:44,002 - logic_logger - INFO
+Logic Phase:		COMPLETE			(session=0x10bb66140, at=09:12:35.133, request=PATCH /api/Order/14/)       	 - 2026-12-24 09:12:35,133 - logic_logger - INFO
 
-Logic Phase:		COMPLETE(session=0x10a377ac0))       	 - 2025-10-24 08:44:44,002 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10bb66470, at=09:12:35.137, request=POST /api/Customer/) (sqlalchemy before_flush)			 - 2026-12-24 09:12:35,137 - logic_logger - INFO
+..Customer[None] {Insert - client} id: None, name: Diana 1798132355136, balance: 0, credit_limit: 5000, email: None, email_opt_out: None  row: 0x10bb18e50  session: 0x10bb66470  ins_upd_dlt: ins, initial: ins - 2026-12-24 09:12:35,137 - logic_logger - INFO
+..Customer[None] {server aggregate_defaults: balance } id: None, name: Diana 1798132355136, balance: 0, credit_limit: 5000, email: None, email_opt_out: None  row: 0x10bb18e50  session: 0x10bb66470  ins_upd_dlt: ins, initial: ins - 2026-12-24 09:12:35,137 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10bb66470, at=09:12:35.137, request=POST /api/Customer/)   										 - 2026-12-24 09:12:35,137 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bb66470, at=09:12:35.137, request=POST /api/Customer/)   										 - 2026-12-24 09:12:35,137 - logic_logger - INFO
 
-Logic Phase:		ROW LOGIC		(session=0x10a376140) (sqlalchemy before_flush)			 - 2025-10-24 08:44:44,008 - logic_logger - INFO
-..Customer[None] {Insert - client} id: None, name: Diana 1761320684007, balance: 0, credit_limit: 5000, email: None, email_opt_out: None  row: 0x10a48d250  session: 0x10a376140  ins_upd_dlt: ins, initial: ins - 2025-10-24 08:44:44,008 - logic_logger - INFO
-..Customer[None] {server aggregate_defaults: balance } id: None, name: Diana 1761320684007, balance: 0, credit_limit: 5000, email: None, email_opt_out: None  row: 0x10a48d250  session: 0x10a376140  ins_upd_dlt: ins, initial: ins - 2025-10-24 08:44:44,008 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10a376140)   										 - 2025-10-24 08:44:44,008 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a376140)   										 - 2025-10-24 08:44:44,009 - logic_logger - INFO
+These Rules Fired (see Logic Phases, above, for actual order):		## - 2026-12-24 09:12:35,137 - logic_logger - INFO
 
-These Rules Fired (see Logic Phases, above, for actual order):		## - 2025-10-24 08:44:44,009 - logic_logger - INFO
-
-Logic Phase:		COMPLETE(session=0x10a376140))       	 - 2025-10-24 08:44:44,009 - logic_logger - INFO
+Logic Phase:		COMPLETE			(session=0x10bb66470, at=09:12:35.138, request=POST /api/Customer/)       	 - 2026-12-24 09:12:35,138 - logic_logger - INFO

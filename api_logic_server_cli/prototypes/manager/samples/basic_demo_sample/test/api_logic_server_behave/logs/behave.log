@@ -1,83 +1,77 @@
 Feature: About Sample # features/about.feature:6
 
   Scenario: Transaction Processing                           # features/about.feature:8
-    Given Sample Database                                    # features/steps/about.py:8
-    When Transactions are submitted                          # features/steps/about.py:12
-    Then Enforce business policies with Logic (rules + code) # features/steps/about.py:16
+    Given Sample Database                                    # features/steps/about_steps.py:3
+    When Transactions are submitted                          # features/steps/about_steps.py:8
+    Then Enforce business policies with Logic (rules + code) # features/steps/about_steps.py:13
 
 Feature: Order Processing with Business Logic # features/order_processing.feature:1
 
   Scenario: Good Order Placed via B2B API                       # features/order_processing.feature:11
-    Given Customer "Alice" with balance 0 and credit limit 5000 # features/steps/order_processing_steps.py:26
-    When B2B order placed for "Alice" with 5 Widget             # features/steps/order_processing_steps.py:356
-    Then Customer balance should be 450                         # features/steps/order_processing_steps.py:567
-    And Order amount_total should be 450                        # features/steps/order_processing_steps.py:586
-    And Item amount should be 450                               # features/steps/order_processing_steps.py:599
-    And Item unit_price should be 90                            # features/steps/order_processing_steps.py:612
+    Given Customer "Alice" with balance 0 and credit limit 5000 # features/steps/order_processing_steps.py:68
+    When B2B order placed for "Alice" with 5 Widget             # features/steps/order_processing_steps.py:344
+    Then Customer balance should be 450                         # features/steps/order_processing_steps.py:556
+    And Order amount_total should be 450                        # features/steps/order_processing_steps.py:575
+    And Item amount should be 450                               # features/steps/order_processing_steps.py:588
+    And Item unit_price should be 90                            # features/steps/order_processing_steps.py:601
 
   Scenario: Multi-Item Order via B2B API                       # features/order_processing.feature:19
-    Given Customer "Bob" with balance 0 and credit limit 3000  # features/steps/order_processing_steps.py:26
-    When B2B order placed for "Bob" with 3 Widget and 2 Gadget # features/steps/order_processing_steps.py:297
-    Then Customer balance should be 570                        # features/steps/order_processing_steps.py:567
-    And Order amount_total should be 570                       # features/steps/order_processing_steps.py:586
+    Given Customer "Bob" with balance 0 and credit limit 3000  # features/steps/order_processing_steps.py:68
+    When B2B order placed for "Bob" with 3 Widget and 2 Gadget # features/steps/order_processing_steps.py:284
+    Then Customer balance should be 570                        # features/steps/order_processing_steps.py:556
+    And Order amount_total should be 570                       # features/steps/order_processing_steps.py:575
 
-  Scenario: Carbon Neutral Discount Applied                         # features/order_processing.feature:25
-    Given Customer "Diana" with balance 0 and credit limit 5000     # features/steps/order_processing_steps.py:26
-    When B2B order placed for "Diana" with 10 carbon neutral Gadget # features/steps/order_processing_steps.py:242
-    Then Customer balance should be 1350                            # features/steps/order_processing_steps.py:567
-    And Item amount should be 1350                                  # features/steps/order_processing_steps.py:599
+  Scenario: Item Quantity Change                                  # features/order_processing.feature:25
+    Given Customer "Charlie" with balance 0 and credit limit 2000 # features/steps/order_processing_steps.py:68
+    And Order is created for "Charlie" with 5 Widget              # features/steps/order_processing_steps.py:181
+    When Item quantity changed to 10                              # features/steps/order_processing_steps.py:403
+    Then Item amount should be 900                                # features/steps/order_processing_steps.py:588
+    And Order amount_total should be 900                          # features/steps/order_processing_steps.py:575
+    And Customer balance should be 900                            # features/steps/order_processing_steps.py:556
 
-  Scenario: Item Quantity Change                                  # features/order_processing.feature:31
-    Given Customer "Charlie" with balance 0 and credit limit 2000 # features/steps/order_processing_steps.py:26
-    And Order is created for "Charlie" with 5 Widget              # features/steps/order_processing_steps.py:139
-    When Item quantity changed to 10                              # features/steps/order_processing_steps.py:414
-    Then Item amount should be 900                                # features/steps/order_processing_steps.py:599
-    And Order amount_total should be 900                          # features/steps/order_processing_steps.py:586
-    And Customer balance should be 900                            # features/steps/order_processing_steps.py:567
+  Scenario: Change Product in Item                              # features/order_processing.feature:33
+    Given Customer "Alice" with balance 0 and credit limit 5000 # features/steps/order_processing_steps.py:68
+    And Order is created for "Alice" with 5 Widget              # features/steps/order_processing_steps.py:181
+    When Item product changed to "Gadget"                       # features/steps/order_processing_steps.py:428
+    Then Item unit_price should be 150                          # features/steps/order_processing_steps.py:601
+    And Item amount should be 750                               # features/steps/order_processing_steps.py:588
+    And Order amount_total should be 750                        # features/steps/order_processing_steps.py:575
+    And Customer balance should be 750                          # features/steps/order_processing_steps.py:556
 
-  Scenario: Change Product in Item                              # features/order_processing.feature:39
-    Given Customer "Alice" with balance 0 and credit limit 5000 # features/steps/order_processing_steps.py:26
-    And Order is created for "Alice" with 5 Widget              # features/steps/order_processing_steps.py:139
-    When Item product changed to "Gadget"                       # features/steps/order_processing_steps.py:439
-    Then Item unit_price should be 150                          # features/steps/order_processing_steps.py:612
-    And Item amount should be 750                               # features/steps/order_processing_steps.py:599
-    And Order amount_total should be 750                        # features/steps/order_processing_steps.py:586
-    And Customer balance should be 750                          # features/steps/order_processing_steps.py:567
+  Scenario: Delete Item Reduces Order                         # features/order_processing.feature:42
+    Given Customer "Bob" with balance 0 and credit limit 3000 # features/steps/order_processing_steps.py:68
+    And Order is created for "Bob" with 3 Widget and 2 Gadget # features/steps/order_processing_steps.py:112
+    When First item is deleted                                # features/steps/order_processing_steps.py:455
+    Then Order amount_total should be 300                     # features/steps/order_processing_steps.py:575
+    And Customer balance should be 300                        # features/steps/order_processing_steps.py:556
 
-  Scenario: Delete Item Reduces Order                         # features/order_processing.feature:48
-    Given Customer "Bob" with balance 0 and credit limit 3000 # features/steps/order_processing_steps.py:26
-    And Order is created for "Bob" with 3 Widget and 2 Gadget # features/steps/order_processing_steps.py:70
-    When First item is deleted                                # features/steps/order_processing_steps.py:466
-    Then Order amount_total should be 300                     # features/steps/order_processing_steps.py:586
-    And Customer balance should be 300                        # features/steps/order_processing_steps.py:567
+  Scenario: Change Order Customer                               # features/order_processing.feature:49
+    Given Customer "Alice" with balance 0 and credit limit 5000 # features/steps/order_processing_steps.py:68
+    And Customer "Bob" with balance 0 and credit limit 3000     # features/steps/order_processing_steps.py:68
+    And Order is created for "Alice" with 5 Widget              # features/steps/order_processing_steps.py:181
+    When Order customer changed to "Bob"                        # features/steps/order_processing_steps.py:473
+    Then Customer "Alice" balance should be 0                   # features/steps/order_processing_steps.py:565
+    And Customer "Bob" balance should be 450                    # features/steps/order_processing_steps.py:565
 
-  Scenario: Change Order Customer                               # features/order_processing.feature:55
-    Given Customer "Alice" with balance 0 and credit limit 5000 # features/steps/order_processing_steps.py:26
-    And Customer "Bob" with balance 0 and credit limit 3000     # features/steps/order_processing_steps.py:26
-    And Order is created for "Alice" with 5 Widget              # features/steps/order_processing_steps.py:139
-    When Order customer changed to "Bob"                        # features/steps/order_processing_steps.py:484
-    Then Customer "Alice" balance should be 0                   # features/steps/order_processing_steps.py:576
-    And Customer "Bob" balance should be 450                    # features/steps/order_processing_steps.py:576
+  Scenario: Ship Order Excludes from Balance                      # features/order_processing.feature:57
+    Given Customer "Charlie" with balance 0 and credit limit 2000 # features/steps/order_processing_steps.py:68
+    And Order is created for "Charlie" with 2 Widget              # features/steps/order_processing_steps.py:181
+    When Order is shipped                                         # features/steps/order_processing_steps.py:502
+    Then Customer balance should be 0                             # features/steps/order_processing_steps.py:556
+    And Order amount_total should be 180                          # features/steps/order_processing_steps.py:575
 
-  Scenario: Ship Order Excludes from Balance                      # features/order_processing.feature:63
-    Given Customer "Charlie" with balance 0 and credit limit 2000 # features/steps/order_processing_steps.py:26
-    And Order is created for "Charlie" with 2 Widget              # features/steps/order_processing_steps.py:139
-    When Order is shipped                                         # features/steps/order_processing_steps.py:513
-    Then Customer balance should be 0                             # features/steps/order_processing_steps.py:567
-    And Order amount_total should be 180                          # features/steps/order_processing_steps.py:586
+  Scenario: Unship Order Includes in Balance                    # features/order_processing.feature:64
+    Given Customer "Diana" with balance 0 and credit limit 5000 # features/steps/order_processing_steps.py:68
+    And Shipped order is created for "Diana" with 3 Gadget      # features/steps/order_processing_steps.py:230
+    When Order is unshipped                                     # features/steps/order_processing_steps.py:527
+    Then Customer balance should be 450                         # features/steps/order_processing_steps.py:556
+    And Order amount_total should be 450                        # features/steps/order_processing_steps.py:575
 
-  Scenario: Unship Order Includes in Balance                    # features/order_processing.feature:70
-    Given Customer "Diana" with balance 0 and credit limit 5000 # features/steps/order_processing_steps.py:26
-    And Shipped order is created for "Diana" with 3 Gadget      # features/steps/order_processing_steps.py:188
-    When Order is unshipped                                     # features/steps/order_processing_steps.py:538
-    Then Customer balance should be 450                         # features/steps/order_processing_steps.py:567
-    And Order amount_total should be 450                        # features/steps/order_processing_steps.py:586
-
-  Scenario: Exceed Credit Limit Rejected                         # features/order_processing.feature:77
-    Given Customer "Silent" with balance 0 and credit limit 1000 # features/steps/order_processing_steps.py:26
-    When B2B order placed for "Silent" with 20 Widget            # features/steps/order_processing_steps.py:356
-    Then Order should be rejected                                # features/steps/order_processing_steps.py:628
-    And Error message should contain "exceeds credit limit"      # features/steps/order_processing_steps.py:634
+  Scenario: Exceed Credit Limit Rejected                         # features/order_processing.feature:71
+    Given Customer "Silent" with balance 0 and credit limit 1000 # features/steps/order_processing_steps.py:68
+    When B2B order placed for "Silent" with 20 Widget            # features/steps/order_processing_steps.py:344
+    Then Order should be rejected                                # features/steps/order_processing_steps.py:617
+    And Error message should contain "exceeds credit limit"      # features/steps/order_processing_steps.py:623
 
 &nbsp;&nbsp;
-/Users/val/dev/ApiLogicServer/ApiLogicServer-dev/build_and_test/ApiLogicServer/basic_demo/test/api_logic_server_behave/behave_run.py completed at October 24, 2025 08:44:44
+/Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/samples/basic_demo_sample/test/api_logic_server_behave/behave_run.py completed at December 24, 2026 09:12:35

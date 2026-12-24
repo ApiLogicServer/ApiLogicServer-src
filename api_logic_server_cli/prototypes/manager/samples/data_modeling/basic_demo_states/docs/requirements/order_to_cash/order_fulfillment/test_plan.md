@@ -14,12 +14,11 @@ Written before the tests (testing.md Step 2b): one row per rule. Users: u2 (mana
 | `Order.approved_by`, `Order.date_approved` (formulas, set on approve) | set on approve; not set on reject || Manager approves the discount; Manager rejects the discount at full price |
 | `Order.discount_percent` (formula, set on approve) | set on approve; 0 on reject || Manager approves the discount; Manager rejects the discount at full price |
 | `Order.discount_by_approval` (constraint) | direct change rejected || Order discount set directly is rejected |
-| `Item.discount_percent` (formula) | green Item gets the Order's discount; non-green stays 0 || Manager approves the discount (green Item 10, other Item 0) |
-| `Item.item_discount_follows_order` (constraint) | direct change rejected || Item discount set directly is rejected |
+| `Item.discount_percent` (formula) | green Item gets the Order's discount; non-green stays 0 || Manager approves the discount (green Item 10, other Item 0); Item discount set directly is ignored |
 | `Order.paid_before_ship` (transition constraint) | accepted (Paid); rejected (not Paid) || Ship after payment sets date_shipped; Ship before payment is rejected |
 | `Order.date_shipped` (formula, set on ship) | set on ship || Ship after payment sets date_shipped |
 | `Order.date_shipped_by_ship` (constraint) | direct change rejected || date_shipped set directly is rejected |
-| `Order.order_locked` (constraint) | change while Started accepted; change after Submit rejected || Notes change while Started is accepted; Notes change after Submit is rejected; Adding an Item after Submit is rejected (the Order's lock rejects it first, as its item_count changes) |
+| `Order.order_locked` (constraint) | change while Started accepted; change after Submit rejected; delete while Started accepted; delete after Submit rejected || Notes change while Started is accepted; Notes change after Submit is rejected; Deleting a Started Order reduces the balance; Deleting a Submitted Order is rejected; Adding an Item after Submit is rejected (the Order's lock rejects it first, as its item_count changes) |
 | `Item.item_locked` (constraint) | change quantity after Submit rejected; add an Item after Submit rejected || Item quantity after Submit is rejected; Adding an Item after Submit is rejected (rejected, by order_locked first) |
 
 **Close-out (Step 4d):** every row names its scenarios. NOT covered: none.

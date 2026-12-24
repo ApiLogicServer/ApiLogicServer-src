@@ -1,9 +1,15 @@
 ---
 # LogicBank API Reference
-# Version: 1.0.58
-# Last Updated: December 23, 2026
+# Version: 1.0.62
+# Last Updated: December 24, 2026
 # Description: The Logic Rosetta Stone: simplified API for creating declarative business logic rules
 # Changelog:
+#   1.0.62 (Dec 24 2026) - Rule.copy of a price, rate or limit: add a constraint that refuses a direct change, unless users may
+#            override it ("Guard a copied price"). old_row is None on a delete: the lock example read it and failed every Order
+#            delete with a 500; corrected.
+#   1.0.61 (Dec 24 2026) - LogicBank 1.36.04 ignores a caller's change to a sum, count or formula column (no error), so those need no guard: "Guard what an action sets" now covers only what stays open (a formula with a when_condition, or that reads its own column; Rule.copy).
+#   1.0.60 (Dec 24 2026) - A relationship written by hand in customize_models.py is declared on both classes: adding the first rule to the child class otherwise fails every update of the parent ("Relationship is missing 'back populates'"). Not a reason to use an event instead of the rule.
+#   1.0.59 (Dec 24 2026) - commit_constraint runs after commit events: a check that must precede an outside call made in a commit event belongs in that event, before the call. Every test passed while each refused save used up an externally issued number.
 #   1.0.58 (Dec 23 2026) - Absence of an Event: a deadline on a row that EXISTS (a task's respond_by, an order's due_by) is not blocked: implement it with a DeadlineTimer (tasks_and_timers.md). The blocking question remains for a row expected but never written; a timer is one of its options.
 #   1.0.57 (Dec 20 2026) - Commit events: a value set there does not update the formulas, sums or constraints that read it. Set it in row logic when you can; else re-apply by hand and flag it 🔴.
 #   1.0.56 (Dec 20 2026) - States: other processes that set the state column directly are no reason to skip Rule.state; add a row with no action for each move they make.
@@ -893,6 +899,11 @@ class Rule:
 
         Note: not run for rows deleted this transaction. Runs after flush - like
         Rule.after_flush_row_event, must not alter the row.
+
+        WARNING: runs AFTER every commit_row_event. If a commit event calls an outside service
+        (eg, to get a number), that call has been made by the time this refuses the save, and
+        the rollback does not undo it. Tests still pass. In that case put the check in the
+        commit event, before the call: raise ConstraintException if row.item_count is 0.
         """
         if error_attributes is None:
             error_attributes = []
@@ -1588,6 +1599,7 @@ Formulas can reference parent values in 2 versions - choose formula vs copy base
     DEFAULT: Use Rule.copy unless you have a specific reason for live propagation.
         Rule.copy is the safer default: wrong choice is visible (stale value) and correctable.
         Rule.formula as wrong default silently re-derives historical records when reference data changes — a data integrity risk.
+        A caller can change a copied value later: for a price, rate or limit, add the constraint in "Guard a copied price".
 
     Design guidance - choose based on intent:
         DEFAULT (ambiguous prompt)              → Rule.copy   (snapshot, safe default)
@@ -1905,19 +1917,39 @@ column directly (a discount with no approval). One constraint per such column: i
     Rule.constraint(validate=models.Order, as_condition=lambda row, logic_row: row.fulfillment_action == 'approve_discount' or (not row.discount_percent if logic_row.is_inserted() else not logic_row.are_attributes_changed([models.Order.discount_percent])),
                     error_msg="Order {row.id}: the discount is set only by Approve Discount", name="discount_by_approval")
 
-The same hole exists for ANY derived column a user can write: a formula is re-derived only when its inputs change, so a
-PATCH of the column alone is kept. When the column carries money or policy, check it equals its derivation:
+Other derived columns need no guard (LogicBank 1.36.04+): a caller's change to a sum, a count or a formula is **ignored**,
+with no error, and the logic log says "Ignored - client changes to derived attributes". Do not write a constraint or an
+event for them, and do not set them in service code: change what they derive from. Three kinds stay open to callers, since
+the value may be meant; when one carries money or policy, guard it as above:
 
-    Rule.formula(derive=models.Item.discount_percent, as_expression=lambda row: row.order.discount_percent if row.green == True else Decimal(0))
-    Rule.constraint(validate=models.Item, as_condition=lambda row: row.discount_percent == (row.order.discount_percent if row.green == True else 0),
-                    error_msg="Item {row.id}: the discount follows its Order (set only by Approve Discount)", name="item_discount_follows_order")
+- a formula with a `when_condition`;
+- a formula that reads its own column (`row.language or 'en'`);
+- `Rule.copy` (eg, a user edits the address copied from the Customer; but also a price copied from the Product).
 
-Test both with a scenario that PATCHes the column and expects a rejection.
+**Guard a copied price.** When the copied value is a price, a rate or a limit, add one constraint, unless the requirements say
+users may override it (then none, and list it in ad-libs.md). Otherwise a PATCH of `unit_price` to 1 is accepted, the amount and
+balance follow it, and the credit limit is dodged:
+
+    Rule.copy(derive=models.Item.unit_price, from_parent=models.Product.unit_price)
+    Rule.constraint(validate=models.Item, as_condition=lambda row, logic_row: not logic_row.are_attributes_changed([models.Item.unit_price]) or logic_row.are_attributes_changed([models.Item.product_id]),
+                    error_msg="Item unit_price comes from the Product: it cannot be changed directly", name="unit_price_from_product")
+
+The second half lets a change of Product re-copy the price. Inserts need nothing: the copy replaces what the caller sent.
+Copied addresses, names and descriptions get no such constraint.
+
+**`old_row` is None on a delete**, and constraints run on deletes too. `logic_row.is_inserted() or logic_row.old_row.x ...` therefore
+fails every delete with a 500. Prefer `are_attributes_changed` (empty on inserts and deletes), or start with
+`not logic_row.is_updated() or ...`. Include a delete in the tests of any rule that reads `old_row`.
+
+Test a guard with a scenario that PATCHes the column and expects a rejection; test a sum, count or formula by expecting the
+value to be unchanged (the PATCH itself answers 200).
 
 **The lock** ("once Submitted, it cannot be changed except by these actions") is one constraint per table, naming the
 columns a user edits (the actions change other columns, so they pass):
 
-    Rule.constraint(validate=models.Order, as_condition=lambda row, logic_row: logic_row.is_inserted() or logic_row.old_row.fulfillment_status == 'Started' or not logic_row.are_attributes_changed([models.Order.notes, models.Order.customer_id, models.Order.item_count]), error_msg="Order {row.id} is {row.fulfillment_status}: it can be changed only by its actions", name="order_locked")
+    Rule.constraint(validate=models.Order, as_condition=lambda row, logic_row: logic_row.is_inserted() or (row if logic_row.is_deleted() else logic_row.old_row).fulfillment_status == 'Started' or logic_row.is_updated() and not logic_row.are_attributes_changed([models.Order.notes, models.Order.customer_id, models.Order.item_count]), error_msg="Order {row.id} is {row.fulfillment_status}: it can be changed only by its actions", name="order_locked")
+
+A locked Order cannot be deleted either; a Started one can.
 
 ⚠️ A CHILD's lock must be gated on the child's own change (`not logic_row.is_inserted() and not
 logic_row.are_attributes_changed([...])`), never on the parent's state alone: a level constraint on the child that reads
@@ -2365,6 +2397,11 @@ for _cls in list(models.Base.registry._class_registry.values()):
 Adapt the length test and the format to the legacy generator. `_s_upsert = False` is required: the API accepts
 client-supplied ids, and without it a POST that omits the key fails (`KeyError: '<pk>'`). A client may still send its
 own key. Verify with a POST that omits the key.
+
+**A relationship written by hand is declared on BOTH classes**, each naming the other in `back_populates` (also when
+`viewonly=True`), as in the example in 2. below. With only the parent's side, everything works until the child class gets
+its first rule; then every change to the parent fails with `Relationship is missing 'back populates'`. The fix is the
+second side of the relationship. ❌ Do not drop the rule, or move its logic to an event, to make the error go away.
 
 **2. Group-by summaries over a surrogate-keyed table: `insert_parent` over a relationship on the natural key**
 (LogicBank >= 1.34.07). The summary is keyed by a generated id and identified by a natural key (eg an order tax summary `C_ORDERTAX`:

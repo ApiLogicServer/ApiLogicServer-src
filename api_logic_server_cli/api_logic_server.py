@@ -12,9 +12,10 @@ ApiLogicServer CLI: given a database url, create [and run] customizable ApiLogic
 Called from api_logic_server_cli.py, by instantiating the ProjectRun object.
 '''
 
-__version__ = "17.07.00"  # last public release: 17.06.01
+__version__ = "17.07.01"  # last public release: 17.06.01
 recent_changes = \
     f'\n\nRecent Changes:\n' +\
+    "\t12/24/2026 - 17.07.01  minor fixes and improvements.  \n"\
     "\t12/23/2026 - 17.07.00  process, timers, minor fixes and improvements, rpt locs.  \n"\
     "\t12/16/2026 - 17.06.02  minor fixes and improvements.  \n"\
     "\t12/15/2026 - 17.06.01  test modn for subset - more rules  \n"\

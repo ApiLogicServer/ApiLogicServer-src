@@ -58,8 +58,6 @@ def declare_logic():
     Rule.constraint(validate=models.Order, as_condition=lambda row, logic_row: row.fulfillment_action == 'approve_discount' or (not row.discount_percent if logic_row.is_inserted() else not logic_row.are_attributes_changed([models.Order.discount_percent])),
                     error_msg="Order {row.id}: the discount is set only by Approve Discount", name="discount_by_approval")
     Rule.formula(derive=models.Item.discount_percent, as_expression=lambda row: row.order.discount_percent if row.green == True else Decimal(0))
-    Rule.constraint(validate=models.Item, as_condition=lambda row: row.discount_percent == (row.order.discount_percent if row.green == True else 0),
-                    error_msg="Item {row.id}: the discount follows its Order (set only by Approve Discount)", name="item_discount_follows_order")
 
     # 5. Ship: sets date_shipped; must be Paid first
     shipping = lambda row: row.fulfillment_status == 'Shipped'
@@ -68,8 +66,8 @@ def declare_logic():
     Rule.constraint(validate=models.Order, as_condition=lambda row, logic_row: row.fulfillment_action == 'ship' or (row.date_shipped is None if logic_row.is_inserted() else not logic_row.are_attributes_changed([models.Order.date_shipped])),
                     error_msg="Order {row.id}: date_shipped is set only by Ship", name="date_shipped_by_ship")
 
-    # 7. The lock: once Submitted (any state after Started), only the actions change the Order and its Items
-    Rule.constraint(validate=models.Order, as_condition=lambda row, logic_row: logic_row.is_inserted() or logic_row.old_row.fulfillment_status == 'Started' or not logic_row.are_attributes_changed([models.Order.notes, models.Order.customer_id, models.Order.CreatedOn, models.Order.item_count]),
+    # 7. The lock: once Submitted (any state after Started), only the actions change the Order and its Items (so it cannot be deleted either)
+    Rule.constraint(validate=models.Order, as_condition=lambda row, logic_row: logic_row.is_inserted() or (row if logic_row.is_deleted() else logic_row.old_row).fulfillment_status == 'Started' or logic_row.is_updated() and not logic_row.are_attributes_changed([models.Order.notes, models.Order.customer_id, models.Order.CreatedOn, models.Order.item_count]),
                     error_msg="Order {row.id} is {row.fulfillment_status}: it can be changed only by its actions", name="order_locked")
     Rule.constraint(validate=models.Item, as_condition=lambda row, logic_row: row.order.fulfillment_status == 'Started' or (not logic_row.is_inserted() and not logic_row.are_attributes_changed([models.Item.quantity, models.Item.product_id, models.Item.order_id])),
                     error_msg="Item {row.id}: its Order is no longer Started, so it can be changed only by the Order's actions", name="item_locked")

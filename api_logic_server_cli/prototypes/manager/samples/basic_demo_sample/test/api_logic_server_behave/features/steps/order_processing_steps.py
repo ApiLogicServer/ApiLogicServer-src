@@ -3,7 +3,6 @@ Order Processing Test Steps - Following ALL Critical Rules from testing.md
 
 CRITICAL: Step ordering follows Rule #0.5 (most specific → most general)
 - Multi-item patterns BEFORE single-item patterns
-- Carbon neutral patterns BEFORE general patterns
 """
 
 from behave import *
@@ -282,61 +281,6 @@ def step_impl(context, customer_name, quantity, product_name):
 # WHEN Steps - Order Creation (ORDERED: Specific BEFORE General - Rule #0.5)
 # ==============================================================================
 
-@when('B2B order placed for "{customer_name}" with {quantity:d} carbon neutral {product_name}')
-def step_impl(context, customer_name, quantity, product_name):
-    """
-    Phase 2: CREATE using OrderB2B API - Carbon neutral product
-    
-    CRITICAL: This pattern MUST come BEFORE general pattern (Rule #0.5)
-    Tests carbon neutral discount logic (10% off when qty >= 10)
-    """
-    scenario_name = context.scenario.name
-    test_utils.prt(f'\n{scenario_name}\n', scenario_name)
-    
-    # Get customer unique name
-    customer_info = context.customer_map[customer_name]
-    account_name = customer_info['unique_name']
-    
-    add_order_uri = f'{BASE_URL}/api/ServicesEndPoint/OrderB2B'
-    add_order_args = {
-        "meta": {
-            "method": "OrderB2B",  # CRITICAL: Required for custom APIs
-            "args": {
-                "order": {
-                    "Account": account_name,
-                    "Notes": f"Carbon neutral order - {scenario_name}",
-                    "Items": [
-                        {
-                            "Name": product_name,
-                            "QuantityOrdered": quantity
-                        }
-                    ]
-                }
-            }
-        }
-    }
-    
-    r = requests.post(url=add_order_uri, json=add_order_args, headers=get_headers())
-    context.order_created = (r.status_code == 200)
-    
-    if context.order_created:
-        # Find the created order (most recent for this customer)
-        orders_uri = f'{BASE_URL}/api/Order/?filter[customer_id]={customer_info["id"]}&sort=-id'
-        r = requests.get(url=orders_uri, headers=get_headers())
-        if r.json()['data']:
-            order_data = r.json()['data'][0]
-            context.order_id = int(order_data['id'])
-            
-            # Get the item
-            items_uri = f'{BASE_URL}/api/Item/?filter[order_id]={context.order_id}'
-            r = requests.get(url=items_uri, headers=get_headers())
-            if r.json()['data']:
-                context.item_id = int(r.json()['data'][0]['id'])
-    else:
-        context.order_id = None
-        context.item_id = None
-
-
 @when('B2B order placed for "{customer_name}" with {qty1:d} {product1} and {qty2:d} {product2}')
 def step_impl(context, customer_name, qty1, product1, qty2, product2):
     """
@@ -351,12 +295,12 @@ def step_impl(context, customer_name, qty1, product1, qty2, product2):
     customer_info = context.customer_map[customer_name]
     account_name = customer_info['unique_name']
     
-    add_order_uri = f'{BASE_URL}/api/ServicesEndPoint/OrderB2B'
+    add_order_uri = f'{BASE_URL}/api/OrderB2BEndPoint/OrderB2B'
     add_order_args = {
         "meta": {
             "method": "OrderB2B",  # CRITICAL: Required for custom APIs
             "args": {
-                "order": {
+                "data": {
                     "Account": account_name,
                     "Notes": f"Multi-item order - {scenario_name}",
                     "Items": [
@@ -376,6 +320,7 @@ def step_impl(context, customer_name, qty1, product1, qty2, product2):
     
     r = requests.post(url=add_order_uri, json=add_order_args, headers=get_headers())
     context.order_created = (r.status_code == 200)
+    context.response_text = r.text
     
     if context.order_created:
         # Find the created order (most recent for this customer)
@@ -401,7 +346,7 @@ def step_impl(context, customer_name, quantity, product_name):
     """
     Phase 2: CREATE using OrderB2B API - Single item order
     
-    CRITICAL: This pattern comes AFTER multi-item and carbon neutral (Rule #0.5)
+    CRITICAL: This pattern comes AFTER multi-item (Rule #0.5)
     """
     scenario_name = context.scenario.name
     test_utils.prt(f'\n{scenario_name}\n', scenario_name)
@@ -410,12 +355,12 @@ def step_impl(context, customer_name, quantity, product_name):
     customer_info = context.customer_map[customer_name]
     account_name = customer_info['unique_name']
     
-    add_order_uri = f'{BASE_URL}/api/ServicesEndPoint/OrderB2B'
+    add_order_uri = f'{BASE_URL}/api/OrderB2BEndPoint/OrderB2B'
     add_order_args = {
         "meta": {
             "method": "OrderB2B",  # CRITICAL: Required for custom APIs
             "args": {
-                "order": {
+                "data": {
                     "Account": account_name,
                     "Notes": f"Test order - {scenario_name}",
                     "Items": [
@@ -431,6 +376,7 @@ def step_impl(context, customer_name, quantity, product_name):
     
     r = requests.post(url=add_order_uri, json=add_order_args, headers=get_headers())
     context.order_created = (r.status_code == 200)
+    context.response_text = r.text
     
     if context.order_created:
         # Find the created order (most recent for this customer)
@@ -677,8 +623,7 @@ def step_impl(context):
 @then('Error message should contain "{text}"')
 def step_impl(context, text):
     """Verify error message contains expected text"""
-    # For constraint violations, we expect the order not to be created
-    assert not context.order_created, f"Expected constraint violation, but order was created"
+    assert text in context.response_text, f"Expected '{text}' in: {context.response_text}"
 
 
 # ==============================================================================

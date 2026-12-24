@@ -3,7 +3,7 @@ Feature: Order Processing with Business Logic
   # Tests all declarative rules:
   # 1. Customer.balance = sum(Order.amount_total) WHERE date_shipped is None
   # 2. Order.amount_total = sum(Item.amount)
-  # 3. Item.amount = quantity * unit_price (with 10% carbon neutral discount for qty >= 10)
+  # 3. Item.amount = quantity * unit_price
   # 4. Item.unit_price copied from Product.unit_price
   # 5. Customer.balance <= credit_limit constraint
   # 6. Kafka integration when order shipped
@@ -22,12 +22,6 @@ Feature: Order Processing with Business Logic
     Then Customer balance should be 570
     And Order amount_total should be 570
 
-  Scenario: Carbon Neutral Discount Applied
-    Given Customer "Diana" with balance 0 and credit limit 5000
-    When B2B order placed for "Diana" with 10 carbon neutral Gadget
-    Then Customer balance should be 1350
-    And Item amount should be 1350
-    
   Scenario: Item Quantity Change
     Given Customer "Charlie" with balance 0 and credit limit 2000
     And Order is created for "Charlie" with 5 Widget

@@ -34,36 +34,7 @@ def declare_logic():
     # Logic from GenAI: (or, use your IDE w/ code completion)
     from database.models import Product, Order, Item, Customer
 
-
-
-    # ************   Python Customization Example ****************
-
-    # Send order details to Kafka if order is shipped.
-    # Formeraly, we had this rule:
-    #       Rule.after_flush_row_event(on_class=Order, calling=kafka_producer.send_row_to_kafka, if_condition=lambda row: row.date_shipped is not None, with_args={'topic': 'order_shipping'})
-    # If the integration were more complex, we could use Python, like this:
-    #als: Demonstrate that logic == Rules + Python (for extensibility)
-
-    def send_order_to_shipping(row: models.Order, old_row: models.Order, logic_row: LogicRow):
-        """ #als: Send Kafka message formatted by OrderShipping RowDictMapper
-
-        Format row per shipping requirements, and send (e.g., a message)
-
-        NB: the after_flush event makes Order.Id avaible.
-
-        Args:
-            row (models.Order): inserted Order
-            old_row (models.Order): n/a
-            logic_row (LogicRow): bundles curr/old row, with ins/upd/dlt logic
-        """
-        if logic_row.is_inserted():
-            kafka_producer.send_kafka_message(logic_row=logic_row,
-                                              row_dict_mapper=OrderShipping,
-                                              kafka_topic="order_shipping",
-                                              kafka_key=str(row.id),
-                                              msg="Sending Order to Shipping")
-            
-    Rule.after_flush_row_event(on_class=models.Order, calling=send_order_to_shipping)  # see above
+    # Check Credit and App Integration (Kafka) rules are in logic/logic_discovery/place_order
 
     # End Logic from GenAI
 

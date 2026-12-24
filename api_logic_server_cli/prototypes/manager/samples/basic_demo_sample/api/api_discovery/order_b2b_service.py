@@ -58,4 +58,5 @@ class OrderB2BEndPoint(safrs.JABase):
         except Exception as e:
             app_logger.error(f"OrderB2B: Error creating order: {str(e)}")
             session.rollback()
-            return {"error": "Failed to create B2B order", "details": str(e)}, 400
+            # raise, do NOT `return {...}, 400`: jsonapi_rpc wraps a returned tuple in HTTP 200
+            raise safrs.ValidationError(f"Failed to create B2B order: {e}")

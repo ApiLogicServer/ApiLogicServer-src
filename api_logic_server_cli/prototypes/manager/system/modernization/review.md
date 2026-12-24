@@ -1,6 +1,9 @@
 ---
 title: Reviewing a Modernization Run
-version: 1.0 (Dec 21 2026) - First version. A build reports on itself (the Modernization Report, ad-libs.md); this
+version: 1.1 (Dec 24 2026) - STEP 5 also reads the API services for business decisions (mapping a field is fine there,
+  deciding something is not). A first review passed an API as "payload mapping"; it deleted rows, derived a column, and
+  was missing one clause of its requirement.
+  1.0 (Dec 21 2026) - First version. A build reports on itself (the Modernization Report, ad-libs.md); this
   review checks that report against the code. From a customs modernization run whose three missed rules were all
   listed in ad-libs "Why not rules", each with a plausible reason that did not hold.
 usage: On demand only ("review the modernization of <project>"). Run it in a NEW conversation, not the one that built
@@ -61,6 +64,21 @@ payload mapping, a format checked before conversion, a value that must follow ev
 | A status chosen from counts or flags | `Rule.formula`, or `Rule.state` if it is moved by actions |
 | An action attribute, `flag_modified` or a transition check written by hand | `Rule.state` |
 | `except Exception` that only logs | Not a rule: hidden errors. Worth a look |
+
+**Then read the API services** (`api/api_discovery/`) the same way. Mapping a request field to a column is fine there.
+A business decision is not, if a rule could make it from the stored data: in the service it runs only for that service's
+callers, and it fails quietly. Look for:
+
+- a row created or deleted under a condition on other rows (logic_patterns.md, Conditional row);
+- a column set from a comparison, a count or another row;
+- a default taken from another row or from configuration;
+- a refusal that is not about the request's own format.
+
+Not a finding: what only the request knows, such as marking a row deleted because the form no longer lists it. Check that
+what follows from it (a notice, a status) is logic.
+
+Compare each requirement built in the API with its code, clause by clause: list any clause with no code, and any with no
+test.
 
 **STEP 6. Sort the 🔴 items** of each `ad-libs.md` into three groups: **ours** (the build guidance or the engine should
 have done better), **the user's** (business decisions: write each as a question) and **setup** (stubs, placeholder
