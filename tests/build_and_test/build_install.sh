@@ -14,6 +14,12 @@ echo '\n\nBuilding / installing ApiLogicServer for supported Pythons'
 # for debug....
 # set -x
 
+# stop BLT at the first failed step (else it runs on with an empty venv, and hides the real error)
+fail() {
+    echo "\n\n==> build_install.sh FAILED: $1 (see the error log)\n"
+    exit 1
+}
+
 cd "$(dirname "$0")"
 SCRIPT_DIR="$(pwd)"
 
@@ -49,7 +55,7 @@ rm -rf $SRC_DIR/ApiLogicServer.egg-info
 # exit 1
 
 cd $SRC_DIR
-$PY -m build
+$PY -m build || fail "build of $SRC_DIR"
 
 
 ###################################################
@@ -57,7 +63,7 @@ $PY -m build
 ###################################################
 
 cd $INSTALL_DIR
-python3 -m venv venv
+python3 -m venv venv || fail "create venv in $(pwd)"
 
 . venv/bin/activate
 
@@ -66,7 +72,7 @@ python3 -m venv venv
 # ls $SCRIPT_DIR/../../..
 set -x
 # python3 -m pip install $SRC_DIR
-$PY -m pip install $SRC_DIR
+$PY -m pip install $SRC_DIR || fail "pip install into $(pwd)/venv"
 set +x
 
 
@@ -76,7 +82,7 @@ set +x
 ###################################################
 
 cd $CLEAN_DIR
-python3 -m venv venv
+python3 -m venv venv || fail "create venv in $(pwd)"
 
 . venv/bin/activate
 
@@ -85,7 +91,7 @@ python3 -m venv venv
 # ls $CLEAN_DIR/../../..
 set -x
 # python3 -m pip install $SRC_DIR
-$PY -m pip install $SRC_DIR
+$PY -m pip install $SRC_DIR || fail "pip install into $(pwd)/venv"
 set +x
 
 
