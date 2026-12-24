@@ -23,8 +23,9 @@ Source: ApiLogicServer-src/prototypes/manager/.github/copilot-instructions.md
 Propagation: BLT process → Manager workspace
 Usage: AI assistants read this when user opens Manager workspace
 User Activation: Say "What can I do here?" or "Help me get started"
-version: 2.57
+version: 2.58
 changelog:
+  - 2.58 (Dec 23 2026) - New trigger "guide me through the <project> walkthrough": the AI conducts a project's walkthrough.md from the Manager, one step per turn, checking each step (tasks_and_timers.md 1.6, section 6). The Manager README's process row now names it as the way to try the sample.
   - 2.57 (Dec 23 2026) - Method 4 STEP 5c3: a build with tasks or timers writes docs/requirements/<process>/walkthrough.md (project CE 3.99, tasks_and_timers.md 1.2, section 5).
   - 2.56 (Dec 21 2026) - New trigger "review the modernization of <project>": an on-demand check of a modernization build's self-report (Modernization Report, ad-libs.md) against the code, guided by system/modernization/review.md. Writes an appendix to ad-libs.md (missed rules, file:line, questions for the user, guidance gaps) and changes nothing else. Run it in a new conversation. From a customs run whose three missed rules were all listed in ad-libs with reasons that did not hold.
   - 2.55 (Dec 20 2026) - "create the ontology" runs the project's own generator, <project>/docs/generators/ontology_gv.py (the logic diagram generator moved there too). system/ApiLogicServer-Internal-Dev/ keeps stubs for projects created earlier.
@@ -417,6 +418,18 @@ continue anyway.
 
 **`<name>_modernization/` folders are extraction packages, never projects.** Do not run project commands (create, rebuild,
 add-auth, implement reqs) inside one, and do not offer to open one as a project.
+
+---
+
+**WHEN USER SAYS: "guide me through the <project> walkthrough"** (also "guide me through the process", "walk me through
+basic_demo_process"; with no project named, look for `*/docs/requirements/*/walkthrough.md` and `samples/*/docs/requirements/*/walkthrough.md`,
+and ask if there is more than one)
+**ACTION**: Say which project (Active Project rule). Read `<project>/docs/training/tasks_and_timers.md`, section 6, and conduct
+`<project>/docs/requirements/<process>/walkthrough.md` exactly as it says: one step per turn, then stop for questions or
+"next", and check each step in `<project>/database/db.sqlite` (SELECT only) before moving on. The person starts the server
+(Cmd/Ctrl+Shift+P, "Debug: Select and Start Debugging", "API Logic Server Run", then the project name); never start or stop
+it for them. A `samples/` project is read-only reference content, but walking it is reading it: the walkthrough's own reset
+(copy `database/db_seeded.sqlite` over `database/db.sqlite`) is the only change to suggest.
 
 ---
 

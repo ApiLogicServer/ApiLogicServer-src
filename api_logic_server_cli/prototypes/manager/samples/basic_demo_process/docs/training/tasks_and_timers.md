@@ -1,6 +1,9 @@
 ---
 title: Tasks and Timers - approvals, team queues, and deadlines
-version: 1.2 (Dec 23 2026) - New section 5, "Walkthrough": the build writes docs/requirements/<process>/walkthrough.md
+version: 1.6 (Dec 23 2026) - New section 6, "Guide me through the walkthrough": the AI conducts walkthrough.md one step per turn (you are here, how, what you'll see), stops for questions and "next", and checks each step in the database before moving on.
+  1.5 (Dec 23 2026) - Section 5, the walkthrough: orientation first (who's who, start, an orientation line, the steps beside a diagram of the hand-offs), one item followed through, each step's How / You'll see / Refused, and the routed action, the claim and the timer explained where they first happen. From refining the basic_demo_process walkthrough with a first-time reader.
+  1.4 (Dec 23 2026) - Section 1, "Guards: the closing check": seven guards every task table needs, each a one-line constraint, run as a check before the build is done (a blind basic_demo_process rebuild had six of seven: a client could POST a stray approval task). "Only the holder" reads logic_row.old_row.claimed_by (Release clears it before the check runs).
+  1.3: DeadlineTimer example: description= (business terms, shown in the log), required in generated timers. 1.2: New section 5, "Walkthrough": the build writes docs/requirements/<process>/walkthrough.md
   for a process with tasks or timers (who logs in, what they do, what they see), checked against the running server.
   1.1: Tests use the timer debug service (POST /timers/debug/<timer>?key=<id>); new section 3,
   "Simulate a missed deadline" (the CE trigger). 1.0: first version, from the crm_approvals build
@@ -60,12 +63,35 @@ task's state is about the **work** (Queued, Claimed, decided). Never let a task 
 | Created by, created on, Respond By | Formulas with `when_condition` insert (`Security.current_user_name()`, `now()`, `now() + days` from `sys_config`) |
 | Snapshot at creation | `Rule.copy` from the subject |
 | Claim / Release, "only one can hold it" | Transitions: Claim only from Queued, Release back to Queued. `claimed_by` = the current user on claim (a formula, `when_condition` the action); a constraint that the user has the approving role |
-| "Only the holder can approve or reject" | A constraint, `when_condition` the decision actions: `row.claimed_by == Security.current_user_name()` |
+| "Only the holder can approve or reject" | A constraint, `when_condition` the decision actions and release: `logic_row.old_row.claimed_by == Security.current_user_name()`. Read the OLD holder: Release clears `claimed_by` in a formula, and formulas run before constraints, so `row.claimed_by` is already empty and Release is always rejected |
 | "Reject requires a comment" | `Rule.required(on=Task, columns=[decision_comment], when=reject)` |
 | Decision record and snapshot at close | Formulas with `when_condition` the decision; read the subject inside a call (`str(...)`, `Decimal(...)`) so a later change to the subject does not rewrite it |
 | The decision's effect on the subject ("Approve marks it Approved") | An event on the task, `when_condition` the decision, that **requests the subject's action** (`logic_row.user_row_update`, set the subject's action attribute, `update(reason=...)`), so the subject's own `Rule.state` and constraints check it. A constraint on the subject rejects that action unless it is nested (`logic_row.nest_level > 0`): it is decided on the task, not by a direct PATCH |
 | "Cannot be paid until approved" | A transition on the subject's state (Mark Paid only from Approved) |
 | Emails | Insert a `SysEmail` row (request pattern) from an event; its address and text are formulas on `SysEmail`. Email is **optional**: people who work from the task list need none; occasional approvers and every escalation get one |
+
+### Guards: the closing check
+
+A task is the record of who decided what. Each way around the process is a hole that no test finds by itself (the
+tests use the buttons), so every task table gets these guards. Each is one constraint (names are suggestions; the
+check is by what the constraint does):
+
+| # | Guard | Constraint on | Form |
+|---|---|---|---|
+| 1 | Tasks are created by the rules, not posted directly | the task | `as_condition=lambda row, logic_row: not logic_row.is_inserted() or logic_row.nest_level > 0` (`created_by_rule`) |
+| 2 | Only the task's team can claim it | the task | `when_condition` claim: `Security.current_user_has_role(row.assigned_role)` (`claim_by_team`) |
+| 3 | Only the holder can decide or release | the task | `when_condition` the decisions and release: `logic_row.old_row.claimed_by == Security.current_user_name()` (`act_by_holder`) |
+| 4 | Who holds it, the team and Respond By change only by actions | the task | `logic_row.is_inserted() or row.task_action in (...) or not logic_row.are_attributes_changed([claimed_by, assigned_role, respond_by])` (`holder_by_action`) |
+| 5 | Escalation only by the timer | the task | `when_condition` escalate: `timer_context.get() is not None` (`escalate_by_timer`), if there is escalation |
+| 6 | Withdraw only by the subject's cancel | the task | `when_condition` withdraw: `logic_row.nest_level > 0` (`withdraw_on_cancel`), if the subject can be cancelled |
+| 7 | The subject's decision is made on the task, not by a PATCH of the subject | the subject | `when_condition` the subject's decision actions: `logic_row.nest_level > 0` (`decided_on_task`) |
+
+**Run it before the build is done**, as a check against the finished logic files, not from memory: for each
+`sys_task_` table, list the constraint (file:line) for each guard. A guard with no constraint is written now; one
+left out on purpose is a 🔴 ad-lib with the reason. Add a scenario for #1 (a direct POST of a task is rejected) and
+#7 (a PATCH of the subject's decision is rejected).
+REAL CASE (basic_demo_process blind rebuild, Dec 2026): guards 2-7 were built, under other names; #1 was not, so any
+client could POST an approval task for an Order that was never submitted. All 41 scenarios passed.
 
 **Actions and buttons** come from `Rule.state` as usual: action methods (`claim`, `release`, `approve`, `reject`) in
 `database/customize_models.py`, buttons in `admin.yaml` with `show_when` on `task_status`.
@@ -106,8 +132,12 @@ def declare_timers():
     DeadlineTimer(name="approval_escalation", every="1h",
                   table=Task, deadline="respond_by",
                   condition=lambda q: q.filter(Task.task_status.in_(['Queued', 'Claimed']), Task.escalated_on == None),
-                  action="escalate", action_attribute="task_action")
+                  action="escalate", action_attribute="task_action",
+                  description="Approvals not decided by their Respond By date: escalate to the escalation approver")
 ```
+
+- `description` is **required in generated timers**: which rows, and what happens, in the requirement's words (not
+  column names). The log shows it at startup and on every run.
 
 - `condition` reads **only durable columns** that handling the action changes (`escalated_on`, a new `respond_by`,
   `past_due_notified_on`), so a second run finds nothing new.
@@ -203,34 +233,107 @@ No tasks and no timers: no walkthrough.
 and roles (`security/`, the seed of the authentication database), the seed data, and `ui/admin/admin.yaml` (page labels,
 `actions:` buttons). Use rows that EXIST in the seed, by id and a name a person recognizes.
 
-**Write it as a script a person follows**, one numbered step per hand-off, in Admin App terms (never an API call):
+**Orientation is everything.** A person who is lost after one step gives up. So the walkthrough is a story a person
+follows, with a map: who they are, where they are, what to press, what they will see. Write it in this order
+(reference: samples/basic_demo_process, docs/requirements/order_to_cash/walkthrough.md; built and refined with a
+first-time user, Dec 2026):
+
+1. **Who's who:** a table of the users (from the seed), their role, and what they do. Passwords.
+2. **Start:** F5 or `python api_logic_server_run.py`, http://localhost:5656, log out to switch people, and the queue
+   pages by their Admin App names (left menu).
+3. **Orientation line:** which steps are the pattern (the first action and the first claim), which add one new idea
+   (one process handing work to another; the timer), and which repeat the pattern with the refusals.
+4. **The steps beside a diagram of the hand-offs** (the diagram stays in view while the person scrolls):
+   - one box per place work waits: the document, each queue, the escalation target. Each box names who works there
+     and the numbers of its steps (`Approval queue<br>joe, ann<br>2 · 3 · 4`); end states as rounded boxes
+   - the arrows are the actions, labeled as their buttons (`Submit, over 1,000`); the timer's arrow says so
+     (`Escalate: timer, 2 days`). `flowchart TD`, short labels
+   - layout: a flex row, the steps `flex: 3; min-width: 22em`, the diagram `flex: 2; min-width: 18em; position: sticky;
+     top: 4em` (see the reference). On a narrow pane it stacks
+5. **What did this show?**: two or three lines. The process is built from two primitives, actions (transition rows
+   route each one and allow it only from the right state) and a timer (it requests an action when a deadline passes);
+   the tasks were created by rules; a decision on a task requested the document's own action.
+
+**Each step:**
 
 ```markdown
-# Try the approval process
+2. **Approval queue: joe claims sam's task.** <one sentence: what this step means>
 
-Passwords are all `p`. Start the server first (F5, or `python api_logic_server_run.py`).
-
-1. **sam (sales): invoice a deal.** Open Opportunities, "Acme renewal" (id 8), press **Invoice**.
-   You'll see: Billing Status Invoiced, and a new row under Approval Tasks, Queued, Respond By 3 days from now.
-2. **joe (approver): take it.** Log in as joe. Open Approval Tasks, filter Task Status = Queued. Open task 8, **Claim**.
-   You'll see: Claimed By joe. (Log in as ann and try Claim: "already claimed by joe".)
-3. **joe: approve it.** Press **Approve**. You'll see: task Approved; the opportunity's Billing Status Approved; an
-   email to sam in Sys Email.
-4. **Reject instead** (another deal): ...
-5. **Nobody decides in time.** Ask the AI: "simulate a missed deadline", and pick a Queued or Claimed task. Or:
-   `curl -X POST "http://localhost:5656/timers/debug/approval_escalation?key=<task id>"` (log in first).
-   You'll see, as pat: the task assigned to you, with a new Respond By, and an email to pat in Sys Email.
+    - How: log in as **joe**, open **SysTaskOrderApproval**, open task 4, press **Claim**.
+    - You'll see: Task Status Claimed, Claimed By joe.
+    - *Refused:* before joe claims, **wes** tries Claim: "Task 4 is for the sales_manager team".
 ```
 
-- Each step: **who** (log in as, in bold), **what** to do (page, row, button), **You'll see** (what changes, or the
-  message, quoted as the app shows it). Name a step after what the person is doing, not after the rule.
-- Cover each requirement of the process at least once, the rejected paths too (a second claim, Reject without a
-  comment, Mark Paid before approval).
-- The deadline step always points to "simulate a missed deadline" and the debug curl: nobody waits 3 days.
-- End with "What did this show?": two or three lines naming the rules at work (the task was created by a rule, the
-  decision passed to the opportunity, the timer only requested the action).
+- The heading starts with the step's **box on the diagram**, then the person and what they do (not the rule's name).
+- **How:** who to log in as (bold), the page (its Admin App name), the row (id, and a name a person recognizes),
+  the button. Never an API call, except for a refusal that only the API can reach (say so).
+- **You'll see:** what changed, and the new rows (with their ids), or the message quoted as the app shows it.
+- ***Refused:*** each guard as a sub-dot, under the step where it can be tried, so the main path reads first. Try it
+  in the state where it is the one that fires: a wrong-team Claim must come before the holder claims, or the person
+  sees "already Claimed" instead.
+- Detail where the idea is new: the pattern steps and the timer step get full How / You'll see; the repeats get a line.
 
-**Check it before you finish:** start the server, copy `database/db.sqlite`, do each step through the API as its user
+**Follow one item through.** The document the person creates in step 1 is the one claimed in step 2 and decided in
+step 3 (its ids are the next ones after the seed: check them). A story about one Order is easy to follow; a story that
+switches to a seeded row each step is not. Seeded rows are for what needs time (a task already past its deadline) or a
+second case (a reject, a release).
+
+**Explain three things where they first happen:**
+- **The routed action** (the first action with more than one transition row): show those rows, and say the transitions
+  do two jobs: they route the work (the condition picks the row), and they allow an action only from the current state.
+- **The claim:** a team shares one queue; claiming is how one person takes a task; it is theirs until they decide or
+  release it.
+- **The timer:** nobody pressed a button. One sentence on how it works (what it reads, how often, the action it requests;
+  the rules do the rest), then see it: seed one task already past its deadline, so the timer escalated it a minute after
+  the server started. Then the simulate step: "simulate a missed deadline" in the IDE's AI chat (or the debug curl) on a
+  task nobody claimed. Nobody waits 2 days.
+
+Cover each requirement of the process at least once, the rejected paths too (a second claim, Reject without a comment).
+
+**Check it before you finish:** start the server (if port 5656 is taken, by the user's own server for example, use `--port 5657 --swagger_port 5657`; never stop theirs), copy `database/db.sqlite`, do each step through the API as its user
 (the same request the button sends), and confirm each You'll see. Fix the text where it is wrong; never write what you
 have not seen. Then restore the database copy, so the seed rows the walkthrough names are as it says.
 
+&nbsp;
+
+## 6. Guide me through the walkthrough (the AI conducts it)
+
+The walkthrough is a script; you conduct it. **One step per turn, then stop**: the person does it, looks, asks, and says
+"next". That pause, for questions and confirmation, is the point: a person reading a long page alone gets lost; a person
+taking one step with a guide does not. Lessons from the basic_demo tutor (tutor.md) apply: you drive, no menus, short turns.
+
+**Start:**
+1. Find the walkthrough: `docs/requirements/*/walkthrough.md`. Several: ask which. Read it COMPLETELY, silently, and make a
+   todo list with one item per step.
+2. Is the server running? (`curl -s -o /dev/null -w '%{http_code}' http://localhost:5656/api/`.) If not, ask the person to
+   start it (F5), and wait. Never start or stop their server.
+3. The walkthrough's ids assume a freshly seeded database. If it is not (compare a row the walkthrough names), say so, and
+   offer the reset it gives ("stop the server, copy database/db_seeded.sqlite over database/db.sqlite"); they do it.
+4. Open with three lines: what they will see (the walkthrough's opening sentence), who's who (point to the table), and
+   that you will go one step at a time ("type next when you're ready, or ask anything").
+
+**Each step, one turn:**
+- First line: **"Step N of M: <box>"**, the box on the diagram (you are here).
+- Who to log in as, what to open, what to press: the step's How, in your words, a few lines.
+- What they should see.
+- Then stop: "Type next, or ask a question." Nothing else in the turn.
+
+**When they say next, check it before moving on.** Read the database (`sqlite3 database/db.sqlite`, SELECT only) or
+`logs/als.log` / `logs/timers.log` for what the step changed: "task 4 is Claimed by joe: good." If it is not there, say
+what you see and help ("task 4 is still Queued: were you logged in as joe?"). Move on only when it is there, or they say
+skip.
+
+**Refusals:** after the main action of a step, offer its *Refused* sub-dot once: "Want to try a refusal? Log in as ann
+and press Claim." If yes, check that nothing changed, and name the rule that stopped it.
+
+**Questions:** answer briefly (a few lines; point to the rule, file:line, when it helps), then return: "Back to step 3: ...".
+A deep question: offer to come back to it at the end.
+
+**The timer steps:** you may do the simulate step yourself (tasks_and_timers.md, section 3; it saves the database first),
+since that is what the walkthrough asks the person to ask you. Then send them to look: "log in as pat".
+
+**Never** click for them or change data for them (except the simulate step): seeing it happen is the point. **Never**
+skip ahead because a step seems obvious.
+
+**End:** the walkthrough's "What did this show?", in two or three lines of your own, then offer the questions you
+parked, and where to read more (the readme's "The rules", the Process and Timer pages).

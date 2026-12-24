@@ -1,4 +1,7 @@
 ---
+version: 3.102 - 12/23/26 - New trigger "guide me through the walkthrough" (also "guide me" in a project with a walkthrough.md and no tutor.md): the AI conducts the walkthrough one step per turn and checks each step; recipe in tasks_and_timers.md 1.6, section 6.
+version: 3.101 - 12/23/26 - Before-you're-done scan: a build with a sys_task_ table runs the guards check of tasks_and_timers.md 1.4 (seven one-line constraints per task table, listed by file:line; a missing one is written or a 🔴 ad-lib). A blind basic_demo_process rebuild left out "created by the rules", so a client could POST a stray approval task, and every test passed.
+version: 3.100 - 12/23/26 - STEP 7 key image: pick the Mermaid direction (TD for more than 4 nodes, a process chain or long labels; LR only for 2-4 nodes with short labels): a wide chart is unreadable in the 400px box.
 version: 3.99 - 12/23/26 - STEP 7: a build that applied the Task or Deadline pattern writes docs/requirements/<process>/walkthrough.md (who logs in, what they do, what they see; checked against the server), linked from the TL;DR. Recipe: tasks_and_timers.md 1.2, section 5.
 version: 3.98 - 12/23/26 - New trigger "simulate a missed deadline": tasks_and_timers.md 1.1, section 3 (asks which timer and row, back-dates it with the new timer debug service, ends with who to log in as and what they will see). Timer tests use the same service (testing.md Step 1e).
 version: 3.97 - 12/23/26 - Tasks and timers: new docs/training/tasks_and_timers.md (the Task pattern: sys_task_<process> tables, claim, release, decide, snapshots; the Deadline pattern: date columns and a DeadlineTimer in timers/, tested by back-dating), with Task and Deadline rows in logic_patterns.md 1.5. STEP 8 step 4: a deadline on a row that exists is the Deadline pattern, implemented normally; only a row that may never be written is the blocking "Absence of an Event" (logic_bank_api.md 1.0.58). implement_requirements.md: the request-pattern columns are for integration request tables only, not other sys_ tables. From the crm_approvals build, which needed an explicit prompt line for both.
@@ -350,6 +353,9 @@ STEP 4: Check whether the user's message contains ANYTHING beyond the trigger
 ---
 
 ## 🎯 CRITICAL: Guided Tour Activation Protocol
+
+**ROUTING:** a project with `tutor.md` (basic_demo): this tour. A project with no `tutor.md` but a
+`docs/requirements/*/walkthrough.md`: "Guide Me Through the Walkthrough", below.
 
 **ACTIVATION TRIGGERS:**
 - "guide me through"
@@ -971,6 +977,16 @@ who to log in as and what they will see in the Admin App. Never back-date rows b
 
 ---
 
+## 🧭 Guide Me Through the Walkthrough
+
+**ACTIVATION TRIGGERS:** "guide me through the walkthrough", "guide me through the process", "walk me through the
+process", "take me through it step by step" (and "guide me" / "walk me through" in a project that has a
+`docs/requirements/*/walkthrough.md` and no `tutor.md`). Read `docs/training/tasks_and_timers.md`, section 6, and follow
+it: you conduct the walkthrough ONE STEP PER TURN ("Step N of M: <box>", how, what they'll see, then stop for questions
+or "next"), and check each step in the database before moving on.
+
+---
+
 ## 🗺️ Admin App Tour
 
 **ACTIVATION TRIGGERS:** "write the admin tour", "add a tour to the admin app", "explain the rules in the admin app".
@@ -1280,7 +1296,12 @@ STEP 7: Write completed ad-libs report to docs/requirements/<name>/ad-libs.md AN
           No product pitch, no build mechanics.
         - Key image: if requirements.md references an image (eg `docs/images/<x>.png`), copy that image into the
           project's docs/images/ (it may already be there) and put the first one at the start of the TL;DR; otherwise
-          write a small Mermaid flowchart of the main tables and the rules between them. Float it right:
+          write a small Mermaid flowchart of the main tables and the rules between them.
+          Direction: the box is 400px wide, so a wide chart shrinks until its labels cannot be read. Use
+          `flowchart TD` (top-down) when it has more than 4 nodes, or a chain of steps (a process: submit, approve,
+          ship), or edge labels longer than about 3 words; use `flowchart LR` only for 2-4 nodes with short labels.
+          Keep edge labels short in either case. REAL CASE (basic_demo_process, Dec 2026): an LR chart of 7 nodes
+          with long labels rendered as a strip of unreadable text on the landing page. Float it right:
           `<div style="float: right; width: 400px; margin: 0 0 1em 1.5em" markdown>` ... `</div>` before "What it is",
           and `<div style="clear: both"></div>` before `</blockquote>`. Blank lines around both, so markdown renders.
         - Leave "**How it's created:**" as is, and remove the `<!-- TLDR_GENERATED ... -->` comment: from now on the
@@ -1292,6 +1313,12 @@ STEP 7: Write completed ad-libs report to docs/requirements/<name>/ad-libs.md AN
         write docs/requirements/<process>/walkthrough.md, check it against the running server, and link it from the
         readme TL;DR. Recipe: docs/training/tasks_and_timers.md, section 5. Several people act in turn and a deadline
         needs time to pass, so the Admin App alone does not show the process.
+
+        🛡️ TASK GUARDS — if this build has a sys_task_ table: run the closing check in docs/training/tasks_and_timers.md,
+        section 1, "Guards: the closing check", against the finished logic files. For each task table, list the
+        constraint (file:line) for each of its seven guards; write a missing one now, or log it 🔴 with the reason.
+        The tests use the buttons, so a missing guard (a task POSTed directly, a decision PATCHed on the subject) passes
+        every test. REAL CASE (basic_demo_process rebuild, Dec 2026): six of seven built, and a client could POST a task.
 
         🚨 Before-you're-done scan — verify, do not assume: ad-libs.md has a "Patterns recognized" table
         (`grep -n "Patterns recognized" docs/requirements/**/ad-libs.md`), with one row per pattern the build applied

@@ -63,6 +63,13 @@ Products (checked in the database): Gadget 150, Widget 90, Doodad 110, Egyptian 
 | `act_by_holder` (constraint) | another warehouse user cannot ship a claimed task | Only the holder can ship |
 | `SysTaskOrderFulfillment.ship_order` (event: requests the Order's ship) | task Shipped: Order Shipped | Warehouse ships an Order |
 
+## Users (`security/declare_security.py`, `database/authentication_db.sqlite`)
+
+| Rule | Scenarios planned | Scenario written |
+|---|---|---|
+| The six people log in (password p) | one per user | Each person in the process logs in |
+| Their roles | covered where a role matters: the wrong team cannot claim, only the holder acts | Sales cannot claim a warehouse task; Only the holder can ship (and the approval task's) |
+
 ## Close-out
 
 NOT covered: the fulfillment task's `created_by_rule`, `withdraw_on_cancel` and `holder_by_action` (same constraints as

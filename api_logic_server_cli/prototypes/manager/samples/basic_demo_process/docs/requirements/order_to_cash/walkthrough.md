@@ -1,67 +1,143 @@
 # Try the Order to Cash process
 
 Several people act in turn: sales places Orders, sales managers approve the big ones, the sales director gets the
-late ones, and the warehouse ships. Each team works from a queue: **claim** a task, then act on it.
+late ones, and the warehouse ships. Each team works from a queue: one person **claims** a task, then acts on it.
 
-Passwords are all `p`. Start the server first (F5, or `python api_logic_server_run.py`), open http://localhost:5656,
-and log out / log in to switch people. The queues are the pages **SysTaskOrderApproval** (approvals) and
-**SysTaskOrderFulfillment** (shipping), in the left menu; filter Task Status = Queued for the team's queue, or
-Claimed By = you for your own work. Each task also shows on its Order (tabs at the bottom).
+**Who's who.** Passwords are all `p`.
 
-The seed data has Orders waiting in each queue (Orders 6-11). Ids below are those of a freshly seeded database.
+| User | Role | What they do |
+|---|---|---|
+| sam | sales | Place and submit Orders |
+| joe, ann | sales_manager | Claim and decide approval tasks |
+| pat | sales_director | Gets the approvals nobody decided in time |
+| wes, kim | warehouse | Claim and ship fulfillment tasks |
 
-1. **sam (sales): place a big Order.** Open Order, press Create: Customer Alice, notes "walkthrough", Save. Under
-   Items add 10 Gadget. Press **Submit**.
-   You'll see: Order Status Awaiting Approval (1,500 is over 1,000), and on the SysTaskOrderApproval tab a new task
-   (id 4): Queued, Assigned Role sales_manager, Respond By two days from now, Created By sam. Alice's balance is now
-   4,170 (her unshipped Orders).
-   (Try Submit on an Order with no Items: "Order ... has no Items: add one before Submit".)
+**Start the server** (F5, or `python api_logic_server_run.py`), open http://localhost:5656, and log in as each person
+in turn (log out to switch). The queues are the pages **SysTaskOrderApproval** (approvals) and
+**SysTaskOrderFulfillment** (shipping), in the left menu; each task also shows on its Order (tabs at the bottom).
+The seed data has Orders waiting in each queue (Orders 6-11); ids below are those of a freshly seeded database.
 
-2. **joe (sales manager): take one from the queue.** Open SysTaskOrderApproval, filter Task Status = Queued. Open
-   task 1 (Order 6, Alice, 1,500), press **Claim**.
-   You'll see: Task Status Claimed, Claimed By joe.
-   Log in as **ann** and press Claim on task 1: "SysTaskOrderApproval: action claim is not allowed in task_status
-   Claimed". Log in as **wes** and try: "Task 1 is for the sales_manager team".
+**Or let the AI guide you:** in the IDE's AI chat, say "guide me through the walkthrough". It gives you one step at a time, checks that it worked, and waits for your questions.
 
-3. **joe: approve it.** As joe, on task 1 press **Approve**.
-   You'll see: task Approved, Decided By joe, Decided Amount Total 1,500; Order 6 is Ready to Ship, and a new
-   fulfillment task (id 3) is Queued for the warehouse.
+Steps 1-2 are the pattern. Step 3 links the two processes, and steps 5-6 add the timer; the rest repeat the pattern,
+with the refusals. Each step names its box on the diagram. Under a step, *Refused* is what the rules stop: try it, or
+come back to it later.
 
-4. **joe: reject one.** Task 2 (Order 7, Bob, 1,200) is already claimed by joe. Press **Reject**.
-   You'll see: "Reject requires a reason: enter the Decision Comment first". Edit the task, enter a Decision Comment
-   ("Bob asked for a discount; requote"), Save, then press **Reject**.
-   You'll see: task Rejected; Order 7 Cancelled; Bob's balance 0 (a cancelled Order does not count).
+<div style="display: flex; flex-wrap: wrap; gap: 2em; align-items: flex-start;" markdown>
 
-5. **pat (sales director): the late one.** Task 3 (Order 8, Alice, 1,080) was past its Respond By in the seed. A minute
-   or so after the server started, the escalation timer sent it on: log in as pat and open it.
-   You'll see: Queued, Assigned Role sales_director, Escalated On set, a new Respond By two days later, Claimed By
-   empty. As joe, Claim now says "Task 3 is for the sales_director team". As pat, press **Claim**, then **Approve**:
-   Order 8 is Ready to Ship.
+<div style="flex: 3; min-width: 22em;" markdown>
 
-6. **Nobody decides in time.** Nobody waits two days: ask the AI "simulate a missed deadline" and pick task 4 (step 1).
-   Or, logged in (any user), `curl -X POST "http://localhost:5656/timers/debug/approval_escalation?key=4"` with your
-   token. It saves the database first (database/db_before_timer_debug.sqlite).
-   You'll see, as pat: task 4 Queued for sales_director, with a new Respond By. Calling it again is refused (409): it
-   escalates once.
+1. **Order: sam submits a big Order.**
 
-7. **wes (warehouse): ship.** Log in as wes. Open SysTaskOrderFulfillment, filter Task Status = Queued: Orders 9, 6
-   and 8 are waiting. Open task 1 (Order 9, Charlie, 300), press **Claim**.
-   Log in as **kim** and press Ship on task 1: "Task 1: only the person who claimed it can act on it".
-   As wes, press **Ship**.
-   You'll see: task Shipped, Decided By wes; Order 9 Shipped, Date Shipped today; Charlie's balance drops from 520 to
-   220 (a shipped Order does not count).
+    - How: as **sam**, open **Order**, press **Create**: Customer Alice, notes "walkthrough", **Save**. On the Items tab
+      add 10 Gadget. Press **Submit**.
+    - You'll see: Order 12, Awaiting Approval (1,500 is over 1,000), and on its SysTaskOrderApproval tab a new task 4:
+      Queued, Assigned Role sales_manager, Respond By two days from now.
+    - **Submit routes the work.** Two arrows leave the Order box: they are rows of **SysOrderStatusTransition**. The
+      rows route the action (over 1,000 goes to approval, else straight to the warehouse), and allow it only from the
+      current state (Submit only from Started).
 
-8. **wes hands one back.** Task 2 (Order 10, Silent) is claimed by wes. Press **Release**: it is Queued again, Claimed By
-   empty. Log in as **kim**: **Claim**, then **Ship**. Order 10 is Shipped; Silent's balance is 220.
+        ```text
+        from     action  to                 condition
+        Started  submit  Awaiting Approval  needs_approval
+        Started  submit  Ready to Ship
+        ```
+    - *Refused:* Submit on an Order with no Items: "Order ... has no Items: add one before Submit".
+    - *Refused:* creating a task directly (SysTaskOrderApproval, **Create**, Order 11, **Save**): "An approval task is
+      created when its Order is submitted, not directly".
 
-9. **sam: cancel.** As sam, open Order 11 (Diana, Started), press **Submit** (90: no approval; it goes to the
-   warehouse), then **Cancel**.
-   You'll see: Order Cancelled, its fulfillment task Withdrawn (it leaves the warehouse queue), Diana's balance 0.
-   Cancel on a Shipped Order (Order 9) is refused: "Order: action cancel is not allowed in order_status Shipped".
+2. **Approval queue: joe claims sam's task.** The queue is shared by all the sales managers; claiming is how one of
+   them takes a task to work on. It is his until he decides or releases it.
 
-**What did this show?** The tasks were created by rules when an Order reached a state, not by the screens. A decision on
-a task requested the Order's action (approve, reject, ship), and the Order's own rules checked it, so the same policy
-holds from the Admin App, the API or an agent. The timer only requested "escalate": the rules decided what that means
-(the director's queue, two more days).
+    - How: log in as **joe**, open **SysTaskOrderApproval**, open task 4, press **Claim**.
+    - You'll see: Task Status Claimed, Claimed By joe.
+    - *Refused:* before joe claims, **wes** tries Claim on task 4: "Task 4 is for the sales_manager team". After,
+      **ann** tries: "SysTaskOrderApproval: action claim is not allowed in task_status Claimed".
+
+3. **Approval queue: joe approves.** The decision on the task drives the Order: two processes, linked through one
+   Order.
+
+    - How: on task 4, press **Approve**.
+    - You'll see: task Approved, Decided By joe, Decided Amount Total 1,500; Order 12 Ready to Ship; a new warehouse
+      task 3 in **SysTaskOrderFulfillment**, Queued.
+    - *Refused:* approving an Order without its task. The Order has no Approve button, but the API takes the action:
+      as joe, `curl -X PATCH "http://localhost:5656/api/Order/7/" -H "Authorization: Bearer <token>"
+      -H "Content-Type: application/vnd.api+json" -d '{"data": {"type": "Order", "id": "7", "attributes": {"order_action": "approve"}}}'`:
+      "Order 7: Approve and Reject are done on its approval task, by a sales manager".
+
+4. **Approval queue: joe rejects one.** Task 2 (Order 7, Bob, 1,200) is already his in the seed.
+
+    - How: press **Reject** (refused, below); edit the task, enter a Decision Comment ("Bob asked for a discount;
+      requote"), **Save**, press **Reject** again.
+    - You'll see: task Rejected; Order 7 Cancelled; Bob's balance 0 (a cancelled Order does not count).
+    - *Refused:* Reject with no reason: "Reject requires a reason: enter the Decision Comment first".
+
+5. **Director: the timer.** Nobody pressed a button here: the system did.
+
+    - How it works: a timer (`timers/order_to_cash/approval_escalation.py`) reads the approval tasks every hour for
+      ones past their Respond By and still undecided. For each, it requests the task's **escalate** action, as a
+      person pressing a button would. The rules do the rest: the task goes to the sales director, with 2 more days.
+    - See it: task 3 (Order 8, Alice, 1,080) was past its Respond By in the seed, so about a minute after the server
+      started, the timer escalated it (`logs/timers.log` shows the run). Log in as **pat**, open
+      **SysTaskOrderApproval**, open task 3: Queued, Assigned Role sales_director, Escalated On set, a new Respond By.
+      Press **Claim**, then **Approve**: Order 8 is Ready to Ship.
+
+6. **Director: see it again, without waiting 2 days.** Task 1 (Order 6) is still in the queue; nobody claimed it.
+
+    - How: in the IDE's AI chat, ask "simulate a missed deadline" and pick task 1. Or, logged in (any user),
+      `curl -X POST "http://localhost:5656/timers/debug/approval_escalation?key=1"` with your token. It saves the
+      database first (database/db_before_timer_debug.sqlite), back-dates task 1's Respond By, and runs the timer.
+    - You'll see, as pat: task 1 Queued for sales_director, with a new Respond By.
+    - *Refused:* calling it again is refused (409): a task escalates once.
+
+7. **Warehouse queue: wes ships.**
+
+    - How: log in as **wes**, open **SysTaskOrderFulfillment**: Orders 9, 12 and 8 are Queued. Open task 1 (Order 9,
+      Charlie, 300), **Claim**, then **Ship**.
+    - You'll see: task Shipped, Decided By wes; Order 9 Shipped, Date Shipped today; Charlie's balance drops from 520
+      to 220 (a shipped Order does not count).
+    - *Refused:* before wes ships, **kim** presses Ship on task 1: "Task 1: only the person who claimed it can act on it".
+
+8. **Warehouse queue: wes hands one back.** Task 2 (Order 10) is his in the seed: press **Release** (Queued again,
+   Claimed By empty). Log in as **kim**: **Claim**, then **Ship**. Order 10 is Shipped.
+
+9. **Order: sam cancels.** Cancel works any time before Ship: on an Order sam is still entering, one awaiting approval,
+   or one in the warehouse queue. Any open task is withdrawn.
+
+    - How: as **sam**, open Order 11 (Diana, Started), press **Submit** (90: no approval; it goes to the warehouse),
+      then **Cancel**.
+    - You'll see: Order Cancelled; its fulfillment task 5 Withdrawn (it leaves the warehouse queue); Diana's balance 0.
+    - *Refused:* Cancel on a Shipped Order (Order 9): "Order: action cancel is not allowed in order_status Shipped".
+
+</div>
+
+<div style="flex: 2; min-width: 18em; position: sticky; top: 4em;" markdown>
+
+```mermaid
+flowchart TD
+    O["Order<br>sam<br>1 · 9"]
+    A["Approval queue<br>joe, ann<br>2 · 3 · 4"]
+    D["Director<br>pat<br>5 · 6"]
+    W["Warehouse queue<br>wes, kim<br>7 · 8"]
+    S([Shipped])
+    C([Cancelled])
+    O -->|Submit, over 1,000| A
+    O -->|Submit, 1,000 or less| W
+    A -->|Escalate: timer, 2 days| D
+    A -->|Approve| W
+    D -->|Approve| W
+    A -->|Reject| C
+    O -->|Cancel| C
+    W -->|Ship| S
+```
+
+</div>
+
+</div>
+
+**What did this show?** The process is built from two primitives: **actions** (transition rows route each one and allow
+it only from the right state) and a **timer** (it requests an action when a deadline passes). The tasks were created
+by rules when an Order reached a state, not by the screens. A decision on a task requested the Order's action, and the
+Order's own rules checked it, so the same policy holds from the Admin App, the API or an agent.
 
 *To start over:* stop the server and copy `database/db_seeded.sqlite` over `database/db.sqlite`.

@@ -4,27 +4,27 @@
 
 <blockquote>
 
-**About this system** _(from [readme_standard.md](../../readme_standard.md))_
+**About this system** _(from [readme.md](../../readme.md))_
 
 <div style="float: right; width: 400px; margin: 0 0 0.5em 1.5em;" markdown>
 
 ```mermaid
-flowchart LR
-    Customer -->|balance = sum, within credit limit| Order
+flowchart TD
+    Customer -->|balance within credit limit| Order
     Order -->|amount_total = sum| Item
     Order -->|over 1,000: Submit| A[Approval task<br>sales managers]
-    A -->|Approve| W[Fulfillment task<br>warehouse]
+    T((timer)) -->|Respond By passed| A
     A -->|Reject: Cancelled| Order
+    A -->|Approve| W[Fulfillment task<br>warehouse]
     Order -->|1,000 or less: Submit| W
     W -->|Ship: date_shipped| Order
-    T((timer)) -->|Respond By passed:<br>to the sales director| A
 ```
 
 </div>
 
-**What it is:** Orders that several people work on in turn. Sales (sam) places an Order and submits it; the Customer's balance (unshipped, not cancelled Orders) must stay within the credit limit, and an Order must have an Item. An Order over 1,000 goes to the sales managers' queue: one claims it, then approves it (on to the warehouse) or rejects it with a reason (the Order is cancelled). If it is not decided within 2 days, a timer escalates it to the sales director. Orders ready to ship go to the warehouse queue, where one person claims and ships them (date_shipped is set). Try it: [docs/requirements/order_to_cash/walkthrough.md](../../docs/requirements/order_to_cash/walkthrough.md).
+**What it is:** orders that several people work on in turn. Sales places an Order and submits it. An Order over 1,000 goes to the **sales managers' queue**: one claims it, then approves or rejects it. If nobody decides within 2 days, a **timer escalates** it to the sales director. Orders ready to ship go to the **warehouse queue**, where one person claims and ships each.
 
-**How it's created:** created by `genai-logic create` from the database; see [project_creation_report.md](../../docs/requirements/project_creation_report.md).
+**How it's created:** you paste one file into your AI assistant: `samples/requirements/basic_demo_process/create_script.txt`. It starts from the basic demo database, adds SQL security, and builds the requirements, tests, a walkthrough and the Requirements Traceability Report. The process part of the requirements is seven short lines; the AI supplies the task pattern (queue, claim, deadline, escalation) from its training.
 
 <div style="clear: both;"></div>
 
@@ -33,9 +33,9 @@ flowchart LR
 &nbsp;
 
 
-**Project:** basic_demo_process &nbsp;|&nbsp; **Generated:** December 23, 2026 15:09 &nbsp;|&nbsp; **Rules:** 50 &nbsp;|&nbsp; **Test scenarios:** 37 &nbsp;|&nbsp; **Generator:** requirements_traceability_report.py 2.44
+**Project:** basic_demo_process &nbsp;|&nbsp; **Generated:** December 23, 2026 18:33 &nbsp;|&nbsp; **Rules:** 50 &nbsp;|&nbsp; **Test scenarios:** 38 &nbsp;|&nbsp; **Generator:** requirements_traceability_report.py 2.45
 
-**Last test run:** December 23, 2026 15:08, took 1.4 s (0m before this report; test results and logic logs below are from that run)
+**Last test run:** December 23, 2026 18:33, took 1.4 s (0m before this report; test results and logic logs below are from that run)
 
 
 &nbsp;
@@ -48,11 +48,11 @@ flowchart LR
 
 ### Executive Summary
 
-**✅ all 3 requirements implemented; all tested; all 37 scenarios pass.**
+**✅ all 4 requirements implemented; all tested; all 43 scenarios pass.**
 
 | Item | Status |
 |---|---|
-| Last test run | ✅ 37 passed, 0 failed (December 23, 2026 15:08, 0m ago); took 1.4 s |
+| Last test run | ✅ 43 passed, 0 failed (December 23, 2026 18:33, 0m ago); took 1.4 s |
 | Rules | 50 (44 declarative, 6 Python events) |
 | Rule coverage | 49 of 50 rules ran in tests; 1 cannot be checked from the log (see [Rule coverage by tests](#rule-coverage-by-tests)) |
 | AI judgment calls | **9 to review** 🔴, 21 FYI 🟡: the assumptions the AI made beyond the requirements ([ad-libs.md](ad-libs.md)) |
@@ -251,15 +251,15 @@ Every requirement should have rules that implement it, and tests that prove it. 
 
 | Measure | Result |
 |---|---|
-| Requirements | 3 |
-| Implemented (at least one file) | 3 of 3 |
-| Tested (at least one scenario) | 3 of 3 |
+| Requirements | 4 |
+| Implemented (at least one file) | 4 of 4 |
+| Tested (at least one scenario) | 4 of 4 |
 | Processes | 1: Order To Cash |
 | Use cases | 1: Place Order |
-| Implementation not traced to a requirement | `security/declare_security.py` |
+| Implementation not traced to a requirement | none |
 | Tests not traced to a requirement | none |
-| Test results (last run) | ✅ 37 passed, 0 failed; took 1.4 s |
-| Scenarios with a logic log | 36 of 37 |
+| Test results (last run) | ✅ 43 passed, 0 failed; took 1.4 s |
+| Scenarios with a logic log | 36 of 43 |
 | Rules seen in at least one scenario's log | 49 of 50 (1 not counted: the engine's log does not name `all classes.early_row_event → handle_all()`, so it cannot be matched) |
 
 _Test results are as current as the last run (see the header). A gap is any requirement with no implementation or no test._
@@ -281,13 +281,14 @@ This is the requirements traceability matrix (RTM) that auditors expect: each re
 
 
 <details markdown>
-<summary>Show the matrix: 3 requirements, the files that implement them, and their tests</summary>
+<summary>Show the matrix: 4 requirements, the files that implement them, and their tests</summary>
 
 | Process | Use case | Requirement | Implemented by | Rules | Tests |
 |---|---|---|---|---|---|
 | Order To Cash | Place Order | Check Credit | [logic/logic_discovery/order_to_cash/place_order/check_credit.py](../../logic/logic_discovery/order_to_cash/place_order/check_credit.py) | 5 | ✅ 9 scenarios: 9 passed |
 | Order To Cash | - | Order Approval | [logic/logic_discovery/order_to_cash/order_approval.py](../../logic/logic_discovery/order_to_cash/order_approval.py) | 22 | ✅ 14 scenarios: 14 passed |
 | Order To Cash | - | Order Fulfillment | [logic/logic_discovery/order_to_cash/order_fulfillment.py](../../logic/logic_discovery/order_to_cash/order_fulfillment.py) | 22 | ✅ 14 scenarios: 14 passed |
+| - | - | Users | [security/declare_security.py](../../security/declare_security.py) | 0 | ✅ 1 scenario: 6 passed |
 
 </details>
 
@@ -574,6 +575,25 @@ stateDiagram-v2
     s3 --> [*]
 ```
 
+#### Users
+
+Tests: ✅ 1 scenario: 6 passed
+
+```
+**Process: Order to Cash**
+
+Feature: Users
+
+**Users** (password p): sam (sales, places Orders); joe and ann (sales managers);
+pat (sales director); wes and kim (warehouse).
+
+**Sample data:** Orders waiting in each queue, and one approval past its deadline.
+```
+
+| Rule / item | Type | Logic | Description | Where |
+|---|---|---|---|---|
+| `Grant on Item to role sales: ` | grant | declarative |  | [declare_security.py](../../security/declare_security.py) |
+
 
 &nbsp;
 &nbsp;
@@ -693,7 +713,7 @@ No Kafka topics or custom API endpoints found.
 
 ## Tests and Results
 
-**✅ 37 scenarios: 37 passed, 0 failed; took 1.4 s** (from the last run, `logs/behave.log`).
+**✅ 38 scenarios: 43 passed, 0 failed; took 1.4 s** (from the last run, `logs/behave.log`).
 
 Each test drives the running system the way any client would — create an order, change a quantity, ship it — and checks the result.
 
@@ -746,6 +766,7 @@ create tests from rules, one Feature per requirement, named exactly:
 - Check Credit
 - Order Approval
 - Order Fulfillment
+- Users
 
 ```
 
@@ -765,7 +786,7 @@ python requirements_traceability_report.py run
 </details>
 
 <details markdown>
-<summary>Show the 37 scenarios, each with the rules it ran and its logic log</summary>
+<summary>Show the 38 scenarios, each with the rules it ran and its logic log</summary>
 
 
 &nbsp;
@@ -802,32 +823,32 @@ python requirements_traceability_report.py run
     1. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None and row.order_status != 'Cancelled'))  
   Order  
     2. Derive Order.date_shipped as Formula (set on when_condition) (1): Rule.formula(derive=models.Order.date_shipped, as [...]  
-    3. Derive Order.amount_total as Sum(Item.amount Where  - None)  
-    4. Derive Order.item_count as Count(Item Where  - None)  
+    3. Derive Order.item_count as Count(Item Where  - None)  
+    4. Derive Order.amount_total as Sum(Item.amount Where  - None)  
   Item  
-    5. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
-    6. Derive Item.unit_price as Copy(product.unit_price)  
+    5. Derive Item.unit_price as Copy(product.unit_price)  
+    6. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
 ```
 **Logic Log** in Scenario: Order within the credit limit is accepted (2 transactions)
 ```
-Logic Phase:		ROW LOGIC		(session=0x1097e49d0, at=15:08:11.821, user=sam, request=POST /api/Order/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:11,821 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 6, CreatedOn: None, date_shipped: None, amount_total: None, order_status: None, item_count: None  row: 0x109f33ed0  session: 0x1097e49d0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:11,821 - logic_logger - INFO
-..Order[None] {server_defaults: order_status item_count } id: None, notes: behave test, customer_id: 6, CreatedOn: None, date_shipped: None, amount_total: None, order_status: Started, item_count: 0  row: 0x109f33ed0  session: 0x1097e49d0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:11,821 - logic_logger - INFO
-..Order[None] {server aggregate_defaults: amount_total item_count } id: None, notes: behave test, customer_id: 6, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x109f33ed0  session: 0x1097e49d0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:11,821 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x1097e49d0, at=15:08:11.822, user=sam, request=POST /api/Order/)   										 - 2026-12-23 15:08:11,822 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x1097e49d0, at=15:08:11.823, user=sam, request=POST /api/Order/)   										 - 2026-12-23 15:08:11,823 - logic_logger - INFO
-..Order[12] {AfterFlush Event} id: 12, notes: behave test, customer_id: 6, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x109f33ed0  session: 0x1097e49d0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:11,823 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c25f360, at=18:33:19.384, user=sam, request=POST /api/Order/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:19,384 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 6, CreatedOn: None, date_shipped: None, amount_total: None, order_status: None, item_count: None  row: 0x10c3aff70  session: 0x10c25f360  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,384 - logic_logger - INFO
+..Order[None] {server_defaults: order_status item_count } id: None, notes: behave test, customer_id: 6, CreatedOn: None, date_shipped: None, amount_total: None, order_status: Started, item_count: 0  row: 0x10c3aff70  session: 0x10c25f360  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,384 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total item_count } id: None, notes: behave test, customer_id: 6, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10c3aff70  session: 0x10c25f360  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,384 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c25f360, at=18:33:19.386, user=sam, request=POST /api/Order/)   										 - 2026-12-23 18:33:19,386 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c25f360, at=18:33:19.386, user=sam, request=POST /api/Order/)   										 - 2026-12-23 18:33:19,386 - logic_logger - INFO
+..Order[12] {AfterFlush Event} id: 12, notes: behave test, customer_id: 6, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10c3aff70  session: 0x10c25f360  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,386 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109dc2650, at=15:08:11.827, user=sam, request=POST /api/Item/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:11,827 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: 12, product_id: 1, quantity: 4, amount: None, unit_price: None  row: 0x109f17f50  session: 0x109dc2650  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:11,827 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 12, product_id: 1, quantity: 4, amount: None, unit_price: 150.0000000000  row: 0x109f17f50  session: 0x109dc2650  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:11,828 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: 12, product_id: 1, quantity: 4, amount: 600.0000000000, unit_price: 150.0000000000  row: 0x109f17f50  session: 0x109dc2650  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:11,828 - logic_logger - INFO
-....Order[12] {Update - Adjusting order: item_count, amount_total} id: 12, notes: behave test, customer_id: 6, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 600.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x109fa4f50  session: 0x109dc2650  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:11,828 - logic_logger - INFO
-......Customer[6] {Update - Adjusting customer: balance} id: 6, name: Test 1798067291812502000, balance:  [0E-10-->] 600.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x109fa84d0  session: 0x109dc2650  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:11,829 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109dc2650, at=15:08:11.829, user=sam, request=POST /api/Item/)   										 - 2026-12-23 15:08:11,829 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109dc2650, at=15:08:11.831, user=sam, request=POST /api/Item/)   										 - 2026-12-23 15:08:11,831 - logic_logger - INFO
-....Order[12] {AfterFlush Event} id: 12, notes: behave test, customer_id: 6, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 600.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x109fa4f50  session: 0x109dc2650  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:11,831 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c25e780, at=18:33:19.390, user=sam, request=POST /api/Item/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:19,390 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 12, product_id: 1, quantity: 4, amount: None, unit_price: None  row: 0x10c3e6950  session: 0x10c25e780  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,390 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 12, product_id: 1, quantity: 4, amount: None, unit_price: 150.0000000000  row: 0x10c3e6950  session: 0x10c25e780  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,391 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 12, product_id: 1, quantity: 4, amount: 600.0000000000, unit_price: 150.0000000000  row: 0x10c3e6950  session: 0x10c25e780  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,391 - logic_logger - INFO
+....Order[12] {Update - Adjusting order: item_count, amount_total} id: 12, notes: behave test, customer_id: 6, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 600.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10c420eb0  session: 0x10c25e780  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,391 - logic_logger - INFO
+......Customer[6] {Update - Adjusting customer: balance} id: 6, name: Test 1798079599375282000, balance:  [0E-10-->] 600.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10c410f50  session: 0x10c25e780  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,392 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c25e780, at=18:33:19.392, user=sam, request=POST /api/Item/)   										 - 2026-12-23 18:33:19,392 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c25e780, at=18:33:19.393, user=sam, request=POST /api/Item/)   										 - 2026-12-23 18:33:19,393 - logic_logger - INFO
+....Order[12] {AfterFlush Event} id: 12, notes: behave test, customer_id: 6, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 600.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10c420eb0  session: 0x10c25e780  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,393 - logic_logger - INFO
 
 ```
 </details>
@@ -856,32 +877,32 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109dc2650, at=15:08:11.831, user=sam,
     1. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None and row.order_status != 'Cancelled'))  
   Order  
     2. Derive Order.date_shipped as Formula (set on when_condition) (1): Rule.formula(derive=models.Order.date_shipped, as [...]  
-    3. Derive Order.amount_total as Sum(Item.amount Where  - None)  
-    4. Derive Order.item_count as Count(Item Where  - None)  
+    3. Derive Order.item_count as Count(Item Where  - None)  
+    4. Derive Order.amount_total as Sum(Item.amount Where  - None)  
   Item  
-    5. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
-    6. Derive Item.unit_price as Copy(product.unit_price)  
+    5. Derive Item.unit_price as Copy(product.unit_price)  
+    6. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
 ```
 **Logic Log** in Scenario: Order exactly at the credit limit is accepted (2 transactions)
 ```
-Logic Phase:		ROW LOGIC		(session=0x109f27240, at=15:08:11.849, user=sam, request=POST /api/Order/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:11,849 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 7, CreatedOn: None, date_shipped: None, amount_total: None, order_status: None, item_count: None  row: 0x109fa5bd0  session: 0x109f27240  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:11,849 - logic_logger - INFO
-..Order[None] {server_defaults: order_status item_count } id: None, notes: behave test, customer_id: 7, CreatedOn: None, date_shipped: None, amount_total: None, order_status: Started, item_count: 0  row: 0x109fa5bd0  session: 0x109f27240  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:11,849 - logic_logger - INFO
-..Order[None] {server aggregate_defaults: amount_total item_count } id: None, notes: behave test, customer_id: 7, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x109fa5bd0  session: 0x109f27240  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:11,849 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109f27240, at=15:08:11.850, user=sam, request=POST /api/Order/)   										 - 2026-12-23 15:08:11,850 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f27240, at=15:08:11.850, user=sam, request=POST /api/Order/)   										 - 2026-12-23 15:08:11,850 - logic_logger - INFO
-..Order[13] {AfterFlush Event} id: 13, notes: behave test, customer_id: 7, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x109fa5bd0  session: 0x109f27240  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:11,850 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a3350, at=18:33:19.412, user=sam, request=POST /api/Order/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:19,412 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 7, CreatedOn: None, date_shipped: None, amount_total: None, order_status: None, item_count: None  row: 0x10c4204b0  session: 0x10c3a3350  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,412 - logic_logger - INFO
+..Order[None] {server_defaults: order_status item_count } id: None, notes: behave test, customer_id: 7, CreatedOn: None, date_shipped: None, amount_total: None, order_status: Started, item_count: 0  row: 0x10c4204b0  session: 0x10c3a3350  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,412 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total item_count } id: None, notes: behave test, customer_id: 7, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10c4204b0  session: 0x10c3a3350  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,412 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a3350, at=18:33:19.413, user=sam, request=POST /api/Order/)   										 - 2026-12-23 18:33:19,413 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a3350, at=18:33:19.413, user=sam, request=POST /api/Order/)   										 - 2026-12-23 18:33:19,413 - logic_logger - INFO
+..Order[13] {AfterFlush Event} id: 13, notes: behave test, customer_id: 7, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10c4204b0  session: 0x10c3a3350  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,413 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109f27790, at=15:08:11.853, user=sam, request=POST /api/Item/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:11,853 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: 13, product_id: 1, quantity: 10, amount: None, unit_price: None  row: 0x109f69d50  session: 0x109f27790  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:11,853 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 13, product_id: 1, quantity: 10, amount: None, unit_price: 150.0000000000  row: 0x109f69d50  session: 0x109f27790  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:11,854 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: 13, product_id: 1, quantity: 10, amount: 1500.0000000000, unit_price: 150.0000000000  row: 0x109f69d50  session: 0x109f27790  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:11,854 - logic_logger - INFO
-....Order[13] {Update - Adjusting order: item_count, amount_total} id: 13, notes: behave test, customer_id: 7, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 1500.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10a94e210  session: 0x109f27790  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:11,854 - logic_logger - INFO
-......Customer[7] {Update - Adjusting customer: balance} id: 7, name: Test 1798067291845345000, balance:  [0E-10-->] 1500.0000000000, credit_limit: 1500.0000000000, email: None, email_opt_out: None  row: 0x10a964dd0  session: 0x109f27790  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:11,854 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109f27790, at=15:08:11.855, user=sam, request=POST /api/Item/)   										 - 2026-12-23 15:08:11,855 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f27790, at=15:08:11.856, user=sam, request=POST /api/Item/)   										 - 2026-12-23 15:08:11,856 - logic_logger - INFO
-....Order[13] {AfterFlush Event} id: 13, notes: behave test, customer_id: 7, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 1500.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10a94e210  session: 0x109f27790  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:11,856 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a38a0, at=18:33:19.416, user=sam, request=POST /api/Item/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:19,416 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 13, product_id: 1, quantity: 10, amount: None, unit_price: None  row: 0x10c37c7d0  session: 0x10c3a38a0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,416 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 13, product_id: 1, quantity: 10, amount: None, unit_price: 150.0000000000  row: 0x10c37c7d0  session: 0x10c3a38a0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,417 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 13, product_id: 1, quantity: 10, amount: 1500.0000000000, unit_price: 150.0000000000  row: 0x10c37c7d0  session: 0x10c3a38a0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,417 - logic_logger - INFO
+....Order[13] {Update - Adjusting order: item_count, amount_total} id: 13, notes: behave test, customer_id: 7, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 1500.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10cdc6210  session: 0x10c3a38a0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,417 - logic_logger - INFO
+......Customer[7] {Update - Adjusting customer: balance} id: 7, name: Test 1798079599408257000, balance:  [0E-10-->] 1500.0000000000, credit_limit: 1500.0000000000, email: None, email_opt_out: None  row: 0x10cddd950  session: 0x10c3a38a0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,417 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a38a0, at=18:33:19.418, user=sam, request=POST /api/Item/)   										 - 2026-12-23 18:33:19,418 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a38a0, at=18:33:19.418, user=sam, request=POST /api/Item/)   										 - 2026-12-23 18:33:19,419 - logic_logger - INFO
+....Order[13] {AfterFlush Event} id: 13, notes: behave test, customer_id: 7, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 1500.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10cdc6210  session: 0x10c3a38a0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,419 - logic_logger - INFO
 
 ```
 </details>
@@ -911,30 +932,30 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f27790, at=15:08:11.856, user=sam,
     2. Constraint Customer.credit_limit_check  
   Order  
     3. Derive Order.date_shipped as Formula (set on when_condition) (1): Rule.formula(derive=models.Order.date_shipped, as [...]  
-    4. Derive Order.amount_total as Sum(Item.amount Where  - None)  
-    5. Derive Order.item_count as Count(Item Where  - None)  
+    4. Derive Order.item_count as Count(Item Where  - None)  
+    5. Derive Order.amount_total as Sum(Item.amount Where  - None)  
   Item  
-    6. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
-    7. Derive Item.unit_price as Copy(product.unit_price)  
+    6. Derive Item.unit_price as Copy(product.unit_price)  
+    7. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
 ```
 **Logic Log** in Scenario: Order over the credit limit is rejected (2 transactions)
 ```
-Logic Phase:		ROW LOGIC		(session=0x109f27130, at=15:08:11.865, user=sam, request=POST /api/Order/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:11,865 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 8, CreatedOn: None, date_shipped: None, amount_total: None, order_status: None, item_count: None  row: 0x109ab1310  session: 0x109f27130  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:11,865 - logic_logger - INFO
-..Order[None] {server_defaults: order_status item_count } id: None, notes: behave test, customer_id: 8, CreatedOn: None, date_shipped: None, amount_total: None, order_status: Started, item_count: 0  row: 0x109ab1310  session: 0x109f27130  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:11,866 - logic_logger - INFO
-..Order[None] {server aggregate_defaults: amount_total item_count } id: None, notes: behave test, customer_id: 8, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x109ab1310  session: 0x109f27130  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:11,866 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109f27130, at=15:08:11.866, user=sam, request=POST /api/Order/)   										 - 2026-12-23 15:08:11,866 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f27130, at=15:08:11.866, user=sam, request=POST /api/Order/)   										 - 2026-12-23 15:08:11,866 - logic_logger - INFO
-..Order[14] {AfterFlush Event} id: 14, notes: behave test, customer_id: 8, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x109ab1310  session: 0x109f27130  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:11,867 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a3240, at=18:33:19.428, user=sam, request=POST /api/Order/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:19,428 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 8, CreatedOn: None, date_shipped: None, amount_total: None, order_status: None, item_count: None  row: 0x10c360410  session: 0x10c3a3240  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,428 - logic_logger - INFO
+..Order[None] {server_defaults: order_status item_count } id: None, notes: behave test, customer_id: 8, CreatedOn: None, date_shipped: None, amount_total: None, order_status: Started, item_count: 0  row: 0x10c360410  session: 0x10c3a3240  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,428 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total item_count } id: None, notes: behave test, customer_id: 8, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10c360410  session: 0x10c3a3240  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,428 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a3240, at=18:33:19.429, user=sam, request=POST /api/Order/)   										 - 2026-12-23 18:33:19,429 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a3240, at=18:33:19.429, user=sam, request=POST /api/Order/)   										 - 2026-12-23 18:33:19,429 - logic_logger - INFO
+..Order[14] {AfterFlush Event} id: 14, notes: behave test, customer_id: 8, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10c360410  session: 0x10c3a3240  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,429 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109f27bd0, at=15:08:11.869, user=sam, request=POST /api/Item/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:11,869 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: 14, product_id: 1, quantity: 7, amount: None, unit_price: None  row: 0x10a95e5d0  session: 0x109f27bd0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:11,870 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 14, product_id: 1, quantity: 7, amount: None, unit_price: 150.0000000000  row: 0x10a95e5d0  session: 0x109f27bd0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:11,870 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: 14, product_id: 1, quantity: 7, amount: 1050.0000000000, unit_price: 150.0000000000  row: 0x10a95e5d0  session: 0x109f27bd0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:11,870 - logic_logger - INFO
-....Order[14] {Update - Adjusting order: item_count, amount_total} id: 14, notes: behave test, customer_id: 8, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 1050.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10a94fb10  session: 0x109f27bd0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:11,870 - logic_logger - INFO
-......Customer[8] {Update - Adjusting customer: balance} id: 8, name: Test 1798067291861404000, balance:  [0E-10-->] 1050.0000000000, credit_limit: 1000.0000000000, email: None, email_opt_out: None  row: 0x10a966450  session: 0x109f27bd0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:11,872 - logic_logger - INFO
-......Customer[8] {Constraint Failure (Customer.credit_limit_check): Customer Test 1798067291861404000: balance (1050.0000000000) exceeds credit limit (1000.0000000000)} id: 8, name: Test 1798067291861404000, balance:  [0E-10-->] 1050.0000000000, credit_limit: 1000.0000000000, email: None, email_opt_out: None  row: 0x10a966450  session: 0x109f27bd0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:11,872 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a3ce0, at=18:33:19.432, user=sam, request=POST /api/Item/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:19,432 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 14, product_id: 1, quantity: 7, amount: None, unit_price: None  row: 0x10cdcf3d0  session: 0x10c3a3ce0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,432 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 14, product_id: 1, quantity: 7, amount: None, unit_price: 150.0000000000  row: 0x10cdcf3d0  session: 0x10c3a3ce0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,432 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 14, product_id: 1, quantity: 7, amount: 1050.0000000000, unit_price: 150.0000000000  row: 0x10cdcf3d0  session: 0x10c3a3ce0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,432 - logic_logger - INFO
+....Order[14] {Update - Adjusting order: item_count, amount_total} id: 14, notes: behave test, customer_id: 8, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 1050.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10cdc7b10  session: 0x10c3a3ce0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,433 - logic_logger - INFO
+......Customer[8] {Update - Adjusting customer: balance} id: 8, name: Test 1798079599424113000, balance:  [0E-10-->] 1050.0000000000, credit_limit: 1000.0000000000, email: None, email_opt_out: None  row: 0x10cddfe50  session: 0x10c3a3ce0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,434 - logic_logger - INFO
+......Customer[8] {Constraint Failure (Customer.credit_limit_check): Customer Test 1798079599424113000: balance (1050.0000000000) exceeds credit limit (1000.0000000000)} id: 8, name: Test 1798079599424113000, balance:  [0E-10-->] 1050.0000000000, credit_limit: 1000.0000000000, email: None, email_opt_out: None  row: 0x10cddfe50  session: 0x10c3a3ce0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,434 - logic_logger - INFO
 
 ```
 </details>
@@ -965,40 +986,40 @@ Logic Phase:		ROW LOGIC		(session=0x109f27bd0, at=15:08:11.869, user=sam, reques
     2. Constraint Customer.credit_limit_check  
   Order  
     3. Derive Order.date_shipped as Formula (set on when_condition) (1): Rule.formula(derive=models.Order.date_shipped, as [...]  
-    4. Derive Order.amount_total as Sum(Item.amount Where  - None)  
-    5. Derive Order.item_count as Count(Item Where  - None)  
+    4. Derive Order.item_count as Count(Item Where  - None)  
+    5. Derive Order.amount_total as Sum(Item.amount Where  - None)  
   Item  
-    6. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
-    7. Derive Item.unit_price as Copy(product.unit_price)  
+    6. Derive Item.unit_price as Copy(product.unit_price)  
+    7. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
 ```
 **Logic Log** in Scenario: Raising a quantity over the credit limit is rejected (3 transactions)
 ```
-Logic Phase:		ROW LOGIC		(session=0x109f27240, at=15:08:11.882, user=sam, request=POST /api/Order/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:11,882 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 9, CreatedOn: None, date_shipped: None, amount_total: None, order_status: None, item_count: None  row: 0x10aa52990  session: 0x109f27240  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:11,882 - logic_logger - INFO
-..Order[None] {server_defaults: order_status item_count } id: None, notes: behave test, customer_id: 9, CreatedOn: None, date_shipped: None, amount_total: None, order_status: Started, item_count: 0  row: 0x10aa52990  session: 0x109f27240  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:11,882 - logic_logger - INFO
-..Order[None] {server aggregate_defaults: amount_total item_count } id: None, notes: behave test, customer_id: 9, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10aa52990  session: 0x109f27240  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:11,882 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109f27240, at=15:08:11.883, user=sam, request=POST /api/Order/)   										 - 2026-12-23 15:08:11,883 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f27240, at=15:08:11.883, user=sam, request=POST /api/Order/)   										 - 2026-12-23 15:08:11,883 - logic_logger - INFO
-..Order[15] {AfterFlush Event} id: 15, notes: behave test, customer_id: 9, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10aa52990  session: 0x109f27240  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:11,883 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a28b0, at=18:33:19.448, user=sam, request=POST /api/Order/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:19,448 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 9, CreatedOn: None, date_shipped: None, amount_total: None, order_status: None, item_count: None  row: 0x10ced2990  session: 0x10c3a28b0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,448 - logic_logger - INFO
+..Order[None] {server_defaults: order_status item_count } id: None, notes: behave test, customer_id: 9, CreatedOn: None, date_shipped: None, amount_total: None, order_status: Started, item_count: 0  row: 0x10ced2990  session: 0x10c3a28b0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,448 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total item_count } id: None, notes: behave test, customer_id: 9, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10ced2990  session: 0x10c3a28b0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,448 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a28b0, at=18:33:19.448, user=sam, request=POST /api/Order/)   										 - 2026-12-23 18:33:19,448 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a28b0, at=18:33:19.449, user=sam, request=POST /api/Order/)   										 - 2026-12-23 18:33:19,449 - logic_logger - INFO
+..Order[15] {AfterFlush Event} id: 15, notes: behave test, customer_id: 9, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10ced2990  session: 0x10c3a28b0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,449 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109f26e00, at=15:08:11.886, user=sam, request=POST /api/Item/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:11,886 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: 15, product_id: 1, quantity: 2, amount: None, unit_price: None  row: 0x10a965650  session: 0x109f26e00  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:11,886 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 15, product_id: 1, quantity: 2, amount: None, unit_price: 150.0000000000  row: 0x10a965650  session: 0x109f26e00  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:11,887 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: 15, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10a965650  session: 0x109f26e00  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:11,887 - logic_logger - INFO
-....Order[15] {Update - Adjusting order: item_count, amount_total} id: 15, notes: behave test, customer_id: 9, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10aa532f0  session: 0x109f26e00  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:11,887 - logic_logger - INFO
-......Customer[9] {Update - Adjusting customer: balance} id: 9, name: Test 1798067291878382000, balance:  [0E-10-->] 300.0000000000, credit_limit: 1000.0000000000, email: None, email_opt_out: None  row: 0x10aa740d0  session: 0x109f26e00  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:11,887 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109f26e00, at=15:08:11.888, user=sam, request=POST /api/Item/)   										 - 2026-12-23 15:08:11,888 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f26e00, at=15:08:11.888, user=sam, request=POST /api/Item/)   										 - 2026-12-23 15:08:11,888 - logic_logger - INFO
-....Order[15] {AfterFlush Event} id: 15, notes: behave test, customer_id: 9, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10aa532f0  session: 0x109f26e00  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:11,889 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a2e00, at=18:33:19.452, user=sam, request=POST /api/Item/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:19,452 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 15, product_id: 1, quantity: 2, amount: None, unit_price: None  row: 0x10cddfad0  session: 0x10c3a2e00  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,452 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 15, product_id: 1, quantity: 2, amount: None, unit_price: 150.0000000000  row: 0x10cddfad0  session: 0x10c3a2e00  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,452 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 15, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10cddfad0  session: 0x10c3a2e00  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,452 - logic_logger - INFO
+....Order[15] {Update - Adjusting order: item_count, amount_total} id: 15, notes: behave test, customer_id: 9, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10ced32f0  session: 0x10c3a2e00  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,452 - logic_logger - INFO
+......Customer[9] {Update - Adjusting customer: balance} id: 9, name: Test 1798079599443945000, balance:  [0E-10-->] 300.0000000000, credit_limit: 1000.0000000000, email: None, email_opt_out: None  row: 0x10cee4c50  session: 0x10c3a2e00  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,453 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a2e00, at=18:33:19.453, user=sam, request=POST /api/Item/)   										 - 2026-12-23 18:33:19,453 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a2e00, at=18:33:19.454, user=sam, request=POST /api/Item/)   										 - 2026-12-23 18:33:19,454 - logic_logger - INFO
+....Order[15] {AfterFlush Event} id: 15, notes: behave test, customer_id: 9, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10ced32f0  session: 0x10c3a2e00  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,454 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109f26cf0, at=15:08:11.892, user=sam, request=PATCH /api/Item/14/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:11,892 - logic_logger - INFO
-..Item[14] {Update - client} id: 14, order_id: 15, product_id: 1, quantity:  [2-->] 7, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10aa5ef50  session: 0x109f26cf0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:11,892 - logic_logger - INFO
-..Item[14] {Formula amount} id: 14, order_id: 15, product_id: 1, quantity:  [2-->] 7, amount:  [300.0000000000-->] 1050.0000000000, unit_price: 150.0000000000  row: 0x10aa5ef50  session: 0x109f26cf0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:11,892 - logic_logger - INFO
-....Order[15] {Update - Adjusting order: amount_total} id: 15, notes: behave test, customer_id: 9, CreatedOn: None, date_shipped: None, amount_total:  [300.0000000000-->] 1050.0000000000, order_status: Started, item_count: 1  row: 0x10aa53f70  session: 0x109f26cf0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:11,893 - logic_logger - INFO
-......Customer[9] {Update - Adjusting customer: balance} id: 9, name: Test 1798067291878382000, balance:  [300.0000000000-->] 1050.0000000000, credit_limit: 1000.0000000000, email: None, email_opt_out: None  row: 0x10aa769d0  session: 0x109f26cf0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:11,893 - logic_logger - INFO
-......Customer[9] {Constraint Failure (Customer.credit_limit_check): Customer Test 1798067291878382000: balance (1050.0000000000) exceeds credit limit (1000.0000000000)} id: 9, name: Test 1798067291878382000, balance:  [300.0000000000-->] 1050.0000000000, credit_limit: 1000.0000000000, email: None, email_opt_out: None  row: 0x10aa769d0  session: 0x109f26cf0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:11,893 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a3460, at=18:33:19.457, user=sam, request=PATCH /api/Item/14/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:19,457 - logic_logger - INFO
+..Item[14] {Update - client} id: 14, order_id: 15, product_id: 1, quantity:  [2-->] 7, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10cedbad0  session: 0x10c3a3460  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,457 - logic_logger - INFO
+..Item[14] {Formula amount} id: 14, order_id: 15, product_id: 1, quantity:  [2-->] 7, amount:  [300.0000000000-->] 1050.0000000000, unit_price: 150.0000000000  row: 0x10cedbad0  session: 0x10c3a3460  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,458 - logic_logger - INFO
+....Order[15] {Update - Adjusting order: amount_total} id: 15, notes: behave test, customer_id: 9, CreatedOn: None, date_shipped: None, amount_total:  [300.0000000000-->] 1050.0000000000, order_status: Started, item_count: 1  row: 0x10ced3f70  session: 0x10c3a3460  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,458 - logic_logger - INFO
+......Customer[9] {Update - Adjusting customer: balance} id: 9, name: Test 1798079599443945000, balance:  [300.0000000000-->] 1050.0000000000, credit_limit: 1000.0000000000, email: None, email_opt_out: None  row: 0x10cee7550  session: 0x10c3a3460  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,458 - logic_logger - INFO
+......Customer[9] {Constraint Failure (Customer.credit_limit_check): Customer Test 1798079599443945000: balance (1050.0000000000) exceeds credit limit (1000.0000000000)} id: 9, name: Test 1798079599443945000, balance:  [300.0000000000-->] 1050.0000000000, credit_limit: 1000.0000000000, email: None, email_opt_out: None  row: 0x10cee7550  session: 0x10c3a3460  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,458 - logic_logger - INFO
 
 ```
 </details>
@@ -1030,42 +1051,42 @@ Logic Phase:		ROW LOGIC		(session=0x109f26cf0, at=15:08:11.892, user=sam, reques
     1. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None and row.order_status != 'Cancelled'))  
   Order  
     2. Derive Order.date_shipped as Formula (set on when_condition) (1): Rule.formula(derive=models.Order.date_shipped, as [...]  
-    3. Derive Order.amount_total as Sum(Item.amount Where  - None)  
-    4. Derive Order.item_count as Count(Item Where  - None)  
+    3. Derive Order.item_count as Count(Item Where  - None)  
+    4. Derive Order.amount_total as Sum(Item.amount Where  - None)  
   Item  
-    5. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
-    6. Derive Item.unit_price as Copy(product.unit_price)  
+    5. Derive Item.unit_price as Copy(product.unit_price)  
+    6. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
 ```
 **Logic Log** in Scenario: Changing a quantity adjusts the balance (3 transactions)
 ```
-Logic Phase:		ROW LOGIC		(session=0x10aa846b0, at=15:08:11.903, user=sam, request=POST /api/Order/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:11,903 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 10, CreatedOn: None, date_shipped: None, amount_total: None, order_status: None, item_count: None  row: 0x10aa52d50  session: 0x10aa846b0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:11,903 - logic_logger - INFO
-..Order[None] {server_defaults: order_status item_count } id: None, notes: behave test, customer_id: 10, CreatedOn: None, date_shipped: None, amount_total: None, order_status: Started, item_count: 0  row: 0x10aa52d50  session: 0x10aa846b0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:11,903 - logic_logger - INFO
-..Order[None] {server aggregate_defaults: amount_total item_count } id: None, notes: behave test, customer_id: 10, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10aa52d50  session: 0x10aa846b0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:11,903 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10aa846b0, at=15:08:11.904, user=sam, request=POST /api/Order/)   										 - 2026-12-23 15:08:11,904 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10aa846b0, at=15:08:11.904, user=sam, request=POST /api/Order/)   										 - 2026-12-23 15:08:11,904 - logic_logger - INFO
-..Order[16] {AfterFlush Event} id: 16, notes: behave test, customer_id: 10, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10aa52d50  session: 0x10aa846b0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:11,904 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10ce009e0, at=18:33:19.467, user=sam, request=POST /api/Order/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:19,467 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 10, CreatedOn: None, date_shipped: None, amount_total: None, order_status: None, item_count: None  row: 0x10ced2e90  session: 0x10ce009e0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,468 - logic_logger - INFO
+..Order[None] {server_defaults: order_status item_count } id: None, notes: behave test, customer_id: 10, CreatedOn: None, date_shipped: None, amount_total: None, order_status: Started, item_count: 0  row: 0x10ced2e90  session: 0x10ce009e0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,468 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total item_count } id: None, notes: behave test, customer_id: 10, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10ced2e90  session: 0x10ce009e0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,468 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10ce009e0, at=18:33:19.469, user=sam, request=POST /api/Order/)   										 - 2026-12-23 18:33:19,469 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10ce009e0, at=18:33:19.469, user=sam, request=POST /api/Order/)   										 - 2026-12-23 18:33:19,469 - logic_logger - INFO
+..Order[16] {AfterFlush Event} id: 16, notes: behave test, customer_id: 10, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10ced2e90  session: 0x10ce009e0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,469 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109f26cf0, at=15:08:11.907, user=sam, request=POST /api/Item/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:11,907 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: 16, product_id: 1, quantity: 2, amount: None, unit_price: None  row: 0x10aa77dd0  session: 0x109f26cf0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:11,907 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 16, product_id: 1, quantity: 2, amount: None, unit_price: 150.0000000000  row: 0x10aa77dd0  session: 0x109f26cf0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:11,908 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: 16, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10aa77dd0  session: 0x109f26cf0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:11,908 - logic_logger - INFO
-....Order[16] {Update - Adjusting order: item_count, amount_total} id: 16, notes: behave test, customer_id: 10, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10aa531b0  session: 0x109f26cf0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:11,908 - logic_logger - INFO
-......Customer[10] {Update - Adjusting customer: balance} id: 10, name: Test 1798067291898852000, balance:  [0E-10-->] 300.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10aa77750  session: 0x109f26cf0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:11,908 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109f26cf0, at=15:08:11.909, user=sam, request=POST /api/Item/)   										 - 2026-12-23 15:08:11,909 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f26cf0, at=15:08:11.909, user=sam, request=POST /api/Item/)   										 - 2026-12-23 15:08:11,909 - logic_logger - INFO
-....Order[16] {AfterFlush Event} id: 16, notes: behave test, customer_id: 10, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10aa531b0  session: 0x109f26cf0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:11,909 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a3460, at=18:33:19.472, user=sam, request=POST /api/Item/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:19,472 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 16, product_id: 1, quantity: 2, amount: None, unit_price: None  row: 0x10cee6cd0  session: 0x10c3a3460  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,472 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 16, product_id: 1, quantity: 2, amount: None, unit_price: 150.0000000000  row: 0x10cee6cd0  session: 0x10c3a3460  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,473 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 16, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10cee6cd0  session: 0x10c3a3460  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,473 - logic_logger - INFO
+....Order[16] {Update - Adjusting order: item_count, amount_total} id: 16, notes: behave test, customer_id: 10, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10ced27b0  session: 0x10c3a3460  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,473 - logic_logger - INFO
+......Customer[10] {Update - Adjusting customer: balance} id: 10, name: Test 1798079599463724000, balance:  [0E-10-->] 300.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10cee60d0  session: 0x10c3a3460  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,473 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a3460, at=18:33:19.474, user=sam, request=POST /api/Item/)   										 - 2026-12-23 18:33:19,474 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a3460, at=18:33:19.474, user=sam, request=POST /api/Item/)   										 - 2026-12-23 18:33:19,474 - logic_logger - INFO
+....Order[16] {AfterFlush Event} id: 16, notes: behave test, customer_id: 10, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10ced27b0  session: 0x10c3a3460  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,474 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109f26e00, at=15:08:11.913, user=sam, request=PATCH /api/Item/15/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:11,913 - logic_logger - INFO
-..Item[15] {Update - client} id: 15, order_id: 16, product_id: 1, quantity:  [2-->] 5, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10aa76ed0  session: 0x109f26e00  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:11,913 - logic_logger - INFO
-..Item[15] {Formula amount} id: 15, order_id: 16, product_id: 1, quantity:  [2-->] 5, amount:  [300.0000000000-->] 750.0000000000, unit_price: 150.0000000000  row: 0x10aa76ed0  session: 0x109f26e00  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:11,913 - logic_logger - INFO
-....Order[16] {Update - Adjusting order: amount_total} id: 16, notes: behave test, customer_id: 10, CreatedOn: None, date_shipped: None, amount_total:  [300.0000000000-->] 750.0000000000, order_status: Started, item_count: 1  row: 0x10aa52df0  session: 0x109f26e00  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:11,913 - logic_logger - INFO
-......Customer[10] {Update - Adjusting customer: balance} id: 10, name: Test 1798067291898852000, balance:  [300.0000000000-->] 750.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10a965cd0  session: 0x109f26e00  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:11,913 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109f26e00, at=15:08:11.914, user=sam, request=PATCH /api/Item/15/)   										 - 2026-12-23 15:08:11,914 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f26e00, at=15:08:11.915, user=sam, request=PATCH /api/Item/15/)   										 - 2026-12-23 15:08:11,915 - logic_logger - INFO
-....Order[16] {AfterFlush Event} id: 16, notes: behave test, customer_id: 10, CreatedOn: None, date_shipped: None, amount_total:  [300.0000000000-->] 750.0000000000, order_status: Started, item_count: 1  row: 0x10aa52df0  session: 0x109f26e00  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:11,915 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a2e00, at=18:33:19.478, user=sam, request=PATCH /api/Item/15/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:19,478 - logic_logger - INFO
+..Item[15] {Update - client} id: 15, order_id: 16, product_id: 1, quantity:  [2-->] 5, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10cee5e50  session: 0x10c3a2e00  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,478 - logic_logger - INFO
+..Item[15] {Formula amount} id: 15, order_id: 16, product_id: 1, quantity:  [2-->] 5, amount:  [300.0000000000-->] 750.0000000000, unit_price: 150.0000000000  row: 0x10cee5e50  session: 0x10c3a2e00  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,478 - logic_logger - INFO
+....Order[16] {Update - Adjusting order: amount_total} id: 16, notes: behave test, customer_id: 10, CreatedOn: None, date_shipped: None, amount_total:  [300.0000000000-->] 750.0000000000, order_status: Started, item_count: 1  row: 0x10ced2210  session: 0x10c3a2e00  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,478 - logic_logger - INFO
+......Customer[10] {Update - Adjusting customer: balance} id: 10, name: Test 1798079599463724000, balance:  [300.0000000000-->] 750.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10cddf650  session: 0x10c3a2e00  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,478 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a2e00, at=18:33:19.479, user=sam, request=PATCH /api/Item/15/)   										 - 2026-12-23 18:33:19,479 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a2e00, at=18:33:19.480, user=sam, request=PATCH /api/Item/15/)   										 - 2026-12-23 18:33:19,480 - logic_logger - INFO
+....Order[16] {AfterFlush Event} id: 16, notes: behave test, customer_id: 10, CreatedOn: None, date_shipped: None, amount_total:  [300.0000000000-->] 750.0000000000, order_status: Started, item_count: 1  row: 0x10ced2210  session: 0x10c3a2e00  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,480 - logic_logger - INFO
 
 ```
 </details>
@@ -1098,52 +1119,52 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f26e00, at=15:08:11.915, user=sam,
     1. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None and row.order_status != 'Cancelled'))  
   Order  
     2. Derive Order.date_shipped as Formula (set on when_condition) (1): Rule.formula(derive=models.Order.date_shipped, as [...]  
-    3. Derive Order.amount_total as Sum(Item.amount Where  - None)  
-    4. Derive Order.item_count as Count(Item Where  - None)  
+    3. Derive Order.item_count as Count(Item Where  - None)  
+    4. Derive Order.amount_total as Sum(Item.amount Where  - None)  
   Item  
-    5. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
-    6. Derive Item.unit_price as Copy(product.unit_price)  
+    5. Derive Item.unit_price as Copy(product.unit_price)  
+    6. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
 ```
 **Logic Log** in Scenario: Deleting an Item reduces the balance (4 transactions)
 ```
-Logic Phase:		ROW LOGIC		(session=0x109f27020, at=15:08:11.928, user=sam, request=POST /api/Order/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:11,928 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 11, CreatedOn: None, date_shipped: None, amount_total: None, order_status: None, item_count: None  row: 0x10a94ef30  session: 0x109f27020  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:11,928 - logic_logger - INFO
-..Order[None] {server_defaults: order_status item_count } id: None, notes: behave test, customer_id: 11, CreatedOn: None, date_shipped: None, amount_total: None, order_status: Started, item_count: 0  row: 0x10a94ef30  session: 0x109f27020  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:11,928 - logic_logger - INFO
-..Order[None] {server aggregate_defaults: amount_total item_count } id: None, notes: behave test, customer_id: 11, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10a94ef30  session: 0x109f27020  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:11,928 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109f27020, at=15:08:11.929, user=sam, request=POST /api/Order/)   										 - 2026-12-23 15:08:11,929 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f27020, at=15:08:11.929, user=sam, request=POST /api/Order/)   										 - 2026-12-23 15:08:11,929 - logic_logger - INFO
-..Order[17] {AfterFlush Event} id: 17, notes: behave test, customer_id: 11, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10a94ef30  session: 0x109f27020  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:11,929 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a3130, at=18:33:19.493, user=sam, request=POST /api/Order/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:19,493 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 11, CreatedOn: None, date_shipped: None, amount_total: None, order_status: None, item_count: None  row: 0x10cdc6f30  session: 0x10c3a3130  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,493 - logic_logger - INFO
+..Order[None] {server_defaults: order_status item_count } id: None, notes: behave test, customer_id: 11, CreatedOn: None, date_shipped: None, amount_total: None, order_status: Started, item_count: 0  row: 0x10cdc6f30  session: 0x10c3a3130  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,493 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total item_count } id: None, notes: behave test, customer_id: 11, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10cdc6f30  session: 0x10c3a3130  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,493 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a3130, at=18:33:19.494, user=sam, request=POST /api/Order/)   										 - 2026-12-23 18:33:19,494 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a3130, at=18:33:19.494, user=sam, request=POST /api/Order/)   										 - 2026-12-23 18:33:19,494 - logic_logger - INFO
+..Order[17] {AfterFlush Event} id: 17, notes: behave test, customer_id: 11, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10cdc6f30  session: 0x10c3a3130  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,494 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109f27bd0, at=15:08:11.932, user=sam, request=POST /api/Item/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:11,932 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: 17, product_id: 1, quantity: 2, amount: None, unit_price: None  row: 0x109ed7c50  session: 0x109f27bd0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:11,932 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 17, product_id: 1, quantity: 2, amount: None, unit_price: 150.0000000000  row: 0x109ed7c50  session: 0x109f27bd0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:11,933 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: 17, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x109ed7c50  session: 0x109f27bd0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:11,933 - logic_logger - INFO
-....Order[17] {Update - Adjusting order: item_count, amount_total} id: 17, notes: behave test, customer_id: 11, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10aa7ce10  session: 0x109f27bd0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:11,933 - logic_logger - INFO
-......Customer[11] {Update - Adjusting customer: balance} id: 11, name: Test 1798067291924600000, balance:  [0E-10-->] 300.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10a9704d0  session: 0x109f27bd0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:11,933 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109f27bd0, at=15:08:11.934, user=sam, request=POST /api/Item/)   										 - 2026-12-23 15:08:11,934 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f27bd0, at=15:08:11.934, user=sam, request=POST /api/Item/)   										 - 2026-12-23 15:08:11,934 - logic_logger - INFO
-....Order[17] {AfterFlush Event} id: 17, notes: behave test, customer_id: 11, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10aa7ce10  session: 0x109f27bd0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:11,934 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a3ce0, at=18:33:19.497, user=sam, request=POST /api/Item/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:19,497 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 17, product_id: 1, quantity: 2, amount: None, unit_price: None  row: 0x10cee55d0  session: 0x10c3a3ce0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,497 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 17, product_id: 1, quantity: 2, amount: None, unit_price: 150.0000000000  row: 0x10cee55d0  session: 0x10c3a3ce0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,498 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 17, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10cee55d0  session: 0x10c3a3ce0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,498 - logic_logger - INFO
+....Order[17] {Update - Adjusting order: item_count, amount_total} id: 17, notes: behave test, customer_id: 11, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10cf04e10  session: 0x10c3a3ce0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,498 - logic_logger - INFO
+......Customer[11] {Update - Adjusting customer: balance} id: 11, name: Test 1798079599489374000, balance:  [0E-10-->] 300.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10cf02cd0  session: 0x10c3a3ce0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,498 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a3ce0, at=18:33:19.499, user=sam, request=POST /api/Item/)   										 - 2026-12-23 18:33:19,499 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a3ce0, at=18:33:19.499, user=sam, request=POST /api/Item/)   										 - 2026-12-23 18:33:19,499 - logic_logger - INFO
+....Order[17] {AfterFlush Event} id: 17, notes: behave test, customer_id: 11, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10cf04e10  session: 0x10c3a3ce0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,499 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109f27f00, at=15:08:11.937, user=sam, request=POST /api/Item/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:11,937 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: 17, product_id: 2, quantity: 3, amount: None, unit_price: None  row: 0x10aa5e150  session: 0x109f27f00  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:11,937 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 17, product_id: 2, quantity: 3, amount: None, unit_price: 90.0000000000  row: 0x10aa5e150  session: 0x109f27f00  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:11,938 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: 17, product_id: 2, quantity: 3, amount: 270.0000000000, unit_price: 90.0000000000  row: 0x10aa5e150  session: 0x109f27f00  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:11,938 - logic_logger - INFO
-....Order[17] {Update - Adjusting order: item_count, amount_total} id: 17, notes: behave test, customer_id: 11, CreatedOn: None, date_shipped: None, amount_total:  [300.0000000000-->] 570.0000000000, order_status: Started, item_count:  [1-->] 2  row: 0x10aa7c910  session: 0x109f27f00  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:11,938 - logic_logger - INFO
-......Customer[11] {Update - Adjusting customer: balance} id: 11, name: Test 1798067291924600000, balance:  [300.0000000000-->] 570.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10a973dd0  session: 0x109f27f00  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:11,938 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109f27f00, at=15:08:11.939, user=sam, request=POST /api/Item/)   										 - 2026-12-23 15:08:11,939 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f27f00, at=15:08:11.939, user=sam, request=POST /api/Item/)   										 - 2026-12-23 15:08:11,939 - logic_logger - INFO
-....Order[17] {AfterFlush Event} id: 17, notes: behave test, customer_id: 11, CreatedOn: None, date_shipped: None, amount_total:  [300.0000000000-->] 570.0000000000, order_status: Started, item_count:  [1-->] 2  row: 0x10aa7c910  session: 0x109f27f00  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:11,940 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a3ac0, at=18:33:19.502, user=sam, request=POST /api/Item/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:19,502 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 17, product_id: 2, quantity: 3, amount: None, unit_price: None  row: 0x10ceda8d0  session: 0x10c3a3ac0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,502 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 17, product_id: 2, quantity: 3, amount: None, unit_price: 90.0000000000  row: 0x10ceda8d0  session: 0x10c3a3ac0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,503 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 17, product_id: 2, quantity: 3, amount: 270.0000000000, unit_price: 90.0000000000  row: 0x10ceda8d0  session: 0x10c3a3ac0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,503 - logic_logger - INFO
+....Order[17] {Update - Adjusting order: item_count, amount_total} id: 17, notes: behave test, customer_id: 11, CreatedOn: None, date_shipped: None, amount_total:  [300.0000000000-->] 570.0000000000, order_status: Started, item_count:  [1-->] 2  row: 0x10cf04910  session: 0x10c3a3ac0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,503 - logic_logger - INFO
+......Customer[11] {Update - Adjusting customer: balance} id: 11, name: Test 1798079599489374000, balance:  [300.0000000000-->] 570.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10cf0c9d0  session: 0x10c3a3ac0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,503 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a3ac0, at=18:33:19.504, user=sam, request=POST /api/Item/)   										 - 2026-12-23 18:33:19,504 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a3ac0, at=18:33:19.504, user=sam, request=POST /api/Item/)   										 - 2026-12-23 18:33:19,504 - logic_logger - INFO
+....Order[17] {AfterFlush Event} id: 17, notes: behave test, customer_id: 11, CreatedOn: None, date_shipped: None, amount_total:  [300.0000000000-->] 570.0000000000, order_status: Started, item_count:  [1-->] 2  row: 0x10cf04910  session: 0x10c3a3ac0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,504 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109f27ce0, at=15:08:11.943, user=sam, request=DELETE /api/Item/16/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:11,943 - logic_logger - INFO
-..Item[16] {Delete - client} id: 16, order_id: 17, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x109f6bad0  session: 0x109f27ce0  ins_upd_dlt: dlt, initial: dlt - 2026-12-23 15:08:11,943 - logic_logger - INFO
-....Order[17] {Update - Adjusting order: item_count, amount_total} id: 17, notes: behave test, customer_id: 11, CreatedOn: None, date_shipped: None, amount_total:  [570.0000000000-->] 270.0000000000, order_status: Started, item_count:  [2-->] 1  row: 0x10aa7df90  session: 0x109f27ce0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:11,943 - logic_logger - INFO
-......Customer[11] {Update - Adjusting customer: balance} id: 11, name: Test 1798067291924600000, balance:  [570.0000000000-->] 270.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10a973750  session: 0x109f27ce0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:11,944 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109f27ce0, at=15:08:11.944, user=sam, request=DELETE /api/Item/16/)   										 - 2026-12-23 15:08:11,944 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f27ce0, at=15:08:11.945, user=sam, request=DELETE /api/Item/16/)   										 - 2026-12-23 15:08:11,945 - logic_logger - INFO
-....Order[17] {AfterFlush Event} id: 17, notes: behave test, customer_id: 11, CreatedOn: None, date_shipped: None, amount_total:  [570.0000000000-->] 270.0000000000, order_status: Started, item_count:  [2-->] 1  row: 0x10aa7df90  session: 0x109f27ce0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:11,945 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a3df0, at=18:33:19.508, user=sam, request=DELETE /api/Item/16/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:19,508 - logic_logger - INFO
+..Item[16] {Delete - client} id: 16, order_id: 17, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10cf03c50  session: 0x10c3a3df0  ins_upd_dlt: dlt, initial: dlt - 2026-12-23 18:33:19,508 - logic_logger - INFO
+....Order[17] {Update - Adjusting order: item_count, amount_total} id: 17, notes: behave test, customer_id: 11, CreatedOn: None, date_shipped: None, amount_total:  [570.0000000000-->] 270.0000000000, order_status: Started, item_count:  [2-->] 1  row: 0x10cf05f90  session: 0x10c3a3df0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,508 - logic_logger - INFO
+......Customer[11] {Update - Adjusting customer: balance} id: 11, name: Test 1798079599489374000, balance:  [570.0000000000-->] 270.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10cf038d0  session: 0x10c3a3df0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,509 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a3df0, at=18:33:19.509, user=sam, request=DELETE /api/Item/16/)   										 - 2026-12-23 18:33:19,509 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a3df0, at=18:33:19.510, user=sam, request=DELETE /api/Item/16/)   										 - 2026-12-23 18:33:19,510 - logic_logger - INFO
+....Order[17] {AfterFlush Event} id: 17, notes: behave test, customer_id: 11, CreatedOn: None, date_shipped: None, amount_total:  [570.0000000000-->] 270.0000000000, order_status: Started, item_count:  [2-->] 1  row: 0x10cf05f90  session: 0x10c3a3df0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,510 - logic_logger - INFO
 
 ```
 </details>
@@ -1175,41 +1196,41 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f27ce0, at=15:08:11.945, user=sam,
     1. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None and row.order_status != 'Cancelled'))  
   Order  
     2. Derive Order.date_shipped as Formula (set on when_condition) (1): Rule.formula(derive=models.Order.date_shipped, as [...]  
-    3. Derive Order.amount_total as Sum(Item.amount Where  - None)  
-    4. Derive Order.item_count as Count(Item Where  - None)  
+    3. Derive Order.item_count as Count(Item Where  - None)  
+    4. Derive Order.amount_total as Sum(Item.amount Where  - None)  
   Item  
-    5. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
-    6. Derive Item.unit_price as Copy(product.unit_price)  
+    5. Derive Item.unit_price as Copy(product.unit_price)  
+    6. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
 ```
 **Logic Log** in Scenario: Moving an Order to another Customer adjusts both balances (3 transactions)
 ```
-Logic Phase:		ROW LOGIC		(session=0x109f27020, at=15:08:11.957, user=sam, request=POST /api/Order/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:11,957 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 12, CreatedOn: None, date_shipped: None, amount_total: None, order_status: None, item_count: None  row: 0x10aa528f0  session: 0x109f27020  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:11,957 - logic_logger - INFO
-..Order[None] {server_defaults: order_status item_count } id: None, notes: behave test, customer_id: 12, CreatedOn: None, date_shipped: None, amount_total: None, order_status: Started, item_count: 0  row: 0x10aa528f0  session: 0x109f27020  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:11,957 - logic_logger - INFO
-..Order[None] {server aggregate_defaults: amount_total item_count } id: None, notes: behave test, customer_id: 12, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10aa528f0  session: 0x109f27020  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:11,957 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109f27020, at=15:08:11.958, user=sam, request=POST /api/Order/)   										 - 2026-12-23 15:08:11,958 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f27020, at=15:08:11.958, user=sam, request=POST /api/Order/)   										 - 2026-12-23 15:08:11,958 - logic_logger - INFO
-..Order[18] {AfterFlush Event} id: 18, notes: behave test, customer_id: 12, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10aa528f0  session: 0x109f27020  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:11,958 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a3130, at=18:33:19.522, user=sam, request=POST /api/Order/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:19,522 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 12, CreatedOn: None, date_shipped: None, amount_total: None, order_status: None, item_count: None  row: 0x10cdc7a70  session: 0x10c3a3130  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,522 - logic_logger - INFO
+..Order[None] {server_defaults: order_status item_count } id: None, notes: behave test, customer_id: 12, CreatedOn: None, date_shipped: None, amount_total: None, order_status: Started, item_count: 0  row: 0x10cdc7a70  session: 0x10c3a3130  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,522 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total item_count } id: None, notes: behave test, customer_id: 12, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10cdc7a70  session: 0x10c3a3130  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,522 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a3130, at=18:33:19.523, user=sam, request=POST /api/Order/)   										 - 2026-12-23 18:33:19,523 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a3130, at=18:33:19.523, user=sam, request=POST /api/Order/)   										 - 2026-12-23 18:33:19,523 - logic_logger - INFO
+..Order[18] {AfterFlush Event} id: 18, notes: behave test, customer_id: 12, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10cdc7a70  session: 0x10c3a3130  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,523 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109f27350, at=15:08:11.961, user=sam, request=POST /api/Item/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:11,961 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: 18, product_id: 1, quantity: 2, amount: None, unit_price: None  row: 0x10a964850  session: 0x109f27350  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:11,961 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 18, product_id: 1, quantity: 2, amount: None, unit_price: 150.0000000000  row: 0x10a964850  session: 0x109f27350  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:11,961 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: 18, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10a964850  session: 0x109f27350  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:11,961 - logic_logger - INFO
-....Order[18] {Update - Adjusting order: item_count, amount_total} id: 18, notes: behave test, customer_id: 12, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10aa52490  session: 0x109f27350  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:11,961 - logic_logger - INFO
-......Customer[12] {Update - Adjusting customer: balance} id: 12, name: Test 1798067291953418000, balance:  [0E-10-->] 300.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10aa5eb50  session: 0x109f27350  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:11,962 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109f27350, at=15:08:11.963, user=sam, request=POST /api/Item/)   										 - 2026-12-23 15:08:11,963 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f27350, at=15:08:11.963, user=sam, request=POST /api/Item/)   										 - 2026-12-23 15:08:11,963 - logic_logger - INFO
-....Order[18] {AfterFlush Event} id: 18, notes: behave test, customer_id: 12, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10aa52490  session: 0x109f27350  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:11,963 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a2cf0, at=18:33:19.526, user=sam, request=POST /api/Item/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:19,526 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 18, product_id: 1, quantity: 2, amount: None, unit_price: None  row: 0x10cf008d0  session: 0x10c3a2cf0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,526 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 18, product_id: 1, quantity: 2, amount: None, unit_price: 150.0000000000  row: 0x10cf008d0  session: 0x10c3a2cf0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,527 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 18, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10cf008d0  session: 0x10c3a2cf0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,527 - logic_logger - INFO
+....Order[18] {Update - Adjusting order: item_count, amount_total} id: 18, notes: behave test, customer_id: 12, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10ced37f0  session: 0x10c3a2cf0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,527 - logic_logger - INFO
+......Customer[12] {Update - Adjusting customer: balance} id: 12, name: Test 1798079599518441000, balance:  [0E-10-->] 300.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10cedaed0  session: 0x10c3a2cf0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,527 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a2cf0, at=18:33:19.528, user=sam, request=POST /api/Item/)   										 - 2026-12-23 18:33:19,528 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a2cf0, at=18:33:19.528, user=sam, request=POST /api/Item/)   										 - 2026-12-23 18:33:19,528 - logic_logger - INFO
+....Order[18] {AfterFlush Event} id: 18, notes: behave test, customer_id: 12, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10ced37f0  session: 0x10c3a2cf0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,528 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109f27240, at=15:08:11.969, user=sam, request=PATCH /api/Order/18/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:11,969 - logic_logger - INFO
-..Order[18] {Update - client} id: 18, notes: behave test, customer_id:  [12-->] 13, CreatedOn: None, date_shipped: None, amount_total: 300.0000000000, order_status: Started, item_count: 1  row: 0x10aa7d8b0  session: 0x109f27240  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:11,969 - logic_logger - INFO
-....Customer[13] {Update - Adjusting customer: balance, balance} id: 13, name: Test 1798067291965285000, balance:  [0E-10-->] 300.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10aa74b50  session: 0x109f27240  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:11,970 - logic_logger - INFO
-....Customer[12] {Update - Adjusting Old customer} id: 12, name: Test 1798067291953418000, balance:  [300.0000000000-->] 0E-10, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10aa74f50  session: 0x109f27240  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:11,970 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109f27240, at=15:08:11.971, user=sam, request=PATCH /api/Order/18/)   										 - 2026-12-23 15:08:11,971 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f27240, at=15:08:11.971, user=sam, request=PATCH /api/Order/18/)   										 - 2026-12-23 15:08:11,971 - logic_logger - INFO
-..Order[18] {AfterFlush Event} id: 18, notes: behave test, customer_id:  [12-->] 13, CreatedOn: None, date_shipped: None, amount_total: 300.0000000000, order_status: Started, item_count: 1  row: 0x10aa7d8b0  session: 0x109f27240  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:11,971 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a28b0, at=18:33:19.535, user=sam, request=PATCH /api/Order/18/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:19,535 - logic_logger - INFO
+..Order[18] {Update - client} id: 18, notes: behave test, customer_id:  [12-->] 13, CreatedOn: None, date_shipped: None, amount_total: 300.0000000000, order_status: Started, item_count: 1  row: 0x10cf05810  session: 0x10c3a28b0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,535 - logic_logger - INFO
+....Customer[13] {Update - Adjusting customer: balance, balance} id: 13, name: Test 1798079599530676000, balance:  [0E-10-->] 300.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10cee6dd0  session: 0x10c3a28b0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,535 - logic_logger - INFO
+....Customer[12] {Update - Adjusting Old customer} id: 12, name: Test 1798079599518441000, balance:  [300.0000000000-->] 0E-10, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10cee5ed0  session: 0x10c3a28b0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,536 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a28b0, at=18:33:19.536, user=sam, request=PATCH /api/Order/18/)   										 - 2026-12-23 18:33:19,536 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a28b0, at=18:33:19.537, user=sam, request=PATCH /api/Order/18/)   										 - 2026-12-23 18:33:19,537 - logic_logger - INFO
+..Order[18] {AfterFlush Event} id: 18, notes: behave test, customer_id:  [12-->] 13, CreatedOn: None, date_shipped: None, amount_total: 300.0000000000, order_status: Started, item_count: 1  row: 0x10cf05810  session: 0x10c3a28b0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,537 - logic_logger - INFO
 
 ```
 </details>
@@ -1244,65 +1265,65 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f27240, at=15:08:11.971, user=sam,
     1. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None and row.order_status != 'Cancelled'))  
   Order  
     2. Derive Order.date_shipped as Formula (set on when_condition) (1): Rule.formula(derive=models.Order.date_shipped, as [...]  
-    3. Derive Order.amount_total as Sum(Item.amount Where  - None)  
-    4. Derive Order.item_count as Count(Item Where  - None)  
+    3. Derive Order.item_count as Count(Item Where  - None)  
+    4. Derive Order.amount_total as Sum(Item.amount Where  - None)  
   Item  
-    5. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
-    6. Derive Item.unit_price as Copy(product.unit_price)  
+    5. Derive Item.unit_price as Copy(product.unit_price)  
+    6. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
 ```
 **Logic Log** in Scenario: Moving an Item to another Order adjusts both Orders (5 transactions)
 ```
-Logic Phase:		ROW LOGIC		(session=0x10aa84c00, at=15:08:11.982, user=sam, request=POST /api/Order/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:11,982 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 14, CreatedOn: None, date_shipped: None, amount_total: None, order_status: None, item_count: None  row: 0x10aa51810  session: 0x10aa84c00  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:11,983 - logic_logger - INFO
-..Order[None] {server_defaults: order_status item_count } id: None, notes: behave test, customer_id: 14, CreatedOn: None, date_shipped: None, amount_total: None, order_status: Started, item_count: 0  row: 0x10aa51810  session: 0x10aa84c00  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:11,983 - logic_logger - INFO
-..Order[None] {server aggregate_defaults: amount_total item_count } id: None, notes: behave test, customer_id: 14, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10aa51810  session: 0x10aa84c00  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:11,983 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10aa84c00, at=15:08:11.983, user=sam, request=POST /api/Order/)   										 - 2026-12-23 15:08:11,983 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10aa84c00, at=15:08:11.984, user=sam, request=POST /api/Order/)   										 - 2026-12-23 15:08:11,984 - logic_logger - INFO
-..Order[19] {AfterFlush Event} id: 19, notes: behave test, customer_id: 14, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10aa51810  session: 0x10aa84c00  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:11,984 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10ce008d0, at=18:33:19.548, user=sam, request=POST /api/Order/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:19,548 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 14, CreatedOn: None, date_shipped: None, amount_total: None, order_status: None, item_count: None  row: 0x10ced3750  session: 0x10ce008d0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,548 - logic_logger - INFO
+..Order[None] {server_defaults: order_status item_count } id: None, notes: behave test, customer_id: 14, CreatedOn: None, date_shipped: None, amount_total: None, order_status: Started, item_count: 0  row: 0x10ced3750  session: 0x10ce008d0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,548 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total item_count } id: None, notes: behave test, customer_id: 14, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10ced3750  session: 0x10ce008d0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,548 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10ce008d0, at=18:33:19.549, user=sam, request=POST /api/Order/)   										 - 2026-12-23 18:33:19,549 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10ce008d0, at=18:33:19.549, user=sam, request=POST /api/Order/)   										 - 2026-12-23 18:33:19,549 - logic_logger - INFO
+..Order[19] {AfterFlush Event} id: 19, notes: behave test, customer_id: 14, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10ced3750  session: 0x10ce008d0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,549 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109f26690, at=15:08:11.986, user=sam, request=POST /api/Item/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:11,986 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: 19, product_id: 1, quantity: 2, amount: None, unit_price: None  row: 0x10aa76fd0  session: 0x109f26690  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:11,986 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 19, product_id: 1, quantity: 2, amount: None, unit_price: 150.0000000000  row: 0x10aa76fd0  session: 0x109f26690  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:11,987 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: 19, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10aa76fd0  session: 0x109f26690  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:11,987 - logic_logger - INFO
-....Order[19] {Update - Adjusting order: item_count, amount_total} id: 19, notes: behave test, customer_id: 14, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10aa52ad0  session: 0x109f26690  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:11,987 - logic_logger - INFO
-......Customer[14] {Update - Adjusting customer: balance} id: 14, name: Test 1798067291978875000, balance:  [0E-10-->] 300.0000000000, credit_limit: 5000.0000000000, email: None, email_opt_out: None  row: 0x10aa746d0  session: 0x109f26690  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:11,987 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109f26690, at=15:08:11.988, user=sam, request=POST /api/Item/)   										 - 2026-12-23 15:08:11,988 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f26690, at=15:08:11.989, user=sam, request=POST /api/Item/)   										 - 2026-12-23 15:08:11,989 - logic_logger - INFO
-....Order[19] {AfterFlush Event} id: 19, notes: behave test, customer_id: 14, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10aa52ad0  session: 0x109f26690  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:11,989 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a2690, at=18:33:19.552, user=sam, request=POST /api/Item/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:19,552 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 19, product_id: 1, quantity: 2, amount: None, unit_price: None  row: 0x10cee6f50  session: 0x10c3a2690  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,552 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 19, product_id: 1, quantity: 2, amount: None, unit_price: 150.0000000000  row: 0x10cee6f50  session: 0x10c3a2690  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,553 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 19, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10cee6f50  session: 0x10c3a2690  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,553 - logic_logger - INFO
+....Order[19] {Update - Adjusting order: item_count, amount_total} id: 19, notes: behave test, customer_id: 14, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10ced2cb0  session: 0x10c3a2690  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,553 - logic_logger - INFO
+......Customer[14] {Update - Adjusting customer: balance} id: 14, name: Test 1798079599544260000, balance:  [0E-10-->] 300.0000000000, credit_limit: 5000.0000000000, email: None, email_opt_out: None  row: 0x10cee6dd0  session: 0x10c3a2690  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,553 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a2690, at=18:33:19.554, user=sam, request=POST /api/Item/)   										 - 2026-12-23 18:33:19,554 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a2690, at=18:33:19.554, user=sam, request=POST /api/Item/)   										 - 2026-12-23 18:33:19,554 - logic_logger - INFO
+....Order[19] {AfterFlush Event} id: 19, notes: behave test, customer_id: 14, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10ced2cb0  session: 0x10c3a2690  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,555 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109f26f10, at=15:08:11.991, user=sam, request=POST /api/Order/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:11,991 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 14, CreatedOn: None, date_shipped: None, amount_total: None, order_status: None, item_count: None  row: 0x10aa53070  session: 0x109f26f10  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:11,991 - logic_logger - INFO
-..Order[None] {server_defaults: order_status item_count } id: None, notes: behave test, customer_id: 14, CreatedOn: None, date_shipped: None, amount_total: None, order_status: Started, item_count: 0  row: 0x10aa53070  session: 0x109f26f10  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:11,992 - logic_logger - INFO
-..Order[None] {server aggregate_defaults: amount_total item_count } id: None, notes: behave test, customer_id: 14, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10aa53070  session: 0x109f26f10  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:11,992 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109f26f10, at=15:08:11.992, user=sam, request=POST /api/Order/)   										 - 2026-12-23 15:08:11,992 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f26f10, at=15:08:11.992, user=sam, request=POST /api/Order/)   										 - 2026-12-23 15:08:11,992 - logic_logger - INFO
-..Order[20] {AfterFlush Event} id: 20, notes: behave test, customer_id: 14, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10aa53070  session: 0x109f26f10  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:11,992 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a3020, at=18:33:19.557, user=sam, request=POST /api/Order/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:19,557 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 14, CreatedOn: None, date_shipped: None, amount_total: None, order_status: None, item_count: None  row: 0x10ced2c10  session: 0x10c3a3020  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,557 - logic_logger - INFO
+..Order[None] {server_defaults: order_status item_count } id: None, notes: behave test, customer_id: 14, CreatedOn: None, date_shipped: None, amount_total: None, order_status: Started, item_count: 0  row: 0x10ced2c10  session: 0x10c3a3020  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,558 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total item_count } id: None, notes: behave test, customer_id: 14, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10ced2c10  session: 0x10c3a3020  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,558 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a3020, at=18:33:19.558, user=sam, request=POST /api/Order/)   										 - 2026-12-23 18:33:19,558 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a3020, at=18:33:19.558, user=sam, request=POST /api/Order/)   										 - 2026-12-23 18:33:19,558 - logic_logger - INFO
+..Order[20] {AfterFlush Event} id: 20, notes: behave test, customer_id: 14, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10ced2c10  session: 0x10c3a3020  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,558 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109f26cf0, at=15:08:11.995, user=sam, request=POST /api/Item/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:11,995 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: 20, product_id: 2, quantity: 1, amount: None, unit_price: None  row: 0x10aa74e50  session: 0x109f26cf0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:11,995 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 20, product_id: 2, quantity: 1, amount: None, unit_price: 90.0000000000  row: 0x10aa74e50  session: 0x109f26cf0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:11,996 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: 20, product_id: 2, quantity: 1, amount: 90.0000000000, unit_price: 90.0000000000  row: 0x10aa74e50  session: 0x109f26cf0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:11,996 - logic_logger - INFO
-....Order[20] {Update - Adjusting order: item_count, amount_total} id: 20, notes: behave test, customer_id: 14, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 90.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10aa52990  session: 0x109f26cf0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:11,996 - logic_logger - INFO
-......Customer[14] {Update - Adjusting customer: balance} id: 14, name: Test 1798067291978875000, balance:  [300.0000000000-->] 390.0000000000, credit_limit: 5000.0000000000, email: None, email_opt_out: None  row: 0x10aa5d1d0  session: 0x109f26cf0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:11,996 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109f26cf0, at=15:08:11.997, user=sam, request=POST /api/Item/)   										 - 2026-12-23 15:08:11,997 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f26cf0, at=15:08:11.997, user=sam, request=POST /api/Item/)   										 - 2026-12-23 15:08:11,997 - logic_logger - INFO
-....Order[20] {AfterFlush Event} id: 20, notes: behave test, customer_id: 14, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 90.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10aa52990  session: 0x109f26cf0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:11,997 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a3460, at=18:33:19.561, user=sam, request=POST /api/Item/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:19,561 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 20, product_id: 2, quantity: 1, amount: None, unit_price: None  row: 0x10cee5650  session: 0x10c3a3460  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,561 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 20, product_id: 2, quantity: 1, amount: None, unit_price: 90.0000000000  row: 0x10cee5650  session: 0x10c3a3460  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,562 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 20, product_id: 2, quantity: 1, amount: 90.0000000000, unit_price: 90.0000000000  row: 0x10cee5650  session: 0x10c3a3460  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,562 - logic_logger - INFO
+....Order[20] {Update - Adjusting order: item_count, amount_total} id: 20, notes: behave test, customer_id: 14, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 90.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10ced3570  session: 0x10c3a3460  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,562 - logic_logger - INFO
+......Customer[14] {Update - Adjusting customer: balance} id: 14, name: Test 1798079599544260000, balance:  [300.0000000000-->] 390.0000000000, credit_limit: 5000.0000000000, email: None, email_opt_out: None  row: 0x10ced9ad0  session: 0x10c3a3460  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,562 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a3460, at=18:33:19.563, user=sam, request=POST /api/Item/)   										 - 2026-12-23 18:33:19,563 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a3460, at=18:33:19.563, user=sam, request=POST /api/Item/)   										 - 2026-12-23 18:33:19,563 - logic_logger - INFO
+....Order[20] {AfterFlush Event} id: 20, notes: behave test, customer_id: 14, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 90.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10ced3570  session: 0x10c3a3460  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,563 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109f27350, at=15:08:12.001, user=sam, request=PATCH /api/Item/19/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,001 - logic_logger - INFO
-..Item[19] {Update - client} id: 19, order_id:  [19-->] 20, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10aa748d0  session: 0x109f27350  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,001 - logic_logger - INFO
-..Item[19] {Prune Formula: amount [['quantity', 'unit_price']]} id: 19, order_id:  [19-->] 20, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10aa748d0  session: 0x109f27350  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,001 - logic_logger - INFO
-....Order[20] {Update - Adjusting order: item_count, item_count, amount_total, amount_total} id: 20, notes: behave test, customer_id: 14, CreatedOn: None, date_shipped: None, amount_total:  [90.0000000000-->] 390.0000000000, order_status: Started, item_count:  [1-->] 2  row: 0x10a94f6b0  session: 0x109f27350  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,001 - logic_logger - INFO
-......Customer[14] {Update - Adjusting customer: balance} id: 14, name: Test 1798067291978875000, balance:  [390.0000000000-->] 690.0000000000, credit_limit: 5000.0000000000, email: None, email_opt_out: None  row: 0x10a97c650  session: 0x109f27350  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,001 - logic_logger - INFO
-....Order[19] {Update - Adjusting Old order} id: 19, notes: behave test, customer_id: 14, CreatedOn: None, date_shipped: None, amount_total:  [300.0000000000-->] 0E-10, order_status: Started, item_count:  [1-->] 0  row: 0x10a94f890  session: 0x109f27350  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,002 - logic_logger - INFO
-......Customer[14] {Update - Adjusting customer: balance} id: 14, name: Test 1798067291978875000, balance:  [690.0000000000-->] 390.0000000000, credit_limit: 5000.0000000000, email: None, email_opt_out: None  row: 0x10a97c650  session: 0x109f27350  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,003 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109f27350, at=15:08:12.003, user=sam, request=PATCH /api/Item/19/)   										 - 2026-12-23 15:08:12,003 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f27350, at=15:08:12.004, user=sam, request=PATCH /api/Item/19/)   										 - 2026-12-23 15:08:12,004 - logic_logger - INFO
-....Order[20] {AfterFlush Event} id: 20, notes: behave test, customer_id: 14, CreatedOn: None, date_shipped: None, amount_total:  [90.0000000000-->] 390.0000000000, order_status: Started, item_count:  [1-->] 2  row: 0x10a94f6b0  session: 0x109f27350  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,004 - logic_logger - INFO
-....Order[19] {AfterFlush Event} id: 19, notes: behave test, customer_id: 14, CreatedOn: None, date_shipped: None, amount_total:  [300.0000000000-->] 0E-10, order_status: Started, item_count:  [1-->] 0  row: 0x10a94f890  session: 0x109f27350  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,004 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a2cf0, at=18:33:19.567, user=sam, request=PATCH /api/Item/19/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:19,567 - logic_logger - INFO
+..Item[19] {Update - client} id: 19, order_id:  [19-->] 20, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10cee7d50  session: 0x10c3a2cf0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,567 - logic_logger - INFO
+..Item[19] {Prune Formula: amount [['quantity', 'unit_price']]} id: 19, order_id:  [19-->] 20, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10cee7d50  session: 0x10c3a2cf0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,567 - logic_logger - INFO
+....Order[20] {Update - Adjusting order: item_count, item_count, amount_total, amount_total} id: 20, notes: behave test, customer_id: 14, CreatedOn: None, date_shipped: None, amount_total:  [90.0000000000-->] 390.0000000000, order_status: Started, item_count:  [1-->] 2  row: 0x10cdc79d0  session: 0x10c3a2cf0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,567 - logic_logger - INFO
+......Customer[14] {Update - Adjusting customer: balance} id: 14, name: Test 1798079599544260000, balance:  [390.0000000000-->] 690.0000000000, credit_limit: 5000.0000000000, email: None, email_opt_out: None  row: 0x10cdcefd0  session: 0x10c3a2cf0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,568 - logic_logger - INFO
+....Order[19] {Update - Adjusting Old order} id: 19, notes: behave test, customer_id: 14, CreatedOn: None, date_shipped: None, amount_total:  [300.0000000000-->] 0E-10, order_status: Started, item_count:  [1-->] 0  row: 0x10cdc7890  session: 0x10c3a2cf0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,568 - logic_logger - INFO
+......Customer[14] {Update - Adjusting customer: balance} id: 14, name: Test 1798079599544260000, balance:  [690.0000000000-->] 390.0000000000, credit_limit: 5000.0000000000, email: None, email_opt_out: None  row: 0x10cdcefd0  session: 0x10c3a2cf0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,569 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a2cf0, at=18:33:19.569, user=sam, request=PATCH /api/Item/19/)   										 - 2026-12-23 18:33:19,569 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a2cf0, at=18:33:19.570, user=sam, request=PATCH /api/Item/19/)   										 - 2026-12-23 18:33:19,570 - logic_logger - INFO
+....Order[20] {AfterFlush Event} id: 20, notes: behave test, customer_id: 14, CreatedOn: None, date_shipped: None, amount_total:  [90.0000000000-->] 390.0000000000, order_status: Started, item_count:  [1-->] 2  row: 0x10cdc79d0  session: 0x10c3a2cf0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,570 - logic_logger - INFO
+....Order[19] {AfterFlush Event} id: 19, notes: behave test, customer_id: 14, CreatedOn: None, date_shipped: None, amount_total:  [300.0000000000-->] 0E-10, order_status: Started, item_count:  [1-->] 0  row: 0x10cdc7890  session: 0x10c3a2cf0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,570 - logic_logger - INFO
 
 ```
 </details>
@@ -1334,43 +1355,43 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f27350, at=15:08:12.004, user=sam,
     1. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None and row.order_status != 'Cancelled'))  
   Order  
     2. Derive Order.date_shipped as Formula (set on when_condition) (1): Rule.formula(derive=models.Order.date_shipped, as [...]  
-    3. Derive Order.amount_total as Sum(Item.amount Where  - None)  
-    4. Derive Order.item_count as Count(Item Where  - None)  
+    3. Derive Order.item_count as Count(Item Where  - None)  
+    4. Derive Order.amount_total as Sum(Item.amount Where  - None)  
   Item  
-    5. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
-    6. Derive Item.unit_price as Copy(product.unit_price)  
+    5. Derive Item.unit_price as Copy(product.unit_price)  
+    6. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
 ```
 **Logic Log** in Scenario: Changing the Product re-copies the price (3 transactions)
 ```
-Logic Phase:		ROW LOGIC		(session=0x109f27350, at=15:08:12.022, user=sam, request=POST /api/Order/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,022 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 15, CreatedOn: None, date_shipped: None, amount_total: None, order_status: None, item_count: None  row: 0x10a94fb10  session: 0x109f27350  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,022 - logic_logger - INFO
-..Order[None] {server_defaults: order_status item_count } id: None, notes: behave test, customer_id: 15, CreatedOn: None, date_shipped: None, amount_total: None, order_status: Started, item_count: 0  row: 0x10a94fb10  session: 0x109f27350  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,023 - logic_logger - INFO
-..Order[None] {server aggregate_defaults: amount_total item_count } id: None, notes: behave test, customer_id: 15, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10a94fb10  session: 0x109f27350  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,023 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109f27350, at=15:08:12.023, user=sam, request=POST /api/Order/)   										 - 2026-12-23 15:08:12,023 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f27350, at=15:08:12.024, user=sam, request=POST /api/Order/)   										 - 2026-12-23 15:08:12,024 - logic_logger - INFO
-..Order[21] {AfterFlush Event} id: 21, notes: behave test, customer_id: 15, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10a94fb10  session: 0x109f27350  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,024 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a2cf0, at=18:33:19.589, user=sam, request=POST /api/Order/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:19,589 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 15, CreatedOn: None, date_shipped: None, amount_total: None, order_status: None, item_count: None  row: 0x10c3631b0  session: 0x10c3a2cf0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,589 - logic_logger - INFO
+..Order[None] {server_defaults: order_status item_count } id: None, notes: behave test, customer_id: 15, CreatedOn: None, date_shipped: None, amount_total: None, order_status: Started, item_count: 0  row: 0x10c3631b0  session: 0x10c3a2cf0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,589 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total item_count } id: None, notes: behave test, customer_id: 15, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10c3631b0  session: 0x10c3a2cf0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,589 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a2cf0, at=18:33:19.590, user=sam, request=POST /api/Order/)   										 - 2026-12-23 18:33:19,590 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a2cf0, at=18:33:19.590, user=sam, request=POST /api/Order/)   										 - 2026-12-23 18:33:19,590 - logic_logger - INFO
+..Order[21] {AfterFlush Event} id: 21, notes: behave test, customer_id: 15, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10c3631b0  session: 0x10c3a2cf0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,590 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109f26cf0, at=15:08:12.026, user=sam, request=POST /api/Item/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,027 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: 21, product_id: 1, quantity: 2, amount: None, unit_price: None  row: 0x10a9720d0  session: 0x109f26cf0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,027 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 21, product_id: 1, quantity: 2, amount: None, unit_price: 150.0000000000  row: 0x10a9720d0  session: 0x109f26cf0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,027 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: 21, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10a9720d0  session: 0x109f26cf0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,027 - logic_logger - INFO
-....Order[21] {Update - Adjusting order: item_count, amount_total} id: 21, notes: behave test, customer_id: 15, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10aa51ef0  session: 0x109f26cf0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,027 - logic_logger - INFO
-......Customer[15] {Update - Adjusting customer: balance} id: 15, name: Test 1798067292018195000, balance:  [0E-10-->] 300.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10a972350  session: 0x109f26cf0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,028 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109f26cf0, at=15:08:12.028, user=sam, request=POST /api/Item/)   										 - 2026-12-23 15:08:12,028 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f26cf0, at=15:08:12.029, user=sam, request=POST /api/Item/)   										 - 2026-12-23 15:08:12,029 - logic_logger - INFO
-....Order[21] {AfterFlush Event} id: 21, notes: behave test, customer_id: 15, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10aa51ef0  session: 0x109f26cf0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,029 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a3460, at=18:33:19.593, user=sam, request=POST /api/Item/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:19,593 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 21, product_id: 1, quantity: 2, amount: None, unit_price: None  row: 0x10cf01150  session: 0x10c3a3460  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,593 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 21, product_id: 1, quantity: 2, amount: None, unit_price: 150.0000000000  row: 0x10cf01150  session: 0x10c3a3460  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,594 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 21, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10cf01150  session: 0x10c3a3460  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,594 - logic_logger - INFO
+....Order[21] {Update - Adjusting order: item_count, amount_total} id: 21, notes: behave test, customer_id: 15, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10ced3b10  session: 0x10c3a3460  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,594 - logic_logger - INFO
+......Customer[15] {Update - Adjusting customer: balance} id: 15, name: Test 1798079599584593000, balance:  [0E-10-->] 300.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10cf013d0  session: 0x10c3a3460  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,594 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a3460, at=18:33:19.595, user=sam, request=POST /api/Item/)   										 - 2026-12-23 18:33:19,595 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a3460, at=18:33:19.595, user=sam, request=POST /api/Item/)   										 - 2026-12-23 18:33:19,595 - logic_logger - INFO
+....Order[21] {AfterFlush Event} id: 21, notes: behave test, customer_id: 15, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10ced3b10  session: 0x10c3a3460  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,596 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109f27240, at=15:08:12.032, user=sam, request=PATCH /api/Item/21/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,032 - logic_logger - INFO
-..Item[21] {Update - client} id: 21, order_id: 21, product_id:  [1-->] 2, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10a972c50  session: 0x109f27240  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,032 - logic_logger - INFO
-..Item[21] {copy_rules for role: product - unit_price} id: 21, order_id: 21, product_id:  [1-->] 2, quantity: 2, amount: 300.0000000000, unit_price:  [150.0000000000-->] 90.0000000000  row: 0x10a972c50  session: 0x109f27240  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,033 - logic_logger - INFO
-..Item[21] {Formula amount} id: 21, order_id: 21, product_id:  [1-->] 2, quantity: 2, amount:  [300.0000000000-->] 180.0000000000, unit_price:  [150.0000000000-->] 90.0000000000  row: 0x10a972c50  session: 0x109f27240  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,033 - logic_logger - INFO
-....Order[21] {Update - Adjusting order: amount_total} id: 21, notes: behave test, customer_id: 15, CreatedOn: None, date_shipped: None, amount_total:  [300.0000000000-->] 180.0000000000, order_status: Started, item_count: 1  row: 0x10aa51e50  session: 0x109f27240  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,033 - logic_logger - INFO
-......Customer[15] {Update - Adjusting customer: balance} id: 15, name: Test 1798067292018195000, balance:  [300.0000000000-->] 180.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10aa5ded0  session: 0x109f27240  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,033 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109f27240, at=15:08:12.034, user=sam, request=PATCH /api/Item/21/)   										 - 2026-12-23 15:08:12,034 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f27240, at=15:08:12.035, user=sam, request=PATCH /api/Item/21/)   										 - 2026-12-23 15:08:12,035 - logic_logger - INFO
-....Order[21] {AfterFlush Event} id: 21, notes: behave test, customer_id: 15, CreatedOn: None, date_shipped: None, amount_total:  [300.0000000000-->] 180.0000000000, order_status: Started, item_count: 1  row: 0x10aa51e50  session: 0x109f27240  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,035 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a28b0, at=18:33:19.599, user=sam, request=PATCH /api/Item/21/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:19,599 - logic_logger - INFO
+..Item[21] {Update - client} id: 21, order_id: 21, product_id:  [1-->] 2, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10cf02150  session: 0x10c3a28b0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,599 - logic_logger - INFO
+..Item[21] {copy_rules for role: product - unit_price} id: 21, order_id: 21, product_id:  [1-->] 2, quantity: 2, amount: 300.0000000000, unit_price:  [150.0000000000-->] 90.0000000000  row: 0x10cf02150  session: 0x10c3a28b0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,599 - logic_logger - INFO
+..Item[21] {Formula amount} id: 21, order_id: 21, product_id:  [1-->] 2, quantity: 2, amount:  [300.0000000000-->] 180.0000000000, unit_price:  [150.0000000000-->] 90.0000000000  row: 0x10cf02150  session: 0x10c3a28b0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,599 - logic_logger - INFO
+....Order[21] {Update - Adjusting order: amount_total} id: 21, notes: behave test, customer_id: 15, CreatedOn: None, date_shipped: None, amount_total:  [300.0000000000-->] 180.0000000000, order_status: Started, item_count: 1  row: 0x10ced1770  session: 0x10c3a28b0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,600 - logic_logger - INFO
+......Customer[15] {Update - Adjusting customer: balance} id: 15, name: Test 1798079599584593000, balance:  [300.0000000000-->] 180.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10cedba50  session: 0x10c3a28b0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,600 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a28b0, at=18:33:19.601, user=sam, request=PATCH /api/Item/21/)   										 - 2026-12-23 18:33:19,601 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a28b0, at=18:33:19.601, user=sam, request=PATCH /api/Item/21/)   										 - 2026-12-23 18:33:19,601 - logic_logger - INFO
+....Order[21] {AfterFlush Event} id: 21, notes: behave test, customer_id: 15, CreatedOn: None, date_shipped: None, amount_total:  [300.0000000000-->] 180.0000000000, order_status: Started, item_count: 1  row: 0x10ced1770  session: 0x10c3a28b0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,601 - logic_logger - INFO
 
 ```
 </details>
@@ -1383,7 +1404,7 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f27240, at=15:08:12.035, user=sam,
 &nbsp;
 &nbsp;
 
-#### Scenario: Submitting an Order over 1,000 sends it for approval ✅ (0.03 s)
+#### Scenario: Submitting an Order over 1,000 sends it for approval ✅ (0.04 s)
 &emsp;  Scenario: Submitting an Order over 1,000 sends it for approval  
 &emsp;&emsp;    Given a new Customer with credit limit 5000  
 &emsp;&emsp;    And sam creates an Order with 10 Gadget  
@@ -1410,62 +1431,62 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f27240, at=15:08:12.035, user=sam,
     1. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None and row.order_status != 'Cancelled'))  
   Order  
     2. Derive Order.date_shipped as Formula (set on when_condition) (1): Rule.formula(derive=models.Order.date_shipped, as [...]  
-    3. Derive Order.amount_total as Sum(Item.amount Where  - None)  
-    4. Derive Order.item_count as Count(Item Where  - None)  
+    3. Derive Order.item_count as Count(Item Where  - None)  
+    4. Derive Order.amount_total as Sum(Item.amount Where  - None)  
     5. RowEvent Order._create_approval_task() name: to_approval_queue  
     6. State Rule Order.order_status (action: order_action)  
   Item  
-    7. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
-    8. Derive Item.unit_price as Copy(product.unit_price)  
+    7. Derive Item.unit_price as Copy(product.unit_price)  
+    8. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
   SysTaskOrderApproval  
-    9. Derive SysTaskOrderApproval.escalated_on as Formula (set on when_condition) (3): escalating = lambda row: row.task_action == 'esca [...]  
+    9. Derive SysTaskOrderApproval.decided_by as Formula (set on when_condition) (8): deciding = lambda row: row.task_action in DECISIO [...]  
     10. Derive SysTaskOrderApproval.assigned_role as Formula (set on when_condition) (1): queued_or_escalated = lambda row, logic_row: logi [...]  
     11. Derive SysTaskOrderApproval.created_by as Formula (set on when_condition) (4): inserting = lambda row, logic_row: logic_row.is_i [...]  
-    12. Derive SysTaskOrderApproval.created_amount_total as Copy(order.amount_total)  
-    13. Derive SysTaskOrderApproval.respond_by as Formula (set on when_condition) (2): queued_or_escalated = lambda row, logic_row: logi [...]  
-    14. Derive SysTaskOrderApproval.claimed_by as Formula (set on when_condition) (6): holding = lambda row: row.task_action in ('claim' [...]  
-    15. Derive SysTaskOrderApproval.decided_by as Formula (set on when_condition) (8): deciding = lambda row: row.task_action in DECISIO [...]  
-    16. Derive SysTaskOrderApproval.created_on as Formula (set on when_condition) (5): inserting = lambda row, logic_row: logic_row.is_i [...]  
-    17. Derive SysTaskOrderApproval.claimed_on as Formula (set on when_condition) (7): holding = lambda row: row.task_action in ('claim' [...]  
-    18. Derive SysTaskOrderApproval.decided_on as Formula (set on when_condition) (9): deciding = lambda row: row.task_action in DECISIO [...]  
-    19. Derive SysTaskOrderApproval.decided_amount_total as Formula (set on when_condition) (10): deciding = lambda row: row.task_action in DECISIO [...]  
+    12. Derive SysTaskOrderApproval.created_on as Formula (set on when_condition) (5): inserting = lambda row, logic_row: logic_row.is_i [...]  
+    13. Derive SysTaskOrderApproval.claimed_on as Formula (set on when_condition) (7): holding = lambda row: row.task_action in ('claim' [...]  
+    14. Derive SysTaskOrderApproval.created_amount_total as Copy(order.amount_total)  
+    15. Derive SysTaskOrderApproval.escalated_on as Formula (set on when_condition) (3): escalating = lambda row: row.task_action == 'esca [...]  
+    16. Derive SysTaskOrderApproval.decided_on as Formula (set on when_condition) (9): deciding = lambda row: row.task_action in DECISIO [...]  
+    17. Derive SysTaskOrderApproval.decided_amount_total as Formula (set on when_condition) (10): deciding = lambda row: row.task_action in DECISIO [...]  
+    18. Derive SysTaskOrderApproval.respond_by as Formula (set on when_condition) (2): queued_or_escalated = lambda row, logic_row: logi [...]  
+    19. Derive SysTaskOrderApproval.claimed_by as Formula (set on when_condition) (6): holding = lambda row: row.task_action in ('claim' [...]  
 ```
 **Logic Log** in Scenario: Submitting an Order over 1,000 sends it for approval (3 transactions)
 ```
-Logic Phase:		ROW LOGIC		(session=0x109f26e00, at=15:08:12.048, user=sam, request=POST /api/Order/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,048 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 16, CreatedOn: None, date_shipped: None, amount_total: None, order_status: None, item_count: None  row: 0x10aa7e350  session: 0x109f26e00  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,048 - logic_logger - INFO
-..Order[None] {server_defaults: order_status item_count } id: None, notes: behave test, customer_id: 16, CreatedOn: None, date_shipped: None, amount_total: None, order_status: Started, item_count: 0  row: 0x10aa7e350  session: 0x109f26e00  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,048 - logic_logger - INFO
-..Order[None] {server aggregate_defaults: amount_total item_count } id: None, notes: behave test, customer_id: 16, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10aa7e350  session: 0x109f26e00  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,048 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109f26e00, at=15:08:12.048, user=sam, request=POST /api/Order/)   										 - 2026-12-23 15:08:12,048 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f26e00, at=15:08:12.049, user=sam, request=POST /api/Order/)   										 - 2026-12-23 15:08:12,049 - logic_logger - INFO
-..Order[22] {AfterFlush Event} id: 22, notes: behave test, customer_id: 16, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10aa7e350  session: 0x109f26e00  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,049 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a2e00, at=18:33:19.616, user=sam, request=POST /api/Order/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:19,616 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 16, CreatedOn: None, date_shipped: None, amount_total: None, order_status: None, item_count: None  row: 0x10cf06350  session: 0x10c3a2e00  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,616 - logic_logger - INFO
+..Order[None] {server_defaults: order_status item_count } id: None, notes: behave test, customer_id: 16, CreatedOn: None, date_shipped: None, amount_total: None, order_status: Started, item_count: 0  row: 0x10cf06350  session: 0x10c3a2e00  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,616 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total item_count } id: None, notes: behave test, customer_id: 16, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10cf06350  session: 0x10c3a2e00  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,616 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a2e00, at=18:33:19.617, user=sam, request=POST /api/Order/)   										 - 2026-12-23 18:33:19,617 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a2e00, at=18:33:19.617, user=sam, request=POST /api/Order/)   										 - 2026-12-23 18:33:19,617 - logic_logger - INFO
+..Order[22] {AfterFlush Event} id: 22, notes: behave test, customer_id: 16, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10cf06350  session: 0x10c3a2e00  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,617 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109f279b0, at=15:08:12.052, user=sam, request=POST /api/Item/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,052 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: 22, product_id: 1, quantity: 10, amount: None, unit_price: None  row: 0x10a9703d0  session: 0x109f279b0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,052 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 22, product_id: 1, quantity: 10, amount: None, unit_price: 150.0000000000  row: 0x10a9703d0  session: 0x109f279b0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,052 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: 22, product_id: 1, quantity: 10, amount: 1500.0000000000, unit_price: 150.0000000000  row: 0x10a9703d0  session: 0x109f279b0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,052 - logic_logger - INFO
-....Order[22] {Update - Adjusting order: item_count, amount_total} id: 22, notes: behave test, customer_id: 16, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 1500.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10aa7f4d0  session: 0x109f279b0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,052 - logic_logger - INFO
-......Customer[16] {Update - Adjusting customer: balance} id: 16, name: Test 1798067292043901000, balance:  [0E-10-->] 1500.0000000000, credit_limit: 5000.0000000000, email: None, email_opt_out: None  row: 0x10a964e50  session: 0x109f279b0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,053 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109f279b0, at=15:08:12.054, user=sam, request=POST /api/Item/)   										 - 2026-12-23 15:08:12,054 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f279b0, at=15:08:12.054, user=sam, request=POST /api/Item/)   										 - 2026-12-23 15:08:12,054 - logic_logger - INFO
-....Order[22] {AfterFlush Event} id: 22, notes: behave test, customer_id: 16, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 1500.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10aa7f4d0  session: 0x109f279b0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,054 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a3240, at=18:33:19.620, user=sam, request=POST /api/Item/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:19,620 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 22, product_id: 1, quantity: 10, amount: None, unit_price: None  row: 0x10ced93d0  session: 0x10c3a3240  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,620 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 22, product_id: 1, quantity: 10, amount: None, unit_price: 150.0000000000  row: 0x10ced93d0  session: 0x10c3a3240  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,621 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 22, product_id: 1, quantity: 10, amount: 1500.0000000000, unit_price: 150.0000000000  row: 0x10ced93d0  session: 0x10c3a3240  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,621 - logic_logger - INFO
+....Order[22] {Update - Adjusting order: item_count, amount_total} id: 22, notes: behave test, customer_id: 16, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 1500.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10cf074d0  session: 0x10c3a3240  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,621 - logic_logger - INFO
+......Customer[16] {Update - Adjusting customer: balance} id: 16, name: Test 1798079599611541000, balance:  [0E-10-->] 1500.0000000000, credit_limit: 5000.0000000000, email: None, email_opt_out: None  row: 0x10ced8ed0  session: 0x10c3a3240  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,622 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a3240, at=18:33:19.622, user=sam, request=POST /api/Item/)   										 - 2026-12-23 18:33:19,623 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a3240, at=18:33:19.623, user=sam, request=POST /api/Item/)   										 - 2026-12-23 18:33:19,623 - logic_logger - INFO
+....Order[22] {AfterFlush Event} id: 22, notes: behave test, customer_id: 16, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 1500.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10cf074d0  session: 0x10c3a3240  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,623 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109f26e00, at=15:08:12.057, user=sam, request=POST /api/Order/22/submit) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,057 - logic_logger - INFO
-..Order[22] {Update - client} id: 22, notes: behave test, customer_id: 16, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status: Started, item_count: 1  row: 0x10aa51590  session: 0x109f26e00  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,057 - logic_logger - INFO
-..Order[22] {State order_status: Started --submit [needs_approval]--> Awaiting Approval} id: 22, notes: behave test, customer_id: 16, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status:  [Started-->] Awaiting Approval, item_count: 1  row: 0x10aa51590  session: 0x109f26e00  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,058 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a2e00, at=18:33:19.627, user=sam, request=POST /api/Order/22/submit) (sqlalchemy before_flush)			 - 2026-12-23 18:33:19,627 - logic_logger - INFO
+..Order[22] {Update - client} id: 22, notes: behave test, customer_id: 16, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status: Started, item_count: 1  row: 0x10ced3d90  session: 0x10c3a2e00  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,627 - logic_logger - INFO
+..Order[22] {State order_status: Started --submit [needs_approval]--> Awaiting Approval} id: 22, notes: behave test, customer_id: 16, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status:  [Started-->] Awaiting Approval, item_count: 1  row: 0x10ced3d90  session: 0x10c3a2e00  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,627 - logic_logger - INFO
 ....SysTaskOrderApproval[None] {server_defaults: task_status } task_status: Queued  (+15 not shown)
 ....SysTaskOrderApproval[None] {Insert - needs approval} task_status: Queued, reason: Order 22 for 1,500.00 is over the approval threshold  (+14 not shown)
 ....SysTaskOrderApproval[None] {copy_rules for role: order - created_amount_total} task_status: Queued, reason: Order 22 for 1,500.00 is over the approval threshold, created_amount_total: 1500.0000000000  (+13 not shown)
 ....SysTaskOrderApproval[None] {Formula assigned_role} task_status: Queued, assigned_role: sales_manager, reason: Order 22 for 1,500.00 is over the approval threshold, created_amount_total: 1500.0000000000  (+12 not shown)
-....SysTaskOrderApproval[None] {Formula respond_by} task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 15:08:12.060038, reason: Order 22 for 1,500.00 is over the approval threshold, created_amount_total: 1500.0000000000  (+11 not shown)
-....SysTaskOrderApproval[None] {Formula created_by} task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 15:08:12.060038, reason: Order 22 for 1,500.00 is over the approval threshold, created_by: sam, created_amount_total: 1500.0000000000  (+10 not shown)
-....SysTaskOrderApproval[None] {Formula created_on} task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 15:08:12.060038, reason: Order 22 for 1,500.00 is over the approval threshold, created_by: sam, created_on: 2026-12-23 15:08:12.060260, created_amount_total: 1500.0000000000  (+9 not shown)
-Logic Phase:		COMMIT LOGIC		(session=0x109f26e00, at=15:08:12.060, user=sam, request=POST /api/Order/22/submit)   										 - 2026-12-23 15:08:12,060 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f26e00, at=15:08:12.061, user=sam, request=POST /api/Order/22/submit)   										 - 2026-12-23 15:08:12,061 - logic_logger - INFO
-..Order[22] {AfterFlush Event} id: 22, notes: behave test, customer_id: 16, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status:  [Started-->] Awaiting Approval, item_count: 1  row: 0x10aa51590  session: 0x109f26e00  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,061 - logic_logger - INFO
-....SysTaskOrderApproval[4] {AfterFlush Event} id: 4, order_id: 22, task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 15:08:12.060038, reason: Order 22 for 1,500.00 is over the approval threshold, created_by: sam, created_on: 2026-12-23 15:08:12.060260, created_amount_total: 1500.0000000000  (+7 not shown)
+....SysTaskOrderApproval[None] {Formula respond_by} task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 18:33:19.629474, reason: Order 22 for 1,500.00 is over the approval threshold, created_amount_total: 1500.0000000000  (+11 not shown)
+....SysTaskOrderApproval[None] {Formula created_by} task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 18:33:19.629474, reason: Order 22 for 1,500.00 is over the approval threshold, created_by: sam, created_amount_total: 1500.0000000000  (+10 not shown)
+....SysTaskOrderApproval[None] {Formula created_on} task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 18:33:19.629474, reason: Order 22 for 1,500.00 is over the approval threshold, created_by: sam, created_on: 2026-12-23 18:33:19.629684, created_amount_total: 1500.0000000000  (+9 not shown)
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a2e00, at=18:33:19.629, user=sam, request=POST /api/Order/22/submit)   										 - 2026-12-23 18:33:19,629 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a2e00, at=18:33:19.630, user=sam, request=POST /api/Order/22/submit)   										 - 2026-12-23 18:33:19,630 - logic_logger - INFO
+..Order[22] {AfterFlush Event} id: 22, notes: behave test, customer_id: 16, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status:  [Started-->] Awaiting Approval, item_count: 1  row: 0x10ced3d90  session: 0x10c3a2e00  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,630 - logic_logger - INFO
+....SysTaskOrderApproval[4] {AfterFlush Event} id: 4, order_id: 22, task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 18:33:19.629474, reason: Order 22 for 1,500.00 is over the approval threshold, created_by: sam, created_on: 2026-12-23 18:33:19.629684, created_amount_total: 1500.0000000000  (+7 not shown)
 
 ```
 </details>
@@ -1508,72 +1529,72 @@ _No logic log for this scenario: the test does not open one, so no rules are sho
     1. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None and row.order_status != 'Cancelled'))  
   Order  
     2. Derive Order.date_shipped as Formula (set on when_condition) (1): Rule.formula(derive=models.Order.date_shipped, as [...]  
-    3. Derive Order.amount_total as Sum(Item.amount Where  - None)  
-    4. Derive Order.item_count as Count(Item Where  - None)  
+    3. Derive Order.item_count as Count(Item Where  - None)  
+    4. Derive Order.amount_total as Sum(Item.amount Where  - None)  
     5. RowEvent Order._create_approval_task() name: to_approval_queue  
     6. State Rule Order.order_status (action: order_action)  
   Item  
-    7. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
-    8. Derive Item.unit_price as Copy(product.unit_price)  
+    7. Derive Item.unit_price as Copy(product.unit_price)  
+    8. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
   SysTaskOrderApproval  
-    9. Derive SysTaskOrderApproval.escalated_on as Formula (set on when_condition) (3): escalating = lambda row: row.task_action == 'esca [...]  
+    9. Derive SysTaskOrderApproval.decided_by as Formula (set on when_condition) (8): deciding = lambda row: row.task_action in DECISIO [...]  
     10. Derive SysTaskOrderApproval.assigned_role as Formula (set on when_condition) (1): queued_or_escalated = lambda row, logic_row: logi [...]  
     11. Derive SysTaskOrderApproval.created_by as Formula (set on when_condition) (4): inserting = lambda row, logic_row: logic_row.is_i [...]  
-    12. Derive SysTaskOrderApproval.created_amount_total as Copy(order.amount_total)  
-    13. Derive SysTaskOrderApproval.respond_by as Formula (set on when_condition) (2): queued_or_escalated = lambda row, logic_row: logi [...]  
-    14. Derive SysTaskOrderApproval.claimed_by as Formula (set on when_condition) (6): holding = lambda row: row.task_action in ('claim' [...]  
-    15. Derive SysTaskOrderApproval.decided_by as Formula (set on when_condition) (8): deciding = lambda row: row.task_action in DECISIO [...]  
-    16. Derive SysTaskOrderApproval.created_on as Formula (set on when_condition) (5): inserting = lambda row, logic_row: logic_row.is_i [...]  
-    17. Derive SysTaskOrderApproval.claimed_on as Formula (set on when_condition) (7): holding = lambda row: row.task_action in ('claim' [...]  
-    18. Derive SysTaskOrderApproval.decided_on as Formula (set on when_condition) (9): deciding = lambda row: row.task_action in DECISIO [...]  
-    19. Derive SysTaskOrderApproval.decided_amount_total as Formula (set on when_condition) (10): deciding = lambda row: row.task_action in DECISIO [...]  
+    12. Derive SysTaskOrderApproval.created_on as Formula (set on when_condition) (5): inserting = lambda row, logic_row: logic_row.is_i [...]  
+    13. Derive SysTaskOrderApproval.claimed_on as Formula (set on when_condition) (7): holding = lambda row: row.task_action in ('claim' [...]  
+    14. Derive SysTaskOrderApproval.created_amount_total as Copy(order.amount_total)  
+    15. Derive SysTaskOrderApproval.escalated_on as Formula (set on when_condition) (3): escalating = lambda row: row.task_action == 'esca [...]  
+    16. Derive SysTaskOrderApproval.decided_on as Formula (set on when_condition) (9): deciding = lambda row: row.task_action in DECISIO [...]  
+    17. Derive SysTaskOrderApproval.decided_amount_total as Formula (set on when_condition) (10): deciding = lambda row: row.task_action in DECISIO [...]  
+    18. Derive SysTaskOrderApproval.respond_by as Formula (set on when_condition) (2): queued_or_escalated = lambda row, logic_row: logi [...]  
+    19. Derive SysTaskOrderApproval.claimed_by as Formula (set on when_condition) (6): holding = lambda row: row.task_action in ('claim' [...]  
     20. State Rule SysTaskOrderApproval.task_status (action: task_action)  
     21. Constraint SysTaskOrderApproval.claim_by_team  
 ```
 **Logic Log** in Scenario: Warehouse cannot claim an approval (4 transactions)
 ```
-Logic Phase:		ROW LOGIC		(session=0x109f26f10, at=15:08:12.120, user=sam, request=POST /api/Order/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,120 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 18, CreatedOn: None, date_shipped: None, amount_total: None, order_status: None, item_count: None  row: 0x10aa537f0  session: 0x109f26f10  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,121 - logic_logger - INFO
-..Order[None] {server_defaults: order_status item_count } id: None, notes: behave test, customer_id: 18, CreatedOn: None, date_shipped: None, amount_total: None, order_status: Started, item_count: 0  row: 0x10aa537f0  session: 0x109f26f10  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,121 - logic_logger - INFO
-..Order[None] {server aggregate_defaults: amount_total item_count } id: None, notes: behave test, customer_id: 18, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10aa537f0  session: 0x109f26f10  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,121 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109f26f10, at=15:08:12.121, user=sam, request=POST /api/Order/)   										 - 2026-12-23 15:08:12,121 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f26f10, at=15:08:12.121, user=sam, request=POST /api/Order/)   										 - 2026-12-23 15:08:12,122 - logic_logger - INFO
-..Order[24] {AfterFlush Event} id: 24, notes: behave test, customer_id: 18, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10aa537f0  session: 0x109f26f10  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,122 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a28b0, at=18:33:19.693, user=sam, request=POST /api/Order/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:19,693 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 18, CreatedOn: None, date_shipped: None, amount_total: None, order_status: None, item_count: None  row: 0x10ced3d90  session: 0x10c3a28b0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,693 - logic_logger - INFO
+..Order[None] {server_defaults: order_status item_count } id: None, notes: behave test, customer_id: 18, CreatedOn: None, date_shipped: None, amount_total: None, order_status: Started, item_count: 0  row: 0x10ced3d90  session: 0x10c3a28b0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,693 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total item_count } id: None, notes: behave test, customer_id: 18, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10ced3d90  session: 0x10c3a28b0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,693 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a28b0, at=18:33:19.694, user=sam, request=POST /api/Order/)   										 - 2026-12-23 18:33:19,694 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a28b0, at=18:33:19.694, user=sam, request=POST /api/Order/)   										 - 2026-12-23 18:33:19,694 - logic_logger - INFO
+..Order[24] {AfterFlush Event} id: 24, notes: behave test, customer_id: 18, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10ced3d90  session: 0x10c3a28b0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,694 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109f27f00, at=15:08:12.124, user=sam, request=POST /api/Item/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,124 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: 24, product_id: 1, quantity: 10, amount: None, unit_price: None  row: 0x10a970ad0  session: 0x109f27f00  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,124 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 24, product_id: 1, quantity: 10, amount: None, unit_price: 150.0000000000  row: 0x10a970ad0  session: 0x109f27f00  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,125 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: 24, product_id: 1, quantity: 10, amount: 1500.0000000000, unit_price: 150.0000000000  row: 0x10a970ad0  session: 0x109f27f00  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,125 - logic_logger - INFO
-....Order[24] {Update - Adjusting order: item_count, amount_total} id: 24, notes: behave test, customer_id: 18, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 1500.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10aabe030  session: 0x109f27f00  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,125 - logic_logger - INFO
-......Customer[18] {Update - Adjusting customer: balance} id: 18, name: Test 1798067292116892000, balance:  [0E-10-->] 1500.0000000000, credit_limit: 5000.0000000000, email: None, email_opt_out: None  row: 0x10aa5d3d0  session: 0x109f27f00  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,125 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109f27f00, at=15:08:12.126, user=sam, request=POST /api/Item/)   										 - 2026-12-23 15:08:12,126 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f27f00, at=15:08:12.126, user=sam, request=POST /api/Item/)   										 - 2026-12-23 15:08:12,127 - logic_logger - INFO
-....Order[24] {AfterFlush Event} id: 24, notes: behave test, customer_id: 18, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 1500.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10aabe030  session: 0x109f27f00  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,127 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a3ac0, at=18:33:19.697, user=sam, request=POST /api/Item/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:19,697 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 24, product_id: 1, quantity: 10, amount: None, unit_price: None  row: 0x10cee79d0  session: 0x10c3a3ac0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,697 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 24, product_id: 1, quantity: 10, amount: None, unit_price: 150.0000000000  row: 0x10cee79d0  session: 0x10c3a3ac0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,698 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 24, product_id: 1, quantity: 10, amount: 1500.0000000000, unit_price: 150.0000000000  row: 0x10cee79d0  session: 0x10c3a3ac0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,698 - logic_logger - INFO
+....Order[24] {Update - Adjusting order: item_count, amount_total} id: 24, notes: behave test, customer_id: 18, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 1500.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10cf32530  session: 0x10c3a3ac0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,698 - logic_logger - INFO
+......Customer[18] {Update - Adjusting customer: balance} id: 18, name: Test 1798079599689301000, balance:  [0E-10-->] 1500.0000000000, credit_limit: 5000.0000000000, email: None, email_opt_out: None  row: 0x10ceda4d0  session: 0x10c3a3ac0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,698 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a3ac0, at=18:33:19.699, user=sam, request=POST /api/Item/)   										 - 2026-12-23 18:33:19,699 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a3ac0, at=18:33:19.699, user=sam, request=POST /api/Item/)   										 - 2026-12-23 18:33:19,699 - logic_logger - INFO
+....Order[24] {AfterFlush Event} id: 24, notes: behave test, customer_id: 18, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 1500.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10cf32530  session: 0x10c3a3ac0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,700 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x10aa84380, at=15:08:12.130, user=sam, request=POST /api/Order/24/submit) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,130 - logic_logger - INFO
-..Order[24] {Update - client} id: 24, notes: behave test, customer_id: 18, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status: Started, item_count: 1  row: 0x10aabe850  session: 0x10aa84380  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,130 - logic_logger - INFO
-..Order[24] {State order_status: Started --submit [needs_approval]--> Awaiting Approval} id: 24, notes: behave test, customer_id: 18, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status:  [Started-->] Awaiting Approval, item_count: 1  row: 0x10aabe850  session: 0x10aa84380  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,130 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10ce00270, at=18:33:19.703, user=sam, request=POST /api/Order/24/submit) (sqlalchemy before_flush)			 - 2026-12-23 18:33:19,703 - logic_logger - INFO
+..Order[24] {Update - client} id: 24, notes: behave test, customer_id: 18, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status: Started, item_count: 1  row: 0x10cf32850  session: 0x10ce00270  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,703 - logic_logger - INFO
+..Order[24] {State order_status: Started --submit [needs_approval]--> Awaiting Approval} id: 24, notes: behave test, customer_id: 18, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status:  [Started-->] Awaiting Approval, item_count: 1  row: 0x10cf32850  session: 0x10ce00270  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,703 - logic_logger - INFO
 ....SysTaskOrderApproval[None] {server_defaults: task_status } task_status: Queued  (+15 not shown)
 ....SysTaskOrderApproval[None] {Insert - needs approval} task_status: Queued, reason: Order 24 for 1,500.00 is over the approval threshold  (+14 not shown)
 ....SysTaskOrderApproval[None] {copy_rules for role: order - created_amount_total} task_status: Queued, reason: Order 24 for 1,500.00 is over the approval threshold, created_amount_total: 1500.0000000000  (+13 not shown)
 ....SysTaskOrderApproval[None] {Formula assigned_role} task_status: Queued, assigned_role: sales_manager, reason: Order 24 for 1,500.00 is over the approval threshold, created_amount_total: 1500.0000000000  (+12 not shown)
-....SysTaskOrderApproval[None] {Formula respond_by} task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 15:08:12.132194, reason: Order 24 for 1,500.00 is over the approval threshold, created_amount_total: 1500.0000000000  (+11 not shown)
-....SysTaskOrderApproval[None] {Formula created_by} task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 15:08:12.132194, reason: Order 24 for 1,500.00 is over the approval threshold, created_by: sam, created_amount_total: 1500.0000000000  (+10 not shown)
-....SysTaskOrderApproval[None] {Formula created_on} task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 15:08:12.132194, reason: Order 24 for 1,500.00 is over the approval threshold, created_by: sam, created_on: 2026-12-23 15:08:12.132380, created_amount_total: 1500.0000000000  (+9 not shown)
-Logic Phase:		COMMIT LOGIC		(session=0x10aa84380, at=15:08:12.132, user=sam, request=POST /api/Order/24/submit)   										 - 2026-12-23 15:08:12,132 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10aa84380, at=15:08:12.132, user=sam, request=POST /api/Order/24/submit)   										 - 2026-12-23 15:08:12,132 - logic_logger - INFO
-..Order[24] {AfterFlush Event} id: 24, notes: behave test, customer_id: 18, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status:  [Started-->] Awaiting Approval, item_count: 1  row: 0x10aabe850  session: 0x10aa84380  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,133 - logic_logger - INFO
-....SysTaskOrderApproval[6] {AfterFlush Event} id: 6, order_id: 24, task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 15:08:12.132194, reason: Order 24 for 1,500.00 is over the approval threshold, created_by: sam, created_on: 2026-12-23 15:08:12.132380, created_amount_total: 1500.0000000000  (+7 not shown)
+....SysTaskOrderApproval[None] {Formula respond_by} task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 18:33:19.705129, reason: Order 24 for 1,500.00 is over the approval threshold, created_amount_total: 1500.0000000000  (+11 not shown)
+....SysTaskOrderApproval[None] {Formula created_by} task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 18:33:19.705129, reason: Order 24 for 1,500.00 is over the approval threshold, created_by: sam, created_amount_total: 1500.0000000000  (+10 not shown)
+....SysTaskOrderApproval[None] {Formula created_on} task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 18:33:19.705129, reason: Order 24 for 1,500.00 is over the approval threshold, created_by: sam, created_on: 2026-12-23 18:33:19.705310, created_amount_total: 1500.0000000000  (+9 not shown)
+Logic Phase:		COMMIT LOGIC		(session=0x10ce00270, at=18:33:19.705, user=sam, request=POST /api/Order/24/submit)   										 - 2026-12-23 18:33:19,705 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10ce00270, at=18:33:19.705, user=sam, request=POST /api/Order/24/submit)   										 - 2026-12-23 18:33:19,705 - logic_logger - INFO
+..Order[24] {AfterFlush Event} id: 24, notes: behave test, customer_id: 18, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status:  [Started-->] Awaiting Approval, item_count: 1  row: 0x10cf32850  session: 0x10ce00270  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,705 - logic_logger - INFO
+....SysTaskOrderApproval[6] {AfterFlush Event} id: 6, order_id: 24, task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 18:33:19.705129, reason: Order 24 for 1,500.00 is over the approval threshold, created_by: sam, created_on: 2026-12-23 18:33:19.705310, created_amount_total: 1500.0000000000  (+7 not shown)
 
 
-Logic Phase:		ROW LOGIC		(session=0x10aa847c0, at=15:08:12.141, user=wes, request=POST /api/SysTaskOrderApproval/6/claim) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,141 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10ce00c00, at=18:33:19.714, user=wes, request=POST /api/SysTaskOrderApproval/6/claim) (sqlalchemy before_flush)			 - 2026-12-23 18:33:19,714 - logic_logger - INFO
 ..SysTaskOrderApproval[6] {Update - client}   (+16 not shown)
 ..SysTaskOrderApproval[6] {State task_status: Queued --claim--> Claimed} task_status:  [Queued-->] Claimed  (+15 not shown)
 ..SysTaskOrderApproval[6] {Formula claimed_by} task_status:  [Queued-->] Claimed, claimed_by:  [None-->] wes  (+14 not shown)
-..SysTaskOrderApproval[6] {Formula claimed_on} task_status:  [Queued-->] Claimed, claimed_by:  [None-->] wes, claimed_on:  [None-->] 2026-12-23 15:08:12.141772  (+13 not shown)
-..SysTaskOrderApproval[6] {Constraint Failure (SysTaskOrderApproval.claim_by_team): Task 6 is for the sales_manager team} task_status:  [Queued-->] Claimed, claimed_by:  [None-->] wes, claimed_on:  [None-->] 2026-12-23 15:08:12.141772  (+13 not shown)
+..SysTaskOrderApproval[6] {Formula claimed_on} task_status:  [Queued-->] Claimed, claimed_by:  [None-->] wes, claimed_on:  [None-->] 2026-12-23 18:33:19.714963  (+13 not shown)
+..SysTaskOrderApproval[6] {Constraint Failure (SysTaskOrderApproval.claim_by_team): Task 6 is for the sales_manager team} task_status:  [Queued-->] Claimed, claimed_by:  [None-->] wes, claimed_on:  [None-->] 2026-12-23 18:33:19.714963  (+13 not shown)
 
 ```
 </details>
@@ -1604,83 +1625,83 @@ Logic Phase:		ROW LOGIC		(session=0x10aa847c0, at=15:08:12.141, user=wes, reques
     1. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None and row.order_status != 'Cancelled'))  
   Order  
     2. Derive Order.date_shipped as Formula (set on when_condition) (1): Rule.formula(derive=models.Order.date_shipped, as [...]  
-    3. Derive Order.amount_total as Sum(Item.amount Where  - None)  
-    4. Derive Order.item_count as Count(Item Where  - None)  
+    3. Derive Order.item_count as Count(Item Where  - None)  
+    4. Derive Order.amount_total as Sum(Item.amount Where  - None)  
     5. RowEvent Order._create_approval_task() name: to_approval_queue  
     6. State Rule Order.order_status (action: order_action)  
   Item  
-    7. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
-    8. Derive Item.unit_price as Copy(product.unit_price)  
+    7. Derive Item.unit_price as Copy(product.unit_price)  
+    8. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
   SysTaskOrderApproval  
-    9. Derive SysTaskOrderApproval.escalated_on as Formula (set on when_condition) (3): escalating = lambda row: row.task_action == 'esca [...]  
+    9. Derive SysTaskOrderApproval.decided_by as Formula (set on when_condition) (8): deciding = lambda row: row.task_action in DECISIO [...]  
     10. Derive SysTaskOrderApproval.assigned_role as Formula (set on when_condition) (1): queued_or_escalated = lambda row, logic_row: logi [...]  
     11. Derive SysTaskOrderApproval.created_by as Formula (set on when_condition) (4): inserting = lambda row, logic_row: logic_row.is_i [...]  
-    12. Derive SysTaskOrderApproval.created_amount_total as Copy(order.amount_total)  
-    13. Derive SysTaskOrderApproval.respond_by as Formula (set on when_condition) (2): queued_or_escalated = lambda row, logic_row: logi [...]  
-    14. Derive SysTaskOrderApproval.claimed_by as Formula (set on when_condition) (6): holding = lambda row: row.task_action in ('claim' [...]  
-    15. Derive SysTaskOrderApproval.decided_by as Formula (set on when_condition) (8): deciding = lambda row: row.task_action in DECISIO [...]  
-    16. Derive SysTaskOrderApproval.created_on as Formula (set on when_condition) (5): inserting = lambda row, logic_row: logic_row.is_i [...]  
-    17. Derive SysTaskOrderApproval.claimed_on as Formula (set on when_condition) (7): holding = lambda row: row.task_action in ('claim' [...]  
-    18. Derive SysTaskOrderApproval.decided_on as Formula (set on when_condition) (9): deciding = lambda row: row.task_action in DECISIO [...]  
-    19. Derive SysTaskOrderApproval.decided_amount_total as Formula (set on when_condition) (10): deciding = lambda row: row.task_action in DECISIO [...]  
+    12. Derive SysTaskOrderApproval.created_on as Formula (set on when_condition) (5): inserting = lambda row, logic_row: logic_row.is_i [...]  
+    13. Derive SysTaskOrderApproval.claimed_on as Formula (set on when_condition) (7): holding = lambda row: row.task_action in ('claim' [...]  
+    14. Derive SysTaskOrderApproval.created_amount_total as Copy(order.amount_total)  
+    15. Derive SysTaskOrderApproval.escalated_on as Formula (set on when_condition) (3): escalating = lambda row: row.task_action == 'esca [...]  
+    16. Derive SysTaskOrderApproval.decided_on as Formula (set on when_condition) (9): deciding = lambda row: row.task_action in DECISIO [...]  
+    17. Derive SysTaskOrderApproval.decided_amount_total as Formula (set on when_condition) (10): deciding = lambda row: row.task_action in DECISIO [...]  
+    18. Derive SysTaskOrderApproval.respond_by as Formula (set on when_condition) (2): queued_or_escalated = lambda row, logic_row: logi [...]  
+    19. Derive SysTaskOrderApproval.claimed_by as Formula (set on when_condition) (6): holding = lambda row: row.task_action in ('claim' [...]  
     20. State Rule SysTaskOrderApproval.task_status (action: task_action)  
 ```
 **Logic Log** in Scenario: Holder releases the task (5 transactions)
 ```
-Logic Phase:		ROW LOGIC		(session=0x10aa848d0, at=15:08:12.149, user=sam, request=POST /api/Order/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,149 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 19, CreatedOn: None, date_shipped: None, amount_total: None, order_status: None, item_count: None  row: 0x10aabfbb0  session: 0x10aa848d0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,149 - logic_logger - INFO
-..Order[None] {server_defaults: order_status item_count } id: None, notes: behave test, customer_id: 19, CreatedOn: None, date_shipped: None, amount_total: None, order_status: Started, item_count: 0  row: 0x10aabfbb0  session: 0x10aa848d0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,149 - logic_logger - INFO
-..Order[None] {server aggregate_defaults: amount_total item_count } id: None, notes: behave test, customer_id: 19, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10aabfbb0  session: 0x10aa848d0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,149 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10aa848d0, at=15:08:12.150, user=sam, request=POST /api/Order/)   										 - 2026-12-23 15:08:12,150 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10aa848d0, at=15:08:12.150, user=sam, request=POST /api/Order/)   										 - 2026-12-23 15:08:12,150 - logic_logger - INFO
-..Order[25] {AfterFlush Event} id: 25, notes: behave test, customer_id: 19, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10aabfbb0  session: 0x10aa848d0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,150 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10ce01040, at=18:33:19.722, user=sam, request=POST /api/Order/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:19,722 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 19, CreatedOn: None, date_shipped: None, amount_total: None, order_status: None, item_count: None  row: 0x10cf33bb0  session: 0x10ce01040  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,722 - logic_logger - INFO
+..Order[None] {server_defaults: order_status item_count } id: None, notes: behave test, customer_id: 19, CreatedOn: None, date_shipped: None, amount_total: None, order_status: Started, item_count: 0  row: 0x10cf33bb0  session: 0x10ce01040  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,722 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total item_count } id: None, notes: behave test, customer_id: 19, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10cf33bb0  session: 0x10ce01040  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,722 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10ce01040, at=18:33:19.723, user=sam, request=POST /api/Order/)   										 - 2026-12-23 18:33:19,723 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10ce01040, at=18:33:19.723, user=sam, request=POST /api/Order/)   										 - 2026-12-23 18:33:19,723 - logic_logger - INFO
+..Order[25] {AfterFlush Event} id: 25, notes: behave test, customer_id: 19, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10cf33bb0  session: 0x10ce01040  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,723 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109f27f00, at=15:08:12.153, user=sam, request=POST /api/Item/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,153 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: 25, product_id: 1, quantity: 10, amount: None, unit_price: None  row: 0x10aa76c50  session: 0x109f27f00  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,153 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 25, product_id: 1, quantity: 10, amount: None, unit_price: 150.0000000000  row: 0x10aa76c50  session: 0x109f27f00  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,153 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: 25, product_id: 1, quantity: 10, amount: 1500.0000000000, unit_price: 150.0000000000  row: 0x10aa76c50  session: 0x109f27f00  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,153 - logic_logger - INFO
-....Order[25] {Update - Adjusting order: item_count, amount_total} id: 25, notes: behave test, customer_id: 19, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 1500.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10aabfe30  session: 0x109f27f00  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,153 - logic_logger - INFO
-......Customer[19] {Update - Adjusting customer: balance} id: 19, name: Test 1798067292145022000, balance:  [0E-10-->] 1500.0000000000, credit_limit: 5000.0000000000, email: None, email_opt_out: None  row: 0x10a964ad0  session: 0x109f27f00  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,154 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109f27f00, at=15:08:12.154, user=sam, request=POST /api/Item/)   										 - 2026-12-23 15:08:12,154 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f27f00, at=15:08:12.155, user=sam, request=POST /api/Item/)   										 - 2026-12-23 15:08:12,155 - logic_logger - INFO
-....Order[25] {AfterFlush Event} id: 25, notes: behave test, customer_id: 19, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 1500.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10aabfe30  session: 0x109f27f00  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,155 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a3ac0, at=18:33:19.726, user=sam, request=POST /api/Item/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:19,726 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 25, product_id: 1, quantity: 10, amount: None, unit_price: None  row: 0x10cedb250  session: 0x10c3a3ac0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,726 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 25, product_id: 1, quantity: 10, amount: None, unit_price: 150.0000000000  row: 0x10cedb250  session: 0x10c3a3ac0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,727 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 25, product_id: 1, quantity: 10, amount: 1500.0000000000, unit_price: 150.0000000000  row: 0x10cedb250  session: 0x10c3a3ac0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,727 - logic_logger - INFO
+....Order[25] {Update - Adjusting order: item_count, amount_total} id: 25, notes: behave test, customer_id: 19, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 1500.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10cf31310  session: 0x10c3a3ac0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,727 - logic_logger - INFO
+......Customer[19] {Update - Adjusting customer: balance} id: 19, name: Test 1798079599718083000, balance:  [0E-10-->] 1500.0000000000, credit_limit: 5000.0000000000, email: None, email_opt_out: None  row: 0x10cf03950  session: 0x10c3a3ac0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,727 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a3ac0, at=18:33:19.728, user=sam, request=POST /api/Item/)   										 - 2026-12-23 18:33:19,728 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a3ac0, at=18:33:19.728, user=sam, request=POST /api/Item/)   										 - 2026-12-23 18:33:19,728 - logic_logger - INFO
+....Order[25] {AfterFlush Event} id: 25, notes: behave test, customer_id: 19, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 1500.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10cf31310  session: 0x10c3a3ac0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,728 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109f26f10, at=15:08:12.158, user=sam, request=POST /api/Order/25/submit) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,158 - logic_logger - INFO
-..Order[25] {Update - client} id: 25, notes: behave test, customer_id: 19, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status: Started, item_count: 1  row: 0x10aabf110  session: 0x109f26f10  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,158 - logic_logger - INFO
-..Order[25] {State order_status: Started --submit [needs_approval]--> Awaiting Approval} id: 25, notes: behave test, customer_id: 19, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status:  [Started-->] Awaiting Approval, item_count: 1  row: 0x10aabf110  session: 0x109f26f10  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,158 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a28b0, at=18:33:19.732, user=sam, request=POST /api/Order/25/submit) (sqlalchemy before_flush)			 - 2026-12-23 18:33:19,732 - logic_logger - INFO
+..Order[25] {Update - client} id: 25, notes: behave test, customer_id: 19, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status: Started, item_count: 1  row: 0x10cf33070  session: 0x10c3a28b0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,732 - logic_logger - INFO
+..Order[25] {State order_status: Started --submit [needs_approval]--> Awaiting Approval} id: 25, notes: behave test, customer_id: 19, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status:  [Started-->] Awaiting Approval, item_count: 1  row: 0x10cf33070  session: 0x10c3a28b0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,732 - logic_logger - INFO
 ....SysTaskOrderApproval[None] {server_defaults: task_status } task_status: Queued  (+15 not shown)
 ....SysTaskOrderApproval[None] {Insert - needs approval} task_status: Queued, reason: Order 25 for 1,500.00 is over the approval threshold  (+14 not shown)
 ....SysTaskOrderApproval[None] {copy_rules for role: order - created_amount_total} task_status: Queued, reason: Order 25 for 1,500.00 is over the approval threshold, created_amount_total: 1500.0000000000  (+13 not shown)
 ....SysTaskOrderApproval[None] {Formula assigned_role} task_status: Queued, assigned_role: sales_manager, reason: Order 25 for 1,500.00 is over the approval threshold, created_amount_total: 1500.0000000000  (+12 not shown)
-....SysTaskOrderApproval[None] {Formula respond_by} task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 15:08:12.160477, reason: Order 25 for 1,500.00 is over the approval threshold, created_amount_total: 1500.0000000000  (+11 not shown)
-....SysTaskOrderApproval[None] {Formula created_by} task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 15:08:12.160477, reason: Order 25 for 1,500.00 is over the approval threshold, created_by: sam, created_amount_total: 1500.0000000000  (+10 not shown)
-....SysTaskOrderApproval[None] {Formula created_on} task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 15:08:12.160477, reason: Order 25 for 1,500.00 is over the approval threshold, created_by: sam, created_on: 2026-12-23 15:08:12.160675, created_amount_total: 1500.0000000000  (+9 not shown)
-Logic Phase:		COMMIT LOGIC		(session=0x109f26f10, at=15:08:12.160, user=sam, request=POST /api/Order/25/submit)   										 - 2026-12-23 15:08:12,160 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f26f10, at=15:08:12.161, user=sam, request=POST /api/Order/25/submit)   										 - 2026-12-23 15:08:12,161 - logic_logger - INFO
-..Order[25] {AfterFlush Event} id: 25, notes: behave test, customer_id: 19, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status:  [Started-->] Awaiting Approval, item_count: 1  row: 0x10aabf110  session: 0x109f26f10  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,161 - logic_logger - INFO
-....SysTaskOrderApproval[7] {AfterFlush Event} id: 7, order_id: 25, task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 15:08:12.160477, reason: Order 25 for 1,500.00 is over the approval threshold, created_by: sam, created_on: 2026-12-23 15:08:12.160675, created_amount_total: 1500.0000000000  (+7 not shown)
+....SysTaskOrderApproval[None] {Formula respond_by} task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 18:33:19.734241, reason: Order 25 for 1,500.00 is over the approval threshold, created_amount_total: 1500.0000000000  (+11 not shown)
+....SysTaskOrderApproval[None] {Formula created_by} task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 18:33:19.734241, reason: Order 25 for 1,500.00 is over the approval threshold, created_by: sam, created_amount_total: 1500.0000000000  (+10 not shown)
+....SysTaskOrderApproval[None] {Formula created_on} task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 18:33:19.734241, reason: Order 25 for 1,500.00 is over the approval threshold, created_by: sam, created_on: 2026-12-23 18:33:19.734424, created_amount_total: 1500.0000000000  (+9 not shown)
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a28b0, at=18:33:19.734, user=sam, request=POST /api/Order/25/submit)   										 - 2026-12-23 18:33:19,734 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a28b0, at=18:33:19.735, user=sam, request=POST /api/Order/25/submit)   										 - 2026-12-23 18:33:19,735 - logic_logger - INFO
+..Order[25] {AfterFlush Event} id: 25, notes: behave test, customer_id: 19, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status:  [Started-->] Awaiting Approval, item_count: 1  row: 0x10cf33070  session: 0x10c3a28b0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,735 - logic_logger - INFO
+....SysTaskOrderApproval[7] {AfterFlush Event} id: 7, order_id: 25, task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 18:33:19.734241, reason: Order 25 for 1,500.00 is over the approval threshold, created_by: sam, created_on: 2026-12-23 18:33:19.734424, created_amount_total: 1500.0000000000  (+7 not shown)
 
 
-Logic Phase:		ROW LOGIC		(session=0x109f26e00, at=15:08:12.168, user=joe, request=POST /api/SysTaskOrderApproval/7/claim) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,168 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a2f10, at=18:33:19.742, user=joe, request=POST /api/SysTaskOrderApproval/7/claim) (sqlalchemy before_flush)			 - 2026-12-23 18:33:19,742 - logic_logger - INFO
 ..SysTaskOrderApproval[7] {Update - client}   (+16 not shown)
 ..SysTaskOrderApproval[7] {State task_status: Queued --claim--> Claimed} task_status:  [Queued-->] Claimed  (+15 not shown)
 ..SysTaskOrderApproval[7] {Formula claimed_by} task_status:  [Queued-->] Claimed, claimed_by:  [None-->] joe  (+14 not shown)
-..SysTaskOrderApproval[7] {Formula claimed_on} task_status:  [Queued-->] Claimed, claimed_by:  [None-->] joe, claimed_on:  [None-->] 2026-12-23 15:08:12.168966  (+13 not shown)
-Logic Phase:		COMMIT LOGIC		(session=0x109f26e00, at=15:08:12.169, user=joe, request=POST /api/SysTaskOrderApproval/7/claim)   										 - 2026-12-23 15:08:12,169 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f26e00, at=15:08:12.169, user=joe, request=POST /api/SysTaskOrderApproval/7/claim)   										 - 2026-12-23 15:08:12,169 - logic_logger - INFO
-..SysTaskOrderApproval[7] {AfterFlush Event} task_status:  [Queued-->] Claimed, claimed_by:  [None-->] joe, claimed_on:  [None-->] 2026-12-23 15:08:12.168966  (+13 not shown)
+..SysTaskOrderApproval[7] {Formula claimed_on} task_status:  [Queued-->] Claimed, claimed_by:  [None-->] joe, claimed_on:  [None-->] 2026-12-23 18:33:19.742819  (+13 not shown)
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a2f10, at=18:33:19.743, user=joe, request=POST /api/SysTaskOrderApproval/7/claim)   										 - 2026-12-23 18:33:19,743 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a2f10, at=18:33:19.743, user=joe, request=POST /api/SysTaskOrderApproval/7/claim)   										 - 2026-12-23 18:33:19,743 - logic_logger - INFO
+..SysTaskOrderApproval[7] {AfterFlush Event} task_status:  [Queued-->] Claimed, claimed_by:  [None-->] joe, claimed_on:  [None-->] 2026-12-23 18:33:19.742819  (+13 not shown)
 
 
-Logic Phase:		ROW LOGIC		(session=0x109f26cf0, at=15:08:12.174, user=joe, request=POST /api/SysTaskOrderApproval/7/release) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,174 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a3460, at=18:33:19.748, user=joe, request=POST /api/SysTaskOrderApproval/7/release) (sqlalchemy before_flush)			 - 2026-12-23 18:33:19,748 - logic_logger - INFO
 ..SysTaskOrderApproval[7] {Update - client}   (+16 not shown)
 ..SysTaskOrderApproval[7] {State task_status: Claimed --release--> Queued} task_status:  [Claimed-->] Queued  (+15 not shown)
 ..SysTaskOrderApproval[7] {Formula claimed_by} task_status:  [Claimed-->] Queued, claimed_by:  [joe-->] None  (+14 not shown)
-..SysTaskOrderApproval[7] {Formula claimed_on} task_status:  [Claimed-->] Queued, claimed_by:  [joe-->] None, claimed_on:  [2026-12-23 15:08:12.168966-->] None  (+13 not shown)
-Logic Phase:		COMMIT LOGIC		(session=0x109f26cf0, at=15:08:12.175, user=joe, request=POST /api/SysTaskOrderApproval/7/release)   										 - 2026-12-23 15:08:12,175 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f26cf0, at=15:08:12.175, user=joe, request=POST /api/SysTaskOrderApproval/7/release)   										 - 2026-12-23 15:08:12,175 - logic_logger - INFO
-..SysTaskOrderApproval[7] {AfterFlush Event} task_status:  [Claimed-->] Queued, claimed_by:  [joe-->] None, claimed_on:  [2026-12-23 15:08:12.168966-->] None  (+13 not shown)
+..SysTaskOrderApproval[7] {Formula claimed_on} task_status:  [Claimed-->] Queued, claimed_by:  [joe-->] None, claimed_on:  [2026-12-23 18:33:19.742819-->] None  (+13 not shown)
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a3460, at=18:33:19.749, user=joe, request=POST /api/SysTaskOrderApproval/7/release)   										 - 2026-12-23 18:33:19,749 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a3460, at=18:33:19.749, user=joe, request=POST /api/SysTaskOrderApproval/7/release)   										 - 2026-12-23 18:33:19,749 - logic_logger - INFO
+..SysTaskOrderApproval[7] {AfterFlush Event} task_status:  [Claimed-->] Queued, claimed_by:  [joe-->] None, claimed_on:  [2026-12-23 18:33:19.742819-->] None  (+13 not shown)
 
 ```
 </details>
@@ -1688,7 +1709,7 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f26cf0, at=15:08:12.175, user=joe,
 &nbsp;
 &nbsp;
 
-#### Scenario: Only the holder can approve ✅ (0.03 s)
+#### Scenario: Only the holder can approve ✅ (0.04 s)
 &emsp;  Scenario: Only the holder can approve  
 &emsp;&emsp;    Given an Order of 10 Gadget awaiting approval  
 &emsp;&emsp;    And joe presses claim on the approval task  
@@ -1709,83 +1730,83 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f26cf0, at=15:08:12.175, user=joe,
     1. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None and row.order_status != 'Cancelled'))  
   Order  
     2. Derive Order.date_shipped as Formula (set on when_condition) (1): Rule.formula(derive=models.Order.date_shipped, as [...]  
-    3. Derive Order.amount_total as Sum(Item.amount Where  - None)  
-    4. Derive Order.item_count as Count(Item Where  - None)  
+    3. Derive Order.item_count as Count(Item Where  - None)  
+    4. Derive Order.amount_total as Sum(Item.amount Where  - None)  
     5. RowEvent Order._create_approval_task() name: to_approval_queue  
     6. State Rule Order.order_status (action: order_action)  
   Item  
-    7. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
-    8. Derive Item.unit_price as Copy(product.unit_price)  
+    7. Derive Item.unit_price as Copy(product.unit_price)  
+    8. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
   SysTaskOrderApproval  
-    9. Derive SysTaskOrderApproval.escalated_on as Formula (set on when_condition) (3): escalating = lambda row: row.task_action == 'esca [...]  
+    9. Derive SysTaskOrderApproval.decided_by as Formula (set on when_condition) (8): deciding = lambda row: row.task_action in DECISIO [...]  
     10. Derive SysTaskOrderApproval.assigned_role as Formula (set on when_condition) (1): queued_or_escalated = lambda row, logic_row: logi [...]  
     11. Derive SysTaskOrderApproval.created_by as Formula (set on when_condition) (4): inserting = lambda row, logic_row: logic_row.is_i [...]  
-    12. Derive SysTaskOrderApproval.created_amount_total as Copy(order.amount_total)  
-    13. Derive SysTaskOrderApproval.respond_by as Formula (set on when_condition) (2): queued_or_escalated = lambda row, logic_row: logi [...]  
-    14. Derive SysTaskOrderApproval.claimed_by as Formula (set on when_condition) (6): holding = lambda row: row.task_action in ('claim' [...]  
-    15. Derive SysTaskOrderApproval.decided_by as Formula (set on when_condition) (8): deciding = lambda row: row.task_action in DECISIO [...]  
-    16. Derive SysTaskOrderApproval.created_on as Formula (set on when_condition) (5): inserting = lambda row, logic_row: logic_row.is_i [...]  
-    17. Derive SysTaskOrderApproval.claimed_on as Formula (set on when_condition) (7): holding = lambda row: row.task_action in ('claim' [...]  
-    18. Derive SysTaskOrderApproval.decided_on as Formula (set on when_condition) (9): deciding = lambda row: row.task_action in DECISIO [...]  
-    19. Derive SysTaskOrderApproval.decided_amount_total as Formula (set on when_condition) (10): deciding = lambda row: row.task_action in DECISIO [...]  
+    12. Derive SysTaskOrderApproval.created_on as Formula (set on when_condition) (5): inserting = lambda row, logic_row: logic_row.is_i [...]  
+    13. Derive SysTaskOrderApproval.claimed_on as Formula (set on when_condition) (7): holding = lambda row: row.task_action in ('claim' [...]  
+    14. Derive SysTaskOrderApproval.created_amount_total as Copy(order.amount_total)  
+    15. Derive SysTaskOrderApproval.escalated_on as Formula (set on when_condition) (3): escalating = lambda row: row.task_action == 'esca [...]  
+    16. Derive SysTaskOrderApproval.decided_on as Formula (set on when_condition) (9): deciding = lambda row: row.task_action in DECISIO [...]  
+    17. Derive SysTaskOrderApproval.decided_amount_total as Formula (set on when_condition) (10): deciding = lambda row: row.task_action in DECISIO [...]  
+    18. Derive SysTaskOrderApproval.respond_by as Formula (set on when_condition) (2): queued_or_escalated = lambda row, logic_row: logi [...]  
+    19. Derive SysTaskOrderApproval.claimed_by as Formula (set on when_condition) (6): holding = lambda row: row.task_action in ('claim' [...]  
     20. State Rule SysTaskOrderApproval.task_status (action: task_action)  
     21. Constraint SysTaskOrderApproval.act_by_holder  
 ```
 **Logic Log** in Scenario: Only the holder can approve (5 transactions)
 ```
-Logic Phase:		ROW LOGIC		(session=0x109f26e00, at=15:08:12.187, user=sam, request=POST /api/Order/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,187 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 20, CreatedOn: None, date_shipped: None, amount_total: None, order_status: None, item_count: None  row: 0x10aa51950  session: 0x109f26e00  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,188 - logic_logger - INFO
-..Order[None] {server_defaults: order_status item_count } id: None, notes: behave test, customer_id: 20, CreatedOn: None, date_shipped: None, amount_total: None, order_status: Started, item_count: 0  row: 0x10aa51950  session: 0x109f26e00  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,188 - logic_logger - INFO
-..Order[None] {server aggregate_defaults: amount_total item_count } id: None, notes: behave test, customer_id: 20, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10aa51950  session: 0x109f26e00  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,188 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109f26e00, at=15:08:12.188, user=sam, request=POST /api/Order/)   										 - 2026-12-23 15:08:12,188 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f26e00, at=15:08:12.189, user=sam, request=POST /api/Order/)   										 - 2026-12-23 15:08:12,189 - logic_logger - INFO
-..Order[26] {AfterFlush Event} id: 26, notes: behave test, customer_id: 20, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10aa51950  session: 0x109f26e00  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,189 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a2f10, at=18:33:19.761, user=sam, request=POST /api/Order/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:19,761 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 20, CreatedOn: None, date_shipped: None, amount_total: None, order_status: None, item_count: None  row: 0x10ced34d0  session: 0x10c3a2f10  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,762 - logic_logger - INFO
+..Order[None] {server_defaults: order_status item_count } id: None, notes: behave test, customer_id: 20, CreatedOn: None, date_shipped: None, amount_total: None, order_status: Started, item_count: 0  row: 0x10ced34d0  session: 0x10c3a2f10  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,762 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total item_count } id: None, notes: behave test, customer_id: 20, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10ced34d0  session: 0x10c3a2f10  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,762 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a2f10, at=18:33:19.762, user=sam, request=POST /api/Order/)   										 - 2026-12-23 18:33:19,762 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a2f10, at=18:33:19.763, user=sam, request=POST /api/Order/)   										 - 2026-12-23 18:33:19,763 - logic_logger - INFO
+..Order[26] {AfterFlush Event} id: 26, notes: behave test, customer_id: 20, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10ced34d0  session: 0x10c3a2f10  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,763 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109f26470, at=15:08:12.191, user=sam, request=POST /api/Item/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,191 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: 26, product_id: 1, quantity: 10, amount: None, unit_price: None  row: 0x10aaa06d0  session: 0x109f26470  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,191 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 26, product_id: 1, quantity: 10, amount: None, unit_price: 150.0000000000  row: 0x10aaa06d0  session: 0x109f26470  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,192 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: 26, product_id: 1, quantity: 10, amount: 1500.0000000000, unit_price: 150.0000000000  row: 0x10aaa06d0  session: 0x109f26470  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,192 - logic_logger - INFO
-....Order[26] {Update - Adjusting order: item_count, amount_total} id: 26, notes: behave test, customer_id: 20, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 1500.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10aabe8f0  session: 0x109f26470  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,192 - logic_logger - INFO
-......Customer[20] {Update - Adjusting customer: balance} id: 20, name: Test 1798067292183884000, balance:  [0E-10-->] 1500.0000000000, credit_limit: 5000.0000000000, email: None, email_opt_out: None  row: 0x10aa5d5d0  session: 0x109f26470  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,192 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109f26470, at=15:08:12.193, user=sam, request=POST /api/Item/)   										 - 2026-12-23 15:08:12,193 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f26470, at=15:08:12.194, user=sam, request=POST /api/Item/)   										 - 2026-12-23 15:08:12,194 - logic_logger - INFO
-....Order[26] {AfterFlush Event} id: 26, notes: behave test, customer_id: 20, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 1500.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10aabe8f0  session: 0x109f26470  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,194 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a3350, at=18:33:19.766, user=sam, request=POST /api/Item/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:19,766 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 26, product_id: 1, quantity: 10, amount: None, unit_price: None  row: 0x10cf55950  session: 0x10c3a3350  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,766 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 26, product_id: 1, quantity: 10, amount: None, unit_price: 150.0000000000  row: 0x10cf55950  session: 0x10c3a3350  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,766 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 26, product_id: 1, quantity: 10, amount: 1500.0000000000, unit_price: 150.0000000000  row: 0x10cf55950  session: 0x10c3a3350  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,766 - logic_logger - INFO
+....Order[26] {Update - Adjusting order: item_count, amount_total} id: 26, notes: behave test, customer_id: 20, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 1500.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10cf33570  session: 0x10c3a3350  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,766 - logic_logger - INFO
+......Customer[20] {Update - Adjusting customer: balance} id: 20, name: Test 1798079599757845000, balance:  [0E-10-->] 1500.0000000000, credit_limit: 5000.0000000000, email: None, email_opt_out: None  row: 0x10cf00450  session: 0x10c3a3350  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,766 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a3350, at=18:33:19.767, user=sam, request=POST /api/Item/)   										 - 2026-12-23 18:33:19,767 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a3350, at=18:33:19.768, user=sam, request=POST /api/Item/)   										 - 2026-12-23 18:33:19,768 - logic_logger - INFO
+....Order[26] {AfterFlush Event} id: 26, notes: behave test, customer_id: 20, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 1500.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10cf33570  session: 0x10c3a3350  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,768 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109f26690, at=15:08:12.197, user=sam, request=POST /api/Order/26/submit) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,197 - logic_logger - INFO
-..Order[26] {Update - client} id: 26, notes: behave test, customer_id: 20, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status: Started, item_count: 1  row: 0x10aabf610  session: 0x109f26690  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,197 - logic_logger - INFO
-..Order[26] {State order_status: Started --submit [needs_approval]--> Awaiting Approval} id: 26, notes: behave test, customer_id: 20, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status:  [Started-->] Awaiting Approval, item_count: 1  row: 0x10aabf610  session: 0x109f26690  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,197 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a3020, at=18:33:19.771, user=sam, request=POST /api/Order/26/submit) (sqlalchemy before_flush)			 - 2026-12-23 18:33:19,771 - logic_logger - INFO
+..Order[26] {Update - client} id: 26, notes: behave test, customer_id: 20, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status: Started, item_count: 1  row: 0x10cf33110  session: 0x10c3a3020  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,771 - logic_logger - INFO
+..Order[26] {State order_status: Started --submit [needs_approval]--> Awaiting Approval} id: 26, notes: behave test, customer_id: 20, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status:  [Started-->] Awaiting Approval, item_count: 1  row: 0x10cf33110  session: 0x10c3a3020  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,772 - logic_logger - INFO
 ....SysTaskOrderApproval[None] {server_defaults: task_status } task_status: Queued  (+15 not shown)
 ....SysTaskOrderApproval[None] {Insert - needs approval} task_status: Queued, reason: Order 26 for 1,500.00 is over the approval threshold  (+14 not shown)
 ....SysTaskOrderApproval[None] {copy_rules for role: order - created_amount_total} task_status: Queued, reason: Order 26 for 1,500.00 is over the approval threshold, created_amount_total: 1500.0000000000  (+13 not shown)
 ....SysTaskOrderApproval[None] {Formula assigned_role} task_status: Queued, assigned_role: sales_manager, reason: Order 26 for 1,500.00 is over the approval threshold, created_amount_total: 1500.0000000000  (+12 not shown)
-....SysTaskOrderApproval[None] {Formula respond_by} task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 15:08:12.199287, reason: Order 26 for 1,500.00 is over the approval threshold, created_amount_total: 1500.0000000000  (+11 not shown)
-....SysTaskOrderApproval[None] {Formula created_by} task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 15:08:12.199287, reason: Order 26 for 1,500.00 is over the approval threshold, created_by: sam, created_amount_total: 1500.0000000000  (+10 not shown)
-....SysTaskOrderApproval[None] {Formula created_on} task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 15:08:12.199287, reason: Order 26 for 1,500.00 is over the approval threshold, created_by: sam, created_on: 2026-12-23 15:08:12.199469, created_amount_total: 1500.0000000000  (+9 not shown)
-Logic Phase:		COMMIT LOGIC		(session=0x109f26690, at=15:08:12.199, user=sam, request=POST /api/Order/26/submit)   										 - 2026-12-23 15:08:12,199 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f26690, at=15:08:12.200, user=sam, request=POST /api/Order/26/submit)   										 - 2026-12-23 15:08:12,200 - logic_logger - INFO
-..Order[26] {AfterFlush Event} id: 26, notes: behave test, customer_id: 20, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status:  [Started-->] Awaiting Approval, item_count: 1  row: 0x10aabf610  session: 0x109f26690  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,200 - logic_logger - INFO
-....SysTaskOrderApproval[8] {AfterFlush Event} id: 8, order_id: 26, task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 15:08:12.199287, reason: Order 26 for 1,500.00 is over the approval threshold, created_by: sam, created_on: 2026-12-23 15:08:12.199469, created_amount_total: 1500.0000000000  (+7 not shown)
+....SysTaskOrderApproval[None] {Formula respond_by} task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 18:33:19.773667, reason: Order 26 for 1,500.00 is over the approval threshold, created_amount_total: 1500.0000000000  (+11 not shown)
+....SysTaskOrderApproval[None] {Formula created_by} task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 18:33:19.773667, reason: Order 26 for 1,500.00 is over the approval threshold, created_by: sam, created_amount_total: 1500.0000000000  (+10 not shown)
+....SysTaskOrderApproval[None] {Formula created_on} task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 18:33:19.773667, reason: Order 26 for 1,500.00 is over the approval threshold, created_by: sam, created_on: 2026-12-23 18:33:19.773849, created_amount_total: 1500.0000000000  (+9 not shown)
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a3020, at=18:33:19.774, user=sam, request=POST /api/Order/26/submit)   										 - 2026-12-23 18:33:19,774 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a3020, at=18:33:19.774, user=sam, request=POST /api/Order/26/submit)   										 - 2026-12-23 18:33:19,774 - logic_logger - INFO
+..Order[26] {AfterFlush Event} id: 26, notes: behave test, customer_id: 20, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status:  [Started-->] Awaiting Approval, item_count: 1  row: 0x10cf33110  session: 0x10c3a3020  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,774 - logic_logger - INFO
+....SysTaskOrderApproval[8] {AfterFlush Event} id: 8, order_id: 26, task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 18:33:19.773667, reason: Order 26 for 1,500.00 is over the approval threshold, created_by: sam, created_on: 2026-12-23 18:33:19.773849, created_amount_total: 1500.0000000000  (+7 not shown)
 
 
-Logic Phase:		ROW LOGIC		(session=0x109f27240, at=15:08:12.207, user=joe, request=POST /api/SysTaskOrderApproval/8/claim) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,207 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a2e00, at=18:33:19.781, user=joe, request=POST /api/SysTaskOrderApproval/8/claim) (sqlalchemy before_flush)			 - 2026-12-23 18:33:19,781 - logic_logger - INFO
 ..SysTaskOrderApproval[8] {Update - client}   (+16 not shown)
 ..SysTaskOrderApproval[8] {State task_status: Queued --claim--> Claimed} task_status:  [Queued-->] Claimed  (+15 not shown)
 ..SysTaskOrderApproval[8] {Formula claimed_by} task_status:  [Queued-->] Claimed, claimed_by:  [None-->] joe  (+14 not shown)
-..SysTaskOrderApproval[8] {Formula claimed_on} task_status:  [Queued-->] Claimed, claimed_by:  [None-->] joe, claimed_on:  [None-->] 2026-12-23 15:08:12.207700  (+13 not shown)
-Logic Phase:		COMMIT LOGIC		(session=0x109f27240, at=15:08:12.207, user=joe, request=POST /api/SysTaskOrderApproval/8/claim)   										 - 2026-12-23 15:08:12,207 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f27240, at=15:08:12.208, user=joe, request=POST /api/SysTaskOrderApproval/8/claim)   										 - 2026-12-23 15:08:12,208 - logic_logger - INFO
-..SysTaskOrderApproval[8] {AfterFlush Event} task_status:  [Queued-->] Claimed, claimed_by:  [None-->] joe, claimed_on:  [None-->] 2026-12-23 15:08:12.207700  (+13 not shown)
+..SysTaskOrderApproval[8] {Formula claimed_on} task_status:  [Queued-->] Claimed, claimed_by:  [None-->] joe, claimed_on:  [None-->] 2026-12-23 18:33:19.782399  (+13 not shown)
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a2e00, at=18:33:19.782, user=joe, request=POST /api/SysTaskOrderApproval/8/claim)   										 - 2026-12-23 18:33:19,782 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a2e00, at=18:33:19.782, user=joe, request=POST /api/SysTaskOrderApproval/8/claim)   										 - 2026-12-23 18:33:19,782 - logic_logger - INFO
+..SysTaskOrderApproval[8] {AfterFlush Event} task_status:  [Queued-->] Claimed, claimed_by:  [None-->] joe, claimed_on:  [None-->] 2026-12-23 18:33:19.782399  (+13 not shown)
 
 
-Logic Phase:		ROW LOGIC		(session=0x109f27240, at=15:08:12.213, user=ann, request=POST /api/SysTaskOrderApproval/8/approve) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,213 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a2e00, at=18:33:19.788, user=ann, request=POST /api/SysTaskOrderApproval/8/approve) (sqlalchemy before_flush)			 - 2026-12-23 18:33:19,788 - logic_logger - INFO
 ..SysTaskOrderApproval[8] {Update - client}   (+16 not shown)
 ..SysTaskOrderApproval[8] {State task_status: Claimed --approve--> Approved} task_status:  [Claimed-->] Approved  (+15 not shown)
 ..SysTaskOrderApproval[8] {Formula decided_by} task_status:  [Claimed-->] Approved, decided_by:  [None-->] ann  (+14 not shown)
-..SysTaskOrderApproval[8] {Formula decided_on} task_status:  [Claimed-->] Approved, decided_by:  [None-->] ann, decided_on:  [None-->] 2026-12-23 15:08:12.213874  (+13 not shown)
-..SysTaskOrderApproval[8] {Formula decided_amount_total} task_status:  [Claimed-->] Approved, decided_by:  [None-->] ann, decided_on:  [None-->] 2026-12-23 15:08:12.213874, decided_amount_total:  [None-->] 1500.0000000000  (+12 not shown)
-..SysTaskOrderApproval[8] {Constraint Failure (SysTaskOrderApproval.act_by_holder): Task 8: only the person who claimed it can act on it} task_status:  [Claimed-->] Approved, decided_by:  [None-->] ann, decided_on:  [None-->] 2026-12-23 15:08:12.213874, decided_amount_total:  [None-->] 1500.0000000000  (+12 not shown)
+..SysTaskOrderApproval[8] {Formula decided_on} task_status:  [Claimed-->] Approved, decided_by:  [None-->] ann, decided_on:  [None-->] 2026-12-23 18:33:19.788995  (+13 not shown)
+..SysTaskOrderApproval[8] {Formula decided_amount_total} task_status:  [Claimed-->] Approved, decided_by:  [None-->] ann, decided_on:  [None-->] 2026-12-23 18:33:19.788995, decided_amount_total:  [None-->] 1500.0000000000  (+12 not shown)
+..SysTaskOrderApproval[8] {Constraint Failure (SysTaskOrderApproval.act_by_holder): Task 8: only the person who claimed it can act on it} task_status:  [Claimed-->] Approved, decided_by:  [None-->] ann, decided_on:  [None-->] 2026-12-23 18:33:19.788995, decided_amount_total:  [None-->] 1500.0000000000  (+12 not shown)
 
 ```
 </details>
@@ -1818,104 +1839,104 @@ Logic Phase:		ROW LOGIC		(session=0x109f27240, at=15:08:12.213, user=ann, reques
     1. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None and row.order_status != 'Cancelled'))  
   Order  
     2. Derive Order.date_shipped as Formula (set on when_condition) (1): Rule.formula(derive=models.Order.date_shipped, as [...]  
-    3. Derive Order.amount_total as Sum(Item.amount Where  - None)  
-    4. Derive Order.item_count as Count(Item Where  - None)  
+    3. Derive Order.item_count as Count(Item Where  - None)  
+    4. Derive Order.amount_total as Sum(Item.amount Where  - None)  
     5. RowEvent Order._create_approval_task() name: to_approval_queue  
     6. State Rule Order.order_status (action: order_action)  
     7. RowEvent Order._create_fulfillment_task() name: to_warehouse_queue  
   Item  
-    8. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
-    9. Derive Item.unit_price as Copy(product.unit_price)  
+    8. Derive Item.unit_price as Copy(product.unit_price)  
+    9. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
   SysTaskOrderApproval  
-    10. Derive SysTaskOrderApproval.escalated_on as Formula (set on when_condition) (3): escalating = lambda row: row.task_action == 'esca [...]  
+    10. Derive SysTaskOrderApproval.decided_by as Formula (set on when_condition) (8): deciding = lambda row: row.task_action in DECISIO [...]  
     11. Derive SysTaskOrderApproval.assigned_role as Formula (set on when_condition) (1): queued_or_escalated = lambda row, logic_row: logi [...]  
     12. Derive SysTaskOrderApproval.created_by as Formula (set on when_condition) (4): inserting = lambda row, logic_row: logic_row.is_i [...]  
-    13. Derive SysTaskOrderApproval.created_amount_total as Copy(order.amount_total)  
-    14. Derive SysTaskOrderApproval.respond_by as Formula (set on when_condition) (2): queued_or_escalated = lambda row, logic_row: logi [...]  
-    15. Derive SysTaskOrderApproval.claimed_by as Formula (set on when_condition) (6): holding = lambda row: row.task_action in ('claim' [...]  
-    16. Derive SysTaskOrderApproval.decided_by as Formula (set on when_condition) (8): deciding = lambda row: row.task_action in DECISIO [...]  
-    17. Derive SysTaskOrderApproval.created_on as Formula (set on when_condition) (5): inserting = lambda row, logic_row: logic_row.is_i [...]  
-    18. Derive SysTaskOrderApproval.claimed_on as Formula (set on when_condition) (7): holding = lambda row: row.task_action in ('claim' [...]  
-    19. Derive SysTaskOrderApproval.decided_on as Formula (set on when_condition) (9): deciding = lambda row: row.task_action in DECISIO [...]  
-    20. Derive SysTaskOrderApproval.decided_amount_total as Formula (set on when_condition) (10): deciding = lambda row: row.task_action in DECISIO [...]  
+    13. Derive SysTaskOrderApproval.created_on as Formula (set on when_condition) (5): inserting = lambda row, logic_row: logic_row.is_i [...]  
+    14. Derive SysTaskOrderApproval.claimed_on as Formula (set on when_condition) (7): holding = lambda row: row.task_action in ('claim' [...]  
+    15. Derive SysTaskOrderApproval.created_amount_total as Copy(order.amount_total)  
+    16. Derive SysTaskOrderApproval.escalated_on as Formula (set on when_condition) (3): escalating = lambda row: row.task_action == 'esca [...]  
+    17. Derive SysTaskOrderApproval.decided_on as Formula (set on when_condition) (9): deciding = lambda row: row.task_action in DECISIO [...]  
+    18. Derive SysTaskOrderApproval.decided_amount_total as Formula (set on when_condition) (10): deciding = lambda row: row.task_action in DECISIO [...]  
+    19. Derive SysTaskOrderApproval.respond_by as Formula (set on when_condition) (2): queued_or_escalated = lambda row, logic_row: logi [...]  
+    20. Derive SysTaskOrderApproval.claimed_by as Formula (set on when_condition) (6): holding = lambda row: row.task_action in ('claim' [...]  
     21. State Rule SysTaskOrderApproval.task_status (action: task_action)  
     22. RowEvent SysTaskOrderApproval._request_order_decision() name: decide_order  
   SysTaskOrderFulfillment  
     23. Derive SysTaskOrderFulfillment.decided_by as Formula (set on when_condition) (6): shipping = lambda row: row.task_action == 'ship'  
   [...]  
     24. Derive SysTaskOrderFulfillment.decided_on as Formula (set on when_condition) (7): shipping = lambda row: row.task_action == 'ship'  
-    25. Derive SysTaskOrderFulfillment.assigned_role as Formula (set on when_condition) (1): inserting = lambda row, logic_row: logic_row.is_i [...]  
-    26. Derive SysTaskOrderFulfillment.created_on as Formula (set on when_condition) (3): inserting = lambda row, logic_row: logic_row.is_i [...]  
+    25. Derive SysTaskOrderFulfillment.created_on as Formula (set on when_condition) (3): inserting = lambda row, logic_row: logic_row.is_i [...]  
+    26. Derive SysTaskOrderFulfillment.created_by as Formula (set on when_condition) (2): inserting = lambda row, logic_row: logic_row.is_i [...]  
     27. Derive SysTaskOrderFulfillment.claimed_by as Formula (set on when_condition) (4): holding = lambda row: row.task_action in ('claim' [...]  
-    28. Derive SysTaskOrderFulfillment.created_by as Formula (set on when_condition) (2): inserting = lambda row, logic_row: logic_row.is_i [...]  
+    28. Derive SysTaskOrderFulfillment.assigned_role as Formula (set on when_condition) (1): inserting = lambda row, logic_row: logic_row.is_i [...]  
     29. Derive SysTaskOrderFulfillment.claimed_on as Formula (set on when_condition) (5): holding = lambda row: row.task_action in ('claim' [...]  
 ```
 **Logic Log** in Scenario: Sales manager approves (5 transactions)
 ```
-Logic Phase:		ROW LOGIC		(session=0x109f26cf0, at=15:08:12.221, user=sam, request=POST /api/Order/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,221 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 21, CreatedOn: None, date_shipped: None, amount_total: None, order_status: None, item_count: None  row: 0x10aabe030  session: 0x109f26cf0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,221 - logic_logger - INFO
-..Order[None] {server_defaults: order_status item_count } id: None, notes: behave test, customer_id: 21, CreatedOn: None, date_shipped: None, amount_total: None, order_status: Started, item_count: 0  row: 0x10aabe030  session: 0x109f26cf0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,221 - logic_logger - INFO
-..Order[None] {server aggregate_defaults: amount_total item_count } id: None, notes: behave test, customer_id: 21, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10aabe030  session: 0x109f26cf0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,221 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109f26cf0, at=15:08:12.222, user=sam, request=POST /api/Order/)   										 - 2026-12-23 15:08:12,222 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f26cf0, at=15:08:12.222, user=sam, request=POST /api/Order/)   										 - 2026-12-23 15:08:12,222 - logic_logger - INFO
-..Order[27] {AfterFlush Event} id: 27, notes: behave test, customer_id: 21, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10aabe030  session: 0x109f26cf0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,222 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a3460, at=18:33:19.796, user=sam, request=POST /api/Order/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:19,796 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 21, CreatedOn: None, date_shipped: None, amount_total: None, order_status: None, item_count: None  row: 0x10cf331b0  session: 0x10c3a3460  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,797 - logic_logger - INFO
+..Order[None] {server_defaults: order_status item_count } id: None, notes: behave test, customer_id: 21, CreatedOn: None, date_shipped: None, amount_total: None, order_status: Started, item_count: 0  row: 0x10cf331b0  session: 0x10c3a3460  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,797 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total item_count } id: None, notes: behave test, customer_id: 21, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10cf331b0  session: 0x10c3a3460  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,797 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a3460, at=18:33:19.797, user=sam, request=POST /api/Order/)   										 - 2026-12-23 18:33:19,797 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a3460, at=18:33:19.798, user=sam, request=POST /api/Order/)   										 - 2026-12-23 18:33:19,798 - logic_logger - INFO
+..Order[27] {AfterFlush Event} id: 27, notes: behave test, customer_id: 21, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10cf331b0  session: 0x10c3a3460  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,798 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109f26be0, at=15:08:12.225, user=sam, request=POST /api/Item/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,225 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: 27, product_id: 1, quantity: 10, amount: None, unit_price: None  row: 0x10aa76dd0  session: 0x109f26be0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,225 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 27, product_id: 1, quantity: 10, amount: None, unit_price: 150.0000000000  row: 0x10aa76dd0  session: 0x109f26be0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,225 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: 27, product_id: 1, quantity: 10, amount: 1500.0000000000, unit_price: 150.0000000000  row: 0x10aa76dd0  session: 0x109f26be0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,226 - logic_logger - INFO
-....Order[27] {Update - Adjusting order: item_count, amount_total} id: 27, notes: behave test, customer_id: 21, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 1500.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10aa532f0  session: 0x109f26be0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,226 - logic_logger - INFO
-......Customer[21] {Update - Adjusting customer: balance} id: 21, name: Test 1798067292217384000, balance:  [0E-10-->] 1500.0000000000, credit_limit: 5000.0000000000, email: None, email_opt_out: None  row: 0x10a970250  session: 0x109f26be0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,226 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109f26be0, at=15:08:12.227, user=sam, request=POST /api/Item/)   										 - 2026-12-23 15:08:12,227 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f26be0, at=15:08:12.227, user=sam, request=POST /api/Item/)   										 - 2026-12-23 15:08:12,227 - logic_logger - INFO
-....Order[27] {AfterFlush Event} id: 27, notes: behave test, customer_id: 21, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 1500.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10aa532f0  session: 0x109f26be0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,227 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a2cf0, at=18:33:19.800, user=sam, request=POST /api/Item/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:19,800 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 27, product_id: 1, quantity: 10, amount: None, unit_price: None  row: 0x10cf017d0  session: 0x10c3a2cf0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,800 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 27, product_id: 1, quantity: 10, amount: None, unit_price: 150.0000000000  row: 0x10cf017d0  session: 0x10c3a2cf0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,801 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 27, product_id: 1, quantity: 10, amount: 1500.0000000000, unit_price: 150.0000000000  row: 0x10cf017d0  session: 0x10c3a2cf0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,801 - logic_logger - INFO
+....Order[27] {Update - Adjusting order: item_count, amount_total} id: 27, notes: behave test, customer_id: 21, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 1500.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10cdc63f0  session: 0x10c3a2cf0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,801 - logic_logger - INFO
+......Customer[21] {Update - Adjusting customer: balance} id: 21, name: Test 1798079599792594000, balance:  [0E-10-->] 1500.0000000000, credit_limit: 5000.0000000000, email: None, email_opt_out: None  row: 0x10cf0eed0  session: 0x10c3a2cf0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,801 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a2cf0, at=18:33:19.802, user=sam, request=POST /api/Item/)   										 - 2026-12-23 18:33:19,802 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a2cf0, at=18:33:19.802, user=sam, request=POST /api/Item/)   										 - 2026-12-23 18:33:19,802 - logic_logger - INFO
+....Order[27] {AfterFlush Event} id: 27, notes: behave test, customer_id: 21, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 1500.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10cdc63f0  session: 0x10c3a2cf0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,803 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x10aa84af0, at=15:08:12.230, user=sam, request=POST /api/Order/27/submit) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,230 - logic_logger - INFO
-..Order[27] {Update - client} id: 27, notes: behave test, customer_id: 21, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status: Started, item_count: 1  row: 0x10aa53250  session: 0x10aa84af0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,231 - logic_logger - INFO
-..Order[27] {State order_status: Started --submit [needs_approval]--> Awaiting Approval} id: 27, notes: behave test, customer_id: 21, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status:  [Started-->] Awaiting Approval, item_count: 1  row: 0x10aa53250  session: 0x10aa84af0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,231 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10ce00d10, at=18:33:19.806, user=sam, request=POST /api/Order/27/submit) (sqlalchemy before_flush)			 - 2026-12-23 18:33:19,806 - logic_logger - INFO
+..Order[27] {Update - client} id: 27, notes: behave test, customer_id: 21, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status: Started, item_count: 1  row: 0x10ced28f0  session: 0x10ce00d10  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,806 - logic_logger - INFO
+..Order[27] {State order_status: Started --submit [needs_approval]--> Awaiting Approval} id: 27, notes: behave test, customer_id: 21, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status:  [Started-->] Awaiting Approval, item_count: 1  row: 0x10ced28f0  session: 0x10ce00d10  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,806 - logic_logger - INFO
 ....SysTaskOrderApproval[None] {server_defaults: task_status } task_status: Queued  (+15 not shown)
 ....SysTaskOrderApproval[None] {Insert - needs approval} task_status: Queued, reason: Order 27 for 1,500.00 is over the approval threshold  (+14 not shown)
 ....SysTaskOrderApproval[None] {copy_rules for role: order - created_amount_total} task_status: Queued, reason: Order 27 for 1,500.00 is over the approval threshold, created_amount_total: 1500.0000000000  (+13 not shown)
 ....SysTaskOrderApproval[None] {Formula assigned_role} task_status: Queued, assigned_role: sales_manager, reason: Order 27 for 1,500.00 is over the approval threshold, created_amount_total: 1500.0000000000  (+12 not shown)
-....SysTaskOrderApproval[None] {Formula respond_by} task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 15:08:12.232908, reason: Order 27 for 1,500.00 is over the approval threshold, created_amount_total: 1500.0000000000  (+11 not shown)
-....SysTaskOrderApproval[None] {Formula created_by} task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 15:08:12.232908, reason: Order 27 for 1,500.00 is over the approval threshold, created_by: sam, created_amount_total: 1500.0000000000  (+10 not shown)
-....SysTaskOrderApproval[None] {Formula created_on} task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 15:08:12.232908, reason: Order 27 for 1,500.00 is over the approval threshold, created_by: sam, created_on: 2026-12-23 15:08:12.233093, created_amount_total: 1500.0000000000  (+9 not shown)
-Logic Phase:		COMMIT LOGIC		(session=0x10aa84af0, at=15:08:12.233, user=sam, request=POST /api/Order/27/submit)   										 - 2026-12-23 15:08:12,233 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10aa84af0, at=15:08:12.233, user=sam, request=POST /api/Order/27/submit)   										 - 2026-12-23 15:08:12,233 - logic_logger - INFO
-..Order[27] {AfterFlush Event} id: 27, notes: behave test, customer_id: 21, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status:  [Started-->] Awaiting Approval, item_count: 1  row: 0x10aa53250  session: 0x10aa84af0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,233 - logic_logger - INFO
-....SysTaskOrderApproval[9] {AfterFlush Event} id: 9, order_id: 27, task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 15:08:12.232908, reason: Order 27 for 1,500.00 is over the approval threshold, created_by: sam, created_on: 2026-12-23 15:08:12.233093, created_amount_total: 1500.0000000000  (+7 not shown)
+....SysTaskOrderApproval[None] {Formula respond_by} task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 18:33:19.808137, reason: Order 27 for 1,500.00 is over the approval threshold, created_amount_total: 1500.0000000000  (+11 not shown)
+....SysTaskOrderApproval[None] {Formula created_by} task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 18:33:19.808137, reason: Order 27 for 1,500.00 is over the approval threshold, created_by: sam, created_amount_total: 1500.0000000000  (+10 not shown)
+....SysTaskOrderApproval[None] {Formula created_on} task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 18:33:19.808137, reason: Order 27 for 1,500.00 is over the approval threshold, created_by: sam, created_on: 2026-12-23 18:33:19.808320, created_amount_total: 1500.0000000000  (+9 not shown)
+Logic Phase:		COMMIT LOGIC		(session=0x10ce00d10, at=18:33:19.808, user=sam, request=POST /api/Order/27/submit)   										 - 2026-12-23 18:33:19,808 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10ce00d10, at=18:33:19.808, user=sam, request=POST /api/Order/27/submit)   										 - 2026-12-23 18:33:19,808 - logic_logger - INFO
+..Order[27] {AfterFlush Event} id: 27, notes: behave test, customer_id: 21, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status:  [Started-->] Awaiting Approval, item_count: 1  row: 0x10ced28f0  session: 0x10ce00d10  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,808 - logic_logger - INFO
+....SysTaskOrderApproval[9] {AfterFlush Event} id: 9, order_id: 27, task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 18:33:19.808137, reason: Order 27 for 1,500.00 is over the approval threshold, created_by: sam, created_on: 2026-12-23 18:33:19.808320, created_amount_total: 1500.0000000000  (+7 not shown)
 
 
-Logic Phase:		ROW LOGIC		(session=0x109f26be0, at=15:08:12.242, user=joe, request=POST /api/SysTaskOrderApproval/9/claim) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,242 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a2cf0, at=18:33:19.816, user=joe, request=POST /api/SysTaskOrderApproval/9/claim) (sqlalchemy before_flush)			 - 2026-12-23 18:33:19,816 - logic_logger - INFO
 ..SysTaskOrderApproval[9] {Update - client}   (+16 not shown)
 ..SysTaskOrderApproval[9] {State task_status: Queued --claim--> Claimed} task_status:  [Queued-->] Claimed  (+15 not shown)
 ..SysTaskOrderApproval[9] {Formula claimed_by} task_status:  [Queued-->] Claimed, claimed_by:  [None-->] joe  (+14 not shown)
-..SysTaskOrderApproval[9] {Formula claimed_on} task_status:  [Queued-->] Claimed, claimed_by:  [None-->] joe, claimed_on:  [None-->] 2026-12-23 15:08:12.242591  (+13 not shown)
-Logic Phase:		COMMIT LOGIC		(session=0x109f26be0, at=15:08:12.242, user=joe, request=POST /api/SysTaskOrderApproval/9/claim)   										 - 2026-12-23 15:08:12,242 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f26be0, at=15:08:12.243, user=joe, request=POST /api/SysTaskOrderApproval/9/claim)   										 - 2026-12-23 15:08:12,243 - logic_logger - INFO
-..SysTaskOrderApproval[9] {AfterFlush Event} task_status:  [Queued-->] Claimed, claimed_by:  [None-->] joe, claimed_on:  [None-->] 2026-12-23 15:08:12.242591  (+13 not shown)
+..SysTaskOrderApproval[9] {Formula claimed_on} task_status:  [Queued-->] Claimed, claimed_by:  [None-->] joe, claimed_on:  [None-->] 2026-12-23 18:33:19.817389  (+13 not shown)
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a2cf0, at=18:33:19.817, user=joe, request=POST /api/SysTaskOrderApproval/9/claim)   										 - 2026-12-23 18:33:19,817 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a2cf0, at=18:33:19.817, user=joe, request=POST /api/SysTaskOrderApproval/9/claim)   										 - 2026-12-23 18:33:19,817 - logic_logger - INFO
+..SysTaskOrderApproval[9] {AfterFlush Event} task_status:  [Queued-->] Claimed, claimed_by:  [None-->] joe, claimed_on:  [None-->] 2026-12-23 18:33:19.817389  (+13 not shown)
 
 
-Logic Phase:		ROW LOGIC		(session=0x109f27350, at=15:08:12.248, user=joe, request=POST /api/SysTaskOrderApproval/9/approve) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,248 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a2f10, at=18:33:19.823, user=joe, request=POST /api/SysTaskOrderApproval/9/approve) (sqlalchemy before_flush)			 - 2026-12-23 18:33:19,823 - logic_logger - INFO
 ..SysTaskOrderApproval[9] {Update - client}   (+16 not shown)
 ..SysTaskOrderApproval[9] {State task_status: Claimed --approve--> Approved} task_status:  [Claimed-->] Approved  (+15 not shown)
 ..SysTaskOrderApproval[9] {Formula decided_by} task_status:  [Claimed-->] Approved, decided_by:  [None-->] joe  (+14 not shown)
-..SysTaskOrderApproval[9] {Formula decided_on} task_status:  [Claimed-->] Approved, decided_by:  [None-->] joe, decided_on:  [None-->] 2026-12-23 15:08:12.248944  (+13 not shown)
-..SysTaskOrderApproval[9] {Formula decided_amount_total} task_status:  [Claimed-->] Approved, decided_by:  [None-->] joe, decided_on:  [None-->] 2026-12-23 15:08:12.248944, decided_amount_total:  [None-->] 1500.0000000000  (+12 not shown)
-....Order[27] {Update - approved on approval task 9} id: 27, notes: behave test, customer_id: 21, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status: Awaiting Approval, item_count: 1  row: 0x10aabe530  session: 0x109f27350  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,249 - logic_logger - INFO
-....Order[27] {State order_status: Awaiting Approval --approve--> Ready to Ship} id: 27, notes: behave test, customer_id: 21, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status:  [Awaiting Approval-->] Ready to Ship, item_count: 1  row: 0x10aabe530  session: 0x109f27350  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,249 - logic_logger - INFO
-......SysTaskOrderFulfillment[None] {server_defaults: task_status } id: None, order_id: None, task_status: Queued, assigned_role: None, claimed_by: None, claimed_on: None, reason: None, created_by: None, created_on: None, decided_by: None, decided_on: None  row: 0x10a9a12e0  session: 0x109f27350  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,250 - logic_logger - INFO
-......SysTaskOrderFulfillment[None] {Insert - ready to ship} id: None, order_id: None, task_status: Queued, assigned_role: None, claimed_by: None, claimed_on: None, reason: Order 27 is ready to ship, created_by: None, created_on: None, decided_by: None, decided_on: None  row: 0x10a9a12e0  session: 0x109f27350  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,250 - logic_logger - INFO
-......SysTaskOrderFulfillment[None] {Formula assigned_role} id: None, order_id: None, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 27 is ready to ship, created_by: None, created_on: None, decided_by: None, decided_on: None  row: 0x10a9a12e0  session: 0x109f27350  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,251 - logic_logger - INFO
-......SysTaskOrderFulfillment[None] {Formula created_by} id: None, order_id: None, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 27 is ready to ship, created_by: joe, created_on: None, decided_by: None, decided_on: None  row: 0x10a9a12e0  session: 0x109f27350  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,251 - logic_logger - INFO
-......SysTaskOrderFulfillment[None] {Formula created_on} id: None, order_id: None, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 27 is ready to ship, created_by: joe, created_on: 2026-12-23 15:08:12.251287, decided_by: None, decided_on: None  row: 0x10a9a12e0  session: 0x109f27350  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,251 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109f27350, at=15:08:12.251, user=joe, request=POST /api/SysTaskOrderApproval/9/approve)   										 - 2026-12-23 15:08:12,251 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f27350, at=15:08:12.252, user=joe, request=POST /api/SysTaskOrderApproval/9/approve)   										 - 2026-12-23 15:08:12,252 - logic_logger - INFO
-..SysTaskOrderApproval[9] {AfterFlush Event} task_status:  [Claimed-->] Approved, decided_by:  [None-->] joe, decided_on:  [None-->] 2026-12-23 15:08:12.248944, decided_amount_total:  [None-->] 1500.0000000000  (+12 not shown)
-....Order[27] {AfterFlush Event} id: 27, notes: behave test, customer_id: 21, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status:  [Awaiting Approval-->] Ready to Ship, item_count: 1  row: 0x10aabe530  session: 0x109f27350  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,252 - logic_logger - INFO
-......SysTaskOrderFulfillment[3] {AfterFlush Event} id: 3, order_id: 27, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 27 is ready to ship, created_by: joe, created_on: 2026-12-23 15:08:12.251287, decided_by: None, decided_on: None  row: 0x10a9a12e0  session: 0x109f27350  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,252 - logic_logger - INFO
+..SysTaskOrderApproval[9] {Formula decided_on} task_status:  [Claimed-->] Approved, decided_by:  [None-->] joe, decided_on:  [None-->] 2026-12-23 18:33:19.823464  (+13 not shown)
+..SysTaskOrderApproval[9] {Formula decided_amount_total} task_status:  [Claimed-->] Approved, decided_by:  [None-->] joe, decided_on:  [None-->] 2026-12-23 18:33:19.823464, decided_amount_total:  [None-->] 1500.0000000000  (+12 not shown)
+....Order[27] {Update - approved on approval task 9} id: 27, notes: behave test, customer_id: 21, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status: Awaiting Approval, item_count: 1  row: 0x10cf32c10  session: 0x10c3a2f10  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,823 - logic_logger - INFO
+....Order[27] {State order_status: Awaiting Approval --approve--> Ready to Ship} id: 27, notes: behave test, customer_id: 21, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status:  [Awaiting Approval-->] Ready to Ship, item_count: 1  row: 0x10cf32c10  session: 0x10c3a2f10  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,824 - logic_logger - INFO
+......SysTaskOrderFulfillment[None] {server_defaults: task_status } id: None, order_id: None, task_status: Queued, assigned_role: None, claimed_by: None, claimed_on: None, reason: None, created_by: None, created_on: None, decided_by: None, decided_on: None  row: 0x10ce1a360  session: 0x10c3a2f10  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,824 - logic_logger - INFO
+......SysTaskOrderFulfillment[None] {Insert - ready to ship} id: None, order_id: None, task_status: Queued, assigned_role: None, claimed_by: None, claimed_on: None, reason: Order 27 is ready to ship, created_by: None, created_on: None, decided_by: None, decided_on: None  row: 0x10ce1a360  session: 0x10c3a2f10  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,824 - logic_logger - INFO
+......SysTaskOrderFulfillment[None] {Formula assigned_role} id: None, order_id: None, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 27 is ready to ship, created_by: None, created_on: None, decided_by: None, decided_on: None  row: 0x10ce1a360  session: 0x10c3a2f10  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,825 - logic_logger - INFO
+......SysTaskOrderFulfillment[None] {Formula created_by} id: None, order_id: None, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 27 is ready to ship, created_by: joe, created_on: None, decided_by: None, decided_on: None  row: 0x10ce1a360  session: 0x10c3a2f10  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,825 - logic_logger - INFO
+......SysTaskOrderFulfillment[None] {Formula created_on} id: None, order_id: None, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 27 is ready to ship, created_by: joe, created_on: 2026-12-23 18:33:19.825746, decided_by: None, decided_on: None  row: 0x10ce1a360  session: 0x10c3a2f10  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,825 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a2f10, at=18:33:19.825, user=joe, request=POST /api/SysTaskOrderApproval/9/approve)   										 - 2026-12-23 18:33:19,825 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a2f10, at=18:33:19.826, user=joe, request=POST /api/SysTaskOrderApproval/9/approve)   										 - 2026-12-23 18:33:19,826 - logic_logger - INFO
+..SysTaskOrderApproval[9] {AfterFlush Event} task_status:  [Claimed-->] Approved, decided_by:  [None-->] joe, decided_on:  [None-->] 2026-12-23 18:33:19.823464, decided_amount_total:  [None-->] 1500.0000000000  (+12 not shown)
+....Order[27] {AfterFlush Event} id: 27, notes: behave test, customer_id: 21, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status:  [Awaiting Approval-->] Ready to Ship, item_count: 1  row: 0x10cf32c10  session: 0x10c3a2f10  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,826 - logic_logger - INFO
+......SysTaskOrderFulfillment[3] {AfterFlush Event} id: 3, order_id: 27, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 27 is ready to ship, created_by: joe, created_on: 2026-12-23 18:33:19.825746, decided_by: None, decided_on: None  row: 0x10ce1a360  session: 0x10c3a2f10  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,826 - logic_logger - INFO
 
 ```
 </details>
@@ -1945,89 +1966,89 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f27350, at=15:08:12.252, user=joe,
     1. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None and row.order_status != 'Cancelled'))  
   Order  
     2. Derive Order.date_shipped as Formula (set on when_condition) (1): Rule.formula(derive=models.Order.date_shipped, as [...]  
-    3. Derive Order.amount_total as Sum(Item.amount Where  - None)  
-    4. Derive Order.item_count as Count(Item Where  - None)  
+    3. Derive Order.item_count as Count(Item Where  - None)  
+    4. Derive Order.amount_total as Sum(Item.amount Where  - None)  
     5. RowEvent Order._create_approval_task() name: to_approval_queue  
     6. State Rule Order.order_status (action: order_action)  
     7. RowEvent Order._withdraw_open_tasks() name: withdraw_open_tasks  
   Item  
-    8. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
-    9. Derive Item.unit_price as Copy(product.unit_price)  
+    8. Derive Item.unit_price as Copy(product.unit_price)  
+    9. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
   SysTaskOrderApproval  
-    10. Derive SysTaskOrderApproval.escalated_on as Formula (set on when_condition) (3): escalating = lambda row: row.task_action == 'esca [...]  
+    10. Derive SysTaskOrderApproval.decided_by as Formula (set on when_condition) (8): deciding = lambda row: row.task_action in DECISIO [...]  
     11. Derive SysTaskOrderApproval.assigned_role as Formula (set on when_condition) (1): queued_or_escalated = lambda row, logic_row: logi [...]  
     12. Derive SysTaskOrderApproval.created_by as Formula (set on when_condition) (4): inserting = lambda row, logic_row: logic_row.is_i [...]  
-    13. Derive SysTaskOrderApproval.created_amount_total as Copy(order.amount_total)  
-    14. Derive SysTaskOrderApproval.respond_by as Formula (set on when_condition) (2): queued_or_escalated = lambda row, logic_row: logi [...]  
-    15. Derive SysTaskOrderApproval.claimed_by as Formula (set on when_condition) (6): holding = lambda row: row.task_action in ('claim' [...]  
-    16. Derive SysTaskOrderApproval.decided_by as Formula (set on when_condition) (8): deciding = lambda row: row.task_action in DECISIO [...]  
-    17. Derive SysTaskOrderApproval.created_on as Formula (set on when_condition) (5): inserting = lambda row, logic_row: logic_row.is_i [...]  
-    18. Derive SysTaskOrderApproval.claimed_on as Formula (set on when_condition) (7): holding = lambda row: row.task_action in ('claim' [...]  
-    19. Derive SysTaskOrderApproval.decided_on as Formula (set on when_condition) (9): deciding = lambda row: row.task_action in DECISIO [...]  
-    20. Derive SysTaskOrderApproval.decided_amount_total as Formula (set on when_condition) (10): deciding = lambda row: row.task_action in DECISIO [...]  
+    13. Derive SysTaskOrderApproval.created_on as Formula (set on when_condition) (5): inserting = lambda row, logic_row: logic_row.is_i [...]  
+    14. Derive SysTaskOrderApproval.claimed_on as Formula (set on when_condition) (7): holding = lambda row: row.task_action in ('claim' [...]  
+    15. Derive SysTaskOrderApproval.created_amount_total as Copy(order.amount_total)  
+    16. Derive SysTaskOrderApproval.escalated_on as Formula (set on when_condition) (3): escalating = lambda row: row.task_action == 'esca [...]  
+    17. Derive SysTaskOrderApproval.decided_on as Formula (set on when_condition) (9): deciding = lambda row: row.task_action in DECISIO [...]  
+    18. Derive SysTaskOrderApproval.decided_amount_total as Formula (set on when_condition) (10): deciding = lambda row: row.task_action in DECISIO [...]  
+    19. Derive SysTaskOrderApproval.respond_by as Formula (set on when_condition) (2): queued_or_escalated = lambda row, logic_row: logi [...]  
+    20. Derive SysTaskOrderApproval.claimed_by as Formula (set on when_condition) (6): holding = lambda row: row.task_action in ('claim' [...]  
     21. State Rule SysTaskOrderApproval.task_status (action: task_action)  
     22. Required SysTaskOrderApproval.reject_needs_reason decision_comment  
     23. RowEvent SysTaskOrderApproval._request_order_decision() name: decide_order  
 ```
 **Logic Log** in Scenario: Reject without a reason is refused (5 transactions)
 ```
-Logic Phase:		ROW LOGIC		(session=0x109f26e00, at=15:08:12.285, user=sam, request=POST /api/Order/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,285 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 22, CreatedOn: None, date_shipped: None, amount_total: None, order_status: None, item_count: None  row: 0x10739cc30  session: 0x109f26e00  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,285 - logic_logger - INFO
-..Order[None] {server_defaults: order_status item_count } id: None, notes: behave test, customer_id: 22, CreatedOn: None, date_shipped: None, amount_total: None, order_status: Started, item_count: 0  row: 0x10739cc30  session: 0x109f26e00  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,286 - logic_logger - INFO
-..Order[None] {server aggregate_defaults: amount_total item_count } id: None, notes: behave test, customer_id: 22, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10739cc30  session: 0x109f26e00  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,286 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109f26e00, at=15:08:12.286, user=sam, request=POST /api/Order/)   										 - 2026-12-23 15:08:12,286 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f26e00, at=15:08:12.287, user=sam, request=POST /api/Order/)   										 - 2026-12-23 15:08:12,287 - logic_logger - INFO
-..Order[28] {AfterFlush Event} id: 28, notes: behave test, customer_id: 22, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10739cc30  session: 0x109f26e00  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,287 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a3350, at=18:33:19.859, user=sam, request=POST /api/Order/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:19,859 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 22, CreatedOn: None, date_shipped: None, amount_total: None, order_status: None, item_count: None  row: 0x10cf06b70  session: 0x10c3a3350  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,860 - logic_logger - INFO
+..Order[None] {server_defaults: order_status item_count } id: None, notes: behave test, customer_id: 22, CreatedOn: None, date_shipped: None, amount_total: None, order_status: Started, item_count: 0  row: 0x10cf06b70  session: 0x10c3a3350  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,860 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total item_count } id: None, notes: behave test, customer_id: 22, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10cf06b70  session: 0x10c3a3350  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,860 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a3350, at=18:33:19.860, user=sam, request=POST /api/Order/)   										 - 2026-12-23 18:33:19,860 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a3350, at=18:33:19.861, user=sam, request=POST /api/Order/)   										 - 2026-12-23 18:33:19,861 - logic_logger - INFO
+..Order[28] {AfterFlush Event} id: 28, notes: behave test, customer_id: 22, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10cf06b70  session: 0x10c3a3350  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,861 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109f26be0, at=15:08:12.289, user=sam, request=POST /api/Item/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,289 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: 28, product_id: 1, quantity: 10, amount: None, unit_price: None  row: 0x10a970450  session: 0x109f26be0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,289 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 28, product_id: 1, quantity: 10, amount: None, unit_price: 150.0000000000  row: 0x10a970450  session: 0x109f26be0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,290 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: 28, product_id: 1, quantity: 10, amount: 1500.0000000000, unit_price: 150.0000000000  row: 0x10a970450  session: 0x109f26be0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,290 - logic_logger - INFO
-....Order[28] {Update - Adjusting order: item_count, amount_total} id: 28, notes: behave test, customer_id: 22, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 1500.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10aa51a90  session: 0x109f26be0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,290 - logic_logger - INFO
-......Customer[22] {Update - Adjusting customer: balance} id: 22, name: Test 1798067292281773000, balance:  [0E-10-->] 1500.0000000000, credit_limit: 5000.0000000000, email: None, email_opt_out: None  row: 0x10aaa1ad0  session: 0x109f26be0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,290 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109f26be0, at=15:08:12.291, user=sam, request=POST /api/Item/)   										 - 2026-12-23 15:08:12,291 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f26be0, at=15:08:12.292, user=sam, request=POST /api/Item/)   										 - 2026-12-23 15:08:12,292 - logic_logger - INFO
-....Order[28] {AfterFlush Event} id: 28, notes: behave test, customer_id: 22, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 1500.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10aa51a90  session: 0x109f26be0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,292 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a2cf0, at=18:33:19.863, user=sam, request=POST /api/Item/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:19,863 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 28, product_id: 1, quantity: 10, amount: None, unit_price: None  row: 0x10ced9350  session: 0x10c3a2cf0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,863 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 28, product_id: 1, quantity: 10, amount: None, unit_price: 150.0000000000  row: 0x10ced9350  session: 0x10c3a2cf0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,864 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 28, product_id: 1, quantity: 10, amount: 1500.0000000000, unit_price: 150.0000000000  row: 0x10ced9350  session: 0x10c3a2cf0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,864 - logic_logger - INFO
+....Order[28] {Update - Adjusting order: item_count, amount_total} id: 28, notes: behave test, customer_id: 22, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 1500.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10ced2030  session: 0x10c3a2cf0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,864 - logic_logger - INFO
+......Customer[22] {Update - Adjusting customer: balance} id: 22, name: Test 1798079599855683000, balance:  [0E-10-->] 1500.0000000000, credit_limit: 5000.0000000000, email: None, email_opt_out: None  row: 0x10cf0f250  session: 0x10c3a2cf0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,864 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a2cf0, at=18:33:19.865, user=sam, request=POST /api/Item/)   										 - 2026-12-23 18:33:19,865 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a2cf0, at=18:33:19.866, user=sam, request=POST /api/Item/)   										 - 2026-12-23 18:33:19,866 - logic_logger - INFO
+....Order[28] {AfterFlush Event} id: 28, notes: behave test, customer_id: 22, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 1500.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10ced2030  session: 0x10c3a2cf0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,866 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109f279b0, at=15:08:12.295, user=sam, request=POST /api/Order/28/submit) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,295 - logic_logger - INFO
-..Order[28] {Update - client} id: 28, notes: behave test, customer_id: 22, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status: Started, item_count: 1  row: 0x10aa51810  session: 0x109f279b0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,295 - logic_logger - INFO
-..Order[28] {State order_status: Started --submit [needs_approval]--> Awaiting Approval} id: 28, notes: behave test, customer_id: 22, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status:  [Started-->] Awaiting Approval, item_count: 1  row: 0x10aa51810  session: 0x109f279b0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,295 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a2690, at=18:33:19.869, user=sam, request=POST /api/Order/28/submit) (sqlalchemy before_flush)			 - 2026-12-23 18:33:19,869 - logic_logger - INFO
+..Order[28] {Update - client} id: 28, notes: behave test, customer_id: 22, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status: Started, item_count: 1  row: 0x10ced2f30  session: 0x10c3a2690  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,869 - logic_logger - INFO
+..Order[28] {State order_status: Started --submit [needs_approval]--> Awaiting Approval} id: 28, notes: behave test, customer_id: 22, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status:  [Started-->] Awaiting Approval, item_count: 1  row: 0x10ced2f30  session: 0x10c3a2690  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,869 - logic_logger - INFO
 ....SysTaskOrderApproval[None] {server_defaults: task_status } task_status: Queued  (+15 not shown)
 ....SysTaskOrderApproval[None] {Insert - needs approval} task_status: Queued, reason: Order 28 for 1,500.00 is over the approval threshold  (+14 not shown)
 ....SysTaskOrderApproval[None] {copy_rules for role: order - created_amount_total} task_status: Queued, reason: Order 28 for 1,500.00 is over the approval threshold, created_amount_total: 1500.0000000000  (+13 not shown)
 ....SysTaskOrderApproval[None] {Formula assigned_role} task_status: Queued, assigned_role: sales_manager, reason: Order 28 for 1,500.00 is over the approval threshold, created_amount_total: 1500.0000000000  (+12 not shown)
-....SysTaskOrderApproval[None] {Formula respond_by} task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 15:08:12.297492, reason: Order 28 for 1,500.00 is over the approval threshold, created_amount_total: 1500.0000000000  (+11 not shown)
-....SysTaskOrderApproval[None] {Formula created_by} task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 15:08:12.297492, reason: Order 28 for 1,500.00 is over the approval threshold, created_by: sam, created_amount_total: 1500.0000000000  (+10 not shown)
-....SysTaskOrderApproval[None] {Formula created_on} task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 15:08:12.297492, reason: Order 28 for 1,500.00 is over the approval threshold, created_by: sam, created_on: 2026-12-23 15:08:12.297688, created_amount_total: 1500.0000000000  (+9 not shown)
-Logic Phase:		COMMIT LOGIC		(session=0x109f279b0, at=15:08:12.297, user=sam, request=POST /api/Order/28/submit)   										 - 2026-12-23 15:08:12,297 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f279b0, at=15:08:12.298, user=sam, request=POST /api/Order/28/submit)   										 - 2026-12-23 15:08:12,298 - logic_logger - INFO
-..Order[28] {AfterFlush Event} id: 28, notes: behave test, customer_id: 22, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status:  [Started-->] Awaiting Approval, item_count: 1  row: 0x10aa51810  session: 0x109f279b0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,298 - logic_logger - INFO
-....SysTaskOrderApproval[10] {AfterFlush Event} id: 10, order_id: 28, task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 15:08:12.297492, reason: Order 28 for 1,500.00 is over the approval threshold, created_by: sam, created_on: 2026-12-23 15:08:12.297688, created_amount_total: 1500.0000000000  (+7 not shown)
+....SysTaskOrderApproval[None] {Formula respond_by} task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 18:33:19.871437, reason: Order 28 for 1,500.00 is over the approval threshold, created_amount_total: 1500.0000000000  (+11 not shown)
+....SysTaskOrderApproval[None] {Formula created_by} task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 18:33:19.871437, reason: Order 28 for 1,500.00 is over the approval threshold, created_by: sam, created_amount_total: 1500.0000000000  (+10 not shown)
+....SysTaskOrderApproval[None] {Formula created_on} task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 18:33:19.871437, reason: Order 28 for 1,500.00 is over the approval threshold, created_by: sam, created_on: 2026-12-23 18:33:19.871621, created_amount_total: 1500.0000000000  (+9 not shown)
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a2690, at=18:33:19.871, user=sam, request=POST /api/Order/28/submit)   										 - 2026-12-23 18:33:19,871 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a2690, at=18:33:19.872, user=sam, request=POST /api/Order/28/submit)   										 - 2026-12-23 18:33:19,872 - logic_logger - INFO
+..Order[28] {AfterFlush Event} id: 28, notes: behave test, customer_id: 22, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status:  [Started-->] Awaiting Approval, item_count: 1  row: 0x10ced2f30  session: 0x10c3a2690  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,872 - logic_logger - INFO
+....SysTaskOrderApproval[10] {AfterFlush Event} id: 10, order_id: 28, task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 18:33:19.871437, reason: Order 28 for 1,500.00 is over the approval threshold, created_by: sam, created_on: 2026-12-23 18:33:19.871621, created_amount_total: 1500.0000000000  (+7 not shown)
 
 
-Logic Phase:		ROW LOGIC		(session=0x109f27df0, at=15:08:12.305, user=joe, request=POST /api/SysTaskOrderApproval/10/claim) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,305 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a3f00, at=18:33:19.879, user=joe, request=POST /api/SysTaskOrderApproval/10/claim) (sqlalchemy before_flush)			 - 2026-12-23 18:33:19,879 - logic_logger - INFO
 ..SysTaskOrderApproval[10] {Update - client}   (+16 not shown)
 ..SysTaskOrderApproval[10] {State task_status: Queued --claim--> Claimed} task_status:  [Queued-->] Claimed  (+15 not shown)
 ..SysTaskOrderApproval[10] {Formula claimed_by} task_status:  [Queued-->] Claimed, claimed_by:  [None-->] joe  (+14 not shown)
-..SysTaskOrderApproval[10] {Formula claimed_on} task_status:  [Queued-->] Claimed, claimed_by:  [None-->] joe, claimed_on:  [None-->] 2026-12-23 15:08:12.306306  (+13 not shown)
-Logic Phase:		COMMIT LOGIC		(session=0x109f27df0, at=15:08:12.306, user=joe, request=POST /api/SysTaskOrderApproval/10/claim)   										 - 2026-12-23 15:08:12,306 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f27df0, at=15:08:12.306, user=joe, request=POST /api/SysTaskOrderApproval/10/claim)   										 - 2026-12-23 15:08:12,306 - logic_logger - INFO
-..SysTaskOrderApproval[10] {AfterFlush Event} task_status:  [Queued-->] Claimed, claimed_by:  [None-->] joe, claimed_on:  [None-->] 2026-12-23 15:08:12.306306  (+13 not shown)
+..SysTaskOrderApproval[10] {Formula claimed_on} task_status:  [Queued-->] Claimed, claimed_by:  [None-->] joe, claimed_on:  [None-->] 2026-12-23 18:33:19.880170  (+13 not shown)
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a3f00, at=18:33:19.880, user=joe, request=POST /api/SysTaskOrderApproval/10/claim)   										 - 2026-12-23 18:33:19,880 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a3f00, at=18:33:19.880, user=joe, request=POST /api/SysTaskOrderApproval/10/claim)   										 - 2026-12-23 18:33:19,880 - logic_logger - INFO
+..SysTaskOrderApproval[10] {AfterFlush Event} task_status:  [Queued-->] Claimed, claimed_by:  [None-->] joe, claimed_on:  [None-->] 2026-12-23 18:33:19.880170  (+13 not shown)
 
 
-Logic Phase:		ROW LOGIC		(session=0x109f27f00, at=15:08:12.312, user=joe, request=POST /api/SysTaskOrderApproval/10/reject) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,312 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a3020, at=18:33:19.885, user=joe, request=POST /api/SysTaskOrderApproval/10/reject) (sqlalchemy before_flush)			 - 2026-12-23 18:33:19,885 - logic_logger - INFO
 ..SysTaskOrderApproval[10] {Update - client}   (+16 not shown)
 ..SysTaskOrderApproval[10] {State task_status: Claimed --reject--> Rejected} task_status:  [Claimed-->] Rejected  (+15 not shown)
 ..SysTaskOrderApproval[10] {Formula decided_by} task_status:  [Claimed-->] Rejected, decided_by:  [None-->] joe  (+14 not shown)
-..SysTaskOrderApproval[10] {Formula decided_on} task_status:  [Claimed-->] Rejected, decided_by:  [None-->] joe, decided_on:  [None-->] 2026-12-23 15:08:12.312517  (+13 not shown)
-..SysTaskOrderApproval[10] {Formula decided_amount_total} task_status:  [Claimed-->] Rejected, decided_by:  [None-->] joe, decided_on:  [None-->] 2026-12-23 15:08:12.312517, decided_amount_total:  [None-->] 1500.0000000000  (+12 not shown)
-..SysTaskOrderApproval[10] {Required Failure (collected) (SysTaskOrderApproval.reject_needs_reason): Reject requires a reason: enter the Decision Comment first} task_status:  [Claimed-->] Rejected, decided_by:  [None-->] joe, decided_on:  [None-->] 2026-12-23 15:08:12.312517, decided_amount_total:  [None-->] 1500.0000000000  (+12 not shown)
-....Order[28] {Update - rejected on approval task 10} id: 28, notes: behave test, customer_id: 22, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status: Awaiting Approval, item_count: 1  row: 0x10aabd090  session: 0x109f27f00  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,312 - logic_logger - INFO
-....Order[28] {State order_status: Awaiting Approval --reject--> Cancelled} id: 28, notes: behave test, customer_id: 22, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status:  [Awaiting Approval-->] Cancelled, item_count: 1  row: 0x10aabd090  session: 0x109f27f00  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,313 - logic_logger - INFO
-......Customer[22] {Update - Adjusting customer: balance} id: 22, name: Test 1798067292281773000, balance:  [1500.0000000000-->] 0E-10, credit_limit: 5000.0000000000, email: None, email_opt_out: None  row: 0x10aaa1b50  session: 0x109f27f00  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,313 - logic_logger - INFO
-..SysTaskOrderApproval[10] {Constraint Failures (collected): 1} task_status:  [Claimed-->] Rejected, decided_by:  [None-->] joe, decided_on:  [None-->] 2026-12-23 15:08:12.312517, decided_amount_total:  [None-->] 1500.0000000000  (+12 not shown)
+..SysTaskOrderApproval[10] {Formula decided_on} task_status:  [Claimed-->] Rejected, decided_by:  [None-->] joe, decided_on:  [None-->] 2026-12-23 18:33:19.886309  (+13 not shown)
+..SysTaskOrderApproval[10] {Formula decided_amount_total} task_status:  [Claimed-->] Rejected, decided_by:  [None-->] joe, decided_on:  [None-->] 2026-12-23 18:33:19.886309, decided_amount_total:  [None-->] 1500.0000000000  (+12 not shown)
+..SysTaskOrderApproval[10] {Required Failure (collected) (SysTaskOrderApproval.reject_needs_reason): Reject requires a reason: enter the Decision Comment first} task_status:  [Claimed-->] Rejected, decided_by:  [None-->] joe, decided_on:  [None-->] 2026-12-23 18:33:19.886309, decided_amount_total:  [None-->] 1500.0000000000  (+12 not shown)
+....Order[28] {Update - rejected on approval task 10} id: 28, notes: behave test, customer_id: 22, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status: Awaiting Approval, item_count: 1  row: 0x10cf31090  session: 0x10c3a3020  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,886 - logic_logger - INFO
+....Order[28] {State order_status: Awaiting Approval --reject--> Cancelled} id: 28, notes: behave test, customer_id: 22, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status:  [Awaiting Approval-->] Cancelled, item_count: 1  row: 0x10cf31090  session: 0x10c3a3020  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,886 - logic_logger - INFO
+......Customer[22] {Update - Adjusting customer: balance} id: 22, name: Test 1798079599855683000, balance:  [1500.0000000000-->] 0E-10, credit_limit: 5000.0000000000, email: None, email_opt_out: None  row: 0x10cf0f650  session: 0x10c3a3020  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,887 - logic_logger - INFO
+..SysTaskOrderApproval[10] {Constraint Failures (collected): 1} task_status:  [Claimed-->] Rejected, decided_by:  [None-->] joe, decided_on:  [None-->] 2026-12-23 18:33:19.886309, decided_amount_total:  [None-->] 1500.0000000000  (+12 not shown)
 
 ```
 </details>
@@ -2035,7 +2056,7 @@ Logic Phase:		ROW LOGIC		(session=0x109f27f00, at=15:08:12.312, user=joe, reques
 &nbsp;
 &nbsp;
 
-#### Scenario: Sales manager rejects with a reason ✅ (0.06 s)
+#### Scenario: Sales manager rejects with a reason ✅ (0.05 s)
 &emsp;  Scenario: Sales manager rejects with a reason  
 &emsp;&emsp;    Given an Order of 10 Gadget awaiting approval  
 &emsp;&emsp;    And joe presses claim on the approval task  
@@ -2061,97 +2082,97 @@ Logic Phase:		ROW LOGIC		(session=0x109f27f00, at=15:08:12.312, user=joe, reques
     1. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None and row.order_status != 'Cancelled'))  
   Order  
     2. Derive Order.date_shipped as Formula (set on when_condition) (1): Rule.formula(derive=models.Order.date_shipped, as [...]  
-    3. Derive Order.amount_total as Sum(Item.amount Where  - None)  
-    4. Derive Order.item_count as Count(Item Where  - None)  
+    3. Derive Order.item_count as Count(Item Where  - None)  
+    4. Derive Order.amount_total as Sum(Item.amount Where  - None)  
     5. RowEvent Order._create_approval_task() name: to_approval_queue  
     6. State Rule Order.order_status (action: order_action)  
     7. RowEvent Order._withdraw_open_tasks() name: withdraw_open_tasks  
   Item  
-    8. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
-    9. Derive Item.unit_price as Copy(product.unit_price)  
+    8. Derive Item.unit_price as Copy(product.unit_price)  
+    9. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
   SysTaskOrderApproval  
-    10. Derive SysTaskOrderApproval.escalated_on as Formula (set on when_condition) (3): escalating = lambda row: row.task_action == 'esca [...]  
+    10. Derive SysTaskOrderApproval.decided_by as Formula (set on when_condition) (8): deciding = lambda row: row.task_action in DECISIO [...]  
     11. Derive SysTaskOrderApproval.assigned_role as Formula (set on when_condition) (1): queued_or_escalated = lambda row, logic_row: logi [...]  
     12. Derive SysTaskOrderApproval.created_by as Formula (set on when_condition) (4): inserting = lambda row, logic_row: logic_row.is_i [...]  
-    13. Derive SysTaskOrderApproval.created_amount_total as Copy(order.amount_total)  
-    14. Derive SysTaskOrderApproval.respond_by as Formula (set on when_condition) (2): queued_or_escalated = lambda row, logic_row: logi [...]  
-    15. Derive SysTaskOrderApproval.claimed_by as Formula (set on when_condition) (6): holding = lambda row: row.task_action in ('claim' [...]  
-    16. Derive SysTaskOrderApproval.decided_by as Formula (set on when_condition) (8): deciding = lambda row: row.task_action in DECISIO [...]  
-    17. Derive SysTaskOrderApproval.created_on as Formula (set on when_condition) (5): inserting = lambda row, logic_row: logic_row.is_i [...]  
-    18. Derive SysTaskOrderApproval.claimed_on as Formula (set on when_condition) (7): holding = lambda row: row.task_action in ('claim' [...]  
-    19. Derive SysTaskOrderApproval.decided_on as Formula (set on when_condition) (9): deciding = lambda row: row.task_action in DECISIO [...]  
-    20. Derive SysTaskOrderApproval.decided_amount_total as Formula (set on when_condition) (10): deciding = lambda row: row.task_action in DECISIO [...]  
+    13. Derive SysTaskOrderApproval.created_on as Formula (set on when_condition) (5): inserting = lambda row, logic_row: logic_row.is_i [...]  
+    14. Derive SysTaskOrderApproval.claimed_on as Formula (set on when_condition) (7): holding = lambda row: row.task_action in ('claim' [...]  
+    15. Derive SysTaskOrderApproval.created_amount_total as Copy(order.amount_total)  
+    16. Derive SysTaskOrderApproval.escalated_on as Formula (set on when_condition) (3): escalating = lambda row: row.task_action == 'esca [...]  
+    17. Derive SysTaskOrderApproval.decided_on as Formula (set on when_condition) (9): deciding = lambda row: row.task_action in DECISIO [...]  
+    18. Derive SysTaskOrderApproval.decided_amount_total as Formula (set on when_condition) (10): deciding = lambda row: row.task_action in DECISIO [...]  
+    19. Derive SysTaskOrderApproval.respond_by as Formula (set on when_condition) (2): queued_or_escalated = lambda row, logic_row: logi [...]  
+    20. Derive SysTaskOrderApproval.claimed_by as Formula (set on when_condition) (6): holding = lambda row: row.task_action in ('claim' [...]  
     21. State Rule SysTaskOrderApproval.task_status (action: task_action)  
     22. RowEvent SysTaskOrderApproval._request_order_decision() name: decide_order  
 ```
 **Logic Log** in Scenario: Sales manager rejects with a reason (6 transactions)
 ```
-Logic Phase:		ROW LOGIC		(session=0x109f26470, at=15:08:12.323, user=sam, request=POST /api/Order/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,323 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 23, CreatedOn: None, date_shipped: None, amount_total: None, order_status: None, item_count: None  row: 0x10aabe030  session: 0x109f26470  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,323 - logic_logger - INFO
-..Order[None] {server_defaults: order_status item_count } id: None, notes: behave test, customer_id: 23, CreatedOn: None, date_shipped: None, amount_total: None, order_status: Started, item_count: 0  row: 0x10aabe030  session: 0x109f26470  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,323 - logic_logger - INFO
-..Order[None] {server aggregate_defaults: amount_total item_count } id: None, notes: behave test, customer_id: 23, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10aabe030  session: 0x109f26470  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,324 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109f26470, at=15:08:12.324, user=sam, request=POST /api/Order/)   										 - 2026-12-23 15:08:12,324 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f26470, at=15:08:12.324, user=sam, request=POST /api/Order/)   										 - 2026-12-23 15:08:12,324 - logic_logger - INFO
-..Order[29] {AfterFlush Event} id: 29, notes: behave test, customer_id: 23, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10aabe030  session: 0x109f26470  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,324 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a2f10, at=18:33:19.897, user=sam, request=POST /api/Order/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:19,897 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 23, CreatedOn: None, date_shipped: None, amount_total: None, order_status: None, item_count: None  row: 0x10cf32030  session: 0x10c3a2f10  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,897 - logic_logger - INFO
+..Order[None] {server_defaults: order_status item_count } id: None, notes: behave test, customer_id: 23, CreatedOn: None, date_shipped: None, amount_total: None, order_status: Started, item_count: 0  row: 0x10cf32030  session: 0x10c3a2f10  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,897 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total item_count } id: None, notes: behave test, customer_id: 23, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10cf32030  session: 0x10c3a2f10  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,897 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a2f10, at=18:33:19.898, user=sam, request=POST /api/Order/)   										 - 2026-12-23 18:33:19,898 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a2f10, at=18:33:19.898, user=sam, request=POST /api/Order/)   										 - 2026-12-23 18:33:19,898 - logic_logger - INFO
+..Order[29] {AfterFlush Event} id: 29, notes: behave test, customer_id: 23, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10cf32030  session: 0x10c3a2f10  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,898 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109f26690, at=15:08:12.327, user=sam, request=POST /api/Item/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,327 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: 29, product_id: 1, quantity: 10, amount: None, unit_price: None  row: 0x109f01fd0  session: 0x109f26690  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,327 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 29, product_id: 1, quantity: 10, amount: None, unit_price: 150.0000000000  row: 0x109f01fd0  session: 0x109f26690  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,328 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: 29, product_id: 1, quantity: 10, amount: 1500.0000000000, unit_price: 150.0000000000  row: 0x109f01fd0  session: 0x109f26690  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,328 - logic_logger - INFO
-....Order[29] {Update - Adjusting order: item_count, amount_total} id: 29, notes: behave test, customer_id: 23, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 1500.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10aadc9b0  session: 0x109f26690  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,328 - logic_logger - INFO
-......Customer[23] {Update - Adjusting customer: balance} id: 23, name: Test 1798067292319687000, balance:  [0E-10-->] 1500.0000000000, credit_limit: 5000.0000000000, email: None, email_opt_out: None  row: 0x10a970cd0  session: 0x109f26690  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,328 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109f26690, at=15:08:12.329, user=sam, request=POST /api/Item/)   										 - 2026-12-23 15:08:12,329 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f26690, at=15:08:12.330, user=sam, request=POST /api/Item/)   										 - 2026-12-23 15:08:12,330 - logic_logger - INFO
-....Order[29] {AfterFlush Event} id: 29, notes: behave test, customer_id: 23, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 1500.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10aadc9b0  session: 0x109f26690  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,330 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a28b0, at=18:33:19.901, user=sam, request=POST /api/Item/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:19,901 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 29, product_id: 1, quantity: 10, amount: None, unit_price: None  row: 0x10c0845d0  session: 0x10c3a28b0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,901 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 29, product_id: 1, quantity: 10, amount: None, unit_price: 150.0000000000  row: 0x10c0845d0  session: 0x10c3a28b0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,902 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 29, product_id: 1, quantity: 10, amount: 1500.0000000000, unit_price: 150.0000000000  row: 0x10c0845d0  session: 0x10c3a28b0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,902 - logic_logger - INFO
+....Order[29] {Update - Adjusting order: item_count, amount_total} id: 29, notes: behave test, customer_id: 23, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 1500.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10ce009b0  session: 0x10c3a28b0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,902 - logic_logger - INFO
+......Customer[23] {Update - Adjusting customer: balance} id: 23, name: Test 1798079599893309000, balance:  [0E-10-->] 1500.0000000000, credit_limit: 5000.0000000000, email: None, email_opt_out: None  row: 0x10cf84750  session: 0x10c3a28b0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,902 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a28b0, at=18:33:19.903, user=sam, request=POST /api/Item/)   										 - 2026-12-23 18:33:19,903 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a28b0, at=18:33:19.903, user=sam, request=POST /api/Item/)   										 - 2026-12-23 18:33:19,903 - logic_logger - INFO
+....Order[29] {AfterFlush Event} id: 29, notes: behave test, customer_id: 23, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 1500.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10ce009b0  session: 0x10c3a28b0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,903 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109f27130, at=15:08:12.333, user=sam, request=POST /api/Order/29/submit) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,333 - logic_logger - INFO
-..Order[29] {Update - client} id: 29, notes: behave test, customer_id: 23, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status: Started, item_count: 1  row: 0x10aadd1d0  session: 0x109f27130  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,333 - logic_logger - INFO
-..Order[29] {State order_status: Started --submit [needs_approval]--> Awaiting Approval} id: 29, notes: behave test, customer_id: 23, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status:  [Started-->] Awaiting Approval, item_count: 1  row: 0x10aadd1d0  session: 0x109f27130  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,334 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10cf5c050, at=18:33:19.907, user=sam, request=POST /api/Order/29/submit) (sqlalchemy before_flush)			 - 2026-12-23 18:33:19,907 - logic_logger - INFO
+..Order[29] {Update - client} id: 29, notes: behave test, customer_id: 23, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status: Started, item_count: 1  row: 0x10ce011d0  session: 0x10cf5c050  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,907 - logic_logger - INFO
+..Order[29] {State order_status: Started --submit [needs_approval]--> Awaiting Approval} id: 29, notes: behave test, customer_id: 23, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status:  [Started-->] Awaiting Approval, item_count: 1  row: 0x10ce011d0  session: 0x10cf5c050  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,907 - logic_logger - INFO
 ....SysTaskOrderApproval[None] {server_defaults: task_status } task_status: Queued  (+15 not shown)
 ....SysTaskOrderApproval[None] {Insert - needs approval} task_status: Queued, reason: Order 29 for 1,500.00 is over the approval threshold  (+14 not shown)
 ....SysTaskOrderApproval[None] {copy_rules for role: order - created_amount_total} task_status: Queued, reason: Order 29 for 1,500.00 is over the approval threshold, created_amount_total: 1500.0000000000  (+13 not shown)
 ....SysTaskOrderApproval[None] {Formula assigned_role} task_status: Queued, assigned_role: sales_manager, reason: Order 29 for 1,500.00 is over the approval threshold, created_amount_total: 1500.0000000000  (+12 not shown)
-....SysTaskOrderApproval[None] {Formula respond_by} task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 15:08:12.335879, reason: Order 29 for 1,500.00 is over the approval threshold, created_amount_total: 1500.0000000000  (+11 not shown)
-....SysTaskOrderApproval[None] {Formula created_by} task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 15:08:12.335879, reason: Order 29 for 1,500.00 is over the approval threshold, created_by: sam, created_amount_total: 1500.0000000000  (+10 not shown)
-....SysTaskOrderApproval[None] {Formula created_on} task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 15:08:12.335879, reason: Order 29 for 1,500.00 is over the approval threshold, created_by: sam, created_on: 2026-12-23 15:08:12.336075, created_amount_total: 1500.0000000000  (+9 not shown)
-Logic Phase:		COMMIT LOGIC		(session=0x109f27130, at=15:08:12.336, user=sam, request=POST /api/Order/29/submit)   										 - 2026-12-23 15:08:12,336 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f27130, at=15:08:12.336, user=sam, request=POST /api/Order/29/submit)   										 - 2026-12-23 15:08:12,336 - logic_logger - INFO
-..Order[29] {AfterFlush Event} id: 29, notes: behave test, customer_id: 23, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status:  [Started-->] Awaiting Approval, item_count: 1  row: 0x10aadd1d0  session: 0x109f27130  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,336 - logic_logger - INFO
-....SysTaskOrderApproval[11] {AfterFlush Event} id: 11, order_id: 29, task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 15:08:12.335879, reason: Order 29 for 1,500.00 is over the approval threshold, created_by: sam, created_on: 2026-12-23 15:08:12.336075, created_amount_total: 1500.0000000000  (+7 not shown)
+....SysTaskOrderApproval[None] {Formula respond_by} task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 18:33:19.909588, reason: Order 29 for 1,500.00 is over the approval threshold, created_amount_total: 1500.0000000000  (+11 not shown)
+....SysTaskOrderApproval[None] {Formula created_by} task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 18:33:19.909588, reason: Order 29 for 1,500.00 is over the approval threshold, created_by: sam, created_amount_total: 1500.0000000000  (+10 not shown)
+....SysTaskOrderApproval[None] {Formula created_on} task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 18:33:19.909588, reason: Order 29 for 1,500.00 is over the approval threshold, created_by: sam, created_on: 2026-12-23 18:33:19.909784, created_amount_total: 1500.0000000000  (+9 not shown)
+Logic Phase:		COMMIT LOGIC		(session=0x10cf5c050, at=18:33:19.909, user=sam, request=POST /api/Order/29/submit)   										 - 2026-12-23 18:33:19,909 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10cf5c050, at=18:33:19.910, user=sam, request=POST /api/Order/29/submit)   										 - 2026-12-23 18:33:19,910 - logic_logger - INFO
+..Order[29] {AfterFlush Event} id: 29, notes: behave test, customer_id: 23, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status:  [Started-->] Awaiting Approval, item_count: 1  row: 0x10ce011d0  session: 0x10cf5c050  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,910 - logic_logger - INFO
+....SysTaskOrderApproval[11] {AfterFlush Event} id: 11, order_id: 29, task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 18:33:19.909588, reason: Order 29 for 1,500.00 is over the approval threshold, created_by: sam, created_on: 2026-12-23 18:33:19.909784, created_amount_total: 1500.0000000000  (+7 not shown)
 
 
-Logic Phase:		ROW LOGIC		(session=0x109f27350, at=15:08:12.345, user=joe, request=POST /api/SysTaskOrderApproval/11/claim) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,345 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a3df0, at=18:33:19.917, user=joe, request=POST /api/SysTaskOrderApproval/11/claim) (sqlalchemy before_flush)			 - 2026-12-23 18:33:19,917 - logic_logger - INFO
 ..SysTaskOrderApproval[11] {Update - client}   (+16 not shown)
 ..SysTaskOrderApproval[11] {State task_status: Queued --claim--> Claimed} task_status:  [Queued-->] Claimed  (+15 not shown)
 ..SysTaskOrderApproval[11] {Formula claimed_by} task_status:  [Queued-->] Claimed, claimed_by:  [None-->] joe  (+14 not shown)
-..SysTaskOrderApproval[11] {Formula claimed_on} task_status:  [Queued-->] Claimed, claimed_by:  [None-->] joe, claimed_on:  [None-->] 2026-12-23 15:08:12.346032  (+13 not shown)
-Logic Phase:		COMMIT LOGIC		(session=0x109f27350, at=15:08:12.346, user=joe, request=POST /api/SysTaskOrderApproval/11/claim)   										 - 2026-12-23 15:08:12,346 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f27350, at=15:08:12.346, user=joe, request=POST /api/SysTaskOrderApproval/11/claim)   										 - 2026-12-23 15:08:12,346 - logic_logger - INFO
-..SysTaskOrderApproval[11] {AfterFlush Event} task_status:  [Queued-->] Claimed, claimed_by:  [None-->] joe, claimed_on:  [None-->] 2026-12-23 15:08:12.346032  (+13 not shown)
+..SysTaskOrderApproval[11] {Formula claimed_on} task_status:  [Queued-->] Claimed, claimed_by:  [None-->] joe, claimed_on:  [None-->] 2026-12-23 18:33:19.918105  (+13 not shown)
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a3df0, at=18:33:19.918, user=joe, request=POST /api/SysTaskOrderApproval/11/claim)   										 - 2026-12-23 18:33:19,918 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a3df0, at=18:33:19.918, user=joe, request=POST /api/SysTaskOrderApproval/11/claim)   										 - 2026-12-23 18:33:19,918 - logic_logger - INFO
+..SysTaskOrderApproval[11] {AfterFlush Event} task_status:  [Queued-->] Claimed, claimed_by:  [None-->] joe, claimed_on:  [None-->] 2026-12-23 18:33:19.918105  (+13 not shown)
 
 
-Logic Phase:		ROW LOGIC		(session=0x109f27020, at=15:08:12.352, user=joe, request=PATCH /api/SysTaskOrderApproval/11/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,352 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a3130, at=18:33:19.923, user=joe, request=PATCH /api/SysTaskOrderApproval/11/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:19,923 - logic_logger - INFO
 ..SysTaskOrderApproval[11] {Update - client} decision_comment:  [None-->] customer asked for too much  (+15 not shown)
-Logic Phase:		COMMIT LOGIC		(session=0x109f27020, at=15:08:12.353, user=joe, request=PATCH /api/SysTaskOrderApproval/11/)   										 - 2026-12-23 15:08:12,353 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f27020, at=15:08:12.353, user=joe, request=PATCH /api/SysTaskOrderApproval/11/)   										 - 2026-12-23 15:08:12,353 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a3130, at=18:33:19.924, user=joe, request=PATCH /api/SysTaskOrderApproval/11/)   										 - 2026-12-23 18:33:19,924 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a3130, at=18:33:19.924, user=joe, request=PATCH /api/SysTaskOrderApproval/11/)   										 - 2026-12-23 18:33:19,924 - logic_logger - INFO
 ..SysTaskOrderApproval[11] {AfterFlush Event} decision_comment:  [None-->] customer asked for too much  (+15 not shown)
 
 
-Logic Phase:		ROW LOGIC		(session=0x109f27350, at=15:08:12.360, user=joe, request=POST /api/SysTaskOrderApproval/11/reject) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,360 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a3df0, at=18:33:19.931, user=joe, request=POST /api/SysTaskOrderApproval/11/reject) (sqlalchemy before_flush)			 - 2026-12-23 18:33:19,931 - logic_logger - INFO
 ..SysTaskOrderApproval[11] {Update - client}   (+16 not shown)
 ..SysTaskOrderApproval[11] {State task_status: Claimed --reject--> Rejected} task_status:  [Claimed-->] Rejected  (+15 not shown)
 ..SysTaskOrderApproval[11] {Formula decided_by} task_status:  [Claimed-->] Rejected, decided_by:  [None-->] joe  (+14 not shown)
-..SysTaskOrderApproval[11] {Formula decided_on} task_status:  [Claimed-->] Rejected, decided_by:  [None-->] joe, decided_on:  [None-->] 2026-12-23 15:08:12.361478  (+13 not shown)
-..SysTaskOrderApproval[11] {Formula decided_amount_total} task_status:  [Claimed-->] Rejected, decided_by:  [None-->] joe, decided_on:  [None-->] 2026-12-23 15:08:12.361478, decided_amount_total:  [None-->] 1500.0000000000  (+12 not shown)
-....Order[29] {Update - rejected on approval task 11} id: 29, notes: behave test, customer_id: 23, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status: Awaiting Approval, item_count: 1  row: 0x10aabfc50  session: 0x109f27350  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,361 - logic_logger - INFO
-....Order[29] {State order_status: Awaiting Approval --reject--> Cancelled} id: 29, notes: behave test, customer_id: 23, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status:  [Awaiting Approval-->] Cancelled, item_count: 1  row: 0x10aabfc50  session: 0x109f27350  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,362 - logic_logger - INFO
-......Customer[23] {Update - Adjusting customer: balance} id: 23, name: Test 1798067292319687000, balance:  [1500.0000000000-->] 0E-10, credit_limit: 5000.0000000000, email: None, email_opt_out: None  row: 0x10aa5d950  session: 0x109f27350  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,362 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109f27350, at=15:08:12.363, user=joe, request=POST /api/SysTaskOrderApproval/11/reject)   										 - 2026-12-23 15:08:12,363 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f27350, at=15:08:12.363, user=joe, request=POST /api/SysTaskOrderApproval/11/reject)   										 - 2026-12-23 15:08:12,363 - logic_logger - INFO
-..SysTaskOrderApproval[11] {AfterFlush Event} task_status:  [Claimed-->] Rejected, decided_by:  [None-->] joe, decided_on:  [None-->] 2026-12-23 15:08:12.361478, decided_amount_total:  [None-->] 1500.0000000000  (+12 not shown)
-....Order[29] {AfterFlush Event} id: 29, notes: behave test, customer_id: 23, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status:  [Awaiting Approval-->] Cancelled, item_count: 1  row: 0x10aabfc50  session: 0x109f27350  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,363 - logic_logger - INFO
+..SysTaskOrderApproval[11] {Formula decided_on} task_status:  [Claimed-->] Rejected, decided_by:  [None-->] joe, decided_on:  [None-->] 2026-12-23 18:33:19.932124  (+13 not shown)
+..SysTaskOrderApproval[11] {Formula decided_amount_total} task_status:  [Claimed-->] Rejected, decided_by:  [None-->] joe, decided_on:  [None-->] 2026-12-23 18:33:19.932124, decided_amount_total:  [None-->] 1500.0000000000  (+12 not shown)
+....Order[29] {Update - rejected on approval task 11} id: 29, notes: behave test, customer_id: 23, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status: Awaiting Approval, item_count: 1  row: 0x10cf31090  session: 0x10c3a3df0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,932 - logic_logger - INFO
+....Order[29] {State order_status: Awaiting Approval --reject--> Cancelled} id: 29, notes: behave test, customer_id: 23, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status:  [Awaiting Approval-->] Cancelled, item_count: 1  row: 0x10cf31090  session: 0x10c3a3df0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,932 - logic_logger - INFO
+......Customer[23] {Update - Adjusting customer: balance} id: 23, name: Test 1798079599893309000, balance:  [1500.0000000000-->] 0E-10, credit_limit: 5000.0000000000, email: None, email_opt_out: None  row: 0x10cee4950  session: 0x10c3a3df0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,932 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a3df0, at=18:33:19.933, user=joe, request=POST /api/SysTaskOrderApproval/11/reject)   										 - 2026-12-23 18:33:19,933 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a3df0, at=18:33:19.934, user=joe, request=POST /api/SysTaskOrderApproval/11/reject)   										 - 2026-12-23 18:33:19,934 - logic_logger - INFO
+..SysTaskOrderApproval[11] {AfterFlush Event} task_status:  [Claimed-->] Rejected, decided_by:  [None-->] joe, decided_on:  [None-->] 2026-12-23 18:33:19.932124, decided_amount_total:  [None-->] 1500.0000000000  (+12 not shown)
+....Order[29] {AfterFlush Event} id: 29, notes: behave test, customer_id: 23, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status:  [Awaiting Approval-->] Cancelled, item_count: 1  row: 0x10cf31090  session: 0x10c3a3df0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,934 - logic_logger - INFO
 
 ```
 </details>
@@ -2190,95 +2211,95 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f27350, at=15:08:12.363, user=joe,
     1. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None and row.order_status != 'Cancelled'))  
   Order  
     2. Derive Order.date_shipped as Formula (set on when_condition) (1): Rule.formula(derive=models.Order.date_shipped, as [...]  
-    3. Derive Order.amount_total as Sum(Item.amount Where  - None)  
-    4. Derive Order.item_count as Count(Item Where  - None)  
+    3. Derive Order.item_count as Count(Item Where  - None)  
+    4. Derive Order.amount_total as Sum(Item.amount Where  - None)  
     5. RowEvent Order._create_approval_task() name: to_approval_queue  
     6. State Rule Order.order_status (action: order_action)  
   Item  
-    7. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
-    8. Derive Item.unit_price as Copy(product.unit_price)  
+    7. Derive Item.unit_price as Copy(product.unit_price)  
+    8. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
   SysTaskOrderApproval  
-    9. Derive SysTaskOrderApproval.escalated_on as Formula (set on when_condition) (3): escalating = lambda row: row.task_action == 'esca [...]  
+    9. Derive SysTaskOrderApproval.decided_by as Formula (set on when_condition) (8): deciding = lambda row: row.task_action in DECISIO [...]  
     10. Derive SysTaskOrderApproval.assigned_role as Formula (set on when_condition) (1): queued_or_escalated = lambda row, logic_row: logi [...]  
     11. Derive SysTaskOrderApproval.created_by as Formula (set on when_condition) (4): inserting = lambda row, logic_row: logic_row.is_i [...]  
-    12. Derive SysTaskOrderApproval.created_amount_total as Copy(order.amount_total)  
-    13. Derive SysTaskOrderApproval.respond_by as Formula (set on when_condition) (2): queued_or_escalated = lambda row, logic_row: logi [...]  
-    14. Derive SysTaskOrderApproval.claimed_by as Formula (set on when_condition) (6): holding = lambda row: row.task_action in ('claim' [...]  
-    15. Derive SysTaskOrderApproval.decided_by as Formula (set on when_condition) (8): deciding = lambda row: row.task_action in DECISIO [...]  
-    16. Derive SysTaskOrderApproval.created_on as Formula (set on when_condition) (5): inserting = lambda row, logic_row: logic_row.is_i [...]  
-    17. Derive SysTaskOrderApproval.claimed_on as Formula (set on when_condition) (7): holding = lambda row: row.task_action in ('claim' [...]  
-    18. Derive SysTaskOrderApproval.decided_on as Formula (set on when_condition) (9): deciding = lambda row: row.task_action in DECISIO [...]  
-    19. Derive SysTaskOrderApproval.decided_amount_total as Formula (set on when_condition) (10): deciding = lambda row: row.task_action in DECISIO [...]  
+    12. Derive SysTaskOrderApproval.created_on as Formula (set on when_condition) (5): inserting = lambda row, logic_row: logic_row.is_i [...]  
+    13. Derive SysTaskOrderApproval.claimed_on as Formula (set on when_condition) (7): holding = lambda row: row.task_action in ('claim' [...]  
+    14. Derive SysTaskOrderApproval.created_amount_total as Copy(order.amount_total)  
+    15. Derive SysTaskOrderApproval.escalated_on as Formula (set on when_condition) (3): escalating = lambda row: row.task_action == 'esca [...]  
+    16. Derive SysTaskOrderApproval.decided_on as Formula (set on when_condition) (9): deciding = lambda row: row.task_action in DECISIO [...]  
+    17. Derive SysTaskOrderApproval.decided_amount_total as Formula (set on when_condition) (10): deciding = lambda row: row.task_action in DECISIO [...]  
+    18. Derive SysTaskOrderApproval.respond_by as Formula (set on when_condition) (2): queued_or_escalated = lambda row, logic_row: logi [...]  
+    19. Derive SysTaskOrderApproval.claimed_by as Formula (set on when_condition) (6): holding = lambda row: row.task_action in ('claim' [...]  
     20. State Rule SysTaskOrderApproval.task_status (action: task_action)  
     21. Constraint SysTaskOrderApproval.claim_by_team  
 ```
 **Logic Log** in Scenario: Approval not decided in time is escalated (6 transactions)
 ```
-Logic Phase:		ROW LOGIC		(session=0x109f26cf0, at=15:08:12.380, user=sam, request=POST /api/Order/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,380 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 24, CreatedOn: None, date_shipped: None, amount_total: None, order_status: None, item_count: None  row: 0x10aabf9d0  session: 0x109f26cf0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,380 - logic_logger - INFO
-..Order[None] {server_defaults: order_status item_count } id: None, notes: behave test, customer_id: 24, CreatedOn: None, date_shipped: None, amount_total: None, order_status: Started, item_count: 0  row: 0x10aabf9d0  session: 0x109f26cf0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,381 - logic_logger - INFO
-..Order[None] {server aggregate_defaults: amount_total item_count } id: None, notes: behave test, customer_id: 24, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10aabf9d0  session: 0x109f26cf0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,381 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109f26cf0, at=15:08:12.381, user=sam, request=POST /api/Order/)   										 - 2026-12-23 15:08:12,381 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f26cf0, at=15:08:12.382, user=sam, request=POST /api/Order/)   										 - 2026-12-23 15:08:12,382 - logic_logger - INFO
-..Order[30] {AfterFlush Event} id: 30, notes: behave test, customer_id: 24, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10aabf9d0  session: 0x109f26cf0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,382 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a3020, at=18:33:19.950, user=sam, request=POST /api/Order/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:19,950 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 24, CreatedOn: None, date_shipped: None, amount_total: None, order_status: None, item_count: None  row: 0x10cf31310  session: 0x10c3a3020  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,950 - logic_logger - INFO
+..Order[None] {server_defaults: order_status item_count } id: None, notes: behave test, customer_id: 24, CreatedOn: None, date_shipped: None, amount_total: None, order_status: Started, item_count: 0  row: 0x10cf31310  session: 0x10c3a3020  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,950 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total item_count } id: None, notes: behave test, customer_id: 24, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10cf31310  session: 0x10c3a3020  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,950 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a3020, at=18:33:19.950, user=sam, request=POST /api/Order/)   										 - 2026-12-23 18:33:19,950 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a3020, at=18:33:19.951, user=sam, request=POST /api/Order/)   										 - 2026-12-23 18:33:19,951 - logic_logger - INFO
+..Order[30] {AfterFlush Event} id: 30, notes: behave test, customer_id: 24, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10cf31310  session: 0x10c3a3020  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,951 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109f27f00, at=15:08:12.384, user=sam, request=POST /api/Item/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,385 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: 30, product_id: 1, quantity: 10, amount: None, unit_price: None  row: 0x10aa5c1d0  session: 0x109f27f00  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,385 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 30, product_id: 1, quantity: 10, amount: None, unit_price: 150.0000000000  row: 0x10aa5c1d0  session: 0x109f27f00  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,385 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: 30, product_id: 1, quantity: 10, amount: 1500.0000000000, unit_price: 150.0000000000  row: 0x10aa5c1d0  session: 0x109f27f00  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,385 - logic_logger - INFO
-....Order[30] {Update - Adjusting order: item_count, amount_total} id: 30, notes: behave test, customer_id: 24, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 1500.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10aadd8b0  session: 0x109f27f00  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,385 - logic_logger - INFO
-......Customer[24] {Update - Adjusting customer: balance} id: 24, name: Test 1798067292376296000, balance:  [0E-10-->] 1500.0000000000, credit_limit: 5000.0000000000, email: None, email_opt_out: None  row: 0x10aa74d50  session: 0x109f27f00  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,386 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109f27f00, at=15:08:12.387, user=sam, request=POST /api/Item/)   										 - 2026-12-23 15:08:12,387 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f27f00, at=15:08:12.387, user=sam, request=POST /api/Item/)   										 - 2026-12-23 15:08:12,387 - logic_logger - INFO
-....Order[30] {AfterFlush Event} id: 30, notes: behave test, customer_id: 24, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 1500.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10aadd8b0  session: 0x109f27f00  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,387 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a3350, at=18:33:19.954, user=sam, request=POST /api/Item/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:19,954 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 30, product_id: 1, quantity: 10, amount: None, unit_price: None  row: 0x10c0866d0  session: 0x10c3a3350  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,954 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 30, product_id: 1, quantity: 10, amount: None, unit_price: 150.0000000000  row: 0x10c0866d0  session: 0x10c3a3350  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,954 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 30, product_id: 1, quantity: 10, amount: 1500.0000000000, unit_price: 150.0000000000  row: 0x10c0866d0  session: 0x10c3a3350  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:19,954 - logic_logger - INFO
+....Order[30] {Update - Adjusting order: item_count, amount_total} id: 30, notes: behave test, customer_id: 24, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 1500.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10ce018b0  session: 0x10c3a3350  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,954 - logic_logger - INFO
+......Customer[24] {Update - Adjusting customer: balance} id: 24, name: Test 1798079599945684000, balance:  [0E-10-->] 1500.0000000000, credit_limit: 5000.0000000000, email: None, email_opt_out: None  row: 0x10cf02c50  session: 0x10c3a3350  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,955 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a3350, at=18:33:19.956, user=sam, request=POST /api/Item/)   										 - 2026-12-23 18:33:19,956 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a3350, at=18:33:19.956, user=sam, request=POST /api/Item/)   										 - 2026-12-23 18:33:19,956 - logic_logger - INFO
+....Order[30] {AfterFlush Event} id: 30, notes: behave test, customer_id: 24, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 1500.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10ce018b0  session: 0x10c3a3350  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,956 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109f26cf0, at=15:08:12.390, user=sam, request=POST /api/Order/30/submit) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,391 - logic_logger - INFO
-..Order[30] {Update - client} id: 30, notes: behave test, customer_id: 24, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status: Started, item_count: 1  row: 0x10aabcc30  session: 0x109f26cf0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,391 - logic_logger - INFO
-..Order[30] {State order_status: Started --submit [needs_approval]--> Awaiting Approval} id: 30, notes: behave test, customer_id: 24, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status:  [Started-->] Awaiting Approval, item_count: 1  row: 0x10aabcc30  session: 0x109f26cf0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,391 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a3020, at=18:33:19.959, user=sam, request=POST /api/Order/30/submit) (sqlalchemy before_flush)			 - 2026-12-23 18:33:19,959 - logic_logger - INFO
+..Order[30] {Update - client} id: 30, notes: behave test, customer_id: 24, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status: Started, item_count: 1  row: 0x10cf332f0  session: 0x10c3a3020  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,959 - logic_logger - INFO
+..Order[30] {State order_status: Started --submit [needs_approval]--> Awaiting Approval} id: 30, notes: behave test, customer_id: 24, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status:  [Started-->] Awaiting Approval, item_count: 1  row: 0x10cf332f0  session: 0x10c3a3020  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,960 - logic_logger - INFO
 ....SysTaskOrderApproval[None] {server_defaults: task_status } task_status: Queued  (+15 not shown)
 ....SysTaskOrderApproval[None] {Insert - needs approval} task_status: Queued, reason: Order 30 for 1,500.00 is over the approval threshold  (+14 not shown)
 ....SysTaskOrderApproval[None] {copy_rules for role: order - created_amount_total} task_status: Queued, reason: Order 30 for 1,500.00 is over the approval threshold, created_amount_total: 1500.0000000000  (+13 not shown)
 ....SysTaskOrderApproval[None] {Formula assigned_role} task_status: Queued, assigned_role: sales_manager, reason: Order 30 for 1,500.00 is over the approval threshold, created_amount_total: 1500.0000000000  (+12 not shown)
-....SysTaskOrderApproval[None] {Formula respond_by} task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 15:08:12.393014, reason: Order 30 for 1,500.00 is over the approval threshold, created_amount_total: 1500.0000000000  (+11 not shown)
-....SysTaskOrderApproval[None] {Formula created_by} task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 15:08:12.393014, reason: Order 30 for 1,500.00 is over the approval threshold, created_by: sam, created_amount_total: 1500.0000000000  (+10 not shown)
-....SysTaskOrderApproval[None] {Formula created_on} task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 15:08:12.393014, reason: Order 30 for 1,500.00 is over the approval threshold, created_by: sam, created_on: 2026-12-23 15:08:12.393204, created_amount_total: 1500.0000000000  (+9 not shown)
-Logic Phase:		COMMIT LOGIC		(session=0x109f26cf0, at=15:08:12.393, user=sam, request=POST /api/Order/30/submit)   										 - 2026-12-23 15:08:12,393 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f26cf0, at=15:08:12.393, user=sam, request=POST /api/Order/30/submit)   										 - 2026-12-23 15:08:12,393 - logic_logger - INFO
-..Order[30] {AfterFlush Event} id: 30, notes: behave test, customer_id: 24, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status:  [Started-->] Awaiting Approval, item_count: 1  row: 0x10aabcc30  session: 0x109f26cf0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,393 - logic_logger - INFO
-....SysTaskOrderApproval[12] {AfterFlush Event} id: 12, order_id: 30, task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 15:08:12.393014, reason: Order 30 for 1,500.00 is over the approval threshold, created_by: sam, created_on: 2026-12-23 15:08:12.393204, created_amount_total: 1500.0000000000  (+7 not shown)
+....SysTaskOrderApproval[None] {Formula respond_by} task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 18:33:19.961607, reason: Order 30 for 1,500.00 is over the approval threshold, created_amount_total: 1500.0000000000  (+11 not shown)
+....SysTaskOrderApproval[None] {Formula created_by} task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 18:33:19.961607, reason: Order 30 for 1,500.00 is over the approval threshold, created_by: sam, created_amount_total: 1500.0000000000  (+10 not shown)
+....SysTaskOrderApproval[None] {Formula created_on} task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 18:33:19.961607, reason: Order 30 for 1,500.00 is over the approval threshold, created_by: sam, created_on: 2026-12-23 18:33:19.961789, created_amount_total: 1500.0000000000  (+9 not shown)
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a3020, at=18:33:19.961, user=sam, request=POST /api/Order/30/submit)   										 - 2026-12-23 18:33:19,961 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a3020, at=18:33:19.962, user=sam, request=POST /api/Order/30/submit)   										 - 2026-12-23 18:33:19,962 - logic_logger - INFO
+..Order[30] {AfterFlush Event} id: 30, notes: behave test, customer_id: 24, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status:  [Started-->] Awaiting Approval, item_count: 1  row: 0x10cf332f0  session: 0x10c3a3020  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:19,962 - logic_logger - INFO
+....SysTaskOrderApproval[12] {AfterFlush Event} id: 12, order_id: 30, task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 18:33:19.961607, reason: Order 30 for 1,500.00 is over the approval threshold, created_by: sam, created_on: 2026-12-23 18:33:19.961789, created_amount_total: 1500.0000000000  (+7 not shown)
 
 
-Logic Phase:		ROW LOGIC		(session=0x109f26690, at=15:08:12.401, user=joe, request=POST /api/SysTaskOrderApproval/12/claim) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,401 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a28b0, at=18:33:19.969, user=joe, request=POST /api/SysTaskOrderApproval/12/claim) (sqlalchemy before_flush)			 - 2026-12-23 18:33:19,969 - logic_logger - INFO
 ..SysTaskOrderApproval[12] {Update - client}   (+16 not shown)
 ..SysTaskOrderApproval[12] {State task_status: Queued --claim--> Claimed} task_status:  [Queued-->] Claimed  (+15 not shown)
 ..SysTaskOrderApproval[12] {Formula claimed_by} task_status:  [Queued-->] Claimed, claimed_by:  [None-->] joe  (+14 not shown)
-..SysTaskOrderApproval[12] {Formula claimed_on} task_status:  [Queued-->] Claimed, claimed_by:  [None-->] joe, claimed_on:  [None-->] 2026-12-23 15:08:12.402121  (+13 not shown)
-Logic Phase:		COMMIT LOGIC		(session=0x109f26690, at=15:08:12.402, user=joe, request=POST /api/SysTaskOrderApproval/12/claim)   										 - 2026-12-23 15:08:12,402 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f26690, at=15:08:12.402, user=joe, request=POST /api/SysTaskOrderApproval/12/claim)   										 - 2026-12-23 15:08:12,402 - logic_logger - INFO
-..SysTaskOrderApproval[12] {AfterFlush Event} task_status:  [Queued-->] Claimed, claimed_by:  [None-->] joe, claimed_on:  [None-->] 2026-12-23 15:08:12.402121  (+13 not shown)
+..SysTaskOrderApproval[12] {Formula claimed_on} task_status:  [Queued-->] Claimed, claimed_by:  [None-->] joe, claimed_on:  [None-->] 2026-12-23 18:33:19.970278  (+13 not shown)
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a28b0, at=18:33:19.970, user=joe, request=POST /api/SysTaskOrderApproval/12/claim)   										 - 2026-12-23 18:33:19,970 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a28b0, at=18:33:19.970, user=joe, request=POST /api/SysTaskOrderApproval/12/claim)   										 - 2026-12-23 18:33:19,970 - logic_logger - INFO
+..SysTaskOrderApproval[12] {AfterFlush Event} task_status:  [Queued-->] Claimed, claimed_by:  [None-->] joe, claimed_on:  [None-->] 2026-12-23 18:33:19.970278  (+13 not shown)
 
 
-Logic Phase:		ROW LOGIC		(session=0x109f26470, at=15:08:12.411, user=timer, run=approval_escalation@2026-12-23T15:08:12) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,411 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a2f10, at=18:33:19.978, user=timer, run=approval_escalation@2026-12-23T18:33:19) (sqlalchemy before_flush)			 - 2026-12-23 18:33:19,978 - logic_logger - INFO
 ..SysTaskOrderApproval[12] {Update - client}   (+16 not shown)
 ..SysTaskOrderApproval[12] {State task_status: Claimed --escalate--> Queued} task_status:  [Claimed-->] Queued  (+15 not shown)
 ..SysTaskOrderApproval[12] {Formula assigned_role} task_status:  [Claimed-->] Queued, assigned_role:  [sales_manager-->] sales_director  (+14 not shown)
-..SysTaskOrderApproval[12] {Formula respond_by} task_status:  [Claimed-->] Queued, assigned_role:  [sales_manager-->] sales_director, respond_by:  [2026-12-23 15:07:12.408678-->] 2026-12-25 15:08:12.411724  (+13 not shown)
-..SysTaskOrderApproval[12] {Formula escalated_on} task_status:  [Claimed-->] Queued, assigned_role:  [sales_manager-->] sales_director, respond_by:  [2026-12-23 15:07:12.408678-->] 2026-12-25 15:08:12.411724, escalated_on:  [None-->] 2026-12-23 15:08:12.411860  (+12 not shown)
-..SysTaskOrderApproval[12] {Formula claimed_by} task_status:  [Claimed-->] Queued, assigned_role:  [sales_manager-->] sales_director, claimed_by:  [joe-->] None, respond_by:  [2026-12-23 15:07:12.408678-->] 2026-12-25 15:08:12.411724, escalated_on:  [None-->] 2026-12-23 15:08:12.411860  (+11 not shown)
-..SysTaskOrderApproval[12] {Formula claimed_on} task_status:  [Claimed-->] Queued, assigned_role:  [sales_manager-->] sales_director, claimed_by:  [joe-->] None, claimed_on:  [2026-12-23 15:08:12.402121-->] None, respond_by:  [2026-12-23 15:07:12.408678-->] 2026-12-25 15:08:12.411724, escalated_on:  [None-->] 2026-12-23 15:08:12.411860  (+10 not shown)
-Logic Phase:		COMMIT LOGIC		(session=0x109f26470, at=15:08:12.412, user=timer, run=approval_escalation@2026-12-23T15:08:12)   										 - 2026-12-23 15:08:12,412 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f26470, at=15:08:12.412, user=timer, run=approval_escalation@2026-12-23T15:08:12)   										 - 2026-12-23 15:08:12,412 - logic_logger - INFO
-..SysTaskOrderApproval[12] {AfterFlush Event} task_status:  [Claimed-->] Queued, assigned_role:  [sales_manager-->] sales_director, claimed_by:  [joe-->] None, claimed_on:  [2026-12-23 15:08:12.402121-->] None, respond_by:  [2026-12-23 15:07:12.408678-->] 2026-12-25 15:08:12.411724, escalated_on:  [None-->] 2026-12-23 15:08:12.411860  (+10 not shown)
+..SysTaskOrderApproval[12] {Formula respond_by} task_status:  [Claimed-->] Queued, assigned_role:  [sales_manager-->] sales_director, respond_by:  [2026-12-23 18:32:19.976461-->] 2026-12-25 18:33:19.979473  (+13 not shown)
+..SysTaskOrderApproval[12] {Formula escalated_on} task_status:  [Claimed-->] Queued, assigned_role:  [sales_manager-->] sales_director, respond_by:  [2026-12-23 18:32:19.976461-->] 2026-12-25 18:33:19.979473, escalated_on:  [None-->] 2026-12-23 18:33:19.979602  (+12 not shown)
+..SysTaskOrderApproval[12] {Formula claimed_by} task_status:  [Claimed-->] Queued, assigned_role:  [sales_manager-->] sales_director, claimed_by:  [joe-->] None, respond_by:  [2026-12-23 18:32:19.976461-->] 2026-12-25 18:33:19.979473, escalated_on:  [None-->] 2026-12-23 18:33:19.979602  (+11 not shown)
+..SysTaskOrderApproval[12] {Formula claimed_on} task_status:  [Claimed-->] Queued, assigned_role:  [sales_manager-->] sales_director, claimed_by:  [joe-->] None, claimed_on:  [2026-12-23 18:33:19.970278-->] None, respond_by:  [2026-12-23 18:32:19.976461-->] 2026-12-25 18:33:19.979473, escalated_on:  [None-->] 2026-12-23 18:33:19.979602  (+10 not shown)
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a2f10, at=18:33:19.979, user=timer, run=approval_escalation@2026-12-23T18:33:19)   										 - 2026-12-23 18:33:19,979 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a2f10, at=18:33:19.980, user=timer, run=approval_escalation@2026-12-23T18:33:19)   										 - 2026-12-23 18:33:19,980 - logic_logger - INFO
+..SysTaskOrderApproval[12] {AfterFlush Event} task_status:  [Claimed-->] Queued, assigned_role:  [sales_manager-->] sales_director, claimed_by:  [joe-->] None, claimed_on:  [2026-12-23 18:33:19.970278-->] None, respond_by:  [2026-12-23 18:32:19.976461-->] 2026-12-25 18:33:19.979473, escalated_on:  [None-->] 2026-12-23 18:33:19.979602  (+10 not shown)
 
 
-Logic Phase:		ROW LOGIC		(session=0x109f27350, at=15:08:12.429, user=joe, request=POST /api/SysTaskOrderApproval/12/claim) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,429 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a3df0, at=18:33:19.996, user=joe, request=POST /api/SysTaskOrderApproval/12/claim) (sqlalchemy before_flush)			 - 2026-12-23 18:33:19,996 - logic_logger - INFO
 ..SysTaskOrderApproval[12] {Update - client}   (+16 not shown)
 ..SysTaskOrderApproval[12] {State task_status: Queued --claim--> Claimed} task_status:  [Queued-->] Claimed  (+15 not shown)
 ..SysTaskOrderApproval[12] {Formula claimed_by} task_status:  [Queued-->] Claimed, claimed_by:  [None-->] joe  (+14 not shown)
-..SysTaskOrderApproval[12] {Formula claimed_on} task_status:  [Queued-->] Claimed, claimed_by:  [None-->] joe, claimed_on:  [None-->] 2026-12-23 15:08:12.430353  (+13 not shown)
-..SysTaskOrderApproval[12] {Constraint Failure (SysTaskOrderApproval.claim_by_team): Task 12 is for the sales_director team} task_status:  [Queued-->] Claimed, claimed_by:  [None-->] joe, claimed_on:  [None-->] 2026-12-23 15:08:12.430353  (+13 not shown)
+..SysTaskOrderApproval[12] {Formula claimed_on} task_status:  [Queued-->] Claimed, claimed_by:  [None-->] joe, claimed_on:  [None-->] 2026-12-23 18:33:19.997301  (+13 not shown)
+..SysTaskOrderApproval[12] {Constraint Failure (SysTaskOrderApproval.claim_by_team): Task 12 is for the sales_director team} task_status:  [Queued-->] Claimed, claimed_by:  [None-->] joe, claimed_on:  [None-->] 2026-12-23 18:33:19.997301  (+13 not shown)
 
 ```
 </details>
@@ -2306,73 +2327,73 @@ Logic Phase:		ROW LOGIC		(session=0x109f27350, at=15:08:12.429, user=joe, reques
     1. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None and row.order_status != 'Cancelled'))  
   Order  
     2. Derive Order.date_shipped as Formula (set on when_condition) (1): Rule.formula(derive=models.Order.date_shipped, as [...]  
-    3. Derive Order.amount_total as Sum(Item.amount Where  - None)  
-    4. Derive Order.item_count as Count(Item Where  - None)  
+    3. Derive Order.item_count as Count(Item Where  - None)  
+    4. Derive Order.amount_total as Sum(Item.amount Where  - None)  
     5. RowEvent Order._create_approval_task() name: to_approval_queue  
     6. State Rule Order.order_status (action: order_action)  
   Item  
-    7. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
-    8. Derive Item.unit_price as Copy(product.unit_price)  
+    7. Derive Item.unit_price as Copy(product.unit_price)  
+    8. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
   SysTaskOrderApproval  
-    9. Derive SysTaskOrderApproval.escalated_on as Formula (set on when_condition) (3): escalating = lambda row: row.task_action == 'esca [...]  
+    9. Derive SysTaskOrderApproval.decided_by as Formula (set on when_condition) (8): deciding = lambda row: row.task_action in DECISIO [...]  
     10. Derive SysTaskOrderApproval.assigned_role as Formula (set on when_condition) (1): queued_or_escalated = lambda row, logic_row: logi [...]  
     11. Derive SysTaskOrderApproval.created_by as Formula (set on when_condition) (4): inserting = lambda row, logic_row: logic_row.is_i [...]  
-    12. Derive SysTaskOrderApproval.created_amount_total as Copy(order.amount_total)  
-    13. Derive SysTaskOrderApproval.respond_by as Formula (set on when_condition) (2): queued_or_escalated = lambda row, logic_row: logi [...]  
-    14. Derive SysTaskOrderApproval.claimed_by as Formula (set on when_condition) (6): holding = lambda row: row.task_action in ('claim' [...]  
-    15. Derive SysTaskOrderApproval.decided_by as Formula (set on when_condition) (8): deciding = lambda row: row.task_action in DECISIO [...]  
-    16. Derive SysTaskOrderApproval.created_on as Formula (set on when_condition) (5): inserting = lambda row, logic_row: logic_row.is_i [...]  
-    17. Derive SysTaskOrderApproval.claimed_on as Formula (set on when_condition) (7): holding = lambda row: row.task_action in ('claim' [...]  
-    18. Derive SysTaskOrderApproval.decided_on as Formula (set on when_condition) (9): deciding = lambda row: row.task_action in DECISIO [...]  
-    19. Derive SysTaskOrderApproval.decided_amount_total as Formula (set on when_condition) (10): deciding = lambda row: row.task_action in DECISIO [...]  
+    12. Derive SysTaskOrderApproval.created_on as Formula (set on when_condition) (5): inserting = lambda row, logic_row: logic_row.is_i [...]  
+    13. Derive SysTaskOrderApproval.claimed_on as Formula (set on when_condition) (7): holding = lambda row: row.task_action in ('claim' [...]  
+    14. Derive SysTaskOrderApproval.created_amount_total as Copy(order.amount_total)  
+    15. Derive SysTaskOrderApproval.escalated_on as Formula (set on when_condition) (3): escalating = lambda row: row.task_action == 'esca [...]  
+    16. Derive SysTaskOrderApproval.decided_on as Formula (set on when_condition) (9): deciding = lambda row: row.task_action in DECISIO [...]  
+    17. Derive SysTaskOrderApproval.decided_amount_total as Formula (set on when_condition) (10): deciding = lambda row: row.task_action in DECISIO [...]  
+    18. Derive SysTaskOrderApproval.respond_by as Formula (set on when_condition) (2): queued_or_escalated = lambda row, logic_row: logi [...]  
+    19. Derive SysTaskOrderApproval.claimed_by as Formula (set on when_condition) (6): holding = lambda row: row.task_action in ('claim' [...]  
     20. State Rule SysTaskOrderApproval.task_status (action: task_action)  
     21. Constraint SysTaskOrderApproval.escalate_by_timer  
 ```
 **Logic Log** in Scenario: A user cannot escalate (4 transactions)
 ```
-Logic Phase:		ROW LOGIC		(session=0x109f27350, at=15:08:12.451, user=sam, request=POST /api/Order/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,451 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 25, CreatedOn: None, date_shipped: None, amount_total: None, order_status: None, item_count: None  row: 0x10aadde50  session: 0x109f27350  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,451 - logic_logger - INFO
-..Order[None] {server_defaults: order_status item_count } id: None, notes: behave test, customer_id: 25, CreatedOn: None, date_shipped: None, amount_total: None, order_status: Started, item_count: 0  row: 0x10aadde50  session: 0x109f27350  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,451 - logic_logger - INFO
-..Order[None] {server aggregate_defaults: amount_total item_count } id: None, notes: behave test, customer_id: 25, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10aadde50  session: 0x109f27350  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,451 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109f27350, at=15:08:12.452, user=sam, request=POST /api/Order/)   										 - 2026-12-23 15:08:12,452 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f27350, at=15:08:12.452, user=sam, request=POST /api/Order/)   										 - 2026-12-23 15:08:12,452 - logic_logger - INFO
-..Order[31] {AfterFlush Event} id: 31, notes: behave test, customer_id: 25, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10aadde50  session: 0x109f27350  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,452 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a3df0, at=18:33:20.017, user=sam, request=POST /api/Order/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:20,017 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 25, CreatedOn: None, date_shipped: None, amount_total: None, order_status: None, item_count: None  row: 0x10ce02c10  session: 0x10c3a3df0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,017 - logic_logger - INFO
+..Order[None] {server_defaults: order_status item_count } id: None, notes: behave test, customer_id: 25, CreatedOn: None, date_shipped: None, amount_total: None, order_status: Started, item_count: 0  row: 0x10ce02c10  session: 0x10c3a3df0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,017 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total item_count } id: None, notes: behave test, customer_id: 25, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10ce02c10  session: 0x10c3a3df0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,018 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a3df0, at=18:33:20.018, user=sam, request=POST /api/Order/)   										 - 2026-12-23 18:33:20,018 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a3df0, at=18:33:20.019, user=sam, request=POST /api/Order/)   										 - 2026-12-23 18:33:20,019 - logic_logger - INFO
+..Order[31] {AfterFlush Event} id: 31, notes: behave test, customer_id: 25, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10ce02c10  session: 0x10c3a3df0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,019 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109f26690, at=15:08:12.455, user=sam, request=POST /api/Item/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,455 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: 31, product_id: 1, quantity: 10, amount: None, unit_price: None  row: 0x10a9673d0  session: 0x109f26690  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,455 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 31, product_id: 1, quantity: 10, amount: None, unit_price: 150.0000000000  row: 0x10a9673d0  session: 0x109f26690  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,455 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: 31, product_id: 1, quantity: 10, amount: 1500.0000000000, unit_price: 150.0000000000  row: 0x10a9673d0  session: 0x109f26690  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,455 - logic_logger - INFO
-....Order[31] {Update - Adjusting order: item_count, amount_total} id: 31, notes: behave test, customer_id: 25, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 1500.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10aabd950  session: 0x109f26690  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,455 - logic_logger - INFO
-......Customer[25] {Update - Adjusting customer: balance} id: 25, name: Test 1798067292446846000, balance:  [0E-10-->] 1500.0000000000, credit_limit: 5000.0000000000, email: None, email_opt_out: None  row: 0x10aa759d0  session: 0x109f26690  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,456 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109f26690, at=15:08:12.457, user=sam, request=POST /api/Item/)   										 - 2026-12-23 15:08:12,457 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f26690, at=15:08:12.457, user=sam, request=POST /api/Item/)   										 - 2026-12-23 15:08:12,457 - logic_logger - INFO
-....Order[31] {AfterFlush Event} id: 31, notes: behave test, customer_id: 25, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 1500.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10aabd950  session: 0x109f26690  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,457 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a28b0, at=18:33:20.021, user=sam, request=POST /api/Item/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:20,021 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 31, product_id: 1, quantity: 10, amount: None, unit_price: None  row: 0x10cfa43d0  session: 0x10c3a28b0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,021 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 31, product_id: 1, quantity: 10, amount: None, unit_price: 150.0000000000  row: 0x10cfa43d0  session: 0x10c3a28b0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,022 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 31, product_id: 1, quantity: 10, amount: 1500.0000000000, unit_price: 150.0000000000  row: 0x10cfa43d0  session: 0x10c3a28b0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,022 - logic_logger - INFO
+....Order[31] {Update - Adjusting order: item_count, amount_total} id: 31, notes: behave test, customer_id: 25, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 1500.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10cf32d50  session: 0x10c3a28b0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,022 - logic_logger - INFO
+......Customer[25] {Update - Adjusting customer: balance} id: 25, name: Test 1798079600013628000, balance:  [0E-10-->] 1500.0000000000, credit_limit: 5000.0000000000, email: None, email_opt_out: None  row: 0x10cdcefd0  session: 0x10c3a28b0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,022 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a28b0, at=18:33:20.023, user=sam, request=POST /api/Item/)   										 - 2026-12-23 18:33:20,023 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a28b0, at=18:33:20.024, user=sam, request=POST /api/Item/)   										 - 2026-12-23 18:33:20,024 - logic_logger - INFO
+....Order[31] {AfterFlush Event} id: 31, notes: behave test, customer_id: 25, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 1500.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10cf32d50  session: 0x10c3a28b0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,024 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x10ab085a0, at=15:08:12.461, user=sam, request=POST /api/Order/31/submit) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,461 - logic_logger - INFO
-..Order[31] {Update - client} id: 31, notes: behave test, customer_id: 25, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status: Started, item_count: 1  row: 0x10aabc730  session: 0x10ab085a0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,461 - logic_logger - INFO
-..Order[31] {State order_status: Started --submit [needs_approval]--> Awaiting Approval} id: 31, notes: behave test, customer_id: 25, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status:  [Started-->] Awaiting Approval, item_count: 1  row: 0x10aabc730  session: 0x10ab085a0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,461 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10cf5c270, at=18:33:20.027, user=sam, request=POST /api/Order/31/submit) (sqlalchemy before_flush)			 - 2026-12-23 18:33:20,027 - logic_logger - INFO
+..Order[31] {Update - client} id: 31, notes: behave test, customer_id: 25, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status: Started, item_count: 1  row: 0x10cf31450  session: 0x10cf5c270  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,027 - logic_logger - INFO
+..Order[31] {State order_status: Started --submit [needs_approval]--> Awaiting Approval} id: 31, notes: behave test, customer_id: 25, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status:  [Started-->] Awaiting Approval, item_count: 1  row: 0x10cf31450  session: 0x10cf5c270  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,028 - logic_logger - INFO
 ....SysTaskOrderApproval[None] {server_defaults: task_status } task_status: Queued  (+15 not shown)
 ....SysTaskOrderApproval[None] {Insert - needs approval} task_status: Queued, reason: Order 31 for 1,500.00 is over the approval threshold  (+14 not shown)
 ....SysTaskOrderApproval[None] {copy_rules for role: order - created_amount_total} task_status: Queued, reason: Order 31 for 1,500.00 is over the approval threshold, created_amount_total: 1500.0000000000  (+13 not shown)
 ....SysTaskOrderApproval[None] {Formula assigned_role} task_status: Queued, assigned_role: sales_manager, reason: Order 31 for 1,500.00 is over the approval threshold, created_amount_total: 1500.0000000000  (+12 not shown)
-....SysTaskOrderApproval[None] {Formula respond_by} task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 15:08:12.463264, reason: Order 31 for 1,500.00 is over the approval threshold, created_amount_total: 1500.0000000000  (+11 not shown)
-....SysTaskOrderApproval[None] {Formula created_by} task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 15:08:12.463264, reason: Order 31 for 1,500.00 is over the approval threshold, created_by: sam, created_amount_total: 1500.0000000000  (+10 not shown)
-....SysTaskOrderApproval[None] {Formula created_on} task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 15:08:12.463264, reason: Order 31 for 1,500.00 is over the approval threshold, created_by: sam, created_on: 2026-12-23 15:08:12.463454, created_amount_total: 1500.0000000000  (+9 not shown)
-Logic Phase:		COMMIT LOGIC		(session=0x10ab085a0, at=15:08:12.463, user=sam, request=POST /api/Order/31/submit)   										 - 2026-12-23 15:08:12,463 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10ab085a0, at=15:08:12.464, user=sam, request=POST /api/Order/31/submit)   										 - 2026-12-23 15:08:12,464 - logic_logger - INFO
-..Order[31] {AfterFlush Event} id: 31, notes: behave test, customer_id: 25, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status:  [Started-->] Awaiting Approval, item_count: 1  row: 0x10aabc730  session: 0x10ab085a0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,464 - logic_logger - INFO
-....SysTaskOrderApproval[13] {AfterFlush Event} id: 13, order_id: 31, task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 15:08:12.463264, reason: Order 31 for 1,500.00 is over the approval threshold, created_by: sam, created_on: 2026-12-23 15:08:12.463454, created_amount_total: 1500.0000000000  (+7 not shown)
+....SysTaskOrderApproval[None] {Formula respond_by} task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 18:33:20.029578, reason: Order 31 for 1,500.00 is over the approval threshold, created_amount_total: 1500.0000000000  (+11 not shown)
+....SysTaskOrderApproval[None] {Formula created_by} task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 18:33:20.029578, reason: Order 31 for 1,500.00 is over the approval threshold, created_by: sam, created_amount_total: 1500.0000000000  (+10 not shown)
+....SysTaskOrderApproval[None] {Formula created_on} task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 18:33:20.029578, reason: Order 31 for 1,500.00 is over the approval threshold, created_by: sam, created_on: 2026-12-23 18:33:20.029757, created_amount_total: 1500.0000000000  (+9 not shown)
+Logic Phase:		COMMIT LOGIC		(session=0x10cf5c270, at=18:33:20.029, user=sam, request=POST /api/Order/31/submit)   										 - 2026-12-23 18:33:20,029 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10cf5c270, at=18:33:20.030, user=sam, request=POST /api/Order/31/submit)   										 - 2026-12-23 18:33:20,030 - logic_logger - INFO
+..Order[31] {AfterFlush Event} id: 31, notes: behave test, customer_id: 25, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status:  [Started-->] Awaiting Approval, item_count: 1  row: 0x10cf31450  session: 0x10cf5c270  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,030 - logic_logger - INFO
+....SysTaskOrderApproval[13] {AfterFlush Event} id: 13, order_id: 31, task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 18:33:20.029578, reason: Order 31 for 1,500.00 is over the approval threshold, created_by: sam, created_on: 2026-12-23 18:33:20.029757, created_amount_total: 1500.0000000000  (+7 not shown)
 
 
-Logic Phase:		ROW LOGIC		(session=0x10ab087c0, at=15:08:12.472, user=joe, request=PATCH /api/SysTaskOrderApproval/13/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,472 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10cf5c380, at=18:33:20.038, user=joe, request=PATCH /api/SysTaskOrderApproval/13/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:20,038 - logic_logger - INFO
 ..SysTaskOrderApproval[13] {Update - client}   (+16 not shown)
 ..SysTaskOrderApproval[13] {State task_status: Queued --escalate--> Queued}   (+16 not shown)
 ..SysTaskOrderApproval[13] {Formula assigned_role} assigned_role:  [sales_manager-->] sales_director  (+15 not shown)
-..SysTaskOrderApproval[13] {Formula respond_by} assigned_role:  [sales_manager-->] sales_director, respond_by:  [2026-12-25 15:08:12.463264-->] 2026-12-25 15:08:12.473255  (+14 not shown)
-..SysTaskOrderApproval[13] {Formula escalated_on} assigned_role:  [sales_manager-->] sales_director, respond_by:  [2026-12-25 15:08:12.463264-->] 2026-12-25 15:08:12.473255, escalated_on:  [None-->] 2026-12-23 15:08:12.473457  (+13 not shown)
-..SysTaskOrderApproval[13] {Constraint Failure (SysTaskOrderApproval.escalate_by_timer): Task 13: escalation is done by the timer, when Respond By passes} assigned_role:  [sales_manager-->] sales_director, respond_by:  [2026-12-25 15:08:12.463264-->] 2026-12-25 15:08:12.473255, escalated_on:  [None-->] 2026-12-23 15:08:12.473457  (+13 not shown)
+..SysTaskOrderApproval[13] {Formula respond_by} assigned_role:  [sales_manager-->] sales_director, respond_by:  [2026-12-25 18:33:20.029578-->] 2026-12-25 18:33:20.038625  (+14 not shown)
+..SysTaskOrderApproval[13] {Formula escalated_on} assigned_role:  [sales_manager-->] sales_director, respond_by:  [2026-12-25 18:33:20.029578-->] 2026-12-25 18:33:20.038625, escalated_on:  [None-->] 2026-12-23 18:33:20.038768  (+13 not shown)
+..SysTaskOrderApproval[13] {Constraint Failure (SysTaskOrderApproval.escalate_by_timer): Task 13: escalation is done by the timer, when Respond By passes} assigned_role:  [sales_manager-->] sales_director, respond_by:  [2026-12-25 18:33:20.029578-->] 2026-12-25 18:33:20.038625, escalated_on:  [None-->] 2026-12-23 18:33:20.038768  (+13 not shown)
 
 ```
 </details>
@@ -2400,67 +2421,67 @@ Logic Phase:		ROW LOGIC		(session=0x10ab087c0, at=15:08:12.472, user=joe, reques
     1. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None and row.order_status != 'Cancelled'))  
   Order  
     2. Derive Order.date_shipped as Formula (set on when_condition) (1): Rule.formula(derive=models.Order.date_shipped, as [...]  
-    3. Derive Order.amount_total as Sum(Item.amount Where  - None)  
-    4. Derive Order.item_count as Count(Item Where  - None)  
+    3. Derive Order.item_count as Count(Item Where  - None)  
+    4. Derive Order.amount_total as Sum(Item.amount Where  - None)  
     5. RowEvent Order._create_approval_task() name: to_approval_queue  
     6. State Rule Order.order_status (action: order_action)  
   Item  
-    7. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
-    8. Derive Item.unit_price as Copy(product.unit_price)  
+    7. Derive Item.unit_price as Copy(product.unit_price)  
+    8. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
   SysTaskOrderApproval  
-    9. Derive SysTaskOrderApproval.escalated_on as Formula (set on when_condition) (3): escalating = lambda row: row.task_action == 'esca [...]  
+    9. Derive SysTaskOrderApproval.decided_by as Formula (set on when_condition) (8): deciding = lambda row: row.task_action in DECISIO [...]  
     10. Derive SysTaskOrderApproval.assigned_role as Formula (set on when_condition) (1): queued_or_escalated = lambda row, logic_row: logi [...]  
     11. Derive SysTaskOrderApproval.created_by as Formula (set on when_condition) (4): inserting = lambda row, logic_row: logic_row.is_i [...]  
-    12. Derive SysTaskOrderApproval.created_amount_total as Copy(order.amount_total)  
-    13. Derive SysTaskOrderApproval.respond_by as Formula (set on when_condition) (2): queued_or_escalated = lambda row, logic_row: logi [...]  
-    14. Derive SysTaskOrderApproval.claimed_by as Formula (set on when_condition) (6): holding = lambda row: row.task_action in ('claim' [...]  
-    15. Derive SysTaskOrderApproval.decided_by as Formula (set on when_condition) (8): deciding = lambda row: row.task_action in DECISIO [...]  
-    16. Derive SysTaskOrderApproval.created_on as Formula (set on when_condition) (5): inserting = lambda row, logic_row: logic_row.is_i [...]  
-    17. Derive SysTaskOrderApproval.claimed_on as Formula (set on when_condition) (7): holding = lambda row: row.task_action in ('claim' [...]  
-    18. Derive SysTaskOrderApproval.decided_on as Formula (set on when_condition) (9): deciding = lambda row: row.task_action in DECISIO [...]  
-    19. Derive SysTaskOrderApproval.decided_amount_total as Formula (set on when_condition) (10): deciding = lambda row: row.task_action in DECISIO [...]  
+    12. Derive SysTaskOrderApproval.created_on as Formula (set on when_condition) (5): inserting = lambda row, logic_row: logic_row.is_i [...]  
+    13. Derive SysTaskOrderApproval.claimed_on as Formula (set on when_condition) (7): holding = lambda row: row.task_action in ('claim' [...]  
+    14. Derive SysTaskOrderApproval.created_amount_total as Copy(order.amount_total)  
+    15. Derive SysTaskOrderApproval.escalated_on as Formula (set on when_condition) (3): escalating = lambda row: row.task_action == 'esca [...]  
+    16. Derive SysTaskOrderApproval.decided_on as Formula (set on when_condition) (9): deciding = lambda row: row.task_action in DECISIO [...]  
+    17. Derive SysTaskOrderApproval.decided_amount_total as Formula (set on when_condition) (10): deciding = lambda row: row.task_action in DECISIO [...]  
+    18. Derive SysTaskOrderApproval.respond_by as Formula (set on when_condition) (2): queued_or_escalated = lambda row, logic_row: logi [...]  
+    19. Derive SysTaskOrderApproval.claimed_by as Formula (set on when_condition) (6): holding = lambda row: row.task_action in ('claim' [...]  
     20. State Rule SysTaskOrderApproval.task_status (action: task_action)  
     21. Constraint SysTaskOrderApproval.withdraw_on_cancel  
 ```
 **Logic Log** in Scenario: A user cannot withdraw an approval task (4 transactions)
 ```
-Logic Phase:		ROW LOGIC		(session=0x109f27ce0, at=15:08:12.481, user=sam, request=POST /api/Order/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,481 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 26, CreatedOn: None, date_shipped: None, amount_total: None, order_status: None, item_count: None  row: 0x10aa532f0  session: 0x109f27ce0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,481 - logic_logger - INFO
-..Order[None] {server_defaults: order_status item_count } id: None, notes: behave test, customer_id: 26, CreatedOn: None, date_shipped: None, amount_total: None, order_status: Started, item_count: 0  row: 0x10aa532f0  session: 0x109f27ce0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,481 - logic_logger - INFO
-..Order[None] {server aggregate_defaults: amount_total item_count } id: None, notes: behave test, customer_id: 26, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10aa532f0  session: 0x109f27ce0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,481 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109f27ce0, at=15:08:12.482, user=sam, request=POST /api/Order/)   										 - 2026-12-23 15:08:12,482 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f27ce0, at=15:08:12.482, user=sam, request=POST /api/Order/)   										 - 2026-12-23 15:08:12,482 - logic_logger - INFO
-..Order[32] {AfterFlush Event} id: 32, notes: behave test, customer_id: 26, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10aa532f0  session: 0x109f27ce0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,482 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a2690, at=18:33:20.047, user=sam, request=POST /api/Order/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:20,047 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 26, CreatedOn: None, date_shipped: None, amount_total: None, order_status: None, item_count: None  row: 0x10cf32670  session: 0x10c3a2690  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,047 - logic_logger - INFO
+..Order[None] {server_defaults: order_status item_count } id: None, notes: behave test, customer_id: 26, CreatedOn: None, date_shipped: None, amount_total: None, order_status: Started, item_count: 0  row: 0x10cf32670  session: 0x10c3a2690  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,047 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total item_count } id: None, notes: behave test, customer_id: 26, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10cf32670  session: 0x10c3a2690  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,047 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a2690, at=18:33:20.048, user=sam, request=POST /api/Order/)   										 - 2026-12-23 18:33:20,048 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a2690, at=18:33:20.048, user=sam, request=POST /api/Order/)   										 - 2026-12-23 18:33:20,048 - logic_logger - INFO
+..Order[32] {AfterFlush Event} id: 32, notes: behave test, customer_id: 26, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10cf32670  session: 0x10c3a2690  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,048 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x10ab08490, at=15:08:12.485, user=sam, request=POST /api/Item/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,485 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: 32, product_id: 1, quantity: 10, amount: None, unit_price: None  row: 0x10ab33dd0  session: 0x10ab08490  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,485 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 32, product_id: 1, quantity: 10, amount: None, unit_price: 150.0000000000  row: 0x10ab33dd0  session: 0x10ab08490  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,486 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: 32, product_id: 1, quantity: 10, amount: 1500.0000000000, unit_price: 150.0000000000  row: 0x10ab33dd0  session: 0x10ab08490  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,486 - logic_logger - INFO
-....Order[32] {Update - Adjusting order: item_count, amount_total} id: 32, notes: behave test, customer_id: 26, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 1500.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10aadccd0  session: 0x10ab08490  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,486 - logic_logger - INFO
-......Customer[26] {Update - Adjusting customer: balance} id: 26, name: Test 1798067292477024000, balance:  [0E-10-->] 1500.0000000000, credit_limit: 5000.0000000000, email: None, email_opt_out: None  row: 0x10aa74a50  session: 0x10ab08490  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,486 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10ab08490, at=15:08:12.487, user=sam, request=POST /api/Item/)   										 - 2026-12-23 15:08:12,487 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10ab08490, at=15:08:12.487, user=sam, request=POST /api/Item/)   										 - 2026-12-23 15:08:12,487 - logic_logger - INFO
-....Order[32] {AfterFlush Event} id: 32, notes: behave test, customer_id: 26, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 1500.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10aadccd0  session: 0x10ab08490  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,488 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10cf5c490, at=18:33:20.051, user=sam, request=POST /api/Item/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:20,051 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 32, product_id: 1, quantity: 10, amount: None, unit_price: None  row: 0x10cf0d450  session: 0x10cf5c490  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,051 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 32, product_id: 1, quantity: 10, amount: None, unit_price: 150.0000000000  row: 0x10cf0d450  session: 0x10cf5c490  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,051 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 32, product_id: 1, quantity: 10, amount: 1500.0000000000, unit_price: 150.0000000000  row: 0x10cf0d450  session: 0x10cf5c490  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,051 - logic_logger - INFO
+....Order[32] {Update - Adjusting order: item_count, amount_total} id: 32, notes: behave test, customer_id: 26, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 1500.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10ce03c50  session: 0x10cf5c490  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,052 - logic_logger - INFO
+......Customer[26] {Update - Adjusting customer: balance} id: 26, name: Test 1798079600042408000, balance:  [0E-10-->] 1500.0000000000, credit_limit: 5000.0000000000, email: None, email_opt_out: None  row: 0x10cdcf3d0  session: 0x10cf5c490  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,052 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10cf5c490, at=18:33:20.053, user=sam, request=POST /api/Item/)   										 - 2026-12-23 18:33:20,053 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10cf5c490, at=18:33:20.053, user=sam, request=POST /api/Item/)   										 - 2026-12-23 18:33:20,053 - logic_logger - INFO
+....Order[32] {AfterFlush Event} id: 32, notes: behave test, customer_id: 26, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 1500.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10ce03c50  session: 0x10cf5c490  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,053 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x10ab08270, at=15:08:12.491, user=sam, request=POST /api/Order/32/submit) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,491 - logic_logger - INFO
-..Order[32] {Update - client} id: 32, notes: behave test, customer_id: 26, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status: Started, item_count: 1  row: 0x10aadd6d0  session: 0x10ab08270  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,491 - logic_logger - INFO
-..Order[32] {State order_status: Started --submit [needs_approval]--> Awaiting Approval} id: 32, notes: behave test, customer_id: 26, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status:  [Started-->] Awaiting Approval, item_count: 1  row: 0x10aadd6d0  session: 0x10ab08270  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,491 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10cf5c8d0, at=18:33:20.056, user=sam, request=POST /api/Order/32/submit) (sqlalchemy before_flush)			 - 2026-12-23 18:33:20,057 - logic_logger - INFO
+..Order[32] {Update - client} id: 32, notes: behave test, customer_id: 26, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status: Started, item_count: 1  row: 0x10ce02f30  session: 0x10cf5c8d0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,057 - logic_logger - INFO
+..Order[32] {State order_status: Started --submit [needs_approval]--> Awaiting Approval} id: 32, notes: behave test, customer_id: 26, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status:  [Started-->] Awaiting Approval, item_count: 1  row: 0x10ce02f30  session: 0x10cf5c8d0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,057 - logic_logger - INFO
 ....SysTaskOrderApproval[None] {server_defaults: task_status } task_status: Queued  (+15 not shown)
 ....SysTaskOrderApproval[None] {Insert - needs approval} task_status: Queued, reason: Order 32 for 1,500.00 is over the approval threshold  (+14 not shown)
 ....SysTaskOrderApproval[None] {copy_rules for role: order - created_amount_total} task_status: Queued, reason: Order 32 for 1,500.00 is over the approval threshold, created_amount_total: 1500.0000000000  (+13 not shown)
 ....SysTaskOrderApproval[None] {Formula assigned_role} task_status: Queued, assigned_role: sales_manager, reason: Order 32 for 1,500.00 is over the approval threshold, created_amount_total: 1500.0000000000  (+12 not shown)
-....SysTaskOrderApproval[None] {Formula respond_by} task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 15:08:12.493399, reason: Order 32 for 1,500.00 is over the approval threshold, created_amount_total: 1500.0000000000  (+11 not shown)
-....SysTaskOrderApproval[None] {Formula created_by} task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 15:08:12.493399, reason: Order 32 for 1,500.00 is over the approval threshold, created_by: sam, created_amount_total: 1500.0000000000  (+10 not shown)
-....SysTaskOrderApproval[None] {Formula created_on} task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 15:08:12.493399, reason: Order 32 for 1,500.00 is over the approval threshold, created_by: sam, created_on: 2026-12-23 15:08:12.493583, created_amount_total: 1500.0000000000  (+9 not shown)
-Logic Phase:		COMMIT LOGIC		(session=0x10ab08270, at=15:08:12.493, user=sam, request=POST /api/Order/32/submit)   										 - 2026-12-23 15:08:12,493 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10ab08270, at=15:08:12.494, user=sam, request=POST /api/Order/32/submit)   										 - 2026-12-23 15:08:12,494 - logic_logger - INFO
-..Order[32] {AfterFlush Event} id: 32, notes: behave test, customer_id: 26, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status:  [Started-->] Awaiting Approval, item_count: 1  row: 0x10aadd6d0  session: 0x10ab08270  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,494 - logic_logger - INFO
-....SysTaskOrderApproval[14] {AfterFlush Event} id: 14, order_id: 32, task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 15:08:12.493399, reason: Order 32 for 1,500.00 is over the approval threshold, created_by: sam, created_on: 2026-12-23 15:08:12.493583, created_amount_total: 1500.0000000000  (+7 not shown)
+....SysTaskOrderApproval[None] {Formula respond_by} task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 18:33:20.058950, reason: Order 32 for 1,500.00 is over the approval threshold, created_amount_total: 1500.0000000000  (+11 not shown)
+....SysTaskOrderApproval[None] {Formula created_by} task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 18:33:20.058950, reason: Order 32 for 1,500.00 is over the approval threshold, created_by: sam, created_amount_total: 1500.0000000000  (+10 not shown)
+....SysTaskOrderApproval[None] {Formula created_on} task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 18:33:20.058950, reason: Order 32 for 1,500.00 is over the approval threshold, created_by: sam, created_on: 2026-12-23 18:33:20.059133, created_amount_total: 1500.0000000000  (+9 not shown)
+Logic Phase:		COMMIT LOGIC		(session=0x10cf5c8d0, at=18:33:20.059, user=sam, request=POST /api/Order/32/submit)   										 - 2026-12-23 18:33:20,059 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10cf5c8d0, at=18:33:20.059, user=sam, request=POST /api/Order/32/submit)   										 - 2026-12-23 18:33:20,059 - logic_logger - INFO
+..Order[32] {AfterFlush Event} id: 32, notes: behave test, customer_id: 26, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status:  [Started-->] Awaiting Approval, item_count: 1  row: 0x10ce02f30  session: 0x10cf5c8d0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,059 - logic_logger - INFO
+....SysTaskOrderApproval[14] {AfterFlush Event} id: 14, order_id: 32, task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 18:33:20.058950, reason: Order 32 for 1,500.00 is over the approval threshold, created_by: sam, created_on: 2026-12-23 18:33:20.059133, created_amount_total: 1500.0000000000  (+7 not shown)
 
 
-Logic Phase:		ROW LOGIC		(session=0x10ab086b0, at=15:08:12.501, user=joe, request=PATCH /api/SysTaskOrderApproval/14/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,501 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10cf5c9e0, at=18:33:20.067, user=joe, request=PATCH /api/SysTaskOrderApproval/14/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:20,067 - logic_logger - INFO
 ..SysTaskOrderApproval[14] {Update - client}   (+16 not shown)
 ..SysTaskOrderApproval[14] {State task_status: Queued --withdraw--> Withdrawn} task_status:  [Queued-->] Withdrawn  (+15 not shown)
 ..SysTaskOrderApproval[14] {Constraint Failure (SysTaskOrderApproval.withdraw_on_cancel): Task 14 is withdrawn only by cancelling its Order} task_status:  [Queued-->] Withdrawn  (+15 not shown)
@@ -2491,66 +2512,66 @@ Logic Phase:		ROW LOGIC		(session=0x10ab086b0, at=15:08:12.501, user=joe, reques
     1. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None and row.order_status != 'Cancelled'))  
   Order  
     2. Derive Order.date_shipped as Formula (set on when_condition) (1): Rule.formula(derive=models.Order.date_shipped, as [...]  
-    3. Derive Order.amount_total as Sum(Item.amount Where  - None)  
-    4. Derive Order.item_count as Count(Item Where  - None)  
+    3. Derive Order.item_count as Count(Item Where  - None)  
+    4. Derive Order.amount_total as Sum(Item.amount Where  - None)  
     5. RowEvent Order._create_approval_task() name: to_approval_queue  
     6. State Rule Order.order_status (action: order_action)  
   Item  
-    7. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
-    8. Derive Item.unit_price as Copy(product.unit_price)  
+    7. Derive Item.unit_price as Copy(product.unit_price)  
+    8. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
   SysTaskOrderApproval  
-    9. Derive SysTaskOrderApproval.escalated_on as Formula (set on when_condition) (3): escalating = lambda row: row.task_action == 'esca [...]  
+    9. Derive SysTaskOrderApproval.decided_by as Formula (set on when_condition) (8): deciding = lambda row: row.task_action in DECISIO [...]  
     10. Derive SysTaskOrderApproval.assigned_role as Formula (set on when_condition) (1): queued_or_escalated = lambda row, logic_row: logi [...]  
     11. Derive SysTaskOrderApproval.created_by as Formula (set on when_condition) (4): inserting = lambda row, logic_row: logic_row.is_i [...]  
-    12. Derive SysTaskOrderApproval.created_amount_total as Copy(order.amount_total)  
-    13. Derive SysTaskOrderApproval.respond_by as Formula (set on when_condition) (2): queued_or_escalated = lambda row, logic_row: logi [...]  
-    14. Derive SysTaskOrderApproval.claimed_by as Formula (set on when_condition) (6): holding = lambda row: row.task_action in ('claim' [...]  
-    15. Derive SysTaskOrderApproval.decided_by as Formula (set on when_condition) (8): deciding = lambda row: row.task_action in DECISIO [...]  
-    16. Derive SysTaskOrderApproval.created_on as Formula (set on when_condition) (5): inserting = lambda row, logic_row: logic_row.is_i [...]  
-    17. Derive SysTaskOrderApproval.claimed_on as Formula (set on when_condition) (7): holding = lambda row: row.task_action in ('claim' [...]  
-    18. Derive SysTaskOrderApproval.decided_on as Formula (set on when_condition) (9): deciding = lambda row: row.task_action in DECISIO [...]  
-    19. Derive SysTaskOrderApproval.decided_amount_total as Formula (set on when_condition) (10): deciding = lambda row: row.task_action in DECISIO [...]  
+    12. Derive SysTaskOrderApproval.created_on as Formula (set on when_condition) (5): inserting = lambda row, logic_row: logic_row.is_i [...]  
+    13. Derive SysTaskOrderApproval.claimed_on as Formula (set on when_condition) (7): holding = lambda row: row.task_action in ('claim' [...]  
+    14. Derive SysTaskOrderApproval.created_amount_total as Copy(order.amount_total)  
+    15. Derive SysTaskOrderApproval.escalated_on as Formula (set on when_condition) (3): escalating = lambda row: row.task_action == 'esca [...]  
+    16. Derive SysTaskOrderApproval.decided_on as Formula (set on when_condition) (9): deciding = lambda row: row.task_action in DECISIO [...]  
+    17. Derive SysTaskOrderApproval.decided_amount_total as Formula (set on when_condition) (10): deciding = lambda row: row.task_action in DECISIO [...]  
+    18. Derive SysTaskOrderApproval.respond_by as Formula (set on when_condition) (2): queued_or_escalated = lambda row, logic_row: logi [...]  
+    19. Derive SysTaskOrderApproval.claimed_by as Formula (set on when_condition) (6): holding = lambda row: row.task_action in ('claim' [...]  
     20. Constraint SysTaskOrderApproval.holder_by_action  
 ```
 **Logic Log** in Scenario: Claimed By cannot be set by hand (4 transactions)
 ```
-Logic Phase:		ROW LOGIC		(session=0x109f27ce0, at=15:08:12.510, user=sam, request=POST /api/Order/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,510 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 27, CreatedOn: None, date_shipped: None, amount_total: None, order_status: None, item_count: None  row: 0x10aa51ef0  session: 0x109f27ce0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,510 - logic_logger - INFO
-..Order[None] {server_defaults: order_status item_count } id: None, notes: behave test, customer_id: 27, CreatedOn: None, date_shipped: None, amount_total: None, order_status: Started, item_count: 0  row: 0x10aa51ef0  session: 0x109f27ce0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,510 - logic_logger - INFO
-..Order[None] {server aggregate_defaults: amount_total item_count } id: None, notes: behave test, customer_id: 27, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10aa51ef0  session: 0x109f27ce0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,510 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109f27ce0, at=15:08:12.510, user=sam, request=POST /api/Order/)   										 - 2026-12-23 15:08:12,510 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f27ce0, at=15:08:12.511, user=sam, request=POST /api/Order/)   										 - 2026-12-23 15:08:12,511 - logic_logger - INFO
-..Order[33] {AfterFlush Event} id: 33, notes: behave test, customer_id: 27, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10aa51ef0  session: 0x109f27ce0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,511 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a2690, at=18:33:20.075, user=sam, request=POST /api/Order/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:20,075 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 27, CreatedOn: None, date_shipped: None, amount_total: None, order_status: None, item_count: None  row: 0x10befe990  session: 0x10c3a2690  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,075 - logic_logger - INFO
+..Order[None] {server_defaults: order_status item_count } id: None, notes: behave test, customer_id: 27, CreatedOn: None, date_shipped: None, amount_total: None, order_status: Started, item_count: 0  row: 0x10befe990  session: 0x10c3a2690  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,075 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total item_count } id: None, notes: behave test, customer_id: 27, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10befe990  session: 0x10c3a2690  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,075 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a2690, at=18:33:20.075, user=sam, request=POST /api/Order/)   										 - 2026-12-23 18:33:20,076 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a2690, at=18:33:20.076, user=sam, request=POST /api/Order/)   										 - 2026-12-23 18:33:20,076 - logic_logger - INFO
+..Order[33] {AfterFlush Event} id: 33, notes: behave test, customer_id: 27, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10befe990  session: 0x10c3a2690  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,076 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109f279b0, at=15:08:12.514, user=sam, request=POST /api/Item/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,514 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: 33, product_id: 1, quantity: 10, amount: None, unit_price: None  row: 0x10aa5fdd0  session: 0x109f279b0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,514 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 33, product_id: 1, quantity: 10, amount: None, unit_price: 150.0000000000  row: 0x10aa5fdd0  session: 0x109f279b0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,514 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: 33, product_id: 1, quantity: 10, amount: 1500.0000000000, unit_price: 150.0000000000  row: 0x10aa5fdd0  session: 0x109f279b0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,514 - logic_logger - INFO
-....Order[33] {Update - Adjusting order: item_count, amount_total} id: 33, notes: behave test, customer_id: 27, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 1500.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10aadccd0  session: 0x109f279b0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,514 - logic_logger - INFO
-......Customer[27] {Update - Adjusting customer: balance} id: 27, name: Test 1798067292505661000, balance:  [0E-10-->] 1500.0000000000, credit_limit: 5000.0000000000, email: None, email_opt_out: None  row: 0x10aaa2fd0  session: 0x109f279b0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,515 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109f279b0, at=15:08:12.515, user=sam, request=POST /api/Item/)   										 - 2026-12-23 15:08:12,515 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f279b0, at=15:08:12.516, user=sam, request=POST /api/Item/)   										 - 2026-12-23 15:08:12,516 - logic_logger - INFO
-....Order[33] {AfterFlush Event} id: 33, notes: behave test, customer_id: 27, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 1500.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10aadccd0  session: 0x109f279b0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,516 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a3460, at=18:33:20.079, user=sam, request=POST /api/Item/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:20,079 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 33, product_id: 1, quantity: 10, amount: None, unit_price: None  row: 0x10cf01e50  session: 0x10c3a3460  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,079 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 33, product_id: 1, quantity: 10, amount: None, unit_price: 150.0000000000  row: 0x10cf01e50  session: 0x10c3a3460  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,079 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 33, product_id: 1, quantity: 10, amount: 1500.0000000000, unit_price: 150.0000000000  row: 0x10cf01e50  session: 0x10c3a3460  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,079 - logic_logger - INFO
+....Order[33] {Update - Adjusting order: item_count, amount_total} id: 33, notes: behave test, customer_id: 27, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 1500.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10ce03390  session: 0x10c3a3460  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,079 - logic_logger - INFO
+......Customer[27] {Update - Adjusting customer: balance} id: 27, name: Test 1798079600070899000, balance:  [0E-10-->] 1500.0000000000, credit_limit: 5000.0000000000, email: None, email_opt_out: None  row: 0x10cf0fd50  session: 0x10c3a3460  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,080 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a3460, at=18:33:20.080, user=sam, request=POST /api/Item/)   										 - 2026-12-23 18:33:20,080 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a3460, at=18:33:20.081, user=sam, request=POST /api/Item/)   										 - 2026-12-23 18:33:20,081 - logic_logger - INFO
+....Order[33] {AfterFlush Event} id: 33, notes: behave test, customer_id: 27, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 1500.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10ce03390  session: 0x10c3a3460  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,081 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109f27350, at=15:08:12.519, user=sam, request=POST /api/Order/33/submit) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,519 - logic_logger - INFO
-..Order[33] {Update - client} id: 33, notes: behave test, customer_id: 27, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status: Started, item_count: 1  row: 0x10aadf6b0  session: 0x109f27350  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,520 - logic_logger - INFO
-..Order[33] {State order_status: Started --submit [needs_approval]--> Awaiting Approval} id: 33, notes: behave test, customer_id: 27, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status:  [Started-->] Awaiting Approval, item_count: 1  row: 0x10aadf6b0  session: 0x109f27350  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,520 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a3df0, at=18:33:20.084, user=sam, request=POST /api/Order/33/submit) (sqlalchemy before_flush)			 - 2026-12-23 18:33:20,084 - logic_logger - INFO
+..Order[33] {Update - client} id: 33, notes: behave test, customer_id: 27, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status: Started, item_count: 1  row: 0x10ce039d0  session: 0x10c3a3df0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,084 - logic_logger - INFO
+..Order[33] {State order_status: Started --submit [needs_approval]--> Awaiting Approval} id: 33, notes: behave test, customer_id: 27, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status:  [Started-->] Awaiting Approval, item_count: 1  row: 0x10ce039d0  session: 0x10c3a3df0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,085 - logic_logger - INFO
 ....SysTaskOrderApproval[None] {server_defaults: task_status } task_status: Queued  (+15 not shown)
 ....SysTaskOrderApproval[None] {Insert - needs approval} task_status: Queued, reason: Order 33 for 1,500.00 is over the approval threshold  (+14 not shown)
 ....SysTaskOrderApproval[None] {copy_rules for role: order - created_amount_total} task_status: Queued, reason: Order 33 for 1,500.00 is over the approval threshold, created_amount_total: 1500.0000000000  (+13 not shown)
 ....SysTaskOrderApproval[None] {Formula assigned_role} task_status: Queued, assigned_role: sales_manager, reason: Order 33 for 1,500.00 is over the approval threshold, created_amount_total: 1500.0000000000  (+12 not shown)
-....SysTaskOrderApproval[None] {Formula respond_by} task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 15:08:12.521884, reason: Order 33 for 1,500.00 is over the approval threshold, created_amount_total: 1500.0000000000  (+11 not shown)
-....SysTaskOrderApproval[None] {Formula created_by} task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 15:08:12.521884, reason: Order 33 for 1,500.00 is over the approval threshold, created_by: sam, created_amount_total: 1500.0000000000  (+10 not shown)
-....SysTaskOrderApproval[None] {Formula created_on} task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 15:08:12.521884, reason: Order 33 for 1,500.00 is over the approval threshold, created_by: sam, created_on: 2026-12-23 15:08:12.522082, created_amount_total: 1500.0000000000  (+9 not shown)
-Logic Phase:		COMMIT LOGIC		(session=0x109f27350, at=15:08:12.522, user=sam, request=POST /api/Order/33/submit)   										 - 2026-12-23 15:08:12,522 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f27350, at=15:08:12.522, user=sam, request=POST /api/Order/33/submit)   										 - 2026-12-23 15:08:12,522 - logic_logger - INFO
-..Order[33] {AfterFlush Event} id: 33, notes: behave test, customer_id: 27, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status:  [Started-->] Awaiting Approval, item_count: 1  row: 0x10aadf6b0  session: 0x109f27350  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,522 - logic_logger - INFO
-....SysTaskOrderApproval[15] {AfterFlush Event} id: 15, order_id: 33, task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 15:08:12.521884, reason: Order 33 for 1,500.00 is over the approval threshold, created_by: sam, created_on: 2026-12-23 15:08:12.522082, created_amount_total: 1500.0000000000  (+7 not shown)
+....SysTaskOrderApproval[None] {Formula respond_by} task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 18:33:20.086574, reason: Order 33 for 1,500.00 is over the approval threshold, created_amount_total: 1500.0000000000  (+11 not shown)
+....SysTaskOrderApproval[None] {Formula created_by} task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 18:33:20.086574, reason: Order 33 for 1,500.00 is over the approval threshold, created_by: sam, created_amount_total: 1500.0000000000  (+10 not shown)
+....SysTaskOrderApproval[None] {Formula created_on} task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 18:33:20.086574, reason: Order 33 for 1,500.00 is over the approval threshold, created_by: sam, created_on: 2026-12-23 18:33:20.086751, created_amount_total: 1500.0000000000  (+9 not shown)
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a3df0, at=18:33:20.086, user=sam, request=POST /api/Order/33/submit)   										 - 2026-12-23 18:33:20,086 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a3df0, at=18:33:20.087, user=sam, request=POST /api/Order/33/submit)   										 - 2026-12-23 18:33:20,087 - logic_logger - INFO
+..Order[33] {AfterFlush Event} id: 33, notes: behave test, customer_id: 27, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status:  [Started-->] Awaiting Approval, item_count: 1  row: 0x10ce039d0  session: 0x10c3a3df0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,087 - logic_logger - INFO
+....SysTaskOrderApproval[15] {AfterFlush Event} id: 15, order_id: 33, task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 18:33:20.086574, reason: Order 33 for 1,500.00 is over the approval threshold, created_by: sam, created_on: 2026-12-23 18:33:20.086751, created_amount_total: 1500.0000000000  (+7 not shown)
 
 
-Logic Phase:		ROW LOGIC		(session=0x10ab08e20, at=15:08:12.530, user=ann, request=PATCH /api/SysTaskOrderApproval/15/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,530 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10cf5cf30, at=18:33:20.094, user=ann, request=PATCH /api/SysTaskOrderApproval/15/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:20,094 - logic_logger - INFO
 ..SysTaskOrderApproval[15] {Update - client} claimed_by:  [None-->] ann  (+15 not shown)
 ..SysTaskOrderApproval[15] {Constraint Failure (SysTaskOrderApproval.holder_by_action): Task 15: who holds it and Respond By change only by its actions} claimed_by:  [None-->] ann  (+15 not shown)
 
@@ -2581,56 +2602,56 @@ Logic Phase:		ROW LOGIC		(session=0x10ab08e20, at=15:08:12.530, user=ann, reques
     1. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None and row.order_status != 'Cancelled'))  
   Order  
     2. Derive Order.date_shipped as Formula (set on when_condition) (1): Rule.formula(derive=models.Order.date_shipped, as [...]  
-    3. Derive Order.amount_total as Sum(Item.amount Where  - None)  
-    4. Derive Order.item_count as Count(Item Where  - None)  
+    3. Derive Order.item_count as Count(Item Where  - None)  
+    4. Derive Order.amount_total as Sum(Item.amount Where  - None)  
   Item  
-    5. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
-    6. Derive Item.unit_price as Copy(product.unit_price)  
+    5. Derive Item.unit_price as Copy(product.unit_price)  
+    6. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
   SysTaskOrderApproval  
-    7. Derive SysTaskOrderApproval.escalated_on as Formula (set on when_condition) (3): escalating = lambda row: row.task_action == 'esca [...]  
+    7. Derive SysTaskOrderApproval.decided_by as Formula (set on when_condition) (8): deciding = lambda row: row.task_action in DECISIO [...]  
     8. Derive SysTaskOrderApproval.assigned_role as Formula (set on when_condition) (1): queued_or_escalated = lambda row, logic_row: logi [...]  
-    9. Constraint SysTaskOrderApproval.created_by_rule  
-    10. Derive SysTaskOrderApproval.created_by as Formula (set on when_condition) (4): inserting = lambda row, logic_row: logic_row.is_i [...]  
-    11. Derive SysTaskOrderApproval.created_amount_total as Copy(order.amount_total)  
-    12. Derive SysTaskOrderApproval.respond_by as Formula (set on when_condition) (2): queued_or_escalated = lambda row, logic_row: logi [...]  
-    13. Derive SysTaskOrderApproval.claimed_by as Formula (set on when_condition) (6): holding = lambda row: row.task_action in ('claim' [...]  
-    14. Derive SysTaskOrderApproval.decided_by as Formula (set on when_condition) (8): deciding = lambda row: row.task_action in DECISIO [...]  
-    15. Derive SysTaskOrderApproval.created_on as Formula (set on when_condition) (5): inserting = lambda row, logic_row: logic_row.is_i [...]  
-    16. Derive SysTaskOrderApproval.claimed_on as Formula (set on when_condition) (7): holding = lambda row: row.task_action in ('claim' [...]  
-    17. Derive SysTaskOrderApproval.decided_on as Formula (set on when_condition) (9): deciding = lambda row: row.task_action in DECISIO [...]  
-    18. Derive SysTaskOrderApproval.decided_amount_total as Formula (set on when_condition) (10): deciding = lambda row: row.task_action in DECISIO [...]  
+    9. Derive SysTaskOrderApproval.created_by as Formula (set on when_condition) (4): inserting = lambda row, logic_row: logic_row.is_i [...]  
+    10. Derive SysTaskOrderApproval.created_on as Formula (set on when_condition) (5): inserting = lambda row, logic_row: logic_row.is_i [...]  
+    11. Derive SysTaskOrderApproval.claimed_on as Formula (set on when_condition) (7): holding = lambda row: row.task_action in ('claim' [...]  
+    12. Constraint SysTaskOrderApproval.created_by_rule  
+    13. Derive SysTaskOrderApproval.created_amount_total as Copy(order.amount_total)  
+    14. Derive SysTaskOrderApproval.escalated_on as Formula (set on when_condition) (3): escalating = lambda row: row.task_action == 'esca [...]  
+    15. Derive SysTaskOrderApproval.decided_on as Formula (set on when_condition) (9): deciding = lambda row: row.task_action in DECISIO [...]  
+    16. Derive SysTaskOrderApproval.decided_amount_total as Formula (set on when_condition) (10): deciding = lambda row: row.task_action in DECISIO [...]  
+    17. Derive SysTaskOrderApproval.respond_by as Formula (set on when_condition) (2): queued_or_escalated = lambda row, logic_row: logi [...]  
+    18. Derive SysTaskOrderApproval.claimed_by as Formula (set on when_condition) (6): holding = lambda row: row.task_action in ('claim' [...]  
 ```
 **Logic Log** in Scenario: An approval task cannot be created directly (3 transactions)
 ```
-Logic Phase:		ROW LOGIC		(session=0x10ab08160, at=15:08:12.538, user=sam, request=POST /api/Order/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,538 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 28, CreatedOn: None, date_shipped: None, amount_total: None, order_status: None, item_count: None  row: 0x10aabc9b0  session: 0x10ab08160  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,538 - logic_logger - INFO
-..Order[None] {server_defaults: order_status item_count } id: None, notes: behave test, customer_id: 28, CreatedOn: None, date_shipped: None, amount_total: None, order_status: Started, item_count: 0  row: 0x10aabc9b0  session: 0x10ab08160  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,538 - logic_logger - INFO
-..Order[None] {server aggregate_defaults: amount_total item_count } id: None, notes: behave test, customer_id: 28, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10aabc9b0  session: 0x10ab08160  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,538 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10ab08160, at=15:08:12.539, user=sam, request=POST /api/Order/)   										 - 2026-12-23 15:08:12,539 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10ab08160, at=15:08:12.539, user=sam, request=POST /api/Order/)   										 - 2026-12-23 15:08:12,539 - logic_logger - INFO
-..Order[34] {AfterFlush Event} id: 34, notes: behave test, customer_id: 28, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10aabc9b0  session: 0x10ab08160  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,539 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10cf5c7c0, at=18:33:20.102, user=sam, request=POST /api/Order/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:20,102 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 28, CreatedOn: None, date_shipped: None, amount_total: None, order_status: None, item_count: None  row: 0x10ced3750  session: 0x10cf5c7c0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,102 - logic_logger - INFO
+..Order[None] {server_defaults: order_status item_count } id: None, notes: behave test, customer_id: 28, CreatedOn: None, date_shipped: None, amount_total: None, order_status: Started, item_count: 0  row: 0x10ced3750  session: 0x10cf5c7c0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,102 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total item_count } id: None, notes: behave test, customer_id: 28, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10ced3750  session: 0x10cf5c7c0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,102 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10cf5c7c0, at=18:33:20.103, user=sam, request=POST /api/Order/)   										 - 2026-12-23 18:33:20,103 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10cf5c7c0, at=18:33:20.103, user=sam, request=POST /api/Order/)   										 - 2026-12-23 18:33:20,103 - logic_logger - INFO
+..Order[34] {AfterFlush Event} id: 34, notes: behave test, customer_id: 28, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10ced3750  session: 0x10cf5c7c0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,103 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109f27350, at=15:08:12.542, user=sam, request=POST /api/Item/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,542 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: 34, product_id: 1, quantity: 2, amount: None, unit_price: None  row: 0x10ab31550  session: 0x109f27350  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,542 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 34, product_id: 1, quantity: 2, amount: None, unit_price: 150.0000000000  row: 0x10ab31550  session: 0x109f27350  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,542 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: 34, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10ab31550  session: 0x109f27350  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,542 - logic_logger - INFO
-....Order[34] {Update - Adjusting order: item_count, amount_total} id: 34, notes: behave test, customer_id: 28, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10aadf890  session: 0x109f27350  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,542 - logic_logger - INFO
-......Customer[28] {Update - Adjusting customer: balance} id: 28, name: Test 1798067292533937000, balance:  [0E-10-->] 300.0000000000, credit_limit: 5000.0000000000, email: None, email_opt_out: None  row: 0x10ab33dd0  session: 0x109f27350  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,543 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109f27350, at=15:08:12.544, user=sam, request=POST /api/Item/)   										 - 2026-12-23 15:08:12,544 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f27350, at=15:08:12.544, user=sam, request=POST /api/Item/)   										 - 2026-12-23 15:08:12,544 - logic_logger - INFO
-....Order[34] {AfterFlush Event} id: 34, notes: behave test, customer_id: 28, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10aadf890  session: 0x109f27350  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,544 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a3df0, at=18:33:20.106, user=sam, request=POST /api/Item/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:20,106 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 34, product_id: 1, quantity: 2, amount: None, unit_price: None  row: 0x10cf867d0  session: 0x10c3a3df0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,106 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 34, product_id: 1, quantity: 2, amount: None, unit_price: 150.0000000000  row: 0x10cf867d0  session: 0x10c3a3df0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,107 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 34, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10cf867d0  session: 0x10c3a3df0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,107 - logic_logger - INFO
+....Order[34] {Update - Adjusting order: item_count, amount_total} id: 34, notes: behave test, customer_id: 28, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10ce01950  session: 0x10c3a3df0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,107 - logic_logger - INFO
+......Customer[28] {Update - Adjusting customer: balance} id: 28, name: Test 1798079600098194000, balance:  [0E-10-->] 300.0000000000, credit_limit: 5000.0000000000, email: None, email_opt_out: None  row: 0x10ceda6d0  session: 0x10c3a3df0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,107 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a3df0, at=18:33:20.108, user=sam, request=POST /api/Item/)   										 - 2026-12-23 18:33:20,108 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a3df0, at=18:33:20.109, user=sam, request=POST /api/Item/)   										 - 2026-12-23 18:33:20,109 - logic_logger - INFO
+....Order[34] {AfterFlush Event} id: 34, notes: behave test, customer_id: 28, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10ce01950  session: 0x10c3a3df0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,109 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109f279b0, at=15:08:12.547, user=joe, request=POST /api/SysTaskOrderApproval/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,547 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a3460, at=18:33:20.111, user=joe, request=POST /api/SysTaskOrderApproval/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:20,111 - logic_logger - INFO
 ..SysTaskOrderApproval[None] {Insert - client} order_id: 34  (+15 not shown)
 ..SysTaskOrderApproval[None] {server_defaults: task_status } order_id: 34, task_status: Queued  (+14 not shown)
 ..SysTaskOrderApproval[None] {copy_rules for role: order - created_amount_total} order_id: 34, task_status: Queued, created_amount_total: 300.0000000000  (+13 not shown)
 ..SysTaskOrderApproval[None] {Formula assigned_role} order_id: 34, task_status: Queued, assigned_role: sales_manager, created_amount_total: 300.0000000000  (+12 not shown)
-..SysTaskOrderApproval[None] {Formula respond_by} order_id: 34, task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 15:08:12.548355, created_amount_total: 300.0000000000  (+11 not shown)
-..SysTaskOrderApproval[None] {Formula created_by} order_id: 34, task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 15:08:12.548355, created_by: joe, created_amount_total: 300.0000000000  (+10 not shown)
-..SysTaskOrderApproval[None] {Formula created_on} order_id: 34, task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 15:08:12.548355, created_by: joe, created_on: 2026-12-23 15:08:12.548532, created_amount_total: 300.0000000000  (+9 not shown)
-..SysTaskOrderApproval[None] {Constraint Failure (SysTaskOrderApproval.created_by_rule): An approval task is created when its Order is submitted, not directly} order_id: 34, task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 15:08:12.548355, created_by: joe, created_on: 2026-12-23 15:08:12.548532, created_amount_total: 300.0000000000  (+9 not shown)
+..SysTaskOrderApproval[None] {Formula respond_by} order_id: 34, task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 18:33:20.112695, created_amount_total: 300.0000000000  (+11 not shown)
+..SysTaskOrderApproval[None] {Formula created_by} order_id: 34, task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 18:33:20.112695, created_by: joe, created_amount_total: 300.0000000000  (+10 not shown)
+..SysTaskOrderApproval[None] {Formula created_on} order_id: 34, task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 18:33:20.112695, created_by: joe, created_on: 2026-12-23 18:33:20.112869, created_amount_total: 300.0000000000  (+9 not shown)
+..SysTaskOrderApproval[None] {Constraint Failure (SysTaskOrderApproval.created_by_rule): An approval task is created when its Order is submitted, not directly} order_id: 34, task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 18:33:20.112695, created_by: joe, created_on: 2026-12-23 18:33:20.112869, created_amount_total: 300.0000000000  (+9 not shown)
 
 ```
 </details>
@@ -2659,69 +2680,69 @@ Logic Phase:		ROW LOGIC		(session=0x109f279b0, at=15:08:12.547, user=joe, reques
     1. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None and row.order_status != 'Cancelled'))  
   Order  
     2. Derive Order.date_shipped as Formula (set on when_condition) (1): Rule.formula(derive=models.Order.date_shipped, as [...]  
-    3. Derive Order.amount_total as Sum(Item.amount Where  - None)  
-    4. Derive Order.item_count as Count(Item Where  - None)  
+    3. Derive Order.item_count as Count(Item Where  - None)  
+    4. Derive Order.amount_total as Sum(Item.amount Where  - None)  
     5. RowEvent Order._create_approval_task() name: to_approval_queue  
     6. State Rule Order.order_status (action: order_action)  
     7. Constraint Order.decided_on_task  
   Item  
-    8. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
-    9. Derive Item.unit_price as Copy(product.unit_price)  
+    8. Derive Item.unit_price as Copy(product.unit_price)  
+    9. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
   SysTaskOrderApproval  
-    10. Derive SysTaskOrderApproval.escalated_on as Formula (set on when_condition) (3): escalating = lambda row: row.task_action == 'esca [...]  
+    10. Derive SysTaskOrderApproval.decided_by as Formula (set on when_condition) (8): deciding = lambda row: row.task_action in DECISIO [...]  
     11. Derive SysTaskOrderApproval.assigned_role as Formula (set on when_condition) (1): queued_or_escalated = lambda row, logic_row: logi [...]  
     12. Derive SysTaskOrderApproval.created_by as Formula (set on when_condition) (4): inserting = lambda row, logic_row: logic_row.is_i [...]  
-    13. Derive SysTaskOrderApproval.created_amount_total as Copy(order.amount_total)  
-    14. Derive SysTaskOrderApproval.respond_by as Formula (set on when_condition) (2): queued_or_escalated = lambda row, logic_row: logi [...]  
-    15. Derive SysTaskOrderApproval.claimed_by as Formula (set on when_condition) (6): holding = lambda row: row.task_action in ('claim' [...]  
-    16. Derive SysTaskOrderApproval.decided_by as Formula (set on when_condition) (8): deciding = lambda row: row.task_action in DECISIO [...]  
-    17. Derive SysTaskOrderApproval.created_on as Formula (set on when_condition) (5): inserting = lambda row, logic_row: logic_row.is_i [...]  
-    18. Derive SysTaskOrderApproval.claimed_on as Formula (set on when_condition) (7): holding = lambda row: row.task_action in ('claim' [...]  
-    19. Derive SysTaskOrderApproval.decided_on as Formula (set on when_condition) (9): deciding = lambda row: row.task_action in DECISIO [...]  
-    20. Derive SysTaskOrderApproval.decided_amount_total as Formula (set on when_condition) (10): deciding = lambda row: row.task_action in DECISIO [...]  
+    13. Derive SysTaskOrderApproval.created_on as Formula (set on when_condition) (5): inserting = lambda row, logic_row: logic_row.is_i [...]  
+    14. Derive SysTaskOrderApproval.claimed_on as Formula (set on when_condition) (7): holding = lambda row: row.task_action in ('claim' [...]  
+    15. Derive SysTaskOrderApproval.created_amount_total as Copy(order.amount_total)  
+    16. Derive SysTaskOrderApproval.escalated_on as Formula (set on when_condition) (3): escalating = lambda row: row.task_action == 'esca [...]  
+    17. Derive SysTaskOrderApproval.decided_on as Formula (set on when_condition) (9): deciding = lambda row: row.task_action in DECISIO [...]  
+    18. Derive SysTaskOrderApproval.decided_amount_total as Formula (set on when_condition) (10): deciding = lambda row: row.task_action in DECISIO [...]  
+    19. Derive SysTaskOrderApproval.respond_by as Formula (set on when_condition) (2): queued_or_escalated = lambda row, logic_row: logi [...]  
+    20. Derive SysTaskOrderApproval.claimed_by as Formula (set on when_condition) (6): holding = lambda row: row.task_action in ('claim' [...]  
 ```
 **Logic Log** in Scenario: An Order cannot be approved directly (4 transactions)
 ```
-Logic Phase:		ROW LOGIC		(session=0x10ab089e0, at=15:08:12.555, user=sam, request=POST /api/Order/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,555 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 29, CreatedOn: None, date_shipped: None, amount_total: None, order_status: None, item_count: None  row: 0x109e8f6b0  session: 0x10ab089e0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,555 - logic_logger - INFO
-..Order[None] {server_defaults: order_status item_count } id: None, notes: behave test, customer_id: 29, CreatedOn: None, date_shipped: None, amount_total: None, order_status: Started, item_count: 0  row: 0x109e8f6b0  session: 0x10ab089e0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,555 - logic_logger - INFO
-..Order[None] {server aggregate_defaults: amount_total item_count } id: None, notes: behave test, customer_id: 29, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x109e8f6b0  session: 0x10ab089e0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,555 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10ab089e0, at=15:08:12.556, user=sam, request=POST /api/Order/)   										 - 2026-12-23 15:08:12,556 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10ab089e0, at=15:08:12.556, user=sam, request=POST /api/Order/)   										 - 2026-12-23 15:08:12,556 - logic_logger - INFO
-..Order[35] {AfterFlush Event} id: 35, notes: behave test, customer_id: 29, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x109e8f6b0  session: 0x10ab089e0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,556 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10cf5cc00, at=18:33:20.120, user=sam, request=POST /api/Order/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:20,120 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 29, CreatedOn: None, date_shipped: None, amount_total: None, order_status: None, item_count: None  row: 0x10ce02d50  session: 0x10cf5cc00  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,120 - logic_logger - INFO
+..Order[None] {server_defaults: order_status item_count } id: None, notes: behave test, customer_id: 29, CreatedOn: None, date_shipped: None, amount_total: None, order_status: Started, item_count: 0  row: 0x10ce02d50  session: 0x10cf5cc00  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,120 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total item_count } id: None, notes: behave test, customer_id: 29, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10ce02d50  session: 0x10cf5cc00  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,120 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10cf5cc00, at=18:33:20.120, user=sam, request=POST /api/Order/)   										 - 2026-12-23 18:33:20,120 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10cf5cc00, at=18:33:20.121, user=sam, request=POST /api/Order/)   										 - 2026-12-23 18:33:20,121 - logic_logger - INFO
+..Order[35] {AfterFlush Event} id: 35, notes: behave test, customer_id: 29, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10ce02d50  session: 0x10cf5cc00  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,121 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x10ab08270, at=15:08:12.559, user=sam, request=POST /api/Item/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,559 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: 35, product_id: 1, quantity: 10, amount: None, unit_price: None  row: 0x10ab31350  session: 0x10ab08270  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,559 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 35, product_id: 1, quantity: 10, amount: None, unit_price: 150.0000000000  row: 0x10ab31350  session: 0x10ab08270  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,560 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: 35, product_id: 1, quantity: 10, amount: 1500.0000000000, unit_price: 150.0000000000  row: 0x10ab31350  session: 0x10ab08270  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,560 - logic_logger - INFO
-....Order[35] {Update - Adjusting order: item_count, amount_total} id: 35, notes: behave test, customer_id: 29, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 1500.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10ab38d70  session: 0x10ab08270  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,560 - logic_logger - INFO
-......Customer[29] {Update - Adjusting customer: balance} id: 29, name: Test 1798067292551565000, balance:  [0E-10-->] 1500.0000000000, credit_limit: 5000.0000000000, email: None, email_opt_out: None  row: 0x10ab32750  session: 0x10ab08270  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,560 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10ab08270, at=15:08:12.561, user=sam, request=POST /api/Item/)   										 - 2026-12-23 15:08:12,561 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10ab08270, at=15:08:12.561, user=sam, request=POST /api/Item/)   										 - 2026-12-23 15:08:12,561 - logic_logger - INFO
-....Order[35] {AfterFlush Event} id: 35, notes: behave test, customer_id: 29, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 1500.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10ab38d70  session: 0x10ab08270  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,561 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10cf5ce20, at=18:33:20.123, user=sam, request=POST /api/Item/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:20,123 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 35, product_id: 1, quantity: 10, amount: None, unit_price: None  row: 0x10cf0e7d0  session: 0x10cf5ce20  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,123 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 35, product_id: 1, quantity: 10, amount: None, unit_price: 150.0000000000  row: 0x10cf0e7d0  session: 0x10cf5ce20  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,124 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 35, product_id: 1, quantity: 10, amount: 1500.0000000000, unit_price: 150.0000000000  row: 0x10cf0e7d0  session: 0x10cf5ce20  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,124 - logic_logger - INFO
+....Order[35] {Update - Adjusting order: item_count, amount_total} id: 35, notes: behave test, customer_id: 29, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 1500.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10cfb0d70  session: 0x10cf5ce20  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,124 - logic_logger - INFO
+......Customer[29] {Update - Adjusting customer: balance} id: 29, name: Test 1798079600115982000, balance:  [0E-10-->] 1500.0000000000, credit_limit: 5000.0000000000, email: None, email_opt_out: None  row: 0x10cee6ed0  session: 0x10cf5ce20  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,124 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10cf5ce20, at=18:33:20.125, user=sam, request=POST /api/Item/)   										 - 2026-12-23 18:33:20,125 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10cf5ce20, at=18:33:20.126, user=sam, request=POST /api/Item/)   										 - 2026-12-23 18:33:20,126 - logic_logger - INFO
+....Order[35] {AfterFlush Event} id: 35, notes: behave test, customer_id: 29, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 1500.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10cfb0d70  session: 0x10cf5ce20  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,126 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x10ab08d10, at=15:08:12.565, user=sam, request=POST /api/Order/35/submit) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,565 - logic_logger - INFO
-..Order[35] {Update - client} id: 35, notes: behave test, customer_id: 29, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status: Started, item_count: 1  row: 0x10ab38050  session: 0x10ab08d10  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,565 - logic_logger - INFO
-..Order[35] {State order_status: Started --submit [needs_approval]--> Awaiting Approval} id: 35, notes: behave test, customer_id: 29, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status:  [Started-->] Awaiting Approval, item_count: 1  row: 0x10ab38050  session: 0x10ab08d10  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,565 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10cf5c9e0, at=18:33:20.129, user=sam, request=POST /api/Order/35/submit) (sqlalchemy before_flush)			 - 2026-12-23 18:33:20,129 - logic_logger - INFO
+..Order[35] {Update - client} id: 35, notes: behave test, customer_id: 29, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status: Started, item_count: 1  row: 0x10cfb0190  session: 0x10cf5c9e0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,129 - logic_logger - INFO
+..Order[35] {State order_status: Started --submit [needs_approval]--> Awaiting Approval} id: 35, notes: behave test, customer_id: 29, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status:  [Started-->] Awaiting Approval, item_count: 1  row: 0x10cfb0190  session: 0x10cf5c9e0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,129 - logic_logger - INFO
 ....SysTaskOrderApproval[None] {server_defaults: task_status } task_status: Queued  (+15 not shown)
 ....SysTaskOrderApproval[None] {Insert - needs approval} task_status: Queued, reason: Order 35 for 1,500.00 is over the approval threshold  (+14 not shown)
 ....SysTaskOrderApproval[None] {copy_rules for role: order - created_amount_total} task_status: Queued, reason: Order 35 for 1,500.00 is over the approval threshold, created_amount_total: 1500.0000000000  (+13 not shown)
 ....SysTaskOrderApproval[None] {Formula assigned_role} task_status: Queued, assigned_role: sales_manager, reason: Order 35 for 1,500.00 is over the approval threshold, created_amount_total: 1500.0000000000  (+12 not shown)
-....SysTaskOrderApproval[None] {Formula respond_by} task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 15:08:12.567362, reason: Order 35 for 1,500.00 is over the approval threshold, created_amount_total: 1500.0000000000  (+11 not shown)
-....SysTaskOrderApproval[None] {Formula created_by} task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 15:08:12.567362, reason: Order 35 for 1,500.00 is over the approval threshold, created_by: sam, created_amount_total: 1500.0000000000  (+10 not shown)
-....SysTaskOrderApproval[None] {Formula created_on} task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 15:08:12.567362, reason: Order 35 for 1,500.00 is over the approval threshold, created_by: sam, created_on: 2026-12-23 15:08:12.567546, created_amount_total: 1500.0000000000  (+9 not shown)
-Logic Phase:		COMMIT LOGIC		(session=0x10ab08d10, at=15:08:12.567, user=sam, request=POST /api/Order/35/submit)   										 - 2026-12-23 15:08:12,567 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10ab08d10, at=15:08:12.568, user=sam, request=POST /api/Order/35/submit)   										 - 2026-12-23 15:08:12,568 - logic_logger - INFO
-..Order[35] {AfterFlush Event} id: 35, notes: behave test, customer_id: 29, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status:  [Started-->] Awaiting Approval, item_count: 1  row: 0x10ab38050  session: 0x10ab08d10  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,568 - logic_logger - INFO
-....SysTaskOrderApproval[16] {AfterFlush Event} id: 16, order_id: 35, task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 15:08:12.567362, reason: Order 35 for 1,500.00 is over the approval threshold, created_by: sam, created_on: 2026-12-23 15:08:12.567546, created_amount_total: 1500.0000000000  (+7 not shown)
+....SysTaskOrderApproval[None] {Formula respond_by} task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 18:33:20.131308, reason: Order 35 for 1,500.00 is over the approval threshold, created_amount_total: 1500.0000000000  (+11 not shown)
+....SysTaskOrderApproval[None] {Formula created_by} task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 18:33:20.131308, reason: Order 35 for 1,500.00 is over the approval threshold, created_by: sam, created_amount_total: 1500.0000000000  (+10 not shown)
+....SysTaskOrderApproval[None] {Formula created_on} task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 18:33:20.131308, reason: Order 35 for 1,500.00 is over the approval threshold, created_by: sam, created_on: 2026-12-23 18:33:20.131491, created_amount_total: 1500.0000000000  (+9 not shown)
+Logic Phase:		COMMIT LOGIC		(session=0x10cf5c9e0, at=18:33:20.131, user=sam, request=POST /api/Order/35/submit)   										 - 2026-12-23 18:33:20,131 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10cf5c9e0, at=18:33:20.132, user=sam, request=POST /api/Order/35/submit)   										 - 2026-12-23 18:33:20,132 - logic_logger - INFO
+..Order[35] {AfterFlush Event} id: 35, notes: behave test, customer_id: 29, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status:  [Started-->] Awaiting Approval, item_count: 1  row: 0x10cfb0190  session: 0x10cf5c9e0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,132 - logic_logger - INFO
+....SysTaskOrderApproval[16] {AfterFlush Event} id: 16, order_id: 35, task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 18:33:20.131308, reason: Order 35 for 1,500.00 is over the approval threshold, created_by: sam, created_on: 2026-12-23 18:33:20.131491, created_amount_total: 1500.0000000000  (+7 not shown)
 
 
-Logic Phase:		ROW LOGIC		(session=0x10ab085a0, at=15:08:12.573, user=joe, request=PATCH /api/Order/35/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,573 - logic_logger - INFO
-..Order[35] {Update - client} id: 35, notes: behave test, customer_id: 29, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status: Awaiting Approval, item_count: 1  row: 0x10ab38410  session: 0x10ab085a0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,573 - logic_logger - INFO
-..Order[35] {State order_status: Awaiting Approval --approve--> Ready to Ship} id: 35, notes: behave test, customer_id: 29, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status:  [Awaiting Approval-->] Ready to Ship, item_count: 1  row: 0x10ab38410  session: 0x10ab085a0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,573 - logic_logger - INFO
-..Order[35] {Constraint Failure (Order.decided_on_task): Order 35: Approve and Reject are done on its approval task, by a sales manager} id: 35, notes: behave test, customer_id: 29, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status:  [Awaiting Approval-->] Ready to Ship, item_count: 1  row: 0x10ab38410  session: 0x10ab085a0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,573 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10cf5c270, at=18:33:20.137, user=joe, request=PATCH /api/Order/35/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:20,137 - logic_logger - INFO
+..Order[35] {Update - client} id: 35, notes: behave test, customer_id: 29, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status: Awaiting Approval, item_count: 1  row: 0x10cfb19f0  session: 0x10cf5c270  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,137 - logic_logger - INFO
+..Order[35] {State order_status: Awaiting Approval --approve--> Ready to Ship} id: 35, notes: behave test, customer_id: 29, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status:  [Awaiting Approval-->] Ready to Ship, item_count: 1  row: 0x10cfb19f0  session: 0x10cf5c270  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,137 - logic_logger - INFO
+..Order[35] {Constraint Failure (Order.decided_on_task): Order 35: Approve and Reject are done on its approval task, by a sales manager} id: 35, notes: behave test, customer_id: 29, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status:  [Awaiting Approval-->] Ready to Ship, item_count: 1  row: 0x10cfb19f0  session: 0x10cf5c270  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,137 - logic_logger - INFO
 
 ```
 </details>
@@ -2755,32 +2776,32 @@ Logic Phase:		ROW LOGIC		(session=0x10ab085a0, at=15:08:12.573, user=joe, reques
     1. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None and row.order_status != 'Cancelled'))  
   Order  
     2. Derive Order.date_shipped as Formula (set on when_condition) (1): Rule.formula(derive=models.Order.date_shipped, as [...]  
-    3. Derive Order.amount_total as Sum(Item.amount Where  - None)  
-    4. Derive Order.item_count as Count(Item Where  - None)  
+    3. Derive Order.item_count as Count(Item Where  - None)  
+    4. Derive Order.amount_total as Sum(Item.amount Where  - None)  
   Item  
-    5. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
-    6. Derive Item.unit_price as Copy(product.unit_price)  
+    5. Derive Item.unit_price as Copy(product.unit_price)  
+    6. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
 ```
 **Logic Log** in Scenario: A new Order is Started (2 transactions)
 ```
-Logic Phase:		ROW LOGIC		(session=0x109f26e00, at=15:08:12.583, user=sam, request=POST /api/Order/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,583 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 30, CreatedOn: None, date_shipped: None, amount_total: None, order_status: None, item_count: None  row: 0x10aadc190  session: 0x109f26e00  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,583 - logic_logger - INFO
-..Order[None] {server_defaults: order_status item_count } id: None, notes: behave test, customer_id: 30, CreatedOn: None, date_shipped: None, amount_total: None, order_status: Started, item_count: 0  row: 0x10aadc190  session: 0x109f26e00  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,583 - logic_logger - INFO
-..Order[None] {server aggregate_defaults: amount_total item_count } id: None, notes: behave test, customer_id: 30, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10aadc190  session: 0x109f26e00  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,583 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109f26e00, at=15:08:12.584, user=sam, request=POST /api/Order/)   										 - 2026-12-23 15:08:12,584 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f26e00, at=15:08:12.584, user=sam, request=POST /api/Order/)   										 - 2026-12-23 15:08:12,584 - logic_logger - INFO
-..Order[36] {AfterFlush Event} id: 36, notes: behave test, customer_id: 30, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10aadc190  session: 0x109f26e00  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,584 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a3ac0, at=18:33:20.146, user=sam, request=POST /api/Order/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:20,146 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 30, CreatedOn: None, date_shipped: None, amount_total: None, order_status: None, item_count: None  row: 0x10ce00190  session: 0x10c3a3ac0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,146 - logic_logger - INFO
+..Order[None] {server_defaults: order_status item_count } id: None, notes: behave test, customer_id: 30, CreatedOn: None, date_shipped: None, amount_total: None, order_status: Started, item_count: 0  row: 0x10ce00190  session: 0x10c3a3ac0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,146 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total item_count } id: None, notes: behave test, customer_id: 30, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10ce00190  session: 0x10c3a3ac0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,146 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a3ac0, at=18:33:20.147, user=sam, request=POST /api/Order/)   										 - 2026-12-23 18:33:20,147 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a3ac0, at=18:33:20.147, user=sam, request=POST /api/Order/)   										 - 2026-12-23 18:33:20,147 - logic_logger - INFO
+..Order[36] {AfterFlush Event} id: 36, notes: behave test, customer_id: 30, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10ce00190  session: 0x10c3a3ac0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,147 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109f27350, at=15:08:12.587, user=sam, request=POST /api/Item/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,587 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: 36, product_id: 1, quantity: 2, amount: None, unit_price: None  row: 0x109de6b50  session: 0x109f27350  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,587 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 36, product_id: 1, quantity: 2, amount: None, unit_price: 150.0000000000  row: 0x109de6b50  session: 0x109f27350  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,587 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: 36, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x109de6b50  session: 0x109f27350  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,587 - logic_logger - INFO
-....Order[36] {Update - Adjusting order: item_count, amount_total} id: 36, notes: behave test, customer_id: 30, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10aadda90  session: 0x109f27350  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,587 - logic_logger - INFO
-......Customer[30] {Update - Adjusting customer: balance} id: 30, name: Test 1798067292579073000, balance:  [0E-10-->] 300.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10a973ad0  session: 0x109f27350  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,588 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109f27350, at=15:08:12.589, user=sam, request=POST /api/Item/)   										 - 2026-12-23 15:08:12,589 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f27350, at=15:08:12.589, user=sam, request=POST /api/Item/)   										 - 2026-12-23 15:08:12,589 - logic_logger - INFO
-....Order[36] {AfterFlush Event} id: 36, notes: behave test, customer_id: 30, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10aadda90  session: 0x109f27350  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,589 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a3df0, at=18:33:20.150, user=sam, request=POST /api/Item/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:20,150 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 36, product_id: 1, quantity: 2, amount: None, unit_price: None  row: 0x10cf0d1d0  session: 0x10c3a3df0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,150 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 36, product_id: 1, quantity: 2, amount: None, unit_price: 150.0000000000  row: 0x10cf0d1d0  session: 0x10c3a3df0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,150 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 36, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10cf0d1d0  session: 0x10c3a3df0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,150 - logic_logger - INFO
+....Order[36] {Update - Adjusting order: item_count, amount_total} id: 36, notes: behave test, customer_id: 30, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10ce004b0  session: 0x10c3a3df0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,151 - logic_logger - INFO
+......Customer[30] {Update - Adjusting customer: balance} id: 30, name: Test 1798079600142381000, balance:  [0E-10-->] 300.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10cf029d0  session: 0x10c3a3df0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,151 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a3df0, at=18:33:20.152, user=sam, request=POST /api/Item/)   										 - 2026-12-23 18:33:20,152 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a3df0, at=18:33:20.152, user=sam, request=POST /api/Item/)   										 - 2026-12-23 18:33:20,152 - logic_logger - INFO
+....Order[36] {AfterFlush Event} id: 36, notes: behave test, customer_id: 30, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10ce004b0  session: 0x10c3a3df0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,152 - logic_logger - INFO
 
 ```
 </details>
@@ -2816,19 +2837,19 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f27350, at=15:08:12.589, user=sam,
 ```
 **Logic Log** in Scenario: Submit without an Item is rejected (2 transactions)
 ```
-Logic Phase:		ROW LOGIC		(session=0x10ab09040, at=15:08:12.600, user=sam, request=POST /api/Order/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,600 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 31, CreatedOn: None, date_shipped: None, amount_total: None, order_status: None, item_count: None  row: 0x10aadde50  session: 0x10ab09040  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,600 - logic_logger - INFO
-..Order[None] {server_defaults: order_status item_count } id: None, notes: behave test, customer_id: 31, CreatedOn: None, date_shipped: None, amount_total: None, order_status: Started, item_count: 0  row: 0x10aadde50  session: 0x10ab09040  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,601 - logic_logger - INFO
-..Order[None] {server aggregate_defaults: amount_total item_count } id: None, notes: behave test, customer_id: 31, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10aadde50  session: 0x10ab09040  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,601 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10ab09040, at=15:08:12.601, user=sam, request=POST /api/Order/)   										 - 2026-12-23 15:08:12,601 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10ab09040, at=15:08:12.601, user=sam, request=POST /api/Order/)   										 - 2026-12-23 15:08:12,601 - logic_logger - INFO
-..Order[37] {AfterFlush Event} id: 37, notes: behave test, customer_id: 31, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10aadde50  session: 0x10ab09040  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,601 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10cf5d480, at=18:33:20.164, user=sam, request=POST /api/Order/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:20,164 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 31, CreatedOn: None, date_shipped: None, amount_total: None, order_status: None, item_count: None  row: 0x10cf32df0  session: 0x10cf5d480  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,164 - logic_logger - INFO
+..Order[None] {server_defaults: order_status item_count } id: None, notes: behave test, customer_id: 31, CreatedOn: None, date_shipped: None, amount_total: None, order_status: Started, item_count: 0  row: 0x10cf32df0  session: 0x10cf5d480  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,164 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total item_count } id: None, notes: behave test, customer_id: 31, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10cf32df0  session: 0x10cf5d480  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,164 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10cf5d480, at=18:33:20.165, user=sam, request=POST /api/Order/)   										 - 2026-12-23 18:33:20,165 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10cf5d480, at=18:33:20.165, user=sam, request=POST /api/Order/)   										 - 2026-12-23 18:33:20,165 - logic_logger - INFO
+..Order[37] {AfterFlush Event} id: 37, notes: behave test, customer_id: 31, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10cf32df0  session: 0x10cf5d480  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,165 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x10ab085a0, at=15:08:12.605, user=sam, request=POST /api/Order/37/submit) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,605 - logic_logger - INFO
-..Order[37] {Update - client} id: 37, notes: behave test, customer_id: 31, CreatedOn: None, date_shipped: None, amount_total: 0E-10, order_status: Started, item_count: 0  row: 0x10ab3a210  session: 0x10ab085a0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,605 - logic_logger - INFO
-..Order[37] {State order_status: Started --submit--> Ready to Ship} id: 37, notes: behave test, customer_id: 31, CreatedOn: None, date_shipped: None, amount_total: 0E-10, order_status:  [Started-->] Ready to Ship, item_count: 0  row: 0x10ab3a210  session: 0x10ab085a0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,605 - logic_logger - INFO
-..Order[37] {Constraint Failure (Order.submit_needs_items): Order 37 has no Items: add one before Submit} id: 37, notes: behave test, customer_id: 31, CreatedOn: None, date_shipped: None, amount_total: 0E-10, order_status:  [Started-->] Ready to Ship, item_count: 0  row: 0x10ab3a210  session: 0x10ab085a0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,605 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10cf5c270, at=18:33:20.168, user=sam, request=POST /api/Order/37/submit) (sqlalchemy before_flush)			 - 2026-12-23 18:33:20,168 - logic_logger - INFO
+..Order[37] {Update - client} id: 37, notes: behave test, customer_id: 31, CreatedOn: None, date_shipped: None, amount_total: 0E-10, order_status: Started, item_count: 0  row: 0x10cfb2210  session: 0x10cf5c270  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,168 - logic_logger - INFO
+..Order[37] {State order_status: Started --submit--> Ready to Ship} id: 37, notes: behave test, customer_id: 31, CreatedOn: None, date_shipped: None, amount_total: 0E-10, order_status:  [Started-->] Ready to Ship, item_count: 0  row: 0x10cfb2210  session: 0x10cf5c270  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,169 - logic_logger - INFO
+..Order[37] {Constraint Failure (Order.submit_needs_items): Order 37 has no Items: add one before Submit} id: 37, notes: behave test, customer_id: 31, CreatedOn: None, date_shipped: None, amount_total: 0E-10, order_status:  [Started-->] Ready to Ship, item_count: 0  row: 0x10cfb2210  session: 0x10cf5c270  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,169 - logic_logger - INFO
 
 ```
 </details>
@@ -2861,57 +2882,57 @@ Logic Phase:		ROW LOGIC		(session=0x10ab085a0, at=15:08:12.605, user=sam, reques
     1. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None and row.order_status != 'Cancelled'))  
   Order  
     2. Derive Order.date_shipped as Formula (set on when_condition) (1): Rule.formula(derive=models.Order.date_shipped, as [...]  
-    3. Derive Order.amount_total as Sum(Item.amount Where  - None)  
-    4. Derive Order.item_count as Count(Item Where  - None)  
-    5. RowEvent Order._create_fulfillment_task() name: to_warehouse_queue  
-    6. State Rule Order.order_status (action: order_action)  
+    3. Derive Order.item_count as Count(Item Where  - None)  
+    4. Derive Order.amount_total as Sum(Item.amount Where  - None)  
+    5. State Rule Order.order_status (action: order_action)  
+    6. RowEvent Order._create_fulfillment_task() name: to_warehouse_queue  
   Item  
-    7. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
-    8. Derive Item.unit_price as Copy(product.unit_price)  
+    7. Derive Item.unit_price as Copy(product.unit_price)  
+    8. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
   SysTaskOrderFulfillment  
-    9. Derive SysTaskOrderFulfillment.assigned_role as Formula (set on when_condition) (1): inserting = lambda row, logic_row: logic_row.is_i [...]  
-    10. Derive SysTaskOrderFulfillment.created_on as Formula (set on when_condition) (3): inserting = lambda row, logic_row: logic_row.is_i [...]  
-    11. Derive SysTaskOrderFulfillment.decided_on as Formula (set on when_condition) (7): shipping = lambda row: row.task_action == 'ship'  
+    9. Derive SysTaskOrderFulfillment.created_by as Formula (set on when_condition) (2): inserting = lambda row, logic_row: logic_row.is_i [...]  
+    10. Derive SysTaskOrderFulfillment.decided_on as Formula (set on when_condition) (7): shipping = lambda row: row.task_action == 'ship'  
   [...]  
-    12. Derive SysTaskOrderFulfillment.claimed_on as Formula (set on when_condition) (5): holding = lambda row: row.task_action in ('claim' [...]  
+    11. Derive SysTaskOrderFulfillment.assigned_role as Formula (set on when_condition) (1): inserting = lambda row, logic_row: logic_row.is_i [...]  
+    12. Derive SysTaskOrderFulfillment.created_on as Formula (set on when_condition) (3): inserting = lambda row, logic_row: logic_row.is_i [...]  
     13. Derive SysTaskOrderFulfillment.decided_by as Formula (set on when_condition) (6): shipping = lambda row: row.task_action == 'ship'  
-    14. Derive SysTaskOrderFulfillment.claimed_by as Formula (set on when_condition) (4): holding = lambda row: row.task_action in ('claim' [...]  
-    15. Derive SysTaskOrderFulfillment.created_by as Formula (set on when_condition) (2): inserting = lambda row, logic_row: logic_row.is_i [...]  
+    14. Derive SysTaskOrderFulfillment.claimed_on as Formula (set on when_condition) (5): holding = lambda row: row.task_action in ('claim' [...]  
+    15. Derive SysTaskOrderFulfillment.claimed_by as Formula (set on when_condition) (4): holding = lambda row: row.task_action in ('claim' [...]  
 ```
 **Logic Log** in Scenario: Submitting an Order of exactly 1,000 needs no approval (3 transactions)
 ```
-Logic Phase:		ROW LOGIC		(session=0x109f26690, at=15:08:12.617, user=sam, request=POST /api/Order/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,617 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 32, CreatedOn: None, date_shipped: None, amount_total: None, order_status: None, item_count: None  row: 0x109ed9770  session: 0x109f26690  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,617 - logic_logger - INFO
-..Order[None] {server_defaults: order_status item_count } id: None, notes: behave test, customer_id: 32, CreatedOn: None, date_shipped: None, amount_total: None, order_status: Started, item_count: 0  row: 0x109ed9770  session: 0x109f26690  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,617 - logic_logger - INFO
-..Order[None] {server aggregate_defaults: amount_total item_count } id: None, notes: behave test, customer_id: 32, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x109ed9770  session: 0x109f26690  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,617 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109f26690, at=15:08:12.617, user=sam, request=POST /api/Order/)   										 - 2026-12-23 15:08:12,617 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f26690, at=15:08:12.618, user=sam, request=POST /api/Order/)   										 - 2026-12-23 15:08:12,618 - logic_logger - INFO
-..Order[38] {AfterFlush Event} id: 38, notes: behave test, customer_id: 32, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x109ed9770  session: 0x109f26690  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,618 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a28b0, at=18:33:20.180, user=sam, request=POST /api/Order/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:20,180 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 32, CreatedOn: None, date_shipped: None, amount_total: None, order_status: None, item_count: None  row: 0x10c30b890  session: 0x10c3a28b0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,180 - logic_logger - INFO
+..Order[None] {server_defaults: order_status item_count } id: None, notes: behave test, customer_id: 32, CreatedOn: None, date_shipped: None, amount_total: None, order_status: Started, item_count: 0  row: 0x10c30b890  session: 0x10c3a28b0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,180 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total item_count } id: None, notes: behave test, customer_id: 32, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10c30b890  session: 0x10c3a28b0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,180 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a28b0, at=18:33:20.181, user=sam, request=POST /api/Order/)   										 - 2026-12-23 18:33:20,181 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a28b0, at=18:33:20.181, user=sam, request=POST /api/Order/)   										 - 2026-12-23 18:33:20,181 - logic_logger - INFO
+..Order[38] {AfterFlush Event} id: 38, notes: behave test, customer_id: 32, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10c30b890  session: 0x10c3a28b0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,181 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109f26e00, at=15:08:12.620, user=sam, request=POST /api/Item/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,620 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: 38, product_id: 6, quantity: 5, amount: None, unit_price: None  row: 0x10a9713d0  session: 0x109f26e00  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,621 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 38, product_id: 6, quantity: 5, amount: None, unit_price: 200.0000000000  row: 0x10a9713d0  session: 0x109f26e00  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,621 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: 38, product_id: 6, quantity: 5, amount: 1000.0000000000, unit_price: 200.0000000000  row: 0x10a9713d0  session: 0x109f26e00  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,621 - logic_logger - INFO
-....Order[38] {Update - Adjusting order: item_count, amount_total} id: 38, notes: behave test, customer_id: 32, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 1000.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10aadde50  session: 0x109f26e00  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,621 - logic_logger - INFO
-......Customer[32] {Update - Adjusting customer: balance} id: 32, name: Test 1798067292612395000, balance:  [0E-10-->] 1000.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10aaa0f50  session: 0x109f26e00  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,621 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109f26e00, at=15:08:12.622, user=sam, request=POST /api/Item/)   										 - 2026-12-23 15:08:12,622 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f26e00, at=15:08:12.623, user=sam, request=POST /api/Item/)   										 - 2026-12-23 15:08:12,623 - logic_logger - INFO
-....Order[38] {AfterFlush Event} id: 38, notes: behave test, customer_id: 32, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 1000.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10aadde50  session: 0x109f26e00  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,623 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a3ac0, at=18:33:20.184, user=sam, request=POST /api/Item/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:20,184 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 38, product_id: 6, quantity: 5, amount: None, unit_price: None  row: 0x10ced9350  session: 0x10c3a3ac0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,184 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 38, product_id: 6, quantity: 5, amount: None, unit_price: 200.0000000000  row: 0x10ced9350  session: 0x10c3a3ac0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,184 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 38, product_id: 6, quantity: 5, amount: 1000.0000000000, unit_price: 200.0000000000  row: 0x10ced9350  session: 0x10c3a3ac0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,184 - logic_logger - INFO
+....Order[38] {Update - Adjusting order: item_count, amount_total} id: 38, notes: behave test, customer_id: 32, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 1000.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10ce03ed0  session: 0x10c3a3ac0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,184 - logic_logger - INFO
+......Customer[32] {Update - Adjusting customer: balance} id: 32, name: Test 1798079600175551000, balance:  [0E-10-->] 1000.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10cf019d0  session: 0x10c3a3ac0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,185 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a3ac0, at=18:33:20.185, user=sam, request=POST /api/Item/)   										 - 2026-12-23 18:33:20,185 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a3ac0, at=18:33:20.186, user=sam, request=POST /api/Item/)   										 - 2026-12-23 18:33:20,186 - logic_logger - INFO
+....Order[38] {AfterFlush Event} id: 38, notes: behave test, customer_id: 32, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 1000.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10ce03ed0  session: 0x10c3a3ac0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,186 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109f26cf0, at=15:08:12.626, user=sam, request=POST /api/Order/38/submit) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,626 - logic_logger - INFO
-..Order[38] {Update - client} id: 38, notes: behave test, customer_id: 32, CreatedOn: None, date_shipped: None, amount_total: 1000.0000000000, order_status: Started, item_count: 1  row: 0x10aadead0  session: 0x109f26cf0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,626 - logic_logger - INFO
-..Order[38] {State order_status: Started --submit--> Ready to Ship} id: 38, notes: behave test, customer_id: 32, CreatedOn: None, date_shipped: None, amount_total: 1000.0000000000, order_status:  [Started-->] Ready to Ship, item_count: 1  row: 0x10aadead0  session: 0x109f26cf0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,626 - logic_logger - INFO
-....SysTaskOrderFulfillment[None] {server_defaults: task_status } id: None, order_id: None, task_status: Queued, assigned_role: None, claimed_by: None, claimed_on: None, reason: None, created_by: None, created_on: None, decided_by: None, decided_on: None  row: 0x10a9a2af0  session: 0x109f26cf0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,627 - logic_logger - INFO
-....SysTaskOrderFulfillment[None] {Insert - ready to ship} id: None, order_id: None, task_status: Queued, assigned_role: None, claimed_by: None, claimed_on: None, reason: Order 38 is ready to ship, created_by: None, created_on: None, decided_by: None, decided_on: None  row: 0x10a9a2af0  session: 0x109f26cf0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,627 - logic_logger - INFO
-....SysTaskOrderFulfillment[None] {Formula assigned_role} id: None, order_id: None, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 38 is ready to ship, created_by: None, created_on: None, decided_by: None, decided_on: None  row: 0x10a9a2af0  session: 0x109f26cf0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,628 - logic_logger - INFO
-....SysTaskOrderFulfillment[None] {Formula created_by} id: None, order_id: None, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 38 is ready to ship, created_by: sam, created_on: None, decided_by: None, decided_on: None  row: 0x10a9a2af0  session: 0x109f26cf0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,628 - logic_logger - INFO
-....SysTaskOrderFulfillment[None] {Formula created_on} id: None, order_id: None, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 38 is ready to ship, created_by: sam, created_on: 2026-12-23 15:08:12.628346, decided_by: None, decided_on: None  row: 0x10a9a2af0  session: 0x109f26cf0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,628 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109f26cf0, at=15:08:12.628, user=sam, request=POST /api/Order/38/submit)   										 - 2026-12-23 15:08:12,628 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f26cf0, at=15:08:12.628, user=sam, request=POST /api/Order/38/submit)   										 - 2026-12-23 15:08:12,628 - logic_logger - INFO
-..Order[38] {AfterFlush Event} id: 38, notes: behave test, customer_id: 32, CreatedOn: None, date_shipped: None, amount_total: 1000.0000000000, order_status:  [Started-->] Ready to Ship, item_count: 1  row: 0x10aadead0  session: 0x109f26cf0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,628 - logic_logger - INFO
-....SysTaskOrderFulfillment[4] {AfterFlush Event} id: 4, order_id: 38, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 38 is ready to ship, created_by: sam, created_on: 2026-12-23 15:08:12.628346, decided_by: None, decided_on: None  row: 0x10a9a2af0  session: 0x109f26cf0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,628 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a3020, at=18:33:20.189, user=sam, request=POST /api/Order/38/submit) (sqlalchemy before_flush)			 - 2026-12-23 18:33:20,189 - logic_logger - INFO
+..Order[38] {Update - client} id: 38, notes: behave test, customer_id: 32, CreatedOn: None, date_shipped: None, amount_total: 1000.0000000000, order_status: Started, item_count: 1  row: 0x10ce02df0  session: 0x10c3a3020  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,189 - logic_logger - INFO
+..Order[38] {State order_status: Started --submit--> Ready to Ship} id: 38, notes: behave test, customer_id: 32, CreatedOn: None, date_shipped: None, amount_total: 1000.0000000000, order_status:  [Started-->] Ready to Ship, item_count: 1  row: 0x10ce02df0  session: 0x10c3a3020  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,190 - logic_logger - INFO
+....SysTaskOrderFulfillment[None] {server_defaults: task_status } id: None, order_id: None, task_status: Queued, assigned_role: None, claimed_by: None, claimed_on: None, reason: None, created_by: None, created_on: None, decided_by: None, decided_on: None  row: 0x10ce1b1d0  session: 0x10c3a3020  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,190 - logic_logger - INFO
+....SysTaskOrderFulfillment[None] {Insert - ready to ship} id: None, order_id: None, task_status: Queued, assigned_role: None, claimed_by: None, claimed_on: None, reason: Order 38 is ready to ship, created_by: None, created_on: None, decided_by: None, decided_on: None  row: 0x10ce1b1d0  session: 0x10c3a3020  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,191 - logic_logger - INFO
+....SysTaskOrderFulfillment[None] {Formula assigned_role} id: None, order_id: None, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 38 is ready to ship, created_by: None, created_on: None, decided_by: None, decided_on: None  row: 0x10ce1b1d0  session: 0x10c3a3020  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,191 - logic_logger - INFO
+....SysTaskOrderFulfillment[None] {Formula created_by} id: None, order_id: None, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 38 is ready to ship, created_by: sam, created_on: None, decided_by: None, decided_on: None  row: 0x10ce1b1d0  session: 0x10c3a3020  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,191 - logic_logger - INFO
+....SysTaskOrderFulfillment[None] {Formula created_on} id: None, order_id: None, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 38 is ready to ship, created_by: sam, created_on: 2026-12-23 18:33:20.191596, decided_by: None, decided_on: None  row: 0x10ce1b1d0  session: 0x10c3a3020  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,191 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a3020, at=18:33:20.191, user=sam, request=POST /api/Order/38/submit)   										 - 2026-12-23 18:33:20,191 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a3020, at=18:33:20.192, user=sam, request=POST /api/Order/38/submit)   										 - 2026-12-23 18:33:20,192 - logic_logger - INFO
+..Order[38] {AfterFlush Event} id: 38, notes: behave test, customer_id: 32, CreatedOn: None, date_shipped: None, amount_total: 1000.0000000000, order_status:  [Started-->] Ready to Ship, item_count: 1  row: 0x10ce02df0  session: 0x10c3a3020  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,192 - logic_logger - INFO
+....SysTaskOrderFulfillment[4] {AfterFlush Event} id: 4, order_id: 38, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 38 is ready to ship, created_by: sam, created_on: 2026-12-23 18:33:20.191596, decided_by: None, decided_on: None  row: 0x10ce1b1d0  session: 0x10c3a3020  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,192 - logic_logger - INFO
 
 ```
 </details>
@@ -2946,84 +2967,84 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f26cf0, at=15:08:12.628, user=sam,
     1. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None and row.order_status != 'Cancelled'))  
   Order  
     2. Derive Order.date_shipped as Formula (set on when_condition) (1): Rule.formula(derive=models.Order.date_shipped, as [...]  
-    3. Derive Order.amount_total as Sum(Item.amount Where  - None)  
-    4. Derive Order.item_count as Count(Item Where  - None)  
-    5. RowEvent Order._create_fulfillment_task() name: to_warehouse_queue  
-    6. State Rule Order.order_status (action: order_action)  
+    3. Derive Order.item_count as Count(Item Where  - None)  
+    4. Derive Order.amount_total as Sum(Item.amount Where  - None)  
+    5. State Rule Order.order_status (action: order_action)  
+    6. RowEvent Order._create_fulfillment_task() name: to_warehouse_queue  
   Item  
-    7. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
-    8. Derive Item.unit_price as Copy(product.unit_price)  
+    7. Derive Item.unit_price as Copy(product.unit_price)  
+    8. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
   SysTaskOrderFulfillment  
-    9. Derive SysTaskOrderFulfillment.assigned_role as Formula (set on when_condition) (1): inserting = lambda row, logic_row: logic_row.is_i [...]  
-    10. Derive SysTaskOrderFulfillment.created_on as Formula (set on when_condition) (3): inserting = lambda row, logic_row: logic_row.is_i [...]  
-    11. Derive SysTaskOrderFulfillment.decided_on as Formula (set on when_condition) (7): shipping = lambda row: row.task_action == 'ship'  
+    9. Derive SysTaskOrderFulfillment.created_by as Formula (set on when_condition) (2): inserting = lambda row, logic_row: logic_row.is_i [...]  
+    10. Derive SysTaskOrderFulfillment.decided_on as Formula (set on when_condition) (7): shipping = lambda row: row.task_action == 'ship'  
+    11. State Rule SysTaskOrderFulfillment.task_status (action: task_action)  
+    12. RowEvent SysTaskOrderFulfillment._request_order_ship() name: ship_order  
   [...]  
-    12. Derive SysTaskOrderFulfillment.claimed_on as Formula (set on when_condition) (5): holding = lambda row: row.task_action in ('claim' [...]  
-    13. Derive SysTaskOrderFulfillment.decided_by as Formula (set on when_condition) (6): shipping = lambda row: row.task_action == 'ship'  
-    14. Derive SysTaskOrderFulfillment.claimed_by as Formula (set on when_condition) (4): holding = lambda row: row.task_action in ('claim' [...]  
-    15. Derive SysTaskOrderFulfillment.created_by as Formula (set on when_condition) (2): inserting = lambda row, logic_row: logic_row.is_i [...]  
-    16. State Rule SysTaskOrderFulfillment.task_status (action: task_action)  
-    17. RowEvent SysTaskOrderFulfillment._request_order_ship() name: ship_order  
+    13. Derive SysTaskOrderFulfillment.assigned_role as Formula (set on when_condition) (1): inserting = lambda row, logic_row: logic_row.is_i [...]  
+    14. Derive SysTaskOrderFulfillment.created_on as Formula (set on when_condition) (3): inserting = lambda row, logic_row: logic_row.is_i [...]  
+    15. Derive SysTaskOrderFulfillment.decided_by as Formula (set on when_condition) (6): shipping = lambda row: row.task_action == 'ship'  
+    16. Derive SysTaskOrderFulfillment.claimed_on as Formula (set on when_condition) (5): holding = lambda row: row.task_action in ('claim' [...]  
+    17. Derive SysTaskOrderFulfillment.claimed_by as Formula (set on when_condition) (4): holding = lambda row: row.task_action in ('claim' [...]  
 ```
 **Logic Log** in Scenario: Warehouse ships an Order (5 transactions)
 ```
-Logic Phase:		ROW LOGIC		(session=0x109f27020, at=15:08:12.644, user=sam, request=POST /api/Order/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,644 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 33, CreatedOn: None, date_shipped: None, amount_total: None, order_status: None, item_count: None  row: 0x10aadf9d0  session: 0x109f27020  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,644 - logic_logger - INFO
-..Order[None] {server_defaults: order_status item_count } id: None, notes: behave test, customer_id: 33, CreatedOn: None, date_shipped: None, amount_total: None, order_status: Started, item_count: 0  row: 0x10aadf9d0  session: 0x109f27020  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,644 - logic_logger - INFO
-..Order[None] {server aggregate_defaults: amount_total item_count } id: None, notes: behave test, customer_id: 33, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10aadf9d0  session: 0x109f27020  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,644 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109f27020, at=15:08:12.645, user=sam, request=POST /api/Order/)   										 - 2026-12-23 15:08:12,645 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f27020, at=15:08:12.645, user=sam, request=POST /api/Order/)   										 - 2026-12-23 15:08:12,645 - logic_logger - INFO
-..Order[39] {AfterFlush Event} id: 39, notes: behave test, customer_id: 33, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10aadf9d0  session: 0x109f27020  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,645 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a3130, at=18:33:20.208, user=sam, request=POST /api/Order/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:20,208 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 33, CreatedOn: None, date_shipped: None, amount_total: None, order_status: None, item_count: None  row: 0x10ce01770  session: 0x10c3a3130  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,208 - logic_logger - INFO
+..Order[None] {server_defaults: order_status item_count } id: None, notes: behave test, customer_id: 33, CreatedOn: None, date_shipped: None, amount_total: None, order_status: Started, item_count: 0  row: 0x10ce01770  session: 0x10c3a3130  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,208 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total item_count } id: None, notes: behave test, customer_id: 33, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10ce01770  session: 0x10c3a3130  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,208 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a3130, at=18:33:20.209, user=sam, request=POST /api/Order/)   										 - 2026-12-23 18:33:20,209 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a3130, at=18:33:20.209, user=sam, request=POST /api/Order/)   										 - 2026-12-23 18:33:20,209 - logic_logger - INFO
+..Order[39] {AfterFlush Event} id: 39, notes: behave test, customer_id: 33, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10ce01770  session: 0x10c3a3130  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,209 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109f26be0, at=15:08:12.648, user=sam, request=POST /api/Item/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,648 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: 39, product_id: 1, quantity: 2, amount: None, unit_price: None  row: 0x109ef4150  session: 0x109f26be0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,648 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 39, product_id: 1, quantity: 2, amount: None, unit_price: 150.0000000000  row: 0x109ef4150  session: 0x109f26be0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,648 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: 39, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x109ef4150  session: 0x109f26be0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,648 - logic_logger - INFO
-....Order[39] {Update - Adjusting order: item_count, amount_total} id: 39, notes: behave test, customer_id: 33, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10ab38cd0  session: 0x109f26be0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,648 - logic_logger - INFO
-......Customer[33] {Update - Adjusting customer: balance} id: 33, name: Test 1798067292640213000, balance:  [0E-10-->] 300.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10aaf39d0  session: 0x109f26be0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,649 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109f26be0, at=15:08:12.650, user=sam, request=POST /api/Item/)   										 - 2026-12-23 15:08:12,650 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f26be0, at=15:08:12.650, user=sam, request=POST /api/Item/)   										 - 2026-12-23 15:08:12,650 - logic_logger - INFO
-....Order[39] {AfterFlush Event} id: 39, notes: behave test, customer_id: 33, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10ab38cd0  session: 0x109f26be0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,650 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a2cf0, at=18:33:20.212, user=sam, request=POST /api/Item/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:20,212 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 39, product_id: 1, quantity: 2, amount: None, unit_price: None  row: 0x10cee5ed0  session: 0x10c3a2cf0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,212 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 39, product_id: 1, quantity: 2, amount: None, unit_price: 150.0000000000  row: 0x10cee5ed0  session: 0x10c3a2cf0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,212 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 39, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10cee5ed0  session: 0x10c3a2cf0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,212 - logic_logger - INFO
+....Order[39] {Update - Adjusting order: item_count, amount_total} id: 39, notes: behave test, customer_id: 33, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10cfb8cd0  session: 0x10c3a2cf0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,213 - logic_logger - INFO
+......Customer[33] {Update - Adjusting customer: balance} id: 33, name: Test 1798079600204304000, balance:  [0E-10-->] 300.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10cfa65d0  session: 0x10c3a2cf0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,213 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a2cf0, at=18:33:20.214, user=sam, request=POST /api/Item/)   										 - 2026-12-23 18:33:20,214 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a2cf0, at=18:33:20.214, user=sam, request=POST /api/Item/)   										 - 2026-12-23 18:33:20,214 - logic_logger - INFO
+....Order[39] {AfterFlush Event} id: 39, notes: behave test, customer_id: 33, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10cfb8cd0  session: 0x10c3a2cf0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,214 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109f27130, at=15:08:12.654, user=sam, request=POST /api/Order/39/submit) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,654 - logic_logger - INFO
-..Order[39] {Update - client} id: 39, notes: behave test, customer_id: 33, CreatedOn: None, date_shipped: None, amount_total: 300.0000000000, order_status: Started, item_count: 1  row: 0x10aadf6b0  session: 0x109f27130  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,654 - logic_logger - INFO
-..Order[39] {State order_status: Started --submit--> Ready to Ship} id: 39, notes: behave test, customer_id: 33, CreatedOn: None, date_shipped: None, amount_total: 300.0000000000, order_status:  [Started-->] Ready to Ship, item_count: 1  row: 0x10aadf6b0  session: 0x109f27130  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,654 - logic_logger - INFO
-....SysTaskOrderFulfillment[None] {server_defaults: task_status } id: None, order_id: None, task_status: Queued, assigned_role: None, claimed_by: None, claimed_on: None, reason: None, created_by: None, created_on: None, decided_by: None, decided_on: None  row: 0x10a9a28e0  session: 0x109f27130  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,655 - logic_logger - INFO
-....SysTaskOrderFulfillment[None] {Insert - ready to ship} id: None, order_id: None, task_status: Queued, assigned_role: None, claimed_by: None, claimed_on: None, reason: Order 39 is ready to ship, created_by: None, created_on: None, decided_by: None, decided_on: None  row: 0x10a9a28e0  session: 0x109f27130  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,655 - logic_logger - INFO
-....SysTaskOrderFulfillment[None] {Formula assigned_role} id: None, order_id: None, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 39 is ready to ship, created_by: None, created_on: None, decided_by: None, decided_on: None  row: 0x10a9a28e0  session: 0x109f27130  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,656 - logic_logger - INFO
-....SysTaskOrderFulfillment[None] {Formula created_by} id: None, order_id: None, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 39 is ready to ship, created_by: sam, created_on: None, decided_by: None, decided_on: None  row: 0x10a9a28e0  session: 0x109f27130  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,656 - logic_logger - INFO
-....SysTaskOrderFulfillment[None] {Formula created_on} id: None, order_id: None, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 39 is ready to ship, created_by: sam, created_on: 2026-12-23 15:08:12.656154, decided_by: None, decided_on: None  row: 0x10a9a28e0  session: 0x109f27130  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,656 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109f27130, at=15:08:12.656, user=sam, request=POST /api/Order/39/submit)   										 - 2026-12-23 15:08:12,656 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f27130, at=15:08:12.656, user=sam, request=POST /api/Order/39/submit)   										 - 2026-12-23 15:08:12,656 - logic_logger - INFO
-..Order[39] {AfterFlush Event} id: 39, notes: behave test, customer_id: 33, CreatedOn: None, date_shipped: None, amount_total: 300.0000000000, order_status:  [Started-->] Ready to Ship, item_count: 1  row: 0x10aadf6b0  session: 0x109f27130  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,656 - logic_logger - INFO
-....SysTaskOrderFulfillment[5] {AfterFlush Event} id: 5, order_id: 39, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 39 is ready to ship, created_by: sam, created_on: 2026-12-23 15:08:12.656154, decided_by: None, decided_on: None  row: 0x10a9a28e0  session: 0x109f27130  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,656 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10cf5c380, at=18:33:20.218, user=sam, request=POST /api/Order/39/submit) (sqlalchemy before_flush)			 - 2026-12-23 18:33:20,218 - logic_logger - INFO
+..Order[39] {Update - client} id: 39, notes: behave test, customer_id: 33, CreatedOn: None, date_shipped: None, amount_total: 300.0000000000, order_status: Started, item_count: 1  row: 0x10ce019f0  session: 0x10cf5c380  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,218 - logic_logger - INFO
+..Order[39] {State order_status: Started --submit--> Ready to Ship} id: 39, notes: behave test, customer_id: 33, CreatedOn: None, date_shipped: None, amount_total: 300.0000000000, order_status:  [Started-->] Ready to Ship, item_count: 1  row: 0x10ce019f0  session: 0x10cf5c380  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,218 - logic_logger - INFO
+....SysTaskOrderFulfillment[None] {server_defaults: task_status } id: None, order_id: None, task_status: Queued, assigned_role: None, claimed_by: None, claimed_on: None, reason: None, created_by: None, created_on: None, decided_by: None, decided_on: None  row: 0x10ce1b280  session: 0x10cf5c380  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,219 - logic_logger - INFO
+....SysTaskOrderFulfillment[None] {Insert - ready to ship} id: None, order_id: None, task_status: Queued, assigned_role: None, claimed_by: None, claimed_on: None, reason: Order 39 is ready to ship, created_by: None, created_on: None, decided_by: None, decided_on: None  row: 0x10ce1b280  session: 0x10cf5c380  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,219 - logic_logger - INFO
+....SysTaskOrderFulfillment[None] {Formula assigned_role} id: None, order_id: None, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 39 is ready to ship, created_by: None, created_on: None, decided_by: None, decided_on: None  row: 0x10ce1b280  session: 0x10cf5c380  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,219 - logic_logger - INFO
+....SysTaskOrderFulfillment[None] {Formula created_by} id: None, order_id: None, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 39 is ready to ship, created_by: sam, created_on: None, decided_by: None, decided_on: None  row: 0x10ce1b280  session: 0x10cf5c380  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,219 - logic_logger - INFO
+....SysTaskOrderFulfillment[None] {Formula created_on} id: None, order_id: None, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 39 is ready to ship, created_by: sam, created_on: 2026-12-23 18:33:20.219876, decided_by: None, decided_on: None  row: 0x10ce1b280  session: 0x10cf5c380  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,219 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10cf5c380, at=18:33:20.220, user=sam, request=POST /api/Order/39/submit)   										 - 2026-12-23 18:33:20,220 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10cf5c380, at=18:33:20.220, user=sam, request=POST /api/Order/39/submit)   										 - 2026-12-23 18:33:20,220 - logic_logger - INFO
+..Order[39] {AfterFlush Event} id: 39, notes: behave test, customer_id: 33, CreatedOn: None, date_shipped: None, amount_total: 300.0000000000, order_status:  [Started-->] Ready to Ship, item_count: 1  row: 0x10ce019f0  session: 0x10cf5c380  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,220 - logic_logger - INFO
+....SysTaskOrderFulfillment[5] {AfterFlush Event} id: 5, order_id: 39, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 39 is ready to ship, created_by: sam, created_on: 2026-12-23 18:33:20.219876, decided_by: None, decided_on: None  row: 0x10ce1b280  session: 0x10cf5c380  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,220 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109f27240, at=15:08:12.663, user=wes, request=POST /api/SysTaskOrderFulfillment/5/claim) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,663 - logic_logger - INFO
-..SysTaskOrderFulfillment[5] {Update - client} id: 5, order_id: 39, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 39 is ready to ship, created_by: sam, created_on: 2026-12-23 15:08:12.656154, decided_by: None, decided_on: None  row: 0x10a9a2af0  session: 0x109f27240  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,663 - logic_logger - INFO
-..SysTaskOrderFulfillment[5] {State task_status: Queued --claim--> Claimed} id: 5, order_id: 39, task_status:  [Queued-->] Claimed, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 39 is ready to ship, created_by: sam, created_on: 2026-12-23 15:08:12.656154, decided_by: None, decided_on: None  row: 0x10a9a2af0  session: 0x109f27240  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,664 - logic_logger - INFO
-..SysTaskOrderFulfillment[5] {Formula claimed_by} id: 5, order_id: 39, task_status:  [Queued-->] Claimed, assigned_role: warehouse, claimed_by:  [None-->] wes, claimed_on: None, reason: Order 39 is ready to ship, created_by: sam, created_on: 2026-12-23 15:08:12.656154, decided_by: None, decided_on: None  row: 0x10a9a2af0  session: 0x109f27240  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,664 - logic_logger - INFO
-..SysTaskOrderFulfillment[5] {Formula claimed_on} id: 5, order_id: 39, task_status:  [Queued-->] Claimed, assigned_role: warehouse, claimed_by:  [None-->] wes, claimed_on:  [None-->] 2026-12-23 15:08:12.664343, reason: Order 39 is ready to ship, created_by: sam, created_on: 2026-12-23 15:08:12.656154, decided_by: None, decided_on: None  row: 0x10a9a2af0  session: 0x109f27240  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,664 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109f27240, at=15:08:12.664, user=wes, request=POST /api/SysTaskOrderFulfillment/5/claim)   										 - 2026-12-23 15:08:12,664 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f27240, at=15:08:12.664, user=wes, request=POST /api/SysTaskOrderFulfillment/5/claim)   										 - 2026-12-23 15:08:12,664 - logic_logger - INFO
-..SysTaskOrderFulfillment[5] {AfterFlush Event} id: 5, order_id: 39, task_status:  [Queued-->] Claimed, assigned_role: warehouse, claimed_by:  [None-->] wes, claimed_on:  [None-->] 2026-12-23 15:08:12.664343, reason: Order 39 is ready to ship, created_by: sam, created_on: 2026-12-23 15:08:12.656154, decided_by: None, decided_on: None  row: 0x10a9a2af0  session: 0x109f27240  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,664 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a3240, at=18:33:20.227, user=wes, request=POST /api/SysTaskOrderFulfillment/5/claim) (sqlalchemy before_flush)			 - 2026-12-23 18:33:20,227 - logic_logger - INFO
+..SysTaskOrderFulfillment[5] {Update - client} id: 5, order_id: 39, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 39 is ready to ship, created_by: sam, created_on: 2026-12-23 18:33:20.219876, decided_by: None, decided_on: None  row: 0x10ce1b1d0  session: 0x10c3a3240  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,227 - logic_logger - INFO
+..SysTaskOrderFulfillment[5] {State task_status: Queued --claim--> Claimed} id: 5, order_id: 39, task_status:  [Queued-->] Claimed, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 39 is ready to ship, created_by: sam, created_on: 2026-12-23 18:33:20.219876, decided_by: None, decided_on: None  row: 0x10ce1b1d0  session: 0x10c3a3240  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,227 - logic_logger - INFO
+..SysTaskOrderFulfillment[5] {Formula claimed_by} id: 5, order_id: 39, task_status:  [Queued-->] Claimed, assigned_role: warehouse, claimed_by:  [None-->] wes, claimed_on: None, reason: Order 39 is ready to ship, created_by: sam, created_on: 2026-12-23 18:33:20.219876, decided_by: None, decided_on: None  row: 0x10ce1b1d0  session: 0x10c3a3240  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,227 - logic_logger - INFO
+..SysTaskOrderFulfillment[5] {Formula claimed_on} id: 5, order_id: 39, task_status:  [Queued-->] Claimed, assigned_role: warehouse, claimed_by:  [None-->] wes, claimed_on:  [None-->] 2026-12-23 18:33:20.227749, reason: Order 39 is ready to ship, created_by: sam, created_on: 2026-12-23 18:33:20.219876, decided_by: None, decided_on: None  row: 0x10ce1b1d0  session: 0x10c3a3240  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,227 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a3240, at=18:33:20.227, user=wes, request=POST /api/SysTaskOrderFulfillment/5/claim)   										 - 2026-12-23 18:33:20,227 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a3240, at=18:33:20.228, user=wes, request=POST /api/SysTaskOrderFulfillment/5/claim)   										 - 2026-12-23 18:33:20,228 - logic_logger - INFO
+..SysTaskOrderFulfillment[5] {AfterFlush Event} id: 5, order_id: 39, task_status:  [Queued-->] Claimed, assigned_role: warehouse, claimed_by:  [None-->] wes, claimed_on:  [None-->] 2026-12-23 18:33:20.227749, reason: Order 39 is ready to ship, created_by: sam, created_on: 2026-12-23 18:33:20.219876, decided_by: None, decided_on: None  row: 0x10ce1b1d0  session: 0x10c3a3240  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,228 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109f26be0, at=15:08:12.672, user=wes, request=POST /api/SysTaskOrderFulfillment/5/ship) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,672 - logic_logger - INFO
-..SysTaskOrderFulfillment[5] {Update - client} id: 5, order_id: 39, task_status: Claimed, assigned_role: warehouse, claimed_by: wes, claimed_on: 2026-12-23 15:08:12.664343, reason: Order 39 is ready to ship, created_by: sam, created_on: 2026-12-23 15:08:12.656154, decided_by: None, decided_on: None  row: 0x10a9a2ba0  session: 0x109f26be0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,672 - logic_logger - INFO
-..SysTaskOrderFulfillment[5] {State task_status: Claimed --ship--> Shipped} id: 5, order_id: 39, task_status:  [Claimed-->] Shipped, assigned_role: warehouse, claimed_by: wes, claimed_on: 2026-12-23 15:08:12.664343, reason: Order 39 is ready to ship, created_by: sam, created_on: 2026-12-23 15:08:12.656154, decided_by: None, decided_on: None  row: 0x10a9a2ba0  session: 0x109f26be0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,672 - logic_logger - INFO
-..SysTaskOrderFulfillment[5] {Formula decided_by} id: 5, order_id: 39, task_status:  [Claimed-->] Shipped, assigned_role: warehouse, claimed_by: wes, claimed_on: 2026-12-23 15:08:12.664343, reason: Order 39 is ready to ship, created_by: sam, created_on: 2026-12-23 15:08:12.656154, decided_by:  [None-->] wes, decided_on: None  row: 0x10a9a2ba0  session: 0x109f26be0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,672 - logic_logger - INFO
-..SysTaskOrderFulfillment[5] {Formula decided_on} id: 5, order_id: 39, task_status:  [Claimed-->] Shipped, assigned_role: warehouse, claimed_by: wes, claimed_on: 2026-12-23 15:08:12.664343, reason: Order 39 is ready to ship, created_by: sam, created_on: 2026-12-23 15:08:12.656154, decided_by:  [None-->] wes, decided_on:  [None-->] 2026-12-23 15:08:12.672667  row: 0x10a9a2ba0  session: 0x109f26be0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,672 - logic_logger - INFO
-....Order[39] {Update - shipped on fulfillment task 5} id: 39, notes: behave test, customer_id: 33, CreatedOn: None, date_shipped: None, amount_total: 300.0000000000, order_status: Ready to Ship, item_count: 1  row: 0x109bdbb10  session: 0x109f26be0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,673 - logic_logger - INFO
-....Order[39] {State order_status: Ready to Ship --ship--> Shipped} id: 39, notes: behave test, customer_id: 33, CreatedOn: None, date_shipped: None, amount_total: 300.0000000000, order_status:  [Ready to Ship-->] Shipped, item_count: 1  row: 0x109bdbb10  session: 0x109f26be0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,673 - logic_logger - INFO
-....Order[39] {Formula date_shipped} id: 39, notes: behave test, customer_id: 33, CreatedOn: None, date_shipped:  [None-->] 2026-12-23, amount_total: 300.0000000000, order_status:  [Ready to Ship-->] Shipped, item_count: 1  row: 0x109bdbb10  session: 0x109f26be0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,673 - logic_logger - INFO
-......Customer[33] {Update - Adjusting customer: balance} id: 33, name: Test 1798067292640213000, balance:  [300.0000000000-->] 0E-10, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10aa5d950  session: 0x109f26be0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,673 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109f26be0, at=15:08:12.674, user=wes, request=POST /api/SysTaskOrderFulfillment/5/ship)   										 - 2026-12-23 15:08:12,674 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f26be0, at=15:08:12.675, user=wes, request=POST /api/SysTaskOrderFulfillment/5/ship)   										 - 2026-12-23 15:08:12,675 - logic_logger - INFO
-..SysTaskOrderFulfillment[5] {AfterFlush Event} id: 5, order_id: 39, task_status:  [Claimed-->] Shipped, assigned_role: warehouse, claimed_by: wes, claimed_on: 2026-12-23 15:08:12.664343, reason: Order 39 is ready to ship, created_by: sam, created_on: 2026-12-23 15:08:12.656154, decided_by:  [None-->] wes, decided_on:  [None-->] 2026-12-23 15:08:12.672667  row: 0x10a9a2ba0  session: 0x109f26be0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,675 - logic_logger - INFO
-....Order[39] {AfterFlush Event} id: 39, notes: behave test, customer_id: 33, CreatedOn: None, date_shipped:  [None-->] 2026-12-23, amount_total: 300.0000000000, order_status:  [Ready to Ship-->] Shipped, item_count: 1  row: 0x109bdbb10  session: 0x109f26be0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,675 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a2cf0, at=18:33:20.235, user=wes, request=POST /api/SysTaskOrderFulfillment/5/ship) (sqlalchemy before_flush)			 - 2026-12-23 18:33:20,235 - logic_logger - INFO
+..SysTaskOrderFulfillment[5] {Update - client} id: 5, order_id: 39, task_status: Claimed, assigned_role: warehouse, claimed_by: wes, claimed_on: 2026-12-23 18:33:20.227749, reason: Order 39 is ready to ship, created_by: sam, created_on: 2026-12-23 18:33:20.219876, decided_by: None, decided_on: None  row: 0x10ce1b330  session: 0x10c3a2cf0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,235 - logic_logger - INFO
+..SysTaskOrderFulfillment[5] {State task_status: Claimed --ship--> Shipped} id: 5, order_id: 39, task_status:  [Claimed-->] Shipped, assigned_role: warehouse, claimed_by: wes, claimed_on: 2026-12-23 18:33:20.227749, reason: Order 39 is ready to ship, created_by: sam, created_on: 2026-12-23 18:33:20.219876, decided_by: None, decided_on: None  row: 0x10ce1b330  session: 0x10c3a2cf0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,235 - logic_logger - INFO
+..SysTaskOrderFulfillment[5] {Formula decided_by} id: 5, order_id: 39, task_status:  [Claimed-->] Shipped, assigned_role: warehouse, claimed_by: wes, claimed_on: 2026-12-23 18:33:20.227749, reason: Order 39 is ready to ship, created_by: sam, created_on: 2026-12-23 18:33:20.219876, decided_by:  [None-->] wes, decided_on: None  row: 0x10ce1b330  session: 0x10c3a2cf0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,235 - logic_logger - INFO
+..SysTaskOrderFulfillment[5] {Formula decided_on} id: 5, order_id: 39, task_status:  [Claimed-->] Shipped, assigned_role: warehouse, claimed_by: wes, claimed_on: 2026-12-23 18:33:20.227749, reason: Order 39 is ready to ship, created_by: sam, created_on: 2026-12-23 18:33:20.219876, decided_by:  [None-->] wes, decided_on:  [None-->] 2026-12-23 18:33:20.235994  row: 0x10ce1b330  session: 0x10c3a2cf0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,236 - logic_logger - INFO
+....Order[39] {Update - shipped on fulfillment task 5} id: 39, notes: behave test, customer_id: 33, CreatedOn: None, date_shipped: None, amount_total: 300.0000000000, order_status: Ready to Ship, item_count: 1  row: 0x10cf33110  session: 0x10c3a2cf0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,236 - logic_logger - INFO
+....Order[39] {State order_status: Ready to Ship --ship--> Shipped} id: 39, notes: behave test, customer_id: 33, CreatedOn: None, date_shipped: None, amount_total: 300.0000000000, order_status:  [Ready to Ship-->] Shipped, item_count: 1  row: 0x10cf33110  session: 0x10c3a2cf0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,236 - logic_logger - INFO
+....Order[39] {Formula date_shipped} id: 39, notes: behave test, customer_id: 33, CreatedOn: None, date_shipped:  [None-->] 2026-12-23, amount_total: 300.0000000000, order_status:  [Ready to Ship-->] Shipped, item_count: 1  row: 0x10cf33110  session: 0x10c3a2cf0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,236 - logic_logger - INFO
+......Customer[33] {Update - Adjusting customer: balance} id: 33, name: Test 1798079600204304000, balance:  [300.0000000000-->] 0E-10, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10ceda250  session: 0x10c3a2cf0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,236 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a2cf0, at=18:33:20.237, user=wes, request=POST /api/SysTaskOrderFulfillment/5/ship)   										 - 2026-12-23 18:33:20,237 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a2cf0, at=18:33:20.238, user=wes, request=POST /api/SysTaskOrderFulfillment/5/ship)   										 - 2026-12-23 18:33:20,238 - logic_logger - INFO
+..SysTaskOrderFulfillment[5] {AfterFlush Event} id: 5, order_id: 39, task_status:  [Claimed-->] Shipped, assigned_role: warehouse, claimed_by: wes, claimed_on: 2026-12-23 18:33:20.227749, reason: Order 39 is ready to ship, created_by: sam, created_on: 2026-12-23 18:33:20.219876, decided_by:  [None-->] wes, decided_on:  [None-->] 2026-12-23 18:33:20.235994  row: 0x10ce1b330  session: 0x10c3a2cf0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,238 - logic_logger - INFO
+....Order[39] {AfterFlush Event} id: 39, notes: behave test, customer_id: 33, CreatedOn: None, date_shipped:  [None-->] 2026-12-23, amount_total: 300.0000000000, order_status:  [Ready to Ship-->] Shipped, item_count: 1  row: 0x10cf33110  session: 0x10c3a2cf0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,238 - logic_logger - INFO
 
 ```
 </details>
@@ -3054,78 +3075,78 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f26be0, at=15:08:12.675, user=wes,
     1. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None and row.order_status != 'Cancelled'))  
   Order  
     2. Derive Order.date_shipped as Formula (set on when_condition) (1): Rule.formula(derive=models.Order.date_shipped, as [...]  
-    3. Derive Order.amount_total as Sum(Item.amount Where  - None)  
-    4. Derive Order.item_count as Count(Item Where  - None)  
-    5. RowEvent Order._create_fulfillment_task() name: to_warehouse_queue  
-    6. State Rule Order.order_status (action: order_action)  
+    3. Derive Order.item_count as Count(Item Where  - None)  
+    4. Derive Order.amount_total as Sum(Item.amount Where  - None)  
+    5. State Rule Order.order_status (action: order_action)  
+    6. RowEvent Order._create_fulfillment_task() name: to_warehouse_queue  
   Item  
-    7. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
-    8. Derive Item.unit_price as Copy(product.unit_price)  
+    7. Derive Item.unit_price as Copy(product.unit_price)  
+    8. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
   SysTaskOrderFulfillment  
-    9. Derive SysTaskOrderFulfillment.assigned_role as Formula (set on when_condition) (1): inserting = lambda row, logic_row: logic_row.is_i [...]  
-    10. Derive SysTaskOrderFulfillment.created_on as Formula (set on when_condition) (3): inserting = lambda row, logic_row: logic_row.is_i [...]  
-    11. Derive SysTaskOrderFulfillment.decided_on as Formula (set on when_condition) (7): shipping = lambda row: row.task_action == 'ship'  
+    9. Derive SysTaskOrderFulfillment.created_by as Formula (set on when_condition) (2): inserting = lambda row, logic_row: logic_row.is_i [...]  
+    10. Derive SysTaskOrderFulfillment.decided_on as Formula (set on when_condition) (7): shipping = lambda row: row.task_action == 'ship'  
+    11. State Rule SysTaskOrderFulfillment.task_status (action: task_action)  
   [...]  
-    12. Derive SysTaskOrderFulfillment.claimed_on as Formula (set on when_condition) (5): holding = lambda row: row.task_action in ('claim' [...]  
-    13. Derive SysTaskOrderFulfillment.decided_by as Formula (set on when_condition) (6): shipping = lambda row: row.task_action == 'ship'  
-    14. Derive SysTaskOrderFulfillment.claimed_by as Formula (set on when_condition) (4): holding = lambda row: row.task_action in ('claim' [...]  
-    15. Derive SysTaskOrderFulfillment.created_by as Formula (set on when_condition) (2): inserting = lambda row, logic_row: logic_row.is_i [...]  
-    16. State Rule SysTaskOrderFulfillment.task_status (action: task_action)  
+    12. Derive SysTaskOrderFulfillment.assigned_role as Formula (set on when_condition) (1): inserting = lambda row, logic_row: logic_row.is_i [...]  
+    13. Derive SysTaskOrderFulfillment.created_on as Formula (set on when_condition) (3): inserting = lambda row, logic_row: logic_row.is_i [...]  
+    14. Derive SysTaskOrderFulfillment.decided_by as Formula (set on when_condition) (6): shipping = lambda row: row.task_action == 'ship'  
+    15. Derive SysTaskOrderFulfillment.claimed_on as Formula (set on when_condition) (5): holding = lambda row: row.task_action in ('claim' [...]  
+    16. Derive SysTaskOrderFulfillment.claimed_by as Formula (set on when_condition) (4): holding = lambda row: row.task_action in ('claim' [...]  
 ```
 **Logic Log** in Scenario: Warehouse releases a claimed task (5 transactions)
 ```
-Logic Phase:		ROW LOGIC		(session=0x109f26cf0, at=15:08:12.694, user=sam, request=POST /api/Order/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,694 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 34, CreatedOn: None, date_shipped: None, amount_total: None, order_status: None, item_count: None  row: 0x10aadfd90  session: 0x109f26cf0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,694 - logic_logger - INFO
-..Order[None] {server_defaults: order_status item_count } id: None, notes: behave test, customer_id: 34, CreatedOn: None, date_shipped: None, amount_total: None, order_status: Started, item_count: 0  row: 0x10aadfd90  session: 0x109f26cf0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,694 - logic_logger - INFO
-..Order[None] {server aggregate_defaults: amount_total item_count } id: None, notes: behave test, customer_id: 34, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10aadfd90  session: 0x109f26cf0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,694 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109f26cf0, at=15:08:12.695, user=sam, request=POST /api/Order/)   										 - 2026-12-23 15:08:12,695 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f26cf0, at=15:08:12.695, user=sam, request=POST /api/Order/)   										 - 2026-12-23 15:08:12,695 - logic_logger - INFO
-..Order[40] {AfterFlush Event} id: 40, notes: behave test, customer_id: 34, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10aadfd90  session: 0x109f26cf0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,695 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a3240, at=18:33:20.255, user=sam, request=POST /api/Order/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:20,255 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 34, CreatedOn: None, date_shipped: None, amount_total: None, order_status: None, item_count: None  row: 0x10ce03b10  session: 0x10c3a3240  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,255 - logic_logger - INFO
+..Order[None] {server_defaults: order_status item_count } id: None, notes: behave test, customer_id: 34, CreatedOn: None, date_shipped: None, amount_total: None, order_status: Started, item_count: 0  row: 0x10ce03b10  session: 0x10c3a3240  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,255 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total item_count } id: None, notes: behave test, customer_id: 34, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10ce03b10  session: 0x10c3a3240  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,255 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a3240, at=18:33:20.256, user=sam, request=POST /api/Order/)   										 - 2026-12-23 18:33:20,256 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a3240, at=18:33:20.256, user=sam, request=POST /api/Order/)   										 - 2026-12-23 18:33:20,256 - logic_logger - INFO
+..Order[40] {AfterFlush Event} id: 40, notes: behave test, customer_id: 34, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10ce03b10  session: 0x10c3a3240  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,256 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109f26470, at=15:08:12.698, user=sam, request=POST /api/Item/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,698 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: 40, product_id: 1, quantity: 2, amount: None, unit_price: None  row: 0x10aa75250  session: 0x109f26470  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,698 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 40, product_id: 1, quantity: 2, amount: None, unit_price: 150.0000000000  row: 0x10aa75250  session: 0x109f26470  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,699 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: 40, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10aa75250  session: 0x109f26470  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,699 - logic_logger - INFO
-....Order[40] {Update - Adjusting order: item_count, amount_total} id: 40, notes: behave test, customer_id: 34, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10ab25270  session: 0x109f26470  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,699 - logic_logger - INFO
-......Customer[34] {Update - Adjusting customer: balance} id: 34, name: Test 1798067292690343000, balance:  [0E-10-->] 300.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10aa75a50  session: 0x109f26470  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,699 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109f26470, at=15:08:12.700, user=sam, request=POST /api/Item/)   										 - 2026-12-23 15:08:12,700 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f26470, at=15:08:12.700, user=sam, request=POST /api/Item/)   										 - 2026-12-23 15:08:12,700 - logic_logger - INFO
-....Order[40] {AfterFlush Event} id: 40, notes: behave test, customer_id: 34, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10ab25270  session: 0x109f26470  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,700 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a2f10, at=18:33:20.259, user=sam, request=POST /api/Item/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:20,259 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 40, product_id: 1, quantity: 2, amount: None, unit_price: None  row: 0x10c1f2f50  session: 0x10c3a2f10  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,259 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 40, product_id: 1, quantity: 2, amount: None, unit_price: 150.0000000000  row: 0x10c1f2f50  session: 0x10c3a2f10  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,260 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 40, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10c1f2f50  session: 0x10c3a2f10  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,260 - logic_logger - INFO
+....Order[40] {Update - Adjusting order: item_count, amount_total} id: 40, notes: behave test, customer_id: 34, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10cfb9270  session: 0x10c3a2f10  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,260 - logic_logger - INFO
+......Customer[34] {Update - Adjusting customer: balance} id: 34, name: Test 1798079600251633000, balance:  [0E-10-->] 300.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10cf87c50  session: 0x10c3a2f10  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,260 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a2f10, at=18:33:20.261, user=sam, request=POST /api/Item/)   										 - 2026-12-23 18:33:20,261 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a2f10, at=18:33:20.261, user=sam, request=POST /api/Item/)   										 - 2026-12-23 18:33:20,261 - logic_logger - INFO
+....Order[40] {AfterFlush Event} id: 40, notes: behave test, customer_id: 34, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10cfb9270  session: 0x10c3a2f10  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,262 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109f26e00, at=15:08:12.704, user=sam, request=POST /api/Order/40/submit) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,704 - logic_logger - INFO
-..Order[40] {Update - client} id: 40, notes: behave test, customer_id: 34, CreatedOn: None, date_shipped: None, amount_total: 300.0000000000, order_status: Started, item_count: 1  row: 0x10ab258b0  session: 0x109f26e00  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,704 - logic_logger - INFO
-..Order[40] {State order_status: Started --submit--> Ready to Ship} id: 40, notes: behave test, customer_id: 34, CreatedOn: None, date_shipped: None, amount_total: 300.0000000000, order_status:  [Started-->] Ready to Ship, item_count: 1  row: 0x10ab258b0  session: 0x109f26e00  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,704 - logic_logger - INFO
-....SysTaskOrderFulfillment[None] {server_defaults: task_status } id: None, order_id: None, task_status: Queued, assigned_role: None, claimed_by: None, claimed_on: None, reason: None, created_by: None, created_on: None, decided_by: None, decided_on: None  row: 0x10a9a2990  session: 0x109f26e00  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,705 - logic_logger - INFO
-....SysTaskOrderFulfillment[None] {Insert - ready to ship} id: None, order_id: None, task_status: Queued, assigned_role: None, claimed_by: None, claimed_on: None, reason: Order 40 is ready to ship, created_by: None, created_on: None, decided_by: None, decided_on: None  row: 0x10a9a2990  session: 0x109f26e00  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,705 - logic_logger - INFO
-....SysTaskOrderFulfillment[None] {Formula assigned_role} id: None, order_id: None, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 40 is ready to ship, created_by: None, created_on: None, decided_by: None, decided_on: None  row: 0x10a9a2990  session: 0x109f26e00  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,705 - logic_logger - INFO
-....SysTaskOrderFulfillment[None] {Formula created_by} id: None, order_id: None, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 40 is ready to ship, created_by: sam, created_on: None, decided_by: None, decided_on: None  row: 0x10a9a2990  session: 0x109f26e00  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,705 - logic_logger - INFO
-....SysTaskOrderFulfillment[None] {Formula created_on} id: None, order_id: None, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 40 is ready to ship, created_by: sam, created_on: 2026-12-23 15:08:12.705923, decided_by: None, decided_on: None  row: 0x10a9a2990  session: 0x109f26e00  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,705 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109f26e00, at=15:08:12.706, user=sam, request=POST /api/Order/40/submit)   										 - 2026-12-23 15:08:12,706 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f26e00, at=15:08:12.706, user=sam, request=POST /api/Order/40/submit)   										 - 2026-12-23 15:08:12,706 - logic_logger - INFO
-..Order[40] {AfterFlush Event} id: 40, notes: behave test, customer_id: 34, CreatedOn: None, date_shipped: None, amount_total: 300.0000000000, order_status:  [Started-->] Ready to Ship, item_count: 1  row: 0x10ab258b0  session: 0x109f26e00  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,706 - logic_logger - INFO
-....SysTaskOrderFulfillment[6] {AfterFlush Event} id: 6, order_id: 40, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 40 is ready to ship, created_by: sam, created_on: 2026-12-23 15:08:12.705923, decided_by: None, decided_on: None  row: 0x10a9a2990  session: 0x109f26e00  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,706 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a3ac0, at=18:33:20.265, user=sam, request=POST /api/Order/40/submit) (sqlalchemy before_flush)			 - 2026-12-23 18:33:20,265 - logic_logger - INFO
+..Order[40] {Update - client} id: 40, notes: behave test, customer_id: 34, CreatedOn: None, date_shipped: None, amount_total: 300.0000000000, order_status: Started, item_count: 1  row: 0x10cfb98b0  session: 0x10c3a3ac0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,265 - logic_logger - INFO
+..Order[40] {State order_status: Started --submit--> Ready to Ship} id: 40, notes: behave test, customer_id: 34, CreatedOn: None, date_shipped: None, amount_total: 300.0000000000, order_status:  [Started-->] Ready to Ship, item_count: 1  row: 0x10cfb98b0  session: 0x10c3a3ac0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,265 - logic_logger - INFO
+....SysTaskOrderFulfillment[None] {server_defaults: task_status } id: None, order_id: None, task_status: Queued, assigned_role: None, claimed_by: None, claimed_on: None, reason: None, created_by: None, created_on: None, decided_by: None, decided_on: None  row: 0x10ce1b540  session: 0x10c3a3ac0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,266 - logic_logger - INFO
+....SysTaskOrderFulfillment[None] {Insert - ready to ship} id: None, order_id: None, task_status: Queued, assigned_role: None, claimed_by: None, claimed_on: None, reason: Order 40 is ready to ship, created_by: None, created_on: None, decided_by: None, decided_on: None  row: 0x10ce1b540  session: 0x10c3a3ac0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,266 - logic_logger - INFO
+....SysTaskOrderFulfillment[None] {Formula assigned_role} id: None, order_id: None, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 40 is ready to ship, created_by: None, created_on: None, decided_by: None, decided_on: None  row: 0x10ce1b540  session: 0x10c3a3ac0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,266 - logic_logger - INFO
+....SysTaskOrderFulfillment[None] {Formula created_by} id: None, order_id: None, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 40 is ready to ship, created_by: sam, created_on: None, decided_by: None, decided_on: None  row: 0x10ce1b540  session: 0x10c3a3ac0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,266 - logic_logger - INFO
+....SysTaskOrderFulfillment[None] {Formula created_on} id: None, order_id: None, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 40 is ready to ship, created_by: sam, created_on: 2026-12-23 18:33:20.266899, decided_by: None, decided_on: None  row: 0x10ce1b540  session: 0x10c3a3ac0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,266 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a3ac0, at=18:33:20.267, user=sam, request=POST /api/Order/40/submit)   										 - 2026-12-23 18:33:20,267 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a3ac0, at=18:33:20.267, user=sam, request=POST /api/Order/40/submit)   										 - 2026-12-23 18:33:20,267 - logic_logger - INFO
+..Order[40] {AfterFlush Event} id: 40, notes: behave test, customer_id: 34, CreatedOn: None, date_shipped: None, amount_total: 300.0000000000, order_status:  [Started-->] Ready to Ship, item_count: 1  row: 0x10cfb98b0  session: 0x10c3a3ac0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,267 - logic_logger - INFO
+....SysTaskOrderFulfillment[6] {AfterFlush Event} id: 6, order_id: 40, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 40 is ready to ship, created_by: sam, created_on: 2026-12-23 18:33:20.266899, decided_by: None, decided_on: None  row: 0x10ce1b540  session: 0x10c3a3ac0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,267 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109f26690, at=15:08:12.713, user=wes, request=POST /api/SysTaskOrderFulfillment/6/claim) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,713 - logic_logger - INFO
-..SysTaskOrderFulfillment[6] {Update - client} id: 6, order_id: 40, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 40 is ready to ship, created_by: sam, created_on: 2026-12-23 15:08:12.705923, decided_by: None, decided_on: None  row: 0x10a9a2af0  session: 0x109f26690  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,713 - logic_logger - INFO
-..SysTaskOrderFulfillment[6] {State task_status: Queued --claim--> Claimed} id: 6, order_id: 40, task_status:  [Queued-->] Claimed, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 40 is ready to ship, created_by: sam, created_on: 2026-12-23 15:08:12.705923, decided_by: None, decided_on: None  row: 0x10a9a2af0  session: 0x109f26690  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,714 - logic_logger - INFO
-..SysTaskOrderFulfillment[6] {Formula claimed_by} id: 6, order_id: 40, task_status:  [Queued-->] Claimed, assigned_role: warehouse, claimed_by:  [None-->] wes, claimed_on: None, reason: Order 40 is ready to ship, created_by: sam, created_on: 2026-12-23 15:08:12.705923, decided_by: None, decided_on: None  row: 0x10a9a2af0  session: 0x109f26690  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,714 - logic_logger - INFO
-..SysTaskOrderFulfillment[6] {Formula claimed_on} id: 6, order_id: 40, task_status:  [Queued-->] Claimed, assigned_role: warehouse, claimed_by:  [None-->] wes, claimed_on:  [None-->] 2026-12-23 15:08:12.714164, reason: Order 40 is ready to ship, created_by: sam, created_on: 2026-12-23 15:08:12.705923, decided_by: None, decided_on: None  row: 0x10a9a2af0  session: 0x109f26690  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,714 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109f26690, at=15:08:12.714, user=wes, request=POST /api/SysTaskOrderFulfillment/6/claim)   										 - 2026-12-23 15:08:12,714 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f26690, at=15:08:12.714, user=wes, request=POST /api/SysTaskOrderFulfillment/6/claim)   										 - 2026-12-23 15:08:12,714 - logic_logger - INFO
-..SysTaskOrderFulfillment[6] {AfterFlush Event} id: 6, order_id: 40, task_status:  [Queued-->] Claimed, assigned_role: warehouse, claimed_by:  [None-->] wes, claimed_on:  [None-->] 2026-12-23 15:08:12.714164, reason: Order 40 is ready to ship, created_by: sam, created_on: 2026-12-23 15:08:12.705923, decided_by: None, decided_on: None  row: 0x10a9a2af0  session: 0x109f26690  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,714 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a28b0, at=18:33:20.274, user=wes, request=POST /api/SysTaskOrderFulfillment/6/claim) (sqlalchemy before_flush)			 - 2026-12-23 18:33:20,274 - logic_logger - INFO
+..SysTaskOrderFulfillment[6] {Update - client} id: 6, order_id: 40, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 40 is ready to ship, created_by: sam, created_on: 2026-12-23 18:33:20.266899, decided_by: None, decided_on: None  row: 0x10ce1b1d0  session: 0x10c3a28b0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,274 - logic_logger - INFO
+..SysTaskOrderFulfillment[6] {State task_status: Queued --claim--> Claimed} id: 6, order_id: 40, task_status:  [Queued-->] Claimed, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 40 is ready to ship, created_by: sam, created_on: 2026-12-23 18:33:20.266899, decided_by: None, decided_on: None  row: 0x10ce1b1d0  session: 0x10c3a28b0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,274 - logic_logger - INFO
+..SysTaskOrderFulfillment[6] {Formula claimed_by} id: 6, order_id: 40, task_status:  [Queued-->] Claimed, assigned_role: warehouse, claimed_by:  [None-->] wes, claimed_on: None, reason: Order 40 is ready to ship, created_by: sam, created_on: 2026-12-23 18:33:20.266899, decided_by: None, decided_on: None  row: 0x10ce1b1d0  session: 0x10c3a28b0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,274 - logic_logger - INFO
+..SysTaskOrderFulfillment[6] {Formula claimed_on} id: 6, order_id: 40, task_status:  [Queued-->] Claimed, assigned_role: warehouse, claimed_by:  [None-->] wes, claimed_on:  [None-->] 2026-12-23 18:33:20.274759, reason: Order 40 is ready to ship, created_by: sam, created_on: 2026-12-23 18:33:20.266899, decided_by: None, decided_on: None  row: 0x10ce1b1d0  session: 0x10c3a28b0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,274 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a28b0, at=18:33:20.274, user=wes, request=POST /api/SysTaskOrderFulfillment/6/claim)   										 - 2026-12-23 18:33:20,274 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a28b0, at=18:33:20.275, user=wes, request=POST /api/SysTaskOrderFulfillment/6/claim)   										 - 2026-12-23 18:33:20,275 - logic_logger - INFO
+..SysTaskOrderFulfillment[6] {AfterFlush Event} id: 6, order_id: 40, task_status:  [Queued-->] Claimed, assigned_role: warehouse, claimed_by:  [None-->] wes, claimed_on:  [None-->] 2026-12-23 18:33:20.274759, reason: Order 40 is ready to ship, created_by: sam, created_on: 2026-12-23 18:33:20.266899, decided_by: None, decided_on: None  row: 0x10ce1b1d0  session: 0x10c3a28b0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,275 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109f27ce0, at=15:08:12.719, user=wes, request=POST /api/SysTaskOrderFulfillment/6/release) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,719 - logic_logger - INFO
-..SysTaskOrderFulfillment[6] {Update - client} id: 6, order_id: 40, task_status: Claimed, assigned_role: warehouse, claimed_by: wes, claimed_on: 2026-12-23 15:08:12.714164, reason: Order 40 is ready to ship, created_by: sam, created_on: 2026-12-23 15:08:12.705923, decided_by: None, decided_on: None  row: 0x10a9a2990  session: 0x109f27ce0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,719 - logic_logger - INFO
-..SysTaskOrderFulfillment[6] {State task_status: Claimed --release--> Queued} id: 6, order_id: 40, task_status:  [Claimed-->] Queued, assigned_role: warehouse, claimed_by: wes, claimed_on: 2026-12-23 15:08:12.714164, reason: Order 40 is ready to ship, created_by: sam, created_on: 2026-12-23 15:08:12.705923, decided_by: None, decided_on: None  row: 0x10a9a2990  session: 0x109f27ce0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,719 - logic_logger - INFO
-..SysTaskOrderFulfillment[6] {Formula claimed_by} id: 6, order_id: 40, task_status:  [Claimed-->] Queued, assigned_role: warehouse, claimed_by:  [wes-->] None, claimed_on: 2026-12-23 15:08:12.714164, reason: Order 40 is ready to ship, created_by: sam, created_on: 2026-12-23 15:08:12.705923, decided_by: None, decided_on: None  row: 0x10a9a2990  session: 0x109f27ce0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,719 - logic_logger - INFO
-..SysTaskOrderFulfillment[6] {Formula claimed_on} id: 6, order_id: 40, task_status:  [Claimed-->] Queued, assigned_role: warehouse, claimed_by:  [wes-->] None, claimed_on:  [2026-12-23 15:08:12.714164-->] None, reason: Order 40 is ready to ship, created_by: sam, created_on: 2026-12-23 15:08:12.705923, decided_by: None, decided_on: None  row: 0x10a9a2990  session: 0x109f27ce0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,719 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109f27ce0, at=15:08:12.720, user=wes, request=POST /api/SysTaskOrderFulfillment/6/release)   										 - 2026-12-23 15:08:12,720 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f27ce0, at=15:08:12.720, user=wes, request=POST /api/SysTaskOrderFulfillment/6/release)   										 - 2026-12-23 15:08:12,720 - logic_logger - INFO
-..SysTaskOrderFulfillment[6] {AfterFlush Event} id: 6, order_id: 40, task_status:  [Claimed-->] Queued, assigned_role: warehouse, claimed_by:  [wes-->] None, claimed_on:  [2026-12-23 15:08:12.714164-->] None, reason: Order 40 is ready to ship, created_by: sam, created_on: 2026-12-23 15:08:12.705923, decided_by: None, decided_on: None  row: 0x10a9a2990  session: 0x109f27ce0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,720 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a2690, at=18:33:20.280, user=wes, request=POST /api/SysTaskOrderFulfillment/6/release) (sqlalchemy before_flush)			 - 2026-12-23 18:33:20,280 - logic_logger - INFO
+..SysTaskOrderFulfillment[6] {Update - client} id: 6, order_id: 40, task_status: Claimed, assigned_role: warehouse, claimed_by: wes, claimed_on: 2026-12-23 18:33:20.274759, reason: Order 40 is ready to ship, created_by: sam, created_on: 2026-12-23 18:33:20.266899, decided_by: None, decided_on: None  row: 0x10ce1b540  session: 0x10c3a2690  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,280 - logic_logger - INFO
+..SysTaskOrderFulfillment[6] {State task_status: Claimed --release--> Queued} id: 6, order_id: 40, task_status:  [Claimed-->] Queued, assigned_role: warehouse, claimed_by: wes, claimed_on: 2026-12-23 18:33:20.274759, reason: Order 40 is ready to ship, created_by: sam, created_on: 2026-12-23 18:33:20.266899, decided_by: None, decided_on: None  row: 0x10ce1b540  session: 0x10c3a2690  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,280 - logic_logger - INFO
+..SysTaskOrderFulfillment[6] {Formula claimed_by} id: 6, order_id: 40, task_status:  [Claimed-->] Queued, assigned_role: warehouse, claimed_by:  [wes-->] None, claimed_on: 2026-12-23 18:33:20.274759, reason: Order 40 is ready to ship, created_by: sam, created_on: 2026-12-23 18:33:20.266899, decided_by: None, decided_on: None  row: 0x10ce1b540  session: 0x10c3a2690  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,280 - logic_logger - INFO
+..SysTaskOrderFulfillment[6] {Formula claimed_on} id: 6, order_id: 40, task_status:  [Claimed-->] Queued, assigned_role: warehouse, claimed_by:  [wes-->] None, claimed_on:  [2026-12-23 18:33:20.274759-->] None, reason: Order 40 is ready to ship, created_by: sam, created_on: 2026-12-23 18:33:20.266899, decided_by: None, decided_on: None  row: 0x10ce1b540  session: 0x10c3a2690  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,280 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a2690, at=18:33:20.280, user=wes, request=POST /api/SysTaskOrderFulfillment/6/release)   										 - 2026-12-23 18:33:20,280 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a2690, at=18:33:20.280, user=wes, request=POST /api/SysTaskOrderFulfillment/6/release)   										 - 2026-12-23 18:33:20,280 - logic_logger - INFO
+..SysTaskOrderFulfillment[6] {AfterFlush Event} id: 6, order_id: 40, task_status:  [Claimed-->] Queued, assigned_role: warehouse, claimed_by:  [wes-->] None, claimed_on:  [2026-12-23 18:33:20.274759-->] None, reason: Order 40 is ready to ship, created_by: sam, created_on: 2026-12-23 18:33:20.266899, decided_by: None, decided_on: None  row: 0x10ce1b540  session: 0x10c3a2690  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,280 - logic_logger - INFO
 
 ```
 </details>
@@ -3153,67 +3174,67 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f27ce0, at=15:08:12.720, user=wes,
     1. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None and row.order_status != 'Cancelled'))  
   Order  
     2. Derive Order.date_shipped as Formula (set on when_condition) (1): Rule.formula(derive=models.Order.date_shipped, as [...]  
-    3. Derive Order.amount_total as Sum(Item.amount Where  - None)  
-    4. Derive Order.item_count as Count(Item Where  - None)  
-    5. RowEvent Order._create_fulfillment_task() name: to_warehouse_queue  
-    6. State Rule Order.order_status (action: order_action)  
+    3. Derive Order.item_count as Count(Item Where  - None)  
+    4. Derive Order.amount_total as Sum(Item.amount Where  - None)  
+    5. State Rule Order.order_status (action: order_action)  
+    6. RowEvent Order._create_fulfillment_task() name: to_warehouse_queue  
   Item  
-    7. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
-    8. Derive Item.unit_price as Copy(product.unit_price)  
+    7. Derive Item.unit_price as Copy(product.unit_price)  
+    8. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
   SysTaskOrderFulfillment  
-    9. Derive SysTaskOrderFulfillment.assigned_role as Formula (set on when_condition) (1): inserting = lambda row, logic_row: logic_row.is_i [...]  
-    10. Derive SysTaskOrderFulfillment.created_on as Formula (set on when_condition) (3): inserting = lambda row, logic_row: logic_row.is_i [...]  
-    11. Derive SysTaskOrderFulfillment.decided_on as Formula (set on when_condition) (7): shipping = lambda row: row.task_action == 'ship'  
+    9. Derive SysTaskOrderFulfillment.created_by as Formula (set on when_condition) (2): inserting = lambda row, logic_row: logic_row.is_i [...]  
+    10. Derive SysTaskOrderFulfillment.decided_on as Formula (set on when_condition) (7): shipping = lambda row: row.task_action == 'ship'  
+    11. State Rule SysTaskOrderFulfillment.task_status (action: task_action)  
     12. Constraint SysTaskOrderFulfillment.claim_by_team  
   [...]  
-    13. Derive SysTaskOrderFulfillment.claimed_on as Formula (set on when_condition) (5): holding = lambda row: row.task_action in ('claim' [...]  
-    14. Derive SysTaskOrderFulfillment.decided_by as Formula (set on when_condition) (6): shipping = lambda row: row.task_action == 'ship'  
-    15. Derive SysTaskOrderFulfillment.claimed_by as Formula (set on when_condition) (4): holding = lambda row: row.task_action in ('claim' [...]  
-    16. Derive SysTaskOrderFulfillment.created_by as Formula (set on when_condition) (2): inserting = lambda row, logic_row: logic_row.is_i [...]  
-    17. State Rule SysTaskOrderFulfillment.task_status (action: task_action)  
+    13. Derive SysTaskOrderFulfillment.assigned_role as Formula (set on when_condition) (1): inserting = lambda row, logic_row: logic_row.is_i [...]  
+    14. Derive SysTaskOrderFulfillment.created_on as Formula (set on when_condition) (3): inserting = lambda row, logic_row: logic_row.is_i [...]  
+    15. Derive SysTaskOrderFulfillment.decided_by as Formula (set on when_condition) (6): shipping = lambda row: row.task_action == 'ship'  
+    16. Derive SysTaskOrderFulfillment.claimed_on as Formula (set on when_condition) (5): holding = lambda row: row.task_action in ('claim' [...]  
+    17. Derive SysTaskOrderFulfillment.claimed_by as Formula (set on when_condition) (4): holding = lambda row: row.task_action in ('claim' [...]  
 ```
 **Logic Log** in Scenario: Sales cannot claim a warehouse task (4 transactions)
 ```
-Logic Phase:		ROW LOGIC		(session=0x109f27020, at=15:08:12.731, user=sam, request=POST /api/Order/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,731 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 35, CreatedOn: None, date_shipped: None, amount_total: None, order_status: None, item_count: None  row: 0x10aadf890  session: 0x109f27020  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,731 - logic_logger - INFO
-..Order[None] {server_defaults: order_status item_count } id: None, notes: behave test, customer_id: 35, CreatedOn: None, date_shipped: None, amount_total: None, order_status: Started, item_count: 0  row: 0x10aadf890  session: 0x109f27020  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,731 - logic_logger - INFO
-..Order[None] {server aggregate_defaults: amount_total item_count } id: None, notes: behave test, customer_id: 35, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10aadf890  session: 0x109f27020  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,732 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109f27020, at=15:08:12.732, user=sam, request=POST /api/Order/)   										 - 2026-12-23 15:08:12,732 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f27020, at=15:08:12.732, user=sam, request=POST /api/Order/)   										 - 2026-12-23 15:08:12,732 - logic_logger - INFO
-..Order[41] {AfterFlush Event} id: 41, notes: behave test, customer_id: 35, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10aadf890  session: 0x109f27020  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,732 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a3130, at=18:33:20.291, user=sam, request=POST /api/Order/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:20,292 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 35, CreatedOn: None, date_shipped: None, amount_total: None, order_status: None, item_count: None  row: 0x10ce034d0  session: 0x10c3a3130  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,292 - logic_logger - INFO
+..Order[None] {server_defaults: order_status item_count } id: None, notes: behave test, customer_id: 35, CreatedOn: None, date_shipped: None, amount_total: None, order_status: Started, item_count: 0  row: 0x10ce034d0  session: 0x10c3a3130  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,292 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total item_count } id: None, notes: behave test, customer_id: 35, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10ce034d0  session: 0x10c3a3130  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,292 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a3130, at=18:33:20.292, user=sam, request=POST /api/Order/)   										 - 2026-12-23 18:33:20,292 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a3130, at=18:33:20.293, user=sam, request=POST /api/Order/)   										 - 2026-12-23 18:33:20,293 - logic_logger - INFO
+..Order[41] {AfterFlush Event} id: 41, notes: behave test, customer_id: 35, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10ce034d0  session: 0x10c3a3130  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,293 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109f27240, at=15:08:12.735, user=sam, request=POST /api/Item/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,735 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: 41, product_id: 1, quantity: 2, amount: None, unit_price: None  row: 0x10aa5f150  session: 0x109f27240  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,735 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 41, product_id: 1, quantity: 2, amount: None, unit_price: 150.0000000000  row: 0x10aa5f150  session: 0x109f27240  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,736 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: 41, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10aa5f150  session: 0x109f27240  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,736 - logic_logger - INFO
-....Order[41] {Update - Adjusting order: item_count, amount_total} id: 41, notes: behave test, customer_id: 35, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10ab24af0  session: 0x109f27240  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,736 - logic_logger - INFO
-......Customer[35] {Update - Adjusting customer: balance} id: 35, name: Test 1798067292727680000, balance:  [0E-10-->] 300.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10ab30dd0  session: 0x109f27240  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,736 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109f27240, at=15:08:12.737, user=sam, request=POST /api/Item/)   										 - 2026-12-23 15:08:12,737 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f27240, at=15:08:12.737, user=sam, request=POST /api/Item/)   										 - 2026-12-23 15:08:12,737 - logic_logger - INFO
-....Order[41] {AfterFlush Event} id: 41, notes: behave test, customer_id: 35, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10ab24af0  session: 0x109f27240  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,737 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a3350, at=18:33:20.295, user=sam, request=POST /api/Item/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:20,295 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 41, product_id: 1, quantity: 2, amount: None, unit_price: None  row: 0x10cfa6d50  session: 0x10c3a3350  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,295 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 41, product_id: 1, quantity: 2, amount: None, unit_price: 150.0000000000  row: 0x10cfa6d50  session: 0x10c3a3350  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,296 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 41, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10cfa6d50  session: 0x10c3a3350  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,296 - logic_logger - INFO
+....Order[41] {Update - Adjusting order: item_count, amount_total} id: 41, notes: behave test, customer_id: 35, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10cfb89b0  session: 0x10c3a3350  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,296 - logic_logger - INFO
+......Customer[35] {Update - Adjusting customer: balance} id: 35, name: Test 1798079600287790000, balance:  [0E-10-->] 300.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10cf0f6d0  session: 0x10c3a3350  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,296 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a3350, at=18:33:20.297, user=sam, request=POST /api/Item/)   										 - 2026-12-23 18:33:20,297 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a3350, at=18:33:20.298, user=sam, request=POST /api/Item/)   										 - 2026-12-23 18:33:20,298 - logic_logger - INFO
+....Order[41] {AfterFlush Event} id: 41, notes: behave test, customer_id: 35, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10cfb89b0  session: 0x10c3a3350  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,298 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x10ab085a0, at=15:08:12.741, user=sam, request=POST /api/Order/41/submit) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,741 - logic_logger - INFO
-..Order[41] {Update - client} id: 41, notes: behave test, customer_id: 35, CreatedOn: None, date_shipped: None, amount_total: 300.0000000000, order_status: Started, item_count: 1  row: 0x10aabf6b0  session: 0x10ab085a0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,741 - logic_logger - INFO
-..Order[41] {State order_status: Started --submit--> Ready to Ship} id: 41, notes: behave test, customer_id: 35, CreatedOn: None, date_shipped: None, amount_total: 300.0000000000, order_status:  [Started-->] Ready to Ship, item_count: 1  row: 0x10aabf6b0  session: 0x10ab085a0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,741 - logic_logger - INFO
-....SysTaskOrderFulfillment[None] {server_defaults: task_status } id: None, order_id: None, task_status: Queued, assigned_role: None, claimed_by: None, claimed_on: None, reason: None, created_by: None, created_on: None, decided_by: None, decided_on: None  row: 0x10a9a2af0  session: 0x10ab085a0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,742 - logic_logger - INFO
-....SysTaskOrderFulfillment[None] {Insert - ready to ship} id: None, order_id: None, task_status: Queued, assigned_role: None, claimed_by: None, claimed_on: None, reason: Order 41 is ready to ship, created_by: None, created_on: None, decided_by: None, decided_on: None  row: 0x10a9a2af0  session: 0x10ab085a0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,742 - logic_logger - INFO
-....SysTaskOrderFulfillment[None] {Formula assigned_role} id: None, order_id: None, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 41 is ready to ship, created_by: None, created_on: None, decided_by: None, decided_on: None  row: 0x10a9a2af0  session: 0x10ab085a0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,743 - logic_logger - INFO
-....SysTaskOrderFulfillment[None] {Formula created_by} id: None, order_id: None, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 41 is ready to ship, created_by: sam, created_on: None, decided_by: None, decided_on: None  row: 0x10a9a2af0  session: 0x10ab085a0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,743 - logic_logger - INFO
-....SysTaskOrderFulfillment[None] {Formula created_on} id: None, order_id: None, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 41 is ready to ship, created_by: sam, created_on: 2026-12-23 15:08:12.743246, decided_by: None, decided_on: None  row: 0x10a9a2af0  session: 0x10ab085a0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,743 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10ab085a0, at=15:08:12.743, user=sam, request=POST /api/Order/41/submit)   										 - 2026-12-23 15:08:12,743 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10ab085a0, at=15:08:12.743, user=sam, request=POST /api/Order/41/submit)   										 - 2026-12-23 15:08:12,743 - logic_logger - INFO
-..Order[41] {AfterFlush Event} id: 41, notes: behave test, customer_id: 35, CreatedOn: None, date_shipped: None, amount_total: 300.0000000000, order_status:  [Started-->] Ready to Ship, item_count: 1  row: 0x10aabf6b0  session: 0x10ab085a0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,743 - logic_logger - INFO
-....SysTaskOrderFulfillment[7] {AfterFlush Event} id: 7, order_id: 41, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 41 is ready to ship, created_by: sam, created_on: 2026-12-23 15:08:12.743246, decided_by: None, decided_on: None  row: 0x10a9a2af0  session: 0x10ab085a0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,743 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10cf5d260, at=18:33:20.301, user=sam, request=POST /api/Order/41/submit) (sqlalchemy before_flush)			 - 2026-12-23 18:33:20,301 - logic_logger - INFO
+..Order[41] {Update - client} id: 41, notes: behave test, customer_id: 35, CreatedOn: None, date_shipped: None, amount_total: 300.0000000000, order_status: Started, item_count: 1  row: 0x10ced1630  session: 0x10cf5d260  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,301 - logic_logger - INFO
+..Order[41] {State order_status: Started --submit--> Ready to Ship} id: 41, notes: behave test, customer_id: 35, CreatedOn: None, date_shipped: None, amount_total: 300.0000000000, order_status:  [Started-->] Ready to Ship, item_count: 1  row: 0x10ced1630  session: 0x10cf5d260  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,302 - logic_logger - INFO
+....SysTaskOrderFulfillment[None] {server_defaults: task_status } id: None, order_id: None, task_status: Queued, assigned_role: None, claimed_by: None, claimed_on: None, reason: None, created_by: None, created_on: None, decided_by: None, decided_on: None  row: 0x10ce1b1d0  session: 0x10cf5d260  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,302 - logic_logger - INFO
+....SysTaskOrderFulfillment[None] {Insert - ready to ship} id: None, order_id: None, task_status: Queued, assigned_role: None, claimed_by: None, claimed_on: None, reason: Order 41 is ready to ship, created_by: None, created_on: None, decided_by: None, decided_on: None  row: 0x10ce1b1d0  session: 0x10cf5d260  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,302 - logic_logger - INFO
+....SysTaskOrderFulfillment[None] {Formula assigned_role} id: None, order_id: None, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 41 is ready to ship, created_by: None, created_on: None, decided_by: None, decided_on: None  row: 0x10ce1b1d0  session: 0x10cf5d260  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,303 - logic_logger - INFO
+....SysTaskOrderFulfillment[None] {Formula created_by} id: None, order_id: None, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 41 is ready to ship, created_by: sam, created_on: None, decided_by: None, decided_on: None  row: 0x10ce1b1d0  session: 0x10cf5d260  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,303 - logic_logger - INFO
+....SysTaskOrderFulfillment[None] {Formula created_on} id: None, order_id: None, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 41 is ready to ship, created_by: sam, created_on: 2026-12-23 18:33:20.303429, decided_by: None, decided_on: None  row: 0x10ce1b1d0  session: 0x10cf5d260  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,303 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10cf5d260, at=18:33:20.303, user=sam, request=POST /api/Order/41/submit)   										 - 2026-12-23 18:33:20,303 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10cf5d260, at=18:33:20.304, user=sam, request=POST /api/Order/41/submit)   										 - 2026-12-23 18:33:20,304 - logic_logger - INFO
+..Order[41] {AfterFlush Event} id: 41, notes: behave test, customer_id: 35, CreatedOn: None, date_shipped: None, amount_total: 300.0000000000, order_status:  [Started-->] Ready to Ship, item_count: 1  row: 0x10ced1630  session: 0x10cf5d260  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,304 - logic_logger - INFO
+....SysTaskOrderFulfillment[7] {AfterFlush Event} id: 7, order_id: 41, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 41 is ready to ship, created_by: sam, created_on: 2026-12-23 18:33:20.303429, decided_by: None, decided_on: None  row: 0x10ce1b1d0  session: 0x10cf5d260  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,304 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109f27240, at=15:08:12.750, user=sam, request=POST /api/SysTaskOrderFulfillment/7/claim) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,750 - logic_logger - INFO
-..SysTaskOrderFulfillment[7] {Update - client} id: 7, order_id: 41, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 41 is ready to ship, created_by: sam, created_on: 2026-12-23 15:08:12.743246, decided_by: None, decided_on: None  row: 0x10a9a26d0  session: 0x109f27240  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,750 - logic_logger - INFO
-..SysTaskOrderFulfillment[7] {State task_status: Queued --claim--> Claimed} id: 7, order_id: 41, task_status:  [Queued-->] Claimed, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 41 is ready to ship, created_by: sam, created_on: 2026-12-23 15:08:12.743246, decided_by: None, decided_on: None  row: 0x10a9a26d0  session: 0x109f27240  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,750 - logic_logger - INFO
-..SysTaskOrderFulfillment[7] {Formula claimed_by} id: 7, order_id: 41, task_status:  [Queued-->] Claimed, assigned_role: warehouse, claimed_by:  [None-->] sam, claimed_on: None, reason: Order 41 is ready to ship, created_by: sam, created_on: 2026-12-23 15:08:12.743246, decided_by: None, decided_on: None  row: 0x10a9a26d0  session: 0x109f27240  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,751 - logic_logger - INFO
-..SysTaskOrderFulfillment[7] {Formula claimed_on} id: 7, order_id: 41, task_status:  [Queued-->] Claimed, assigned_role: warehouse, claimed_by:  [None-->] sam, claimed_on:  [None-->] 2026-12-23 15:08:12.751089, reason: Order 41 is ready to ship, created_by: sam, created_on: 2026-12-23 15:08:12.743246, decided_by: None, decided_on: None  row: 0x10a9a26d0  session: 0x109f27240  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,751 - logic_logger - INFO
-..SysTaskOrderFulfillment[7] {Constraint Failure (SysTaskOrderFulfillment.claim_by_team): Task 7 is for the warehouse team} id: 7, order_id: 41, task_status:  [Queued-->] Claimed, assigned_role: warehouse, claimed_by:  [None-->] sam, claimed_on:  [None-->] 2026-12-23 15:08:12.751089, reason: Order 41 is ready to ship, created_by: sam, created_on: 2026-12-23 15:08:12.743246, decided_by: None, decided_on: None  row: 0x10a9a26d0  session: 0x109f27240  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,751 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a3350, at=18:33:20.311, user=sam, request=POST /api/SysTaskOrderFulfillment/7/claim) (sqlalchemy before_flush)			 - 2026-12-23 18:33:20,311 - logic_logger - INFO
+..SysTaskOrderFulfillment[7] {Update - client} id: 7, order_id: 41, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 41 is ready to ship, created_by: sam, created_on: 2026-12-23 18:33:20.303429, decided_by: None, decided_on: None  row: 0x10ce1bcd0  session: 0x10c3a3350  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,311 - logic_logger - INFO
+..SysTaskOrderFulfillment[7] {State task_status: Queued --claim--> Claimed} id: 7, order_id: 41, task_status:  [Queued-->] Claimed, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 41 is ready to ship, created_by: sam, created_on: 2026-12-23 18:33:20.303429, decided_by: None, decided_on: None  row: 0x10ce1bcd0  session: 0x10c3a3350  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,311 - logic_logger - INFO
+..SysTaskOrderFulfillment[7] {Formula claimed_by} id: 7, order_id: 41, task_status:  [Queued-->] Claimed, assigned_role: warehouse, claimed_by:  [None-->] sam, claimed_on: None, reason: Order 41 is ready to ship, created_by: sam, created_on: 2026-12-23 18:33:20.303429, decided_by: None, decided_on: None  row: 0x10ce1bcd0  session: 0x10c3a3350  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,311 - logic_logger - INFO
+..SysTaskOrderFulfillment[7] {Formula claimed_on} id: 7, order_id: 41, task_status:  [Queued-->] Claimed, assigned_role: warehouse, claimed_by:  [None-->] sam, claimed_on:  [None-->] 2026-12-23 18:33:20.311575, reason: Order 41 is ready to ship, created_by: sam, created_on: 2026-12-23 18:33:20.303429, decided_by: None, decided_on: None  row: 0x10ce1bcd0  session: 0x10c3a3350  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,311 - logic_logger - INFO
+..SysTaskOrderFulfillment[7] {Constraint Failure (SysTaskOrderFulfillment.claim_by_team): Task 7 is for the warehouse team} id: 7, order_id: 41, task_status:  [Queued-->] Claimed, assigned_role: warehouse, claimed_by:  [None-->] sam, claimed_on:  [None-->] 2026-12-23 18:33:20.311575, reason: Order 41 is ready to ship, created_by: sam, created_on: 2026-12-23 18:33:20.303429, decided_by: None, decided_on: None  row: 0x10ce1bcd0  session: 0x10c3a3350  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,311 - logic_logger - INFO
 
 ```
 </details>
@@ -3243,77 +3264,77 @@ Logic Phase:		ROW LOGIC		(session=0x109f27240, at=15:08:12.750, user=sam, reques
     1. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None and row.order_status != 'Cancelled'))  
   Order  
     2. Derive Order.date_shipped as Formula (set on when_condition) (1): Rule.formula(derive=models.Order.date_shipped, as [...]  
-    3. Derive Order.amount_total as Sum(Item.amount Where  - None)  
-    4. Derive Order.item_count as Count(Item Where  - None)  
-    5. RowEvent Order._create_fulfillment_task() name: to_warehouse_queue  
-    6. State Rule Order.order_status (action: order_action)  
+    3. Derive Order.item_count as Count(Item Where  - None)  
+    4. Derive Order.amount_total as Sum(Item.amount Where  - None)  
+    5. State Rule Order.order_status (action: order_action)  
+    6. RowEvent Order._create_fulfillment_task() name: to_warehouse_queue  
   Item  
-    7. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
-    8. Derive Item.unit_price as Copy(product.unit_price)  
+    7. Derive Item.unit_price as Copy(product.unit_price)  
+    8. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
   SysTaskOrderFulfillment  
-    9. Derive SysTaskOrderFulfillment.assigned_role as Formula (set on when_condition) (1): inserting = lambda row, logic_row: logic_row.is_i [...]  
-    10. Derive SysTaskOrderFulfillment.created_on as Formula (set on when_condition) (3): inserting = lambda row, logic_row: logic_row.is_i [...]  
-    11. Derive SysTaskOrderFulfillment.decided_on as Formula (set on when_condition) (7): shipping = lambda row: row.task_action == 'ship'  
+    9. Derive SysTaskOrderFulfillment.created_by as Formula (set on when_condition) (2): inserting = lambda row, logic_row: logic_row.is_i [...]  
+    10. Derive SysTaskOrderFulfillment.decided_on as Formula (set on when_condition) (7): shipping = lambda row: row.task_action == 'ship'  
+    11. State Rule SysTaskOrderFulfillment.task_status (action: task_action)  
   [...]  
-    12. Derive SysTaskOrderFulfillment.claimed_on as Formula (set on when_condition) (5): holding = lambda row: row.task_action in ('claim' [...]  
-    13. Derive SysTaskOrderFulfillment.decided_by as Formula (set on when_condition) (6): shipping = lambda row: row.task_action == 'ship'  
-    14. Derive SysTaskOrderFulfillment.claimed_by as Formula (set on when_condition) (4): holding = lambda row: row.task_action in ('claim' [...]  
-    15. Derive SysTaskOrderFulfillment.created_by as Formula (set on when_condition) (2): inserting = lambda row, logic_row: logic_row.is_i [...]  
-    16. State Rule SysTaskOrderFulfillment.task_status (action: task_action)  
+    12. Derive SysTaskOrderFulfillment.assigned_role as Formula (set on when_condition) (1): inserting = lambda row, logic_row: logic_row.is_i [...]  
+    13. Derive SysTaskOrderFulfillment.created_on as Formula (set on when_condition) (3): inserting = lambda row, logic_row: logic_row.is_i [...]  
+    14. Derive SysTaskOrderFulfillment.decided_by as Formula (set on when_condition) (6): shipping = lambda row: row.task_action == 'ship'  
+    15. Derive SysTaskOrderFulfillment.claimed_on as Formula (set on when_condition) (5): holding = lambda row: row.task_action in ('claim' [...]  
+    16. Derive SysTaskOrderFulfillment.claimed_by as Formula (set on when_condition) (4): holding = lambda row: row.task_action in ('claim' [...]  
     17. Constraint SysTaskOrderFulfillment.act_by_holder  
 ```
 **Logic Log** in Scenario: Only the holder can ship (5 transactions)
 ```
-Logic Phase:		ROW LOGIC		(session=0x109f279b0, at=15:08:12.758, user=sam, request=POST /api/Order/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,758 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 36, CreatedOn: None, date_shipped: None, amount_total: None, order_status: None, item_count: None  row: 0x10aa519f0  session: 0x109f279b0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,758 - logic_logger - INFO
-..Order[None] {server_defaults: order_status item_count } id: None, notes: behave test, customer_id: 36, CreatedOn: None, date_shipped: None, amount_total: None, order_status: Started, item_count: 0  row: 0x10aa519f0  session: 0x109f279b0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,758 - logic_logger - INFO
-..Order[None] {server aggregate_defaults: amount_total item_count } id: None, notes: behave test, customer_id: 36, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10aa519f0  session: 0x109f279b0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,758 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109f279b0, at=15:08:12.759, user=sam, request=POST /api/Order/)   										 - 2026-12-23 15:08:12,759 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f279b0, at=15:08:12.759, user=sam, request=POST /api/Order/)   										 - 2026-12-23 15:08:12,759 - logic_logger - INFO
-..Order[42] {AfterFlush Event} id: 42, notes: behave test, customer_id: 36, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10aa519f0  session: 0x109f279b0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,759 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a2690, at=18:33:20.319, user=sam, request=POST /api/Order/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:20,319 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 36, CreatedOn: None, date_shipped: None, amount_total: None, order_status: None, item_count: None  row: 0x10ce01d10  session: 0x10c3a2690  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,319 - logic_logger - INFO
+..Order[None] {server_defaults: order_status item_count } id: None, notes: behave test, customer_id: 36, CreatedOn: None, date_shipped: None, amount_total: None, order_status: Started, item_count: 0  row: 0x10ce01d10  session: 0x10c3a2690  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,319 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total item_count } id: None, notes: behave test, customer_id: 36, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10ce01d10  session: 0x10c3a2690  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,319 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a2690, at=18:33:20.319, user=sam, request=POST /api/Order/)   										 - 2026-12-23 18:33:20,319 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a2690, at=18:33:20.320, user=sam, request=POST /api/Order/)   										 - 2026-12-23 18:33:20,320 - logic_logger - INFO
+..Order[42] {AfterFlush Event} id: 42, notes: behave test, customer_id: 36, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10ce01d10  session: 0x10c3a2690  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,320 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109f26e00, at=15:08:12.762, user=sam, request=POST /api/Item/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,762 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: 42, product_id: 1, quantity: 2, amount: None, unit_price: None  row: 0x109de6350  session: 0x109f26e00  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,762 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 42, product_id: 1, quantity: 2, amount: None, unit_price: 150.0000000000  row: 0x109de6350  session: 0x109f26e00  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,762 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: 42, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x109de6350  session: 0x109f26e00  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,762 - logic_logger - INFO
-....Order[42] {Update - Adjusting order: item_count, amount_total} id: 42, notes: behave test, customer_id: 36, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10ab25450  session: 0x109f26e00  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,762 - logic_logger - INFO
-......Customer[36] {Update - Adjusting customer: balance} id: 36, name: Test 1798067292754255000, balance:  [0E-10-->] 300.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10aa77cd0  session: 0x109f26e00  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,763 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109f26e00, at=15:08:12.764, user=sam, request=POST /api/Item/)   										 - 2026-12-23 15:08:12,764 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f26e00, at=15:08:12.764, user=sam, request=POST /api/Item/)   										 - 2026-12-23 15:08:12,764 - logic_logger - INFO
-....Order[42] {AfterFlush Event} id: 42, notes: behave test, customer_id: 36, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10ab25450  session: 0x109f26e00  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,764 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a3df0, at=18:33:20.323, user=sam, request=POST /api/Item/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:20,323 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 42, product_id: 1, quantity: 2, amount: None, unit_price: None  row: 0x10ced91d0  session: 0x10c3a3df0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,323 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 42, product_id: 1, quantity: 2, amount: None, unit_price: 150.0000000000  row: 0x10ced91d0  session: 0x10c3a3df0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,323 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 42, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10ced91d0  session: 0x10c3a3df0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,323 - logic_logger - INFO
+....Order[42] {Update - Adjusting order: item_count, amount_total} id: 42, notes: behave test, customer_id: 36, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10cfb8c30  session: 0x10c3a3df0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,323 - logic_logger - INFO
+......Customer[36] {Update - Adjusting customer: balance} id: 36, name: Test 1798079600315052000, balance:  [0E-10-->] 300.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10cfa42d0  session: 0x10c3a3df0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,324 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a3df0, at=18:33:20.324, user=sam, request=POST /api/Item/)   										 - 2026-12-23 18:33:20,324 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a3df0, at=18:33:20.325, user=sam, request=POST /api/Item/)   										 - 2026-12-23 18:33:20,325 - logic_logger - INFO
+....Order[42] {AfterFlush Event} id: 42, notes: behave test, customer_id: 36, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10cfb8c30  session: 0x10c3a3df0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,325 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x10ab08f30, at=15:08:12.767, user=sam, request=POST /api/Order/42/submit) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,767 - logic_logger - INFO
-..Order[42] {Update - client} id: 42, notes: behave test, customer_id: 36, CreatedOn: None, date_shipped: None, amount_total: 300.0000000000, order_status: Started, item_count: 1  row: 0x10ab25770  session: 0x10ab08f30  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,767 - logic_logger - INFO
-..Order[42] {State order_status: Started --submit--> Ready to Ship} id: 42, notes: behave test, customer_id: 36, CreatedOn: None, date_shipped: None, amount_total: 300.0000000000, order_status:  [Started-->] Ready to Ship, item_count: 1  row: 0x10ab25770  session: 0x10ab08f30  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,768 - logic_logger - INFO
-....SysTaskOrderFulfillment[None] {server_defaults: task_status } id: None, order_id: None, task_status: Queued, assigned_role: None, claimed_by: None, claimed_on: None, reason: None, created_by: None, created_on: None, decided_by: None, decided_on: None  row: 0x10a9a2db0  session: 0x10ab08f30  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,769 - logic_logger - INFO
-....SysTaskOrderFulfillment[None] {Insert - ready to ship} id: None, order_id: None, task_status: Queued, assigned_role: None, claimed_by: None, claimed_on: None, reason: Order 42 is ready to ship, created_by: None, created_on: None, decided_by: None, decided_on: None  row: 0x10a9a2db0  session: 0x10ab08f30  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,769 - logic_logger - INFO
-....SysTaskOrderFulfillment[None] {Formula assigned_role} id: None, order_id: None, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 42 is ready to ship, created_by: None, created_on: None, decided_by: None, decided_on: None  row: 0x10a9a2db0  session: 0x10ab08f30  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,769 - logic_logger - INFO
-....SysTaskOrderFulfillment[None] {Formula created_by} id: None, order_id: None, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 42 is ready to ship, created_by: sam, created_on: None, decided_by: None, decided_on: None  row: 0x10a9a2db0  session: 0x10ab08f30  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,769 - logic_logger - INFO
-....SysTaskOrderFulfillment[None] {Formula created_on} id: None, order_id: None, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 42 is ready to ship, created_by: sam, created_on: 2026-12-23 15:08:12.769665, decided_by: None, decided_on: None  row: 0x10a9a2db0  session: 0x10ab08f30  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,769 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10ab08f30, at=15:08:12.769, user=sam, request=POST /api/Order/42/submit)   										 - 2026-12-23 15:08:12,769 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10ab08f30, at=15:08:12.770, user=sam, request=POST /api/Order/42/submit)   										 - 2026-12-23 15:08:12,770 - logic_logger - INFO
-..Order[42] {AfterFlush Event} id: 42, notes: behave test, customer_id: 36, CreatedOn: None, date_shipped: None, amount_total: 300.0000000000, order_status:  [Started-->] Ready to Ship, item_count: 1  row: 0x10ab25770  session: 0x10ab08f30  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,770 - logic_logger - INFO
-....SysTaskOrderFulfillment[8] {AfterFlush Event} id: 8, order_id: 42, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 42 is ready to ship, created_by: sam, created_on: 2026-12-23 15:08:12.769665, decided_by: None, decided_on: None  row: 0x10a9a2db0  session: 0x10ab08f30  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,770 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10cf5c5a0, at=18:33:20.328, user=sam, request=POST /api/Order/42/submit) (sqlalchemy before_flush)			 - 2026-12-23 18:33:20,328 - logic_logger - INFO
+..Order[42] {Update - client} id: 42, notes: behave test, customer_id: 36, CreatedOn: None, date_shipped: None, amount_total: 300.0000000000, order_status: Started, item_count: 1  row: 0x10cfb9090  session: 0x10cf5c5a0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,328 - logic_logger - INFO
+..Order[42] {State order_status: Started --submit--> Ready to Ship} id: 42, notes: behave test, customer_id: 36, CreatedOn: None, date_shipped: None, amount_total: 300.0000000000, order_status:  [Started-->] Ready to Ship, item_count: 1  row: 0x10cfb9090  session: 0x10cf5c5a0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,329 - logic_logger - INFO
+....SysTaskOrderFulfillment[None] {server_defaults: task_status } id: None, order_id: None, task_status: Queued, assigned_role: None, claimed_by: None, claimed_on: None, reason: None, created_by: None, created_on: None, decided_by: None, decided_on: None  row: 0x10cfd4260  session: 0x10cf5c5a0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,329 - logic_logger - INFO
+....SysTaskOrderFulfillment[None] {Insert - ready to ship} id: None, order_id: None, task_status: Queued, assigned_role: None, claimed_by: None, claimed_on: None, reason: Order 42 is ready to ship, created_by: None, created_on: None, decided_by: None, decided_on: None  row: 0x10cfd4260  session: 0x10cf5c5a0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,329 - logic_logger - INFO
+....SysTaskOrderFulfillment[None] {Formula assigned_role} id: None, order_id: None, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 42 is ready to ship, created_by: None, created_on: None, decided_by: None, decided_on: None  row: 0x10cfd4260  session: 0x10cf5c5a0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,330 - logic_logger - INFO
+....SysTaskOrderFulfillment[None] {Formula created_by} id: None, order_id: None, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 42 is ready to ship, created_by: sam, created_on: None, decided_by: None, decided_on: None  row: 0x10cfd4260  session: 0x10cf5c5a0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,330 - logic_logger - INFO
+....SysTaskOrderFulfillment[None] {Formula created_on} id: None, order_id: None, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 42 is ready to ship, created_by: sam, created_on: 2026-12-23 18:33:20.330426, decided_by: None, decided_on: None  row: 0x10cfd4260  session: 0x10cf5c5a0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,330 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10cf5c5a0, at=18:33:20.330, user=sam, request=POST /api/Order/42/submit)   										 - 2026-12-23 18:33:20,330 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10cf5c5a0, at=18:33:20.331, user=sam, request=POST /api/Order/42/submit)   										 - 2026-12-23 18:33:20,331 - logic_logger - INFO
+..Order[42] {AfterFlush Event} id: 42, notes: behave test, customer_id: 36, CreatedOn: None, date_shipped: None, amount_total: 300.0000000000, order_status:  [Started-->] Ready to Ship, item_count: 1  row: 0x10cfb9090  session: 0x10cf5c5a0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,331 - logic_logger - INFO
+....SysTaskOrderFulfillment[8] {AfterFlush Event} id: 8, order_id: 42, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 42 is ready to ship, created_by: sam, created_on: 2026-12-23 18:33:20.330426, decided_by: None, decided_on: None  row: 0x10cfd4260  session: 0x10cf5c5a0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,331 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109f26e00, at=15:08:12.777, user=wes, request=POST /api/SysTaskOrderFulfillment/8/claim) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,777 - logic_logger - INFO
-..SysTaskOrderFulfillment[8] {Update - client} id: 8, order_id: 42, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 42 is ready to ship, created_by: sam, created_on: 2026-12-23 15:08:12.769665, decided_by: None, decided_on: None  row: 0x10a9a2780  session: 0x109f26e00  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,777 - logic_logger - INFO
-..SysTaskOrderFulfillment[8] {State task_status: Queued --claim--> Claimed} id: 8, order_id: 42, task_status:  [Queued-->] Claimed, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 42 is ready to ship, created_by: sam, created_on: 2026-12-23 15:08:12.769665, decided_by: None, decided_on: None  row: 0x10a9a2780  session: 0x109f26e00  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,777 - logic_logger - INFO
-..SysTaskOrderFulfillment[8] {Formula claimed_by} id: 8, order_id: 42, task_status:  [Queued-->] Claimed, assigned_role: warehouse, claimed_by:  [None-->] wes, claimed_on: None, reason: Order 42 is ready to ship, created_by: sam, created_on: 2026-12-23 15:08:12.769665, decided_by: None, decided_on: None  row: 0x10a9a2780  session: 0x109f26e00  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,777 - logic_logger - INFO
-..SysTaskOrderFulfillment[8] {Formula claimed_on} id: 8, order_id: 42, task_status:  [Queued-->] Claimed, assigned_role: warehouse, claimed_by:  [None-->] wes, claimed_on:  [None-->] 2026-12-23 15:08:12.777864, reason: Order 42 is ready to ship, created_by: sam, created_on: 2026-12-23 15:08:12.769665, decided_by: None, decided_on: None  row: 0x10a9a2780  session: 0x109f26e00  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,777 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109f26e00, at=15:08:12.778, user=wes, request=POST /api/SysTaskOrderFulfillment/8/claim)   										 - 2026-12-23 15:08:12,778 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f26e00, at=15:08:12.778, user=wes, request=POST /api/SysTaskOrderFulfillment/8/claim)   										 - 2026-12-23 15:08:12,778 - logic_logger - INFO
-..SysTaskOrderFulfillment[8] {AfterFlush Event} id: 8, order_id: 42, task_status:  [Queued-->] Claimed, assigned_role: warehouse, claimed_by:  [None-->] wes, claimed_on:  [None-->] 2026-12-23 15:08:12.777864, reason: Order 42 is ready to ship, created_by: sam, created_on: 2026-12-23 15:08:12.769665, decided_by: None, decided_on: None  row: 0x10a9a2780  session: 0x109f26e00  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,778 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a3df0, at=18:33:20.338, user=wes, request=POST /api/SysTaskOrderFulfillment/8/claim) (sqlalchemy before_flush)			 - 2026-12-23 18:33:20,338 - logic_logger - INFO
+..SysTaskOrderFulfillment[8] {Update - client} id: 8, order_id: 42, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 42 is ready to ship, created_by: sam, created_on: 2026-12-23 18:33:20.330426, decided_by: None, decided_on: None  row: 0x10ce1b800  session: 0x10c3a3df0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,338 - logic_logger - INFO
+..SysTaskOrderFulfillment[8] {State task_status: Queued --claim--> Claimed} id: 8, order_id: 42, task_status:  [Queued-->] Claimed, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 42 is ready to ship, created_by: sam, created_on: 2026-12-23 18:33:20.330426, decided_by: None, decided_on: None  row: 0x10ce1b800  session: 0x10c3a3df0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,338 - logic_logger - INFO
+..SysTaskOrderFulfillment[8] {Formula claimed_by} id: 8, order_id: 42, task_status:  [Queued-->] Claimed, assigned_role: warehouse, claimed_by:  [None-->] wes, claimed_on: None, reason: Order 42 is ready to ship, created_by: sam, created_on: 2026-12-23 18:33:20.330426, decided_by: None, decided_on: None  row: 0x10ce1b800  session: 0x10c3a3df0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,339 - logic_logger - INFO
+..SysTaskOrderFulfillment[8] {Formula claimed_on} id: 8, order_id: 42, task_status:  [Queued-->] Claimed, assigned_role: warehouse, claimed_by:  [None-->] wes, claimed_on:  [None-->] 2026-12-23 18:33:20.339059, reason: Order 42 is ready to ship, created_by: sam, created_on: 2026-12-23 18:33:20.330426, decided_by: None, decided_on: None  row: 0x10ce1b800  session: 0x10c3a3df0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,339 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a3df0, at=18:33:20.339, user=wes, request=POST /api/SysTaskOrderFulfillment/8/claim)   										 - 2026-12-23 18:33:20,339 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a3df0, at=18:33:20.339, user=wes, request=POST /api/SysTaskOrderFulfillment/8/claim)   										 - 2026-12-23 18:33:20,339 - logic_logger - INFO
+..SysTaskOrderFulfillment[8] {AfterFlush Event} id: 8, order_id: 42, task_status:  [Queued-->] Claimed, assigned_role: warehouse, claimed_by:  [None-->] wes, claimed_on:  [None-->] 2026-12-23 18:33:20.339059, reason: Order 42 is ready to ship, created_by: sam, created_on: 2026-12-23 18:33:20.330426, decided_by: None, decided_on: None  row: 0x10ce1b800  session: 0x10c3a3df0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,339 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109f279b0, at=15:08:12.784, user=kim, request=POST /api/SysTaskOrderFulfillment/8/ship) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,784 - logic_logger - INFO
-..SysTaskOrderFulfillment[8] {Update - client} id: 8, order_id: 42, task_status: Claimed, assigned_role: warehouse, claimed_by: wes, claimed_on: 2026-12-23 15:08:12.777864, reason: Order 42 is ready to ship, created_by: sam, created_on: 2026-12-23 15:08:12.769665, decided_by: None, decided_on: None  row: 0x10a9a2d00  session: 0x109f279b0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,784 - logic_logger - INFO
-..SysTaskOrderFulfillment[8] {State task_status: Claimed --ship--> Shipped} id: 8, order_id: 42, task_status:  [Claimed-->] Shipped, assigned_role: warehouse, claimed_by: wes, claimed_on: 2026-12-23 15:08:12.777864, reason: Order 42 is ready to ship, created_by: sam, created_on: 2026-12-23 15:08:12.769665, decided_by: None, decided_on: None  row: 0x10a9a2d00  session: 0x109f279b0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,784 - logic_logger - INFO
-..SysTaskOrderFulfillment[8] {Formula decided_by} id: 8, order_id: 42, task_status:  [Claimed-->] Shipped, assigned_role: warehouse, claimed_by: wes, claimed_on: 2026-12-23 15:08:12.777864, reason: Order 42 is ready to ship, created_by: sam, created_on: 2026-12-23 15:08:12.769665, decided_by:  [None-->] kim, decided_on: None  row: 0x10a9a2d00  session: 0x109f279b0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,784 - logic_logger - INFO
-..SysTaskOrderFulfillment[8] {Formula decided_on} id: 8, order_id: 42, task_status:  [Claimed-->] Shipped, assigned_role: warehouse, claimed_by: wes, claimed_on: 2026-12-23 15:08:12.777864, reason: Order 42 is ready to ship, created_by: sam, created_on: 2026-12-23 15:08:12.769665, decided_by:  [None-->] kim, decided_on:  [None-->] 2026-12-23 15:08:12.784954  row: 0x10a9a2d00  session: 0x109f279b0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,784 - logic_logger - INFO
-..SysTaskOrderFulfillment[8] {Constraint Failure (SysTaskOrderFulfillment.act_by_holder): Task 8: only the person who claimed it can act on it} id: 8, order_id: 42, task_status:  [Claimed-->] Shipped, assigned_role: warehouse, claimed_by: wes, claimed_on: 2026-12-23 15:08:12.777864, reason: Order 42 is ready to ship, created_by: sam, created_on: 2026-12-23 15:08:12.769665, decided_by:  [None-->] kim, decided_on:  [None-->] 2026-12-23 15:08:12.784954  row: 0x10a9a2d00  session: 0x109f279b0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,785 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a2690, at=18:33:20.345, user=kim, request=POST /api/SysTaskOrderFulfillment/8/ship) (sqlalchemy before_flush)			 - 2026-12-23 18:33:20,345 - logic_logger - INFO
+..SysTaskOrderFulfillment[8] {Update - client} id: 8, order_id: 42, task_status: Claimed, assigned_role: warehouse, claimed_by: wes, claimed_on: 2026-12-23 18:33:20.339059, reason: Order 42 is ready to ship, created_by: sam, created_on: 2026-12-23 18:33:20.330426, decided_by: None, decided_on: None  row: 0x10ce1b540  session: 0x10c3a2690  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,345 - logic_logger - INFO
+..SysTaskOrderFulfillment[8] {State task_status: Claimed --ship--> Shipped} id: 8, order_id: 42, task_status:  [Claimed-->] Shipped, assigned_role: warehouse, claimed_by: wes, claimed_on: 2026-12-23 18:33:20.339059, reason: Order 42 is ready to ship, created_by: sam, created_on: 2026-12-23 18:33:20.330426, decided_by: None, decided_on: None  row: 0x10ce1b540  session: 0x10c3a2690  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,346 - logic_logger - INFO
+..SysTaskOrderFulfillment[8] {Formula decided_by} id: 8, order_id: 42, task_status:  [Claimed-->] Shipped, assigned_role: warehouse, claimed_by: wes, claimed_on: 2026-12-23 18:33:20.339059, reason: Order 42 is ready to ship, created_by: sam, created_on: 2026-12-23 18:33:20.330426, decided_by:  [None-->] kim, decided_on: None  row: 0x10ce1b540  session: 0x10c3a2690  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,346 - logic_logger - INFO
+..SysTaskOrderFulfillment[8] {Formula decided_on} id: 8, order_id: 42, task_status:  [Claimed-->] Shipped, assigned_role: warehouse, claimed_by: wes, claimed_on: 2026-12-23 18:33:20.339059, reason: Order 42 is ready to ship, created_by: sam, created_on: 2026-12-23 18:33:20.330426, decided_by:  [None-->] kim, decided_on:  [None-->] 2026-12-23 18:33:20.346141  row: 0x10ce1b540  session: 0x10c3a2690  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,346 - logic_logger - INFO
+..SysTaskOrderFulfillment[8] {Constraint Failure (SysTaskOrderFulfillment.act_by_holder): Task 8: only the person who claimed it can act on it} id: 8, order_id: 42, task_status:  [Claimed-->] Shipped, assigned_role: warehouse, claimed_by: wes, claimed_on: 2026-12-23 18:33:20.339059, reason: Order 42 is ready to ship, created_by: sam, created_on: 2026-12-23 18:33:20.330426, decided_by:  [None-->] kim, decided_on:  [None-->] 2026-12-23 18:33:20.346141  row: 0x10ce1b540  session: 0x10c3a2690  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,346 - logic_logger - INFO
 
 ```
 </details>
@@ -3342,66 +3363,66 @@ Logic Phase:		ROW LOGIC		(session=0x109f279b0, at=15:08:12.784, user=kim, reques
     1. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None and row.order_status != 'Cancelled'))  
   Order  
     2. Derive Order.date_shipped as Formula (set on when_condition) (1): Rule.formula(derive=models.Order.date_shipped, as [...]  
-    3. Derive Order.amount_total as Sum(Item.amount Where  - None)  
-    4. Derive Order.item_count as Count(Item Where  - None)  
-    5. RowEvent Order._create_fulfillment_task() name: to_warehouse_queue  
-    6. State Rule Order.order_status (action: order_action)  
+    3. Derive Order.item_count as Count(Item Where  - None)  
+    4. Derive Order.amount_total as Sum(Item.amount Where  - None)  
+    5. State Rule Order.order_status (action: order_action)  
+    6. RowEvent Order._create_fulfillment_task() name: to_warehouse_queue  
     7. Constraint Order.ship_on_task  
   Item  
-    8. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
-    9. Derive Item.unit_price as Copy(product.unit_price)  
+    8. Derive Item.unit_price as Copy(product.unit_price)  
+    9. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
   SysTaskOrderFulfillment  
-    10. Derive SysTaskOrderFulfillment.assigned_role as Formula (set on when_condition) (1): inserting = lambda row, logic_row: logic_row.is_i [...]  
-    11. Derive SysTaskOrderFulfillment.created_on as Formula (set on when_condition) (3): inserting = lambda row, logic_row: logic_row.is_i [...]  
-    12. Derive SysTaskOrderFulfillment.decided_on as Formula (set on when_condition) (7): shipping = lambda row: row.task_action == 'ship'  
+    10. Derive SysTaskOrderFulfillment.created_by as Formula (set on when_condition) (2): inserting = lambda row, logic_row: logic_row.is_i [...]  
+    11. Derive SysTaskOrderFulfillment.decided_on as Formula (set on when_condition) (7): shipping = lambda row: row.task_action == 'ship'  
   [...]  
-    13. Derive SysTaskOrderFulfillment.claimed_on as Formula (set on when_condition) (5): holding = lambda row: row.task_action in ('claim' [...]  
+    12. Derive SysTaskOrderFulfillment.assigned_role as Formula (set on when_condition) (1): inserting = lambda row, logic_row: logic_row.is_i [...]  
+    13. Derive SysTaskOrderFulfillment.created_on as Formula (set on when_condition) (3): inserting = lambda row, logic_row: logic_row.is_i [...]  
     14. Derive SysTaskOrderFulfillment.decided_by as Formula (set on when_condition) (6): shipping = lambda row: row.task_action == 'ship'  
-    15. Derive SysTaskOrderFulfillment.claimed_by as Formula (set on when_condition) (4): holding = lambda row: row.task_action in ('claim' [...]  
-    16. Derive SysTaskOrderFulfillment.created_by as Formula (set on when_condition) (2): inserting = lambda row, logic_row: logic_row.is_i [...]  
+    15. Derive SysTaskOrderFulfillment.claimed_on as Formula (set on when_condition) (5): holding = lambda row: row.task_action in ('claim' [...]  
+    16. Derive SysTaskOrderFulfillment.claimed_by as Formula (set on when_condition) (4): holding = lambda row: row.task_action in ('claim' [...]  
 ```
 **Logic Log** in Scenario: An Order cannot be shipped directly (4 transactions)
 ```
-Logic Phase:		ROW LOGIC		(session=0x109f27020, at=15:08:12.794, user=sam, request=POST /api/Order/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,794 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 37, CreatedOn: None, date_shipped: None, amount_total: None, order_status: None, item_count: None  row: 0x10aabd090  session: 0x109f27020  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,794 - logic_logger - INFO
-..Order[None] {server_defaults: order_status item_count } id: None, notes: behave test, customer_id: 37, CreatedOn: None, date_shipped: None, amount_total: None, order_status: Started, item_count: 0  row: 0x10aabd090  session: 0x109f27020  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,794 - logic_logger - INFO
-..Order[None] {server aggregate_defaults: amount_total item_count } id: None, notes: behave test, customer_id: 37, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10aabd090  session: 0x109f27020  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,794 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109f27020, at=15:08:12.795, user=sam, request=POST /api/Order/)   										 - 2026-12-23 15:08:12,795 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f27020, at=15:08:12.795, user=sam, request=POST /api/Order/)   										 - 2026-12-23 15:08:12,795 - logic_logger - INFO
-..Order[43] {AfterFlush Event} id: 43, notes: behave test, customer_id: 37, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10aabd090  session: 0x109f27020  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,795 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a3130, at=18:33:20.355, user=sam, request=POST /api/Order/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:20,355 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 37, CreatedOn: None, date_shipped: None, amount_total: None, order_status: None, item_count: None  row: 0x10cf32b70  session: 0x10c3a3130  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,355 - logic_logger - INFO
+..Order[None] {server_defaults: order_status item_count } id: None, notes: behave test, customer_id: 37, CreatedOn: None, date_shipped: None, amount_total: None, order_status: Started, item_count: 0  row: 0x10cf32b70  session: 0x10c3a3130  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,355 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total item_count } id: None, notes: behave test, customer_id: 37, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10cf32b70  session: 0x10c3a3130  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,356 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a3130, at=18:33:20.356, user=sam, request=POST /api/Order/)   										 - 2026-12-23 18:33:20,356 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a3130, at=18:33:20.356, user=sam, request=POST /api/Order/)   										 - 2026-12-23 18:33:20,356 - logic_logger - INFO
+..Order[43] {AfterFlush Event} id: 43, notes: behave test, customer_id: 37, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10cf32b70  session: 0x10c3a3130  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,356 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x10ab08f30, at=15:08:12.798, user=sam, request=POST /api/Item/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,798 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: 43, product_id: 1, quantity: 2, amount: None, unit_price: None  row: 0x10aaa1d50  session: 0x10ab08f30  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,798 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 43, product_id: 1, quantity: 2, amount: None, unit_price: 150.0000000000  row: 0x10aaa1d50  session: 0x10ab08f30  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,799 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: 43, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10aaa1d50  session: 0x10ab08f30  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,799 - logic_logger - INFO
-....Order[43] {Update - Adjusting order: item_count, amount_total} id: 43, notes: behave test, customer_id: 37, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10ab25950  session: 0x10ab08f30  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,799 - logic_logger - INFO
-......Customer[37] {Update - Adjusting customer: balance} id: 37, name: Test 1798067292790097000, balance:  [0E-10-->] 300.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10aa76950  session: 0x10ab08f30  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,799 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10ab08f30, at=15:08:12.800, user=sam, request=POST /api/Item/)   										 - 2026-12-23 15:08:12,800 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10ab08f30, at=15:08:12.801, user=sam, request=POST /api/Item/)   										 - 2026-12-23 15:08:12,801 - logic_logger - INFO
-....Order[43] {AfterFlush Event} id: 43, notes: behave test, customer_id: 37, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10ab25950  session: 0x10ab08f30  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,801 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10cf5d040, at=18:33:20.359, user=sam, request=POST /api/Item/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:20,359 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 43, product_id: 1, quantity: 2, amount: None, unit_price: None  row: 0x10cee7b50  session: 0x10cf5d040  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,359 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 43, product_id: 1, quantity: 2, amount: None, unit_price: 150.0000000000  row: 0x10cee7b50  session: 0x10cf5d040  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,360 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 43, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10cee7b50  session: 0x10cf5d040  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,360 - logic_logger - INFO
+....Order[43] {Update - Adjusting order: item_count, amount_total} id: 43, notes: behave test, customer_id: 37, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10cfb9950  session: 0x10cf5d040  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,360 - logic_logger - INFO
+......Customer[37] {Update - Adjusting customer: balance} id: 37, name: Test 1798079600351769000, balance:  [0E-10-->] 300.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10cf03a50  session: 0x10cf5d040  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,360 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10cf5d040, at=18:33:20.361, user=sam, request=POST /api/Item/)   										 - 2026-12-23 18:33:20,361 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10cf5d040, at=18:33:20.361, user=sam, request=POST /api/Item/)   										 - 2026-12-23 18:33:20,361 - logic_logger - INFO
+....Order[43] {AfterFlush Event} id: 43, notes: behave test, customer_id: 37, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10cfb9950  session: 0x10cf5d040  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,361 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x10ab099d0, at=15:08:12.804, user=sam, request=POST /api/Order/43/submit) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,804 - logic_logger - INFO
-..Order[43] {Update - client} id: 43, notes: behave test, customer_id: 37, CreatedOn: None, date_shipped: None, amount_total: 300.0000000000, order_status: Started, item_count: 1  row: 0x10ab25590  session: 0x10ab099d0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,804 - logic_logger - INFO
-..Order[43] {State order_status: Started --submit--> Ready to Ship} id: 43, notes: behave test, customer_id: 37, CreatedOn: None, date_shipped: None, amount_total: 300.0000000000, order_status:  [Started-->] Ready to Ship, item_count: 1  row: 0x10ab25590  session: 0x10ab099d0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,804 - logic_logger - INFO
-....SysTaskOrderFulfillment[None] {server_defaults: task_status } id: None, order_id: None, task_status: Queued, assigned_role: None, claimed_by: None, claimed_on: None, reason: None, created_by: None, created_on: None, decided_by: None, decided_on: None  row: 0x10a9a2e60  session: 0x10ab099d0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,805 - logic_logger - INFO
-....SysTaskOrderFulfillment[None] {Insert - ready to ship} id: None, order_id: None, task_status: Queued, assigned_role: None, claimed_by: None, claimed_on: None, reason: Order 43 is ready to ship, created_by: None, created_on: None, decided_by: None, decided_on: None  row: 0x10a9a2e60  session: 0x10ab099d0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,805 - logic_logger - INFO
-....SysTaskOrderFulfillment[None] {Formula assigned_role} id: None, order_id: None, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 43 is ready to ship, created_by: None, created_on: None, decided_by: None, decided_on: None  row: 0x10a9a2e60  session: 0x10ab099d0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,806 - logic_logger - INFO
-....SysTaskOrderFulfillment[None] {Formula created_by} id: None, order_id: None, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 43 is ready to ship, created_by: sam, created_on: None, decided_by: None, decided_on: None  row: 0x10a9a2e60  session: 0x10ab099d0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,806 - logic_logger - INFO
-....SysTaskOrderFulfillment[None] {Formula created_on} id: None, order_id: None, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 43 is ready to ship, created_by: sam, created_on: 2026-12-23 15:08:12.806414, decided_by: None, decided_on: None  row: 0x10a9a2e60  session: 0x10ab099d0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,806 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10ab099d0, at=15:08:12.806, user=sam, request=POST /api/Order/43/submit)   										 - 2026-12-23 15:08:12,806 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10ab099d0, at=15:08:12.806, user=sam, request=POST /api/Order/43/submit)   										 - 2026-12-23 15:08:12,807 - logic_logger - INFO
-..Order[43] {AfterFlush Event} id: 43, notes: behave test, customer_id: 37, CreatedOn: None, date_shipped: None, amount_total: 300.0000000000, order_status:  [Started-->] Ready to Ship, item_count: 1  row: 0x10ab25590  session: 0x10ab099d0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,807 - logic_logger - INFO
-....SysTaskOrderFulfillment[9] {AfterFlush Event} id: 9, order_id: 43, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 43 is ready to ship, created_by: sam, created_on: 2026-12-23 15:08:12.806414, decided_by: None, decided_on: None  row: 0x10a9a2e60  session: 0x10ab099d0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,807 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10cf5c5a0, at=18:33:20.365, user=sam, request=POST /api/Order/43/submit) (sqlalchemy before_flush)			 - 2026-12-23 18:33:20,365 - logic_logger - INFO
+..Order[43] {Update - client} id: 43, notes: behave test, customer_id: 37, CreatedOn: None, date_shipped: None, amount_total: 300.0000000000, order_status: Started, item_count: 1  row: 0x10cfb8eb0  session: 0x10cf5c5a0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,365 - logic_logger - INFO
+..Order[43] {State order_status: Started --submit--> Ready to Ship} id: 43, notes: behave test, customer_id: 37, CreatedOn: None, date_shipped: None, amount_total: 300.0000000000, order_status:  [Started-->] Ready to Ship, item_count: 1  row: 0x10cfb8eb0  session: 0x10cf5c5a0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,365 - logic_logger - INFO
+....SysTaskOrderFulfillment[None] {server_defaults: task_status } id: None, order_id: None, task_status: Queued, assigned_role: None, claimed_by: None, claimed_on: None, reason: None, created_by: None, created_on: None, decided_by: None, decided_on: None  row: 0x10cfd4310  session: 0x10cf5c5a0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,366 - logic_logger - INFO
+....SysTaskOrderFulfillment[None] {Insert - ready to ship} id: None, order_id: None, task_status: Queued, assigned_role: None, claimed_by: None, claimed_on: None, reason: Order 43 is ready to ship, created_by: None, created_on: None, decided_by: None, decided_on: None  row: 0x10cfd4310  session: 0x10cf5c5a0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,366 - logic_logger - INFO
+....SysTaskOrderFulfillment[None] {Formula assigned_role} id: None, order_id: None, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 43 is ready to ship, created_by: None, created_on: None, decided_by: None, decided_on: None  row: 0x10cfd4310  session: 0x10cf5c5a0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,366 - logic_logger - INFO
+....SysTaskOrderFulfillment[None] {Formula created_by} id: None, order_id: None, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 43 is ready to ship, created_by: sam, created_on: None, decided_by: None, decided_on: None  row: 0x10cfd4310  session: 0x10cf5c5a0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,366 - logic_logger - INFO
+....SysTaskOrderFulfillment[None] {Formula created_on} id: None, order_id: None, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 43 is ready to ship, created_by: sam, created_on: 2026-12-23 18:33:20.366821, decided_by: None, decided_on: None  row: 0x10cfd4310  session: 0x10cf5c5a0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,366 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10cf5c5a0, at=18:33:20.366, user=sam, request=POST /api/Order/43/submit)   										 - 2026-12-23 18:33:20,366 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10cf5c5a0, at=18:33:20.367, user=sam, request=POST /api/Order/43/submit)   										 - 2026-12-23 18:33:20,367 - logic_logger - INFO
+..Order[43] {AfterFlush Event} id: 43, notes: behave test, customer_id: 37, CreatedOn: None, date_shipped: None, amount_total: 300.0000000000, order_status:  [Started-->] Ready to Ship, item_count: 1  row: 0x10cfb8eb0  session: 0x10cf5c5a0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,367 - logic_logger - INFO
+....SysTaskOrderFulfillment[9] {AfterFlush Event} id: 9, order_id: 43, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 43 is ready to ship, created_by: sam, created_on: 2026-12-23 18:33:20.366821, decided_by: None, decided_on: None  row: 0x10cfd4310  session: 0x10cf5c5a0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,367 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x10ab09260, at=15:08:12.812, user=sam, request=PATCH /api/Order/43/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,812 - logic_logger - INFO
-..Order[43] {Update - client} id: 43, notes: behave test, customer_id: 37, CreatedOn: None, date_shipped: None, amount_total: 300.0000000000, order_status: Ready to Ship, item_count: 1  row: 0x10ab26990  session: 0x10ab09260  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,812 - logic_logger - INFO
-..Order[43] {State order_status: Ready to Ship --ship--> Shipped} id: 43, notes: behave test, customer_id: 37, CreatedOn: None, date_shipped: None, amount_total: 300.0000000000, order_status:  [Ready to Ship-->] Shipped, item_count: 1  row: 0x10ab26990  session: 0x10ab09260  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,812 - logic_logger - INFO
-..Order[43] {Formula date_shipped} id: 43, notes: behave test, customer_id: 37, CreatedOn: None, date_shipped:  [None-->] 2026-12-23, amount_total: 300.0000000000, order_status:  [Ready to Ship-->] Shipped, item_count: 1  row: 0x10ab26990  session: 0x10ab09260  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,812 - logic_logger - INFO
-....Customer[37] {Update - Adjusting customer: balance} id: 37, name: Test 1798067292790097000, balance:  [300.0000000000-->] 0E-10, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10aa5db50  session: 0x10ab09260  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,813 - logic_logger - INFO
-..Order[43] {Constraint Failure (Order.ship_on_task): Order 43: Ship is done on its fulfillment task, by the warehouse} id: 43, notes: behave test, customer_id: 37, CreatedOn: None, date_shipped:  [None-->] 2026-12-23, amount_total: 300.0000000000, order_status:  [Ready to Ship-->] Shipped, item_count: 1  row: 0x10ab26990  session: 0x10ab09260  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,813 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10cf5c7c0, at=18:33:20.372, user=sam, request=PATCH /api/Order/43/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:20,372 - logic_logger - INFO
+..Order[43] {Update - client} id: 43, notes: behave test, customer_id: 37, CreatedOn: None, date_shipped: None, amount_total: 300.0000000000, order_status: Ready to Ship, item_count: 1  row: 0x10cfba990  session: 0x10cf5c7c0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,372 - logic_logger - INFO
+..Order[43] {State order_status: Ready to Ship --ship--> Shipped} id: 43, notes: behave test, customer_id: 37, CreatedOn: None, date_shipped: None, amount_total: 300.0000000000, order_status:  [Ready to Ship-->] Shipped, item_count: 1  row: 0x10cfba990  session: 0x10cf5c7c0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,372 - logic_logger - INFO
+..Order[43] {Formula date_shipped} id: 43, notes: behave test, customer_id: 37, CreatedOn: None, date_shipped:  [None-->] 2026-12-23, amount_total: 300.0000000000, order_status:  [Ready to Ship-->] Shipped, item_count: 1  row: 0x10cfba990  session: 0x10cf5c7c0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,372 - logic_logger - INFO
+....Customer[37] {Update - Adjusting customer: balance} id: 37, name: Test 1798079600351769000, balance:  [300.0000000000-->] 0E-10, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10cf000d0  session: 0x10cf5c7c0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,372 - logic_logger - INFO
+..Order[43] {Constraint Failure (Order.ship_on_task): Order 43: Ship is done on its fulfillment task, by the warehouse} id: 43, notes: behave test, customer_id: 37, CreatedOn: None, date_shipped:  [None-->] 2026-12-23, amount_total: 300.0000000000, order_status:  [Ready to Ship-->] Shipped, item_count: 1  row: 0x10cfba990  session: 0x10cf5c7c0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,373 - logic_logger - INFO
 
 ```
 </details>
@@ -3431,39 +3452,39 @@ Logic Phase:		ROW LOGIC		(session=0x10ab09260, at=15:08:12.812, user=sam, reques
     1. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None and row.order_status != 'Cancelled'))  
   Order  
     2. Derive Order.date_shipped as Formula (set on when_condition) (1): Rule.formula(derive=models.Order.date_shipped, as [...]  
-    3. Derive Order.amount_total as Sum(Item.amount Where  - None)  
-    4. Derive Order.item_count as Count(Item Where  - None)  
+    3. Derive Order.item_count as Count(Item Where  - None)  
+    4. Derive Order.amount_total as Sum(Item.amount Where  - None)  
     5. Constraint Order.date_shipped_by_ship  
   Item  
-    6. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
-    7. Derive Item.unit_price as Copy(product.unit_price)  
+    6. Derive Item.unit_price as Copy(product.unit_price)  
+    7. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
 ```
 **Logic Log** in Scenario: date_shipped cannot be set by hand (3 transactions)
 ```
-Logic Phase:		ROW LOGIC		(session=0x109f26cf0, at=15:08:12.822, user=sam, request=POST /api/Order/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,822 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 38, CreatedOn: None, date_shipped: None, amount_total: None, order_status: None, item_count: None  row: 0x10aadd450  session: 0x109f26cf0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,822 - logic_logger - INFO
-..Order[None] {server_defaults: order_status item_count } id: None, notes: behave test, customer_id: 38, CreatedOn: None, date_shipped: None, amount_total: None, order_status: Started, item_count: 0  row: 0x10aadd450  session: 0x109f26cf0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,823 - logic_logger - INFO
-..Order[None] {server aggregate_defaults: amount_total item_count } id: None, notes: behave test, customer_id: 38, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10aadd450  session: 0x109f26cf0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,823 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109f26cf0, at=15:08:12.823, user=sam, request=POST /api/Order/)   										 - 2026-12-23 15:08:12,823 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f26cf0, at=15:08:12.824, user=sam, request=POST /api/Order/)   										 - 2026-12-23 15:08:12,824 - logic_logger - INFO
-..Order[44] {AfterFlush Event} id: 44, notes: behave test, customer_id: 38, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10aadd450  session: 0x109f26cf0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,824 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a3460, at=18:33:20.381, user=sam, request=POST /api/Order/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:20,381 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 38, CreatedOn: None, date_shipped: None, amount_total: None, order_status: None, item_count: None  row: 0x10ce03d90  session: 0x10c3a3460  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,381 - logic_logger - INFO
+..Order[None] {server_defaults: order_status item_count } id: None, notes: behave test, customer_id: 38, CreatedOn: None, date_shipped: None, amount_total: None, order_status: Started, item_count: 0  row: 0x10ce03d90  session: 0x10c3a3460  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,381 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total item_count } id: None, notes: behave test, customer_id: 38, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10ce03d90  session: 0x10c3a3460  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,382 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a3460, at=18:33:20.382, user=sam, request=POST /api/Order/)   										 - 2026-12-23 18:33:20,382 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a3460, at=18:33:20.383, user=sam, request=POST /api/Order/)   										 - 2026-12-23 18:33:20,383 - logic_logger - INFO
+..Order[44] {AfterFlush Event} id: 44, notes: behave test, customer_id: 38, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10ce03d90  session: 0x10c3a3460  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,383 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109f279b0, at=15:08:12.826, user=sam, request=POST /api/Item/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,826 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: 44, product_id: 1, quantity: 2, amount: None, unit_price: None  row: 0x10aa5d0d0  session: 0x109f279b0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,827 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 44, product_id: 1, quantity: 2, amount: None, unit_price: 150.0000000000  row: 0x10aa5d0d0  session: 0x109f279b0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,827 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: 44, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10aa5d0d0  session: 0x109f279b0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,827 - logic_logger - INFO
-....Order[44] {Update - Adjusting order: item_count, amount_total} id: 44, notes: behave test, customer_id: 38, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10ab263f0  session: 0x109f279b0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,827 - logic_logger - INFO
-......Customer[38] {Update - Adjusting customer: balance} id: 38, name: Test 1798067292818470000, balance:  [0E-10-->] 300.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10ab301d0  session: 0x109f279b0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,828 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109f279b0, at=15:08:12.828, user=sam, request=POST /api/Item/)   										 - 2026-12-23 15:08:12,828 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f279b0, at=15:08:12.829, user=sam, request=POST /api/Item/)   										 - 2026-12-23 15:08:12,829 - logic_logger - INFO
-....Order[44] {AfterFlush Event} id: 44, notes: behave test, customer_id: 38, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10ab263f0  session: 0x109f279b0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,829 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a3df0, at=18:33:20.385, user=sam, request=POST /api/Item/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:20,385 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 44, product_id: 1, quantity: 2, amount: None, unit_price: None  row: 0x10cf00a50  session: 0x10c3a3df0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,385 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 44, product_id: 1, quantity: 2, amount: None, unit_price: 150.0000000000  row: 0x10cf00a50  session: 0x10c3a3df0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,386 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 44, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10cf00a50  session: 0x10c3a3df0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,386 - logic_logger - INFO
+....Order[44] {Update - Adjusting order: item_count, amount_total} id: 44, notes: behave test, customer_id: 38, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10cfb9a90  session: 0x10c3a3df0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,386 - logic_logger - INFO
+......Customer[38] {Update - Adjusting customer: balance} id: 38, name: Test 1798079600377636000, balance:  [0E-10-->] 300.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10cfa5250  session: 0x10c3a3df0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,386 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a3df0, at=18:33:20.387, user=sam, request=POST /api/Item/)   										 - 2026-12-23 18:33:20,387 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a3df0, at=18:33:20.388, user=sam, request=POST /api/Item/)   										 - 2026-12-23 18:33:20,388 - logic_logger - INFO
+....Order[44] {AfterFlush Event} id: 44, notes: behave test, customer_id: 38, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10cfb9a90  session: 0x10c3a3df0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,388 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109f26e00, at=15:08:12.833, user=sam, request=PATCH /api/Order/44/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,833 - logic_logger - INFO
-..Order[44] {Update - client} id: 44, notes: behave test, customer_id: 38, CreatedOn: None, date_shipped:  [None-->] 2026-12-01 00:00:00, amount_total: 300.0000000000, order_status: Started, item_count: 1  row: 0x10ab26e90  session: 0x109f26e00  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,833 - logic_logger - INFO
-....Customer[38] {Update - Adjusting customer: balance} id: 38, name: Test 1798067292818470000, balance:  [300.0000000000-->] 0E-10, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10a967ed0  session: 0x109f26e00  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,833 - logic_logger - INFO
-..Order[44] {Constraint Failure (Order.date_shipped_by_ship): Order 44: date_shipped is set only by Ship} id: 44, notes: behave test, customer_id: 38, CreatedOn: None, date_shipped:  [None-->] 2026-12-01 00:00:00, amount_total: 300.0000000000, order_status: Started, item_count: 1  row: 0x10ab26e90  session: 0x109f26e00  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,834 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a28b0, at=18:33:20.392, user=sam, request=PATCH /api/Order/44/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:20,392 - logic_logger - INFO
+..Order[44] {Update - client} id: 44, notes: behave test, customer_id: 38, CreatedOn: None, date_shipped:  [None-->] 2026-12-01 00:00:00, amount_total: 300.0000000000, order_status: Started, item_count: 1  row: 0x10cfbae90  session: 0x10c3a28b0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,392 - logic_logger - INFO
+....Customer[38] {Update - Adjusting customer: balance} id: 38, name: Test 1798079600377636000, balance:  [300.0000000000-->] 0E-10, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10cee5ed0  session: 0x10c3a28b0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,392 - logic_logger - INFO
+..Order[44] {Constraint Failure (Order.date_shipped_by_ship): Order 44: date_shipped is set only by Ship} id: 44, notes: behave test, customer_id: 38, CreatedOn: None, date_shipped:  [None-->] 2026-12-01 00:00:00, amount_total: 300.0000000000, order_status: Started, item_count: 1  row: 0x10cfbae90  session: 0x10c3a28b0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,393 - logic_logger - INFO
 
 ```
 </details>
@@ -3471,7 +3492,7 @@ Logic Phase:		ROW LOGIC		(session=0x109f26e00, at=15:08:12.833, user=sam, reques
 &nbsp;
 &nbsp;
 
-#### Scenario: The status cannot be set directly ✅ (0.03 s)
+#### Scenario: The status cannot be set directly ✅ (0.02 s)
 &emsp;  Scenario: The status cannot be set directly  
 &emsp;&emsp;    Given a new Customer with credit limit 2000  
 &emsp;&emsp;    And sam creates an Order with 2 Gadget  
@@ -3492,32 +3513,32 @@ Logic Phase:		ROW LOGIC		(session=0x109f26e00, at=15:08:12.833, user=sam, reques
     1. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None and row.order_status != 'Cancelled'))  
   Order  
     2. Derive Order.date_shipped as Formula (set on when_condition) (1): Rule.formula(derive=models.Order.date_shipped, as [...]  
-    3. Derive Order.amount_total as Sum(Item.amount Where  - None)  
-    4. Derive Order.item_count as Count(Item Where  - None)  
+    3. Derive Order.item_count as Count(Item Where  - None)  
+    4. Derive Order.amount_total as Sum(Item.amount Where  - None)  
   Item  
-    5. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
-    6. Derive Item.unit_price as Copy(product.unit_price)  
+    5. Derive Item.unit_price as Copy(product.unit_price)  
+    6. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
 ```
 **Logic Log** in Scenario: The status cannot be set directly (2 transactions)
 ```
-Logic Phase:		ROW LOGIC		(session=0x10ab08e20, at=15:08:12.843, user=sam, request=POST /api/Order/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,843 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 39, CreatedOn: None, date_shipped: None, amount_total: None, order_status: None, item_count: None  row: 0x10ab27ed0  session: 0x10ab08e20  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,843 - logic_logger - INFO
-..Order[None] {server_defaults: order_status item_count } id: None, notes: behave test, customer_id: 39, CreatedOn: None, date_shipped: None, amount_total: None, order_status: Started, item_count: 0  row: 0x10ab27ed0  session: 0x10ab08e20  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,843 - logic_logger - INFO
-..Order[None] {server aggregate_defaults: amount_total item_count } id: None, notes: behave test, customer_id: 39, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10ab27ed0  session: 0x10ab08e20  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,843 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10ab08e20, at=15:08:12.844, user=sam, request=POST /api/Order/)   										 - 2026-12-23 15:08:12,844 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10ab08e20, at=15:08:12.844, user=sam, request=POST /api/Order/)   										 - 2026-12-23 15:08:12,844 - logic_logger - INFO
-..Order[45] {AfterFlush Event} id: 45, notes: behave test, customer_id: 39, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10ab27ed0  session: 0x10ab08e20  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,844 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10cf5caf0, at=18:33:20.401, user=sam, request=POST /api/Order/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:20,401 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 39, CreatedOn: None, date_shipped: None, amount_total: None, order_status: None, item_count: None  row: 0x10cfbbed0  session: 0x10cf5caf0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,401 - logic_logger - INFO
+..Order[None] {server_defaults: order_status item_count } id: None, notes: behave test, customer_id: 39, CreatedOn: None, date_shipped: None, amount_total: None, order_status: Started, item_count: 0  row: 0x10cfbbed0  session: 0x10cf5caf0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,401 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total item_count } id: None, notes: behave test, customer_id: 39, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10cfbbed0  session: 0x10cf5caf0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,402 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10cf5caf0, at=18:33:20.402, user=sam, request=POST /api/Order/)   										 - 2026-12-23 18:33:20,402 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10cf5caf0, at=18:33:20.402, user=sam, request=POST /api/Order/)   										 - 2026-12-23 18:33:20,402 - logic_logger - INFO
+..Order[45] {AfterFlush Event} id: 45, notes: behave test, customer_id: 39, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10cfbbed0  session: 0x10cf5caf0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,402 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x10ab08270, at=15:08:12.850, user=sam, request=POST /api/Item/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,850 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: 45, product_id: 1, quantity: 2, amount: None, unit_price: None  row: 0x10a9724d0  session: 0x10ab08270  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,850 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 45, product_id: 1, quantity: 2, amount: None, unit_price: 150.0000000000  row: 0x10a9724d0  session: 0x10ab08270  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,852 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: 45, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10a9724d0  session: 0x10ab08270  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,852 - logic_logger - INFO
-....Order[45] {Update - Adjusting order: item_count, amount_total} id: 45, notes: behave test, customer_id: 39, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x109fa4370  session: 0x10ab08270  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,852 - logic_logger - INFO
-......Customer[39] {Update - Adjusting customer: balance} id: 39, name: Test 1798067292839029000, balance:  [0E-10-->] 300.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10ab33f50  session: 0x10ab08270  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,853 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10ab08270, at=15:08:12.854, user=sam, request=POST /api/Item/)   										 - 2026-12-23 15:08:12,854 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10ab08270, at=15:08:12.855, user=sam, request=POST /api/Item/)   										 - 2026-12-23 15:08:12,855 - logic_logger - INFO
-....Order[45] {AfterFlush Event} id: 45, notes: behave test, customer_id: 39, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x109fa4370  session: 0x10ab08270  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,855 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10cf5c8d0, at=18:33:20.405, user=sam, request=POST /api/Item/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:20,405 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 45, product_id: 1, quantity: 2, amount: None, unit_price: None  row: 0x10cee57d0  session: 0x10cf5c8d0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,405 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 45, product_id: 1, quantity: 2, amount: None, unit_price: 150.0000000000  row: 0x10cee57d0  session: 0x10cf5c8d0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,406 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 45, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10cee57d0  session: 0x10cf5c8d0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,406 - logic_logger - INFO
+....Order[45] {Update - Adjusting order: item_count, amount_total} id: 45, notes: behave test, customer_id: 39, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10c3aead0  session: 0x10cf5c8d0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,406 - logic_logger - INFO
+......Customer[39] {Update - Adjusting customer: balance} id: 39, name: Test 1798079600397557000, balance:  [0E-10-->] 300.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10cee72d0  session: 0x10cf5c8d0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,406 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10cf5c8d0, at=18:33:20.407, user=sam, request=POST /api/Item/)   										 - 2026-12-23 18:33:20,407 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10cf5c8d0, at=18:33:20.408, user=sam, request=POST /api/Item/)   										 - 2026-12-23 18:33:20,408 - logic_logger - INFO
+....Order[45] {AfterFlush Event} id: 45, notes: behave test, customer_id: 39, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10c3aead0  session: 0x10cf5c8d0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,408 - logic_logger - INFO
 
 ```
 </details>
@@ -3525,7 +3546,7 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10ab08270, at=15:08:12.855, user=sam,
 &nbsp;
 &nbsp;
 
-#### Scenario: Cancelling a Started Order ✅ (0.03 s)
+#### Scenario: Cancelling a Started Order ✅ (0.02 s)
 &emsp;  Scenario: Cancelling a Started Order  
 &emsp;&emsp;    Given a new Customer with credit limit 2000  
 &emsp;&emsp;    And sam creates an Order with 2 Gadget  
@@ -3548,43 +3569,43 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10ab08270, at=15:08:12.855, user=sam,
     1. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None and row.order_status != 'Cancelled'))  
   Order  
     2. Derive Order.date_shipped as Formula (set on when_condition) (1): Rule.formula(derive=models.Order.date_shipped, as [...]  
-    3. Derive Order.amount_total as Sum(Item.amount Where  - None)  
-    4. Derive Order.item_count as Count(Item Where  - None)  
-    5. RowEvent Order._withdraw_open_tasks() name: withdraw_open_tasks  
-    6. State Rule Order.order_status (action: order_action)  
+    3. Derive Order.item_count as Count(Item Where  - None)  
+    4. Derive Order.amount_total as Sum(Item.amount Where  - None)  
+    5. State Rule Order.order_status (action: order_action)  
+    6. RowEvent Order._withdraw_open_tasks() name: withdraw_open_tasks  
   Item  
-    7. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
-    8. Derive Item.unit_price as Copy(product.unit_price)  
+    7. Derive Item.unit_price as Copy(product.unit_price)  
+    8. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
 ```
 **Logic Log** in Scenario: Cancelling a Started Order (3 transactions)
 ```
-Logic Phase:		ROW LOGIC		(session=0x109f27ce0, at=15:08:12.872, user=sam, request=POST /api/Order/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,872 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 40, CreatedOn: None, date_shipped: None, amount_total: None, order_status: None, item_count: None  row: 0x10aadf250  session: 0x109f27ce0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,872 - logic_logger - INFO
-..Order[None] {server_defaults: order_status item_count } id: None, notes: behave test, customer_id: 40, CreatedOn: None, date_shipped: None, amount_total: None, order_status: Started, item_count: 0  row: 0x10aadf250  session: 0x109f27ce0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,872 - logic_logger - INFO
-..Order[None] {server aggregate_defaults: amount_total item_count } id: None, notes: behave test, customer_id: 40, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10aadf250  session: 0x109f27ce0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,872 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109f27ce0, at=15:08:12.873, user=sam, request=POST /api/Order/)   										 - 2026-12-23 15:08:12,873 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f27ce0, at=15:08:12.873, user=sam, request=POST /api/Order/)   										 - 2026-12-23 15:08:12,873 - logic_logger - INFO
-..Order[46] {AfterFlush Event} id: 46, notes: behave test, customer_id: 40, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10aadf250  session: 0x109f27ce0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,873 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a2f10, at=18:33:20.418, user=sam, request=POST /api/Order/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:20,418 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 40, CreatedOn: None, date_shipped: None, amount_total: None, order_status: None, item_count: None  row: 0x10ce03e30  session: 0x10c3a2f10  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,418 - logic_logger - INFO
+..Order[None] {server_defaults: order_status item_count } id: None, notes: behave test, customer_id: 40, CreatedOn: None, date_shipped: None, amount_total: None, order_status: Started, item_count: 0  row: 0x10ce03e30  session: 0x10c3a2f10  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,418 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total item_count } id: None, notes: behave test, customer_id: 40, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10ce03e30  session: 0x10c3a2f10  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,418 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a2f10, at=18:33:20.419, user=sam, request=POST /api/Order/)   										 - 2026-12-23 18:33:20,419 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a2f10, at=18:33:20.419, user=sam, request=POST /api/Order/)   										 - 2026-12-23 18:33:20,419 - logic_logger - INFO
+..Order[46] {AfterFlush Event} id: 46, notes: behave test, customer_id: 40, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10ce03e30  session: 0x10c3a2f10  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,419 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109f27f00, at=15:08:12.876, user=sam, request=POST /api/Item/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,876 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: 46, product_id: 1, quantity: 2, amount: None, unit_price: None  row: 0x10a9708d0  session: 0x109f27f00  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,876 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 46, product_id: 1, quantity: 2, amount: None, unit_price: 150.0000000000  row: 0x10a9708d0  session: 0x109f27f00  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,877 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: 46, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10a9708d0  session: 0x109f27f00  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,877 - logic_logger - INFO
-....Order[46] {Update - Adjusting order: item_count, amount_total} id: 46, notes: behave test, customer_id: 40, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10ab27bb0  session: 0x109f27f00  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,877 - logic_logger - INFO
-......Customer[40] {Update - Adjusting customer: balance} id: 40, name: Test 1798067292867262000, balance:  [0E-10-->] 300.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10aa77e50  session: 0x109f27f00  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,877 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109f27f00, at=15:08:12.878, user=sam, request=POST /api/Item/)   										 - 2026-12-23 15:08:12,878 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f27f00, at=15:08:12.879, user=sam, request=POST /api/Item/)   										 - 2026-12-23 15:08:12,879 - logic_logger - INFO
-....Order[46] {AfterFlush Event} id: 46, notes: behave test, customer_id: 40, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10ab27bb0  session: 0x109f27f00  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,879 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a3350, at=18:33:20.422, user=sam, request=POST /api/Item/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:20,422 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 46, product_id: 1, quantity: 2, amount: None, unit_price: None  row: 0x10cfa5750  session: 0x10c3a3350  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,422 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 46, product_id: 1, quantity: 2, amount: None, unit_price: 150.0000000000  row: 0x10cfa5750  session: 0x10c3a3350  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,422 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 46, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10cfa5750  session: 0x10c3a3350  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,422 - logic_logger - INFO
+....Order[46] {Update - Adjusting order: item_count, amount_total} id: 46, notes: behave test, customer_id: 40, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10cfbb930  session: 0x10c3a3350  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,423 - logic_logger - INFO
+......Customer[40] {Update - Adjusting customer: balance} id: 40, name: Test 1798079600414448000, balance:  [0E-10-->] 300.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10cedb1d0  session: 0x10c3a3350  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,423 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a3350, at=18:33:20.424, user=sam, request=POST /api/Item/)   										 - 2026-12-23 18:33:20,424 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a3350, at=18:33:20.424, user=sam, request=POST /api/Item/)   										 - 2026-12-23 18:33:20,424 - logic_logger - INFO
+....Order[46] {AfterFlush Event} id: 46, notes: behave test, customer_id: 40, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10cfbb930  session: 0x10c3a3350  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,424 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x10ab08e20, at=15:08:12.882, user=sam, request=POST /api/Order/46/cancel) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,882 - logic_logger - INFO
-..Order[46] {Update - client} id: 46, notes: behave test, customer_id: 40, CreatedOn: None, date_shipped: None, amount_total: 300.0000000000, order_status: Started, item_count: 1  row: 0x10ab27110  session: 0x10ab08e20  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,882 - logic_logger - INFO
-..Order[46] {State order_status: Started --cancel--> Cancelled} id: 46, notes: behave test, customer_id: 40, CreatedOn: None, date_shipped: None, amount_total: 300.0000000000, order_status:  [Started-->] Cancelled, item_count: 1  row: 0x10ab27110  session: 0x10ab08e20  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,883 - logic_logger - INFO
-....Customer[40] {Update - Adjusting customer: balance} id: 40, name: Test 1798067292867262000, balance:  [300.0000000000-->] 0E-10, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10aa5e150  session: 0x10ab08e20  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,883 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10ab08e20, at=15:08:12.884, user=sam, request=POST /api/Order/46/cancel)   										 - 2026-12-23 15:08:12,884 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10ab08e20, at=15:08:12.884, user=sam, request=POST /api/Order/46/cancel)   										 - 2026-12-23 15:08:12,884 - logic_logger - INFO
-..Order[46] {AfterFlush Event} id: 46, notes: behave test, customer_id: 40, CreatedOn: None, date_shipped: None, amount_total: 300.0000000000, order_status:  [Started-->] Cancelled, item_count: 1  row: 0x10ab27110  session: 0x10ab08e20  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,884 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10cf5caf0, at=18:33:20.427, user=sam, request=POST /api/Order/46/cancel) (sqlalchemy before_flush)			 - 2026-12-23 18:33:20,427 - logic_logger - INFO
+..Order[46] {Update - client} id: 46, notes: behave test, customer_id: 40, CreatedOn: None, date_shipped: None, amount_total: 300.0000000000, order_status: Started, item_count: 1  row: 0x10cfbb4d0  session: 0x10cf5caf0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,427 - logic_logger - INFO
+..Order[46] {State order_status: Started --cancel--> Cancelled} id: 46, notes: behave test, customer_id: 40, CreatedOn: None, date_shipped: None, amount_total: 300.0000000000, order_status:  [Started-->] Cancelled, item_count: 1  row: 0x10cfbb4d0  session: 0x10cf5caf0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,428 - logic_logger - INFO
+....Customer[40] {Update - Adjusting customer: balance} id: 40, name: Test 1798079600414448000, balance:  [300.0000000000-->] 0E-10, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10cf87350  session: 0x10cf5caf0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,428 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10cf5caf0, at=18:33:20.429, user=sam, request=POST /api/Order/46/cancel)   										 - 2026-12-23 18:33:20,429 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10cf5caf0, at=18:33:20.429, user=sam, request=POST /api/Order/46/cancel)   										 - 2026-12-23 18:33:20,429 - logic_logger - INFO
+..Order[46] {AfterFlush Event} id: 46, notes: behave test, customer_id: 40, CreatedOn: None, date_shipped: None, amount_total: 300.0000000000, order_status:  [Started-->] Cancelled, item_count: 1  row: 0x10cfbb4d0  session: 0x10cf5caf0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,429 - logic_logger - INFO
 
 ```
 </details>
@@ -3616,85 +3637,85 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10ab08e20, at=15:08:12.884, user=sam,
     1. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None and row.order_status != 'Cancelled'))  
   Order  
     2. Derive Order.date_shipped as Formula (set on when_condition) (1): Rule.formula(derive=models.Order.date_shipped, as [...]  
-    3. Derive Order.amount_total as Sum(Item.amount Where  - None)  
-    4. Derive Order.item_count as Count(Item Where  - None)  
+    3. Derive Order.item_count as Count(Item Where  - None)  
+    4. Derive Order.amount_total as Sum(Item.amount Where  - None)  
     5. RowEvent Order._create_approval_task() name: to_approval_queue  
     6. State Rule Order.order_status (action: order_action)  
     7. RowEvent Order._withdraw_open_tasks() name: withdraw_open_tasks  
   Item  
-    8. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
-    9. Derive Item.unit_price as Copy(product.unit_price)  
+    8. Derive Item.unit_price as Copy(product.unit_price)  
+    9. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
   SysTaskOrderApproval  
-    10. Derive SysTaskOrderApproval.escalated_on as Formula (set on when_condition) (3): escalating = lambda row: row.task_action == 'esca [...]  
+    10. Derive SysTaskOrderApproval.decided_by as Formula (set on when_condition) (8): deciding = lambda row: row.task_action in DECISIO [...]  
     11. Derive SysTaskOrderApproval.assigned_role as Formula (set on when_condition) (1): queued_or_escalated = lambda row, logic_row: logi [...]  
     12. Derive SysTaskOrderApproval.created_by as Formula (set on when_condition) (4): inserting = lambda row, logic_row: logic_row.is_i [...]  
-    13. Derive SysTaskOrderApproval.created_amount_total as Copy(order.amount_total)  
-    14. Derive SysTaskOrderApproval.respond_by as Formula (set on when_condition) (2): queued_or_escalated = lambda row, logic_row: logi [...]  
-    15. Derive SysTaskOrderApproval.claimed_by as Formula (set on when_condition) (6): holding = lambda row: row.task_action in ('claim' [...]  
-    16. Derive SysTaskOrderApproval.decided_by as Formula (set on when_condition) (8): deciding = lambda row: row.task_action in DECISIO [...]  
-    17. Derive SysTaskOrderApproval.created_on as Formula (set on when_condition) (5): inserting = lambda row, logic_row: logic_row.is_i [...]  
-    18. Derive SysTaskOrderApproval.claimed_on as Formula (set on when_condition) (7): holding = lambda row: row.task_action in ('claim' [...]  
-    19. Derive SysTaskOrderApproval.decided_on as Formula (set on when_condition) (9): deciding = lambda row: row.task_action in DECISIO [...]  
-    20. Derive SysTaskOrderApproval.decided_amount_total as Formula (set on when_condition) (10): deciding = lambda row: row.task_action in DECISIO [...]  
+    13. Derive SysTaskOrderApproval.created_on as Formula (set on when_condition) (5): inserting = lambda row, logic_row: logic_row.is_i [...]  
+    14. Derive SysTaskOrderApproval.claimed_on as Formula (set on when_condition) (7): holding = lambda row: row.task_action in ('claim' [...]  
+    15. Derive SysTaskOrderApproval.created_amount_total as Copy(order.amount_total)  
+    16. Derive SysTaskOrderApproval.escalated_on as Formula (set on when_condition) (3): escalating = lambda row: row.task_action == 'esca [...]  
+    17. Derive SysTaskOrderApproval.decided_on as Formula (set on when_condition) (9): deciding = lambda row: row.task_action in DECISIO [...]  
+    18. Derive SysTaskOrderApproval.decided_amount_total as Formula (set on when_condition) (10): deciding = lambda row: row.task_action in DECISIO [...]  
+    19. Derive SysTaskOrderApproval.respond_by as Formula (set on when_condition) (2): queued_or_escalated = lambda row, logic_row: logi [...]  
+    20. Derive SysTaskOrderApproval.claimed_by as Formula (set on when_condition) (6): holding = lambda row: row.task_action in ('claim' [...]  
     21. State Rule SysTaskOrderApproval.task_status (action: task_action)  
 ```
 **Logic Log** in Scenario: Cancelling an Order awaiting approval (5 transactions)
 ```
-Logic Phase:		ROW LOGIC		(session=0x10ab09480, at=15:08:12.895, user=sam, request=POST /api/Order/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,895 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 41, CreatedOn: None, date_shipped: None, amount_total: None, order_status: None, item_count: None  row: 0x10ab25e50  session: 0x10ab09480  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,895 - logic_logger - INFO
-..Order[None] {server_defaults: order_status item_count } id: None, notes: behave test, customer_id: 41, CreatedOn: None, date_shipped: None, amount_total: None, order_status: Started, item_count: 0  row: 0x10ab25e50  session: 0x10ab09480  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,895 - logic_logger - INFO
-..Order[None] {server aggregate_defaults: amount_total item_count } id: None, notes: behave test, customer_id: 41, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10ab25e50  session: 0x10ab09480  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,896 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10ab09480, at=15:08:12.896, user=sam, request=POST /api/Order/)   										 - 2026-12-23 15:08:12,896 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10ab09480, at=15:08:12.896, user=sam, request=POST /api/Order/)   										 - 2026-12-23 15:08:12,896 - logic_logger - INFO
-..Order[47] {AfterFlush Event} id: 47, notes: behave test, customer_id: 41, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10ab25e50  session: 0x10ab09480  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,896 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10cf5d150, at=18:33:20.439, user=sam, request=POST /api/Order/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:20,439 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 41, CreatedOn: None, date_shipped: None, amount_total: None, order_status: None, item_count: None  row: 0x10c05b610  session: 0x10cf5d150  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,439 - logic_logger - INFO
+..Order[None] {server_defaults: order_status item_count } id: None, notes: behave test, customer_id: 41, CreatedOn: None, date_shipped: None, amount_total: None, order_status: Started, item_count: 0  row: 0x10c05b610  session: 0x10cf5d150  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,439 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total item_count } id: None, notes: behave test, customer_id: 41, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10c05b610  session: 0x10cf5d150  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,439 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10cf5d150, at=18:33:20.440, user=sam, request=POST /api/Order/)   										 - 2026-12-23 18:33:20,440 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10cf5d150, at=18:33:20.440, user=sam, request=POST /api/Order/)   										 - 2026-12-23 18:33:20,440 - logic_logger - INFO
+..Order[47] {AfterFlush Event} id: 47, notes: behave test, customer_id: 41, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10c05b610  session: 0x10cf5d150  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,440 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x10ab08f30, at=15:08:12.899, user=sam, request=POST /api/Item/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,899 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: 47, product_id: 1, quantity: 10, amount: None, unit_price: None  row: 0x10ab30dd0  session: 0x10ab08f30  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,899 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 47, product_id: 1, quantity: 10, amount: None, unit_price: 150.0000000000  row: 0x10ab30dd0  session: 0x10ab08f30  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,900 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: 47, product_id: 1, quantity: 10, amount: 1500.0000000000, unit_price: 150.0000000000  row: 0x10ab30dd0  session: 0x10ab08f30  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,900 - logic_logger - INFO
-....Order[47] {Update - Adjusting order: item_count, amount_total} id: 47, notes: behave test, customer_id: 41, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 1500.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10ab70230  session: 0x10ab08f30  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,900 - logic_logger - INFO
-......Customer[41] {Update - Adjusting customer: balance} id: 41, name: Test 1798067292891654000, balance:  [0E-10-->] 1500.0000000000, credit_limit: 5000.0000000000, email: None, email_opt_out: None  row: 0x10aaa0fd0  session: 0x10ab08f30  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,900 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10ab08f30, at=15:08:12.901, user=sam, request=POST /api/Item/)   										 - 2026-12-23 15:08:12,901 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10ab08f30, at=15:08:12.902, user=sam, request=POST /api/Item/)   										 - 2026-12-23 15:08:12,902 - logic_logger - INFO
-....Order[47] {AfterFlush Event} id: 47, notes: behave test, customer_id: 41, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 1500.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10ab70230  session: 0x10ab08f30  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,902 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10cf5d040, at=18:33:20.443, user=sam, request=POST /api/Item/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:20,443 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 47, product_id: 1, quantity: 10, amount: None, unit_price: None  row: 0x10c411750  session: 0x10cf5d040  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,443 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 47, product_id: 1, quantity: 10, amount: None, unit_price: 150.0000000000  row: 0x10c411750  session: 0x10cf5d040  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,444 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 47, product_id: 1, quantity: 10, amount: 1500.0000000000, unit_price: 150.0000000000  row: 0x10c411750  session: 0x10cf5d040  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,444 - logic_logger - INFO
+....Order[47] {Update - Adjusting order: item_count, amount_total} id: 47, notes: behave test, customer_id: 41, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 1500.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10cff0190  session: 0x10cf5d040  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,444 - logic_logger - INFO
+......Customer[41] {Update - Adjusting customer: balance} id: 41, name: Test 1798079600435496000, balance:  [0E-10-->] 1500.0000000000, credit_limit: 5000.0000000000, email: None, email_opt_out: None  row: 0x10cf01ed0  session: 0x10cf5d040  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,444 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10cf5d040, at=18:33:20.445, user=sam, request=POST /api/Item/)   										 - 2026-12-23 18:33:20,445 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10cf5d040, at=18:33:20.446, user=sam, request=POST /api/Item/)   										 - 2026-12-23 18:33:20,446 - logic_logger - INFO
+....Order[47] {AfterFlush Event} id: 47, notes: behave test, customer_id: 41, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 1500.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10cff0190  session: 0x10cf5d040  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,446 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109f27f00, at=15:08:12.905, user=sam, request=POST /api/Order/47/submit) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,905 - logic_logger - INFO
-..Order[47] {Update - client} id: 47, notes: behave test, customer_id: 41, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status: Started, item_count: 1  row: 0x10ab24e10  session: 0x109f27f00  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,905 - logic_logger - INFO
-..Order[47] {State order_status: Started --submit [needs_approval]--> Awaiting Approval} id: 47, notes: behave test, customer_id: 41, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status:  [Started-->] Awaiting Approval, item_count: 1  row: 0x10ab24e10  session: 0x109f27f00  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,906 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a3350, at=18:33:20.449, user=sam, request=POST /api/Order/47/submit) (sqlalchemy before_flush)			 - 2026-12-23 18:33:20,449 - logic_logger - INFO
+..Order[47] {Update - client} id: 47, notes: behave test, customer_id: 41, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status: Started, item_count: 1  row: 0x10cfbae90  session: 0x10c3a3350  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,449 - logic_logger - INFO
+..Order[47] {State order_status: Started --submit [needs_approval]--> Awaiting Approval} id: 47, notes: behave test, customer_id: 41, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status:  [Started-->] Awaiting Approval, item_count: 1  row: 0x10cfbae90  session: 0x10c3a3350  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,449 - logic_logger - INFO
 ....SysTaskOrderApproval[None] {server_defaults: task_status } task_status: Queued  (+15 not shown)
 ....SysTaskOrderApproval[None] {Insert - needs approval} task_status: Queued, reason: Order 47 for 1,500.00 is over the approval threshold  (+14 not shown)
 ....SysTaskOrderApproval[None] {copy_rules for role: order - created_amount_total} task_status: Queued, reason: Order 47 for 1,500.00 is over the approval threshold, created_amount_total: 1500.0000000000  (+13 not shown)
 ....SysTaskOrderApproval[None] {Formula assigned_role} task_status: Queued, assigned_role: sales_manager, reason: Order 47 for 1,500.00 is over the approval threshold, created_amount_total: 1500.0000000000  (+12 not shown)
-....SysTaskOrderApproval[None] {Formula respond_by} task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 15:08:12.907772, reason: Order 47 for 1,500.00 is over the approval threshold, created_amount_total: 1500.0000000000  (+11 not shown)
-....SysTaskOrderApproval[None] {Formula created_by} task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 15:08:12.907772, reason: Order 47 for 1,500.00 is over the approval threshold, created_by: sam, created_amount_total: 1500.0000000000  (+10 not shown)
-....SysTaskOrderApproval[None] {Formula created_on} task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 15:08:12.907772, reason: Order 47 for 1,500.00 is over the approval threshold, created_by: sam, created_on: 2026-12-23 15:08:12.907973, created_amount_total: 1500.0000000000  (+9 not shown)
-Logic Phase:		COMMIT LOGIC		(session=0x109f27f00, at=15:08:12.908, user=sam, request=POST /api/Order/47/submit)   										 - 2026-12-23 15:08:12,908 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f27f00, at=15:08:12.908, user=sam, request=POST /api/Order/47/submit)   										 - 2026-12-23 15:08:12,908 - logic_logger - INFO
-..Order[47] {AfterFlush Event} id: 47, notes: behave test, customer_id: 41, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status:  [Started-->] Awaiting Approval, item_count: 1  row: 0x10ab24e10  session: 0x109f27f00  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,908 - logic_logger - INFO
-....SysTaskOrderApproval[17] {AfterFlush Event} id: 17, order_id: 47, task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 15:08:12.907772, reason: Order 47 for 1,500.00 is over the approval threshold, created_by: sam, created_on: 2026-12-23 15:08:12.907973, created_amount_total: 1500.0000000000  (+7 not shown)
+....SysTaskOrderApproval[None] {Formula respond_by} task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 18:33:20.451202, reason: Order 47 for 1,500.00 is over the approval threshold, created_amount_total: 1500.0000000000  (+11 not shown)
+....SysTaskOrderApproval[None] {Formula created_by} task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 18:33:20.451202, reason: Order 47 for 1,500.00 is over the approval threshold, created_by: sam, created_amount_total: 1500.0000000000  (+10 not shown)
+....SysTaskOrderApproval[None] {Formula created_on} task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 18:33:20.451202, reason: Order 47 for 1,500.00 is over the approval threshold, created_by: sam, created_on: 2026-12-23 18:33:20.451389, created_amount_total: 1500.0000000000  (+9 not shown)
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a3350, at=18:33:20.451, user=sam, request=POST /api/Order/47/submit)   										 - 2026-12-23 18:33:20,451 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a3350, at=18:33:20.451, user=sam, request=POST /api/Order/47/submit)   										 - 2026-12-23 18:33:20,451 - logic_logger - INFO
+..Order[47] {AfterFlush Event} id: 47, notes: behave test, customer_id: 41, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status:  [Started-->] Awaiting Approval, item_count: 1  row: 0x10cfbae90  session: 0x10c3a3350  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,452 - logic_logger - INFO
+....SysTaskOrderApproval[17] {AfterFlush Event} id: 17, order_id: 47, task_status: Queued, assigned_role: sales_manager, respond_by: 2026-12-25 18:33:20.451202, reason: Order 47 for 1,500.00 is over the approval threshold, created_by: sam, created_on: 2026-12-23 18:33:20.451389, created_amount_total: 1500.0000000000  (+7 not shown)
 
 
-Logic Phase:		ROW LOGIC		(session=0x109f27ce0, at=15:08:12.916, user=joe, request=POST /api/SysTaskOrderApproval/17/claim) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,916 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a2f10, at=18:33:20.459, user=joe, request=POST /api/SysTaskOrderApproval/17/claim) (sqlalchemy before_flush)			 - 2026-12-23 18:33:20,459 - logic_logger - INFO
 ..SysTaskOrderApproval[17] {Update - client}   (+16 not shown)
 ..SysTaskOrderApproval[17] {State task_status: Queued --claim--> Claimed} task_status:  [Queued-->] Claimed  (+15 not shown)
 ..SysTaskOrderApproval[17] {Formula claimed_by} task_status:  [Queued-->] Claimed, claimed_by:  [None-->] joe  (+14 not shown)
-..SysTaskOrderApproval[17] {Formula claimed_on} task_status:  [Queued-->] Claimed, claimed_by:  [None-->] joe, claimed_on:  [None-->] 2026-12-23 15:08:12.917179  (+13 not shown)
-Logic Phase:		COMMIT LOGIC		(session=0x109f27ce0, at=15:08:12.917, user=joe, request=POST /api/SysTaskOrderApproval/17/claim)   										 - 2026-12-23 15:08:12,917 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f27ce0, at=15:08:12.917, user=joe, request=POST /api/SysTaskOrderApproval/17/claim)   										 - 2026-12-23 15:08:12,917 - logic_logger - INFO
-..SysTaskOrderApproval[17] {AfterFlush Event} task_status:  [Queued-->] Claimed, claimed_by:  [None-->] joe, claimed_on:  [None-->] 2026-12-23 15:08:12.917179  (+13 not shown)
+..SysTaskOrderApproval[17] {Formula claimed_on} task_status:  [Queued-->] Claimed, claimed_by:  [None-->] joe, claimed_on:  [None-->] 2026-12-23 18:33:20.459631  (+13 not shown)
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a2f10, at=18:33:20.459, user=joe, request=POST /api/SysTaskOrderApproval/17/claim)   										 - 2026-12-23 18:33:20,459 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a2f10, at=18:33:20.460, user=joe, request=POST /api/SysTaskOrderApproval/17/claim)   										 - 2026-12-23 18:33:20,460 - logic_logger - INFO
+..SysTaskOrderApproval[17] {AfterFlush Event} task_status:  [Queued-->] Claimed, claimed_by:  [None-->] joe, claimed_on:  [None-->] 2026-12-23 18:33:20.459631  (+13 not shown)
 
 
-Logic Phase:		ROW LOGIC		(session=0x109f27350, at=15:08:12.920, user=sam, request=POST /api/Order/47/cancel) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,920 - logic_logger - INFO
-..Order[47] {Update - client} id: 47, notes: behave test, customer_id: 41, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status: Awaiting Approval, item_count: 1  row: 0x10ab24d70  session: 0x109f27350  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,920 - logic_logger - INFO
-..Order[47] {State order_status: Awaiting Approval --cancel--> Cancelled} id: 47, notes: behave test, customer_id: 41, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status:  [Awaiting Approval-->] Cancelled, item_count: 1  row: 0x10ab24d70  session: 0x109f27350  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,920 - logic_logger - INFO
-....Customer[41] {Update - Adjusting customer: balance} id: 41, name: Test 1798067292891654000, balance:  [1500.0000000000-->] 0E-10, credit_limit: 5000.0000000000, email: None, email_opt_out: None  row: 0x10ab32c50  session: 0x109f27350  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,920 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a2690, at=18:33:20.462, user=sam, request=POST /api/Order/47/cancel) (sqlalchemy before_flush)			 - 2026-12-23 18:33:20,462 - logic_logger - INFO
+..Order[47] {Update - client} id: 47, notes: behave test, customer_id: 41, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status: Awaiting Approval, item_count: 1  row: 0x10cfb9db0  session: 0x10c3a2690  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,462 - logic_logger - INFO
+..Order[47] {State order_status: Awaiting Approval --cancel--> Cancelled} id: 47, notes: behave test, customer_id: 41, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status:  [Awaiting Approval-->] Cancelled, item_count: 1  row: 0x10cfb9db0  session: 0x10c3a2690  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,463 - logic_logger - INFO
+....Customer[41] {Update - Adjusting customer: balance} id: 41, name: Test 1798079600435496000, balance:  [1500.0000000000-->] 0E-10, credit_limit: 5000.0000000000, email: None, email_opt_out: None  row: 0x10cf873d0  session: 0x10c3a2690  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,463 - logic_logger - INFO
 ....SysTaskOrderApproval[17] {Update - Order 47 cancelled}   (+16 not shown)
 ....SysTaskOrderApproval[17] {State task_status: Claimed --withdraw--> Withdrawn} task_status:  [Claimed-->] Withdrawn  (+15 not shown)
-Logic Phase:		COMMIT LOGIC		(session=0x109f27350, at=15:08:12.922, user=sam, request=POST /api/Order/47/cancel)   										 - 2026-12-23 15:08:12,922 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f27350, at=15:08:12.922, user=sam, request=POST /api/Order/47/cancel)   										 - 2026-12-23 15:08:12,922 - logic_logger - INFO
-..Order[47] {AfterFlush Event} id: 47, notes: behave test, customer_id: 41, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status:  [Awaiting Approval-->] Cancelled, item_count: 1  row: 0x10ab24d70  session: 0x109f27350  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,922 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a2690, at=18:33:20.464, user=sam, request=POST /api/Order/47/cancel)   										 - 2026-12-23 18:33:20,464 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a2690, at=18:33:20.465, user=sam, request=POST /api/Order/47/cancel)   										 - 2026-12-23 18:33:20,465 - logic_logger - INFO
+..Order[47] {AfterFlush Event} id: 47, notes: behave test, customer_id: 41, CreatedOn: None, date_shipped: None, amount_total: 1500.0000000000, order_status:  [Awaiting Approval-->] Cancelled, item_count: 1  row: 0x10cfb9db0  session: 0x10c3a2690  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,465 - logic_logger - INFO
 ....SysTaskOrderApproval[17] {AfterFlush Event} task_status:  [Claimed-->] Withdrawn  (+15 not shown)
 
 ```
@@ -3726,71 +3747,71 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f27350, at=15:08:12.922, user=sam,
     1. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None and row.order_status != 'Cancelled'))  
   Order  
     2. Derive Order.date_shipped as Formula (set on when_condition) (1): Rule.formula(derive=models.Order.date_shipped, as [...]  
-    3. Derive Order.amount_total as Sum(Item.amount Where  - None)  
-    4. Derive Order.item_count as Count(Item Where  - None)  
-    5. RowEvent Order._create_fulfillment_task() name: to_warehouse_queue  
-    6. State Rule Order.order_status (action: order_action)  
+    3. Derive Order.item_count as Count(Item Where  - None)  
+    4. Derive Order.amount_total as Sum(Item.amount Where  - None)  
+    5. State Rule Order.order_status (action: order_action)  
+    6. RowEvent Order._create_fulfillment_task() name: to_warehouse_queue  
     7. RowEvent Order._withdraw_open_tasks() name: withdraw_open_tasks  
   Item  
-    8. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
-    9. Derive Item.unit_price as Copy(product.unit_price)  
+    8. Derive Item.unit_price as Copy(product.unit_price)  
+    9. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
   SysTaskOrderFulfillment  
-    10. Derive SysTaskOrderFulfillment.assigned_role as Formula (set on when_condition) (1): inserting = lambda row, logic_row: logic_row.is_i [...]  
-    11. Derive SysTaskOrderFulfillment.created_on as Formula (set on when_condition) (3): inserting = lambda row, logic_row: logic_row.is_i [...]  
-    12. Derive SysTaskOrderFulfillment.decided_on as Formula (set on when_condition) (7): shipping = lambda row: row.task_action == 'ship'  
+    10. Derive SysTaskOrderFulfillment.created_by as Formula (set on when_condition) (2): inserting = lambda row, logic_row: logic_row.is_i [...]  
+    11. Derive SysTaskOrderFulfillment.decided_on as Formula (set on when_condition) (7): shipping = lambda row: row.task_action == 'ship'  
+    12. State Rule SysTaskOrderFulfillment.task_status (action: task_action)  
   [...]  
-    13. Derive SysTaskOrderFulfillment.claimed_on as Formula (set on when_condition) (5): holding = lambda row: row.task_action in ('claim' [...]  
-    14. Derive SysTaskOrderFulfillment.decided_by as Formula (set on when_condition) (6): shipping = lambda row: row.task_action == 'ship'  
-    15. Derive SysTaskOrderFulfillment.claimed_by as Formula (set on when_condition) (4): holding = lambda row: row.task_action in ('claim' [...]  
-    16. Derive SysTaskOrderFulfillment.created_by as Formula (set on when_condition) (2): inserting = lambda row, logic_row: logic_row.is_i [...]  
-    17. State Rule SysTaskOrderFulfillment.task_status (action: task_action)  
+    13. Derive SysTaskOrderFulfillment.assigned_role as Formula (set on when_condition) (1): inserting = lambda row, logic_row: logic_row.is_i [...]  
+    14. Derive SysTaskOrderFulfillment.created_on as Formula (set on when_condition) (3): inserting = lambda row, logic_row: logic_row.is_i [...]  
+    15. Derive SysTaskOrderFulfillment.decided_by as Formula (set on when_condition) (6): shipping = lambda row: row.task_action == 'ship'  
+    16. Derive SysTaskOrderFulfillment.claimed_on as Formula (set on when_condition) (5): holding = lambda row: row.task_action in ('claim' [...]  
+    17. Derive SysTaskOrderFulfillment.claimed_by as Formula (set on when_condition) (4): holding = lambda row: row.task_action in ('claim' [...]  
 ```
 **Logic Log** in Scenario: Cancelling an Order ready to ship (4 transactions)
 ```
-Logic Phase:		ROW LOGIC		(session=0x109f27350, at=15:08:12.937, user=sam, request=POST /api/Order/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,937 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 42, CreatedOn: None, date_shipped: None, amount_total: None, order_status: None, item_count: None  row: 0x10ab27930  session: 0x109f27350  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,937 - logic_logger - INFO
-..Order[None] {server_defaults: order_status item_count } id: None, notes: behave test, customer_id: 42, CreatedOn: None, date_shipped: None, amount_total: None, order_status: Started, item_count: 0  row: 0x10ab27930  session: 0x109f27350  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,937 - logic_logger - INFO
-..Order[None] {server aggregate_defaults: amount_total item_count } id: None, notes: behave test, customer_id: 42, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10ab27930  session: 0x109f27350  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,937 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109f27350, at=15:08:12.938, user=sam, request=POST /api/Order/)   										 - 2026-12-23 15:08:12,938 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f27350, at=15:08:12.938, user=sam, request=POST /api/Order/)   										 - 2026-12-23 15:08:12,938 - logic_logger - INFO
-..Order[48] {AfterFlush Event} id: 48, notes: behave test, customer_id: 42, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10ab27930  session: 0x109f27350  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,938 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a2690, at=18:33:20.478, user=sam, request=POST /api/Order/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:20,478 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 42, CreatedOn: None, date_shipped: None, amount_total: None, order_status: None, item_count: None  row: 0x10c098050  session: 0x10c3a2690  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,478 - logic_logger - INFO
+..Order[None] {server_defaults: order_status item_count } id: None, notes: behave test, customer_id: 42, CreatedOn: None, date_shipped: None, amount_total: None, order_status: Started, item_count: 0  row: 0x10c098050  session: 0x10c3a2690  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,478 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total item_count } id: None, notes: behave test, customer_id: 42, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10c098050  session: 0x10c3a2690  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,479 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a2690, at=18:33:20.479, user=sam, request=POST /api/Order/)   										 - 2026-12-23 18:33:20,479 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a2690, at=18:33:20.480, user=sam, request=POST /api/Order/)   										 - 2026-12-23 18:33:20,480 - logic_logger - INFO
+..Order[48] {AfterFlush Event} id: 48, notes: behave test, customer_id: 42, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10c098050  session: 0x10c3a2690  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,480 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109f27ce0, at=15:08:12.941, user=sam, request=POST /api/Item/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,941 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: 48, product_id: 1, quantity: 2, amount: None, unit_price: None  row: 0x10aaf0a50  session: 0x109f27ce0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,941 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 48, product_id: 1, quantity: 2, amount: None, unit_price: 150.0000000000  row: 0x10aaf0a50  session: 0x109f27ce0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,942 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: 48, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10aaf0a50  session: 0x109f27ce0  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,942 - logic_logger - INFO
-....Order[48] {Update - Adjusting order: item_count, amount_total} id: 48, notes: behave test, customer_id: 42, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10ab27bb0  session: 0x109f27ce0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,942 - logic_logger - INFO
-......Customer[42] {Update - Adjusting customer: balance} id: 42, name: Test 1798067292933008000, balance:  [0E-10-->] 300.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10a964cd0  session: 0x109f27ce0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,942 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109f27ce0, at=15:08:12.943, user=sam, request=POST /api/Item/)   										 - 2026-12-23 15:08:12,943 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f27ce0, at=15:08:12.943, user=sam, request=POST /api/Item/)   										 - 2026-12-23 15:08:12,943 - logic_logger - INFO
-....Order[48] {AfterFlush Event} id: 48, notes: behave test, customer_id: 42, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10ab27bb0  session: 0x109f27ce0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,943 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a2f10, at=18:33:20.483, user=sam, request=POST /api/Item/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:20,483 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 48, product_id: 1, quantity: 2, amount: None, unit_price: None  row: 0x10cf0ddd0  session: 0x10c3a2f10  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,483 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 48, product_id: 1, quantity: 2, amount: None, unit_price: 150.0000000000  row: 0x10cf0ddd0  session: 0x10c3a2f10  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,483 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 48, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10cf0ddd0  session: 0x10c3a2f10  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,483 - logic_logger - INFO
+....Order[48] {Update - Adjusting order: item_count, amount_total} id: 48, notes: behave test, customer_id: 42, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10cfb8d70  session: 0x10c3a2f10  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,483 - logic_logger - INFO
+......Customer[42] {Update - Adjusting customer: balance} id: 42, name: Test 1798079600474300000, balance:  [0E-10-->] 300.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10cee4b50  session: 0x10c3a2f10  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,484 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a2f10, at=18:33:20.484, user=sam, request=POST /api/Item/)   										 - 2026-12-23 18:33:20,484 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a2f10, at=18:33:20.485, user=sam, request=POST /api/Item/)   										 - 2026-12-23 18:33:20,485 - logic_logger - INFO
+....Order[48] {AfterFlush Event} id: 48, notes: behave test, customer_id: 42, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10cfb8d70  session: 0x10c3a2f10  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,485 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109f27f00, at=15:08:12.947, user=sam, request=POST /api/Order/48/submit) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,947 - logic_logger - INFO
-..Order[48] {Update - client} id: 48, notes: behave test, customer_id: 42, CreatedOn: None, date_shipped: None, amount_total: 300.0000000000, order_status: Started, item_count: 1  row: 0x10ab27070  session: 0x109f27f00  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,947 - logic_logger - INFO
-..Order[48] {State order_status: Started --submit--> Ready to Ship} id: 48, notes: behave test, customer_id: 42, CreatedOn: None, date_shipped: None, amount_total: 300.0000000000, order_status:  [Started-->] Ready to Ship, item_count: 1  row: 0x10ab27070  session: 0x109f27f00  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,947 - logic_logger - INFO
-....SysTaskOrderFulfillment[None] {server_defaults: task_status } id: None, order_id: None, task_status: Queued, assigned_role: None, claimed_by: None, claimed_on: None, reason: None, created_by: None, created_on: None, decided_by: None, decided_on: None  row: 0x10a9a2e60  session: 0x109f27f00  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,948 - logic_logger - INFO
-....SysTaskOrderFulfillment[None] {Insert - ready to ship} id: None, order_id: None, task_status: Queued, assigned_role: None, claimed_by: None, claimed_on: None, reason: Order 48 is ready to ship, created_by: None, created_on: None, decided_by: None, decided_on: None  row: 0x10a9a2e60  session: 0x109f27f00  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,948 - logic_logger - INFO
-....SysTaskOrderFulfillment[None] {Formula assigned_role} id: None, order_id: None, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 48 is ready to ship, created_by: None, created_on: None, decided_by: None, decided_on: None  row: 0x10a9a2e60  session: 0x109f27f00  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,949 - logic_logger - INFO
-....SysTaskOrderFulfillment[None] {Formula created_by} id: None, order_id: None, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 48 is ready to ship, created_by: sam, created_on: None, decided_by: None, decided_on: None  row: 0x10a9a2e60  session: 0x109f27f00  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,949 - logic_logger - INFO
-....SysTaskOrderFulfillment[None] {Formula created_on} id: None, order_id: None, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 48 is ready to ship, created_by: sam, created_on: 2026-12-23 15:08:12.949106, decided_by: None, decided_on: None  row: 0x10a9a2e60  session: 0x109f27f00  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,949 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109f27f00, at=15:08:12.949, user=sam, request=POST /api/Order/48/submit)   										 - 2026-12-23 15:08:12,949 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f27f00, at=15:08:12.949, user=sam, request=POST /api/Order/48/submit)   										 - 2026-12-23 15:08:12,949 - logic_logger - INFO
-..Order[48] {AfterFlush Event} id: 48, notes: behave test, customer_id: 42, CreatedOn: None, date_shipped: None, amount_total: 300.0000000000, order_status:  [Started-->] Ready to Ship, item_count: 1  row: 0x10ab27070  session: 0x109f27f00  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,949 - logic_logger - INFO
-....SysTaskOrderFulfillment[10] {AfterFlush Event} id: 10, order_id: 48, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 48 is ready to ship, created_by: sam, created_on: 2026-12-23 15:08:12.949106, decided_by: None, decided_on: None  row: 0x10a9a2e60  session: 0x109f27f00  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,949 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a3350, at=18:33:20.489, user=sam, request=POST /api/Order/48/submit) (sqlalchemy before_flush)			 - 2026-12-23 18:33:20,489 - logic_logger - INFO
+..Order[48] {Update - client} id: 48, notes: behave test, customer_id: 42, CreatedOn: None, date_shipped: None, amount_total: 300.0000000000, order_status: Started, item_count: 1  row: 0x10cfbb890  session: 0x10c3a3350  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,489 - logic_logger - INFO
+..Order[48] {State order_status: Started --submit--> Ready to Ship} id: 48, notes: behave test, customer_id: 42, CreatedOn: None, date_shipped: None, amount_total: 300.0000000000, order_status:  [Started-->] Ready to Ship, item_count: 1  row: 0x10cfbb890  session: 0x10c3a3350  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,489 - logic_logger - INFO
+....SysTaskOrderFulfillment[None] {server_defaults: task_status } id: None, order_id: None, task_status: Queued, assigned_role: None, claimed_by: None, claimed_on: None, reason: None, created_by: None, created_on: None, decided_by: None, decided_on: None  row: 0x10ce1b540  session: 0x10c3a3350  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,490 - logic_logger - INFO
+....SysTaskOrderFulfillment[None] {Insert - ready to ship} id: None, order_id: None, task_status: Queued, assigned_role: None, claimed_by: None, claimed_on: None, reason: Order 48 is ready to ship, created_by: None, created_on: None, decided_by: None, decided_on: None  row: 0x10ce1b540  session: 0x10c3a3350  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,490 - logic_logger - INFO
+....SysTaskOrderFulfillment[None] {Formula assigned_role} id: None, order_id: None, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 48 is ready to ship, created_by: None, created_on: None, decided_by: None, decided_on: None  row: 0x10ce1b540  session: 0x10c3a3350  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,490 - logic_logger - INFO
+....SysTaskOrderFulfillment[None] {Formula created_by} id: None, order_id: None, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 48 is ready to ship, created_by: sam, created_on: None, decided_by: None, decided_on: None  row: 0x10ce1b540  session: 0x10c3a3350  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,490 - logic_logger - INFO
+....SysTaskOrderFulfillment[None] {Formula created_on} id: None, order_id: None, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 48 is ready to ship, created_by: sam, created_on: 2026-12-23 18:33:20.490850, decided_by: None, decided_on: None  row: 0x10ce1b540  session: 0x10c3a3350  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,490 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a3350, at=18:33:20.490, user=sam, request=POST /api/Order/48/submit)   										 - 2026-12-23 18:33:20,491 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a3350, at=18:33:20.491, user=sam, request=POST /api/Order/48/submit)   										 - 2026-12-23 18:33:20,491 - logic_logger - INFO
+..Order[48] {AfterFlush Event} id: 48, notes: behave test, customer_id: 42, CreatedOn: None, date_shipped: None, amount_total: 300.0000000000, order_status:  [Started-->] Ready to Ship, item_count: 1  row: 0x10cfbb890  session: 0x10c3a3350  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,491 - logic_logger - INFO
+....SysTaskOrderFulfillment[10] {AfterFlush Event} id: 10, order_id: 48, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 48 is ready to ship, created_by: sam, created_on: 2026-12-23 18:33:20.490850, decided_by: None, decided_on: None  row: 0x10ce1b540  session: 0x10c3a3350  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,491 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109f279b0, at=15:08:12.954, user=sam, request=POST /api/Order/48/cancel) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,954 - logic_logger - INFO
-..Order[48] {Update - client} id: 48, notes: behave test, customer_id: 42, CreatedOn: None, date_shipped: None, amount_total: 300.0000000000, order_status: Ready to Ship, item_count: 1  row: 0x10aabfcf0  session: 0x109f279b0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,954 - logic_logger - INFO
-..Order[48] {State order_status: Ready to Ship --cancel--> Cancelled} id: 48, notes: behave test, customer_id: 42, CreatedOn: None, date_shipped: None, amount_total: 300.0000000000, order_status:  [Ready to Ship-->] Cancelled, item_count: 1  row: 0x10aabfcf0  session: 0x109f279b0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,954 - logic_logger - INFO
-....Customer[42] {Update - Adjusting customer: balance} id: 42, name: Test 1798067292933008000, balance:  [300.0000000000-->] 0E-10, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10ab330d0  session: 0x109f279b0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,955 - logic_logger - INFO
-....SysTaskOrderFulfillment[10] {Update - Order 48 cancelled} id: 10, order_id: 48, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 48 is ready to ship, created_by: sam, created_on: 2026-12-23 15:08:12.949106, decided_by: None, decided_on: None  row: 0x10a9a3120  session: 0x109f279b0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,956 - logic_logger - INFO
-....SysTaskOrderFulfillment[10] {State task_status: Queued --withdraw--> Withdrawn} id: 10, order_id: 48, task_status:  [Queued-->] Withdrawn, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 48 is ready to ship, created_by: sam, created_on: 2026-12-23 15:08:12.949106, decided_by: None, decided_on: None  row: 0x10a9a3120  session: 0x109f279b0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,956 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109f279b0, at=15:08:12.956, user=sam, request=POST /api/Order/48/cancel)   										 - 2026-12-23 15:08:12,956 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f279b0, at=15:08:12.956, user=sam, request=POST /api/Order/48/cancel)   										 - 2026-12-23 15:08:12,956 - logic_logger - INFO
-..Order[48] {AfterFlush Event} id: 48, notes: behave test, customer_id: 42, CreatedOn: None, date_shipped: None, amount_total: 300.0000000000, order_status:  [Ready to Ship-->] Cancelled, item_count: 1  row: 0x10aabfcf0  session: 0x109f279b0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,957 - logic_logger - INFO
-....SysTaskOrderFulfillment[10] {AfterFlush Event} id: 10, order_id: 48, task_status:  [Queued-->] Withdrawn, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 48 is ready to ship, created_by: sam, created_on: 2026-12-23 15:08:12.949106, decided_by: None, decided_on: None  row: 0x10a9a3120  session: 0x109f279b0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,957 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a3df0, at=18:33:20.495, user=sam, request=POST /api/Order/48/cancel) (sqlalchemy before_flush)			 - 2026-12-23 18:33:20,495 - logic_logger - INFO
+..Order[48] {Update - client} id: 48, notes: behave test, customer_id: 42, CreatedOn: None, date_shipped: None, amount_total: 300.0000000000, order_status: Ready to Ship, item_count: 1  row: 0x10cfbbe30  session: 0x10c3a3df0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,495 - logic_logger - INFO
+..Order[48] {State order_status: Ready to Ship --cancel--> Cancelled} id: 48, notes: behave test, customer_id: 42, CreatedOn: None, date_shipped: None, amount_total: 300.0000000000, order_status:  [Ready to Ship-->] Cancelled, item_count: 1  row: 0x10cfbbe30  session: 0x10c3a3df0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,496 - logic_logger - INFO
+....Customer[42] {Update - Adjusting customer: balance} id: 42, name: Test 1798079600474300000, balance:  [300.0000000000-->] 0E-10, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10cfa6ad0  session: 0x10c3a3df0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,496 - logic_logger - INFO
+....SysTaskOrderFulfillment[10] {Update - Order 48 cancelled} id: 10, order_id: 48, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 48 is ready to ship, created_by: sam, created_on: 2026-12-23 18:33:20.490850, decided_by: None, decided_on: None  row: 0x10ce1bcd0  session: 0x10c3a3df0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,497 - logic_logger - INFO
+....SysTaskOrderFulfillment[10] {State task_status: Queued --withdraw--> Withdrawn} id: 10, order_id: 48, task_status:  [Queued-->] Withdrawn, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 48 is ready to ship, created_by: sam, created_on: 2026-12-23 18:33:20.490850, decided_by: None, decided_on: None  row: 0x10ce1bcd0  session: 0x10c3a3df0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,497 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a3df0, at=18:33:20.497, user=sam, request=POST /api/Order/48/cancel)   										 - 2026-12-23 18:33:20,497 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a3df0, at=18:33:20.498, user=sam, request=POST /api/Order/48/cancel)   										 - 2026-12-23 18:33:20,498 - logic_logger - INFO
+..Order[48] {AfterFlush Event} id: 48, notes: behave test, customer_id: 42, CreatedOn: None, date_shipped: None, amount_total: 300.0000000000, order_status:  [Ready to Ship-->] Cancelled, item_count: 1  row: 0x10cfbbe30  session: 0x10c3a3df0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,498 - logic_logger - INFO
+....SysTaskOrderFulfillment[10] {AfterFlush Event} id: 10, order_id: 48, task_status:  [Queued-->] Withdrawn, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 48 is ready to ship, created_by: sam, created_on: 2026-12-23 18:33:20.490850, decided_by: None, decided_on: None  row: 0x10ce1bcd0  session: 0x10c3a3df0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,498 - logic_logger - INFO
 
 ```
 </details>
@@ -3820,91 +3841,155 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f279b0, at=15:08:12.956, user=sam,
     1. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None and row.order_status != 'Cancelled'))  
   Order  
     2. Derive Order.date_shipped as Formula (set on when_condition) (1): Rule.formula(derive=models.Order.date_shipped, as [...]  
-    3. Derive Order.amount_total as Sum(Item.amount Where  - None)  
-    4. Derive Order.item_count as Count(Item Where  - None)  
-    5. RowEvent Order._create_fulfillment_task() name: to_warehouse_queue  
-    6. State Rule Order.order_status (action: order_action)  
+    3. Derive Order.item_count as Count(Item Where  - None)  
+    4. Derive Order.amount_total as Sum(Item.amount Where  - None)  
+    5. State Rule Order.order_status (action: order_action)  
+    6. RowEvent Order._create_fulfillment_task() name: to_warehouse_queue  
   Item  
-    7. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
-    8. Derive Item.unit_price as Copy(product.unit_price)  
+    7. Derive Item.unit_price as Copy(product.unit_price)  
+    8. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
   SysTaskOrderFulfillment  
-    9. Derive SysTaskOrderFulfillment.assigned_role as Formula (set on when_condition) (1): inserting = lambda row, logic_row: logic_row.is_i [...]  
-    10. Derive SysTaskOrderFulfillment.created_on as Formula (set on when_condition) (3): inserting = lambda row, logic_row: logic_row.is_i [...]  
-    11. Derive SysTaskOrderFulfillment.decided_on as Formula (set on when_condition) (7): shipping = lambda row: row.task_action == 'ship'  
+    9. Derive SysTaskOrderFulfillment.created_by as Formula (set on when_condition) (2): inserting = lambda row, logic_row: logic_row.is_i [...]  
+    10. Derive SysTaskOrderFulfillment.decided_on as Formula (set on when_condition) (7): shipping = lambda row: row.task_action == 'ship'  
+    11. State Rule SysTaskOrderFulfillment.task_status (action: task_action)  
+    12. RowEvent SysTaskOrderFulfillment._request_order_ship() name: ship_order  
   [...]  
-    12. Derive SysTaskOrderFulfillment.claimed_on as Formula (set on when_condition) (5): holding = lambda row: row.task_action in ('claim' [...]  
-    13. Derive SysTaskOrderFulfillment.decided_by as Formula (set on when_condition) (6): shipping = lambda row: row.task_action == 'ship'  
-    14. Derive SysTaskOrderFulfillment.claimed_by as Formula (set on when_condition) (4): holding = lambda row: row.task_action in ('claim' [...]  
-    15. Derive SysTaskOrderFulfillment.created_by as Formula (set on when_condition) (2): inserting = lambda row, logic_row: logic_row.is_i [...]  
-    16. State Rule SysTaskOrderFulfillment.task_status (action: task_action)  
-    17. RowEvent SysTaskOrderFulfillment._request_order_ship() name: ship_order  
+    13. Derive SysTaskOrderFulfillment.assigned_role as Formula (set on when_condition) (1): inserting = lambda row, logic_row: logic_row.is_i [...]  
+    14. Derive SysTaskOrderFulfillment.created_on as Formula (set on when_condition) (3): inserting = lambda row, logic_row: logic_row.is_i [...]  
+    15. Derive SysTaskOrderFulfillment.decided_by as Formula (set on when_condition) (6): shipping = lambda row: row.task_action == 'ship'  
+    16. Derive SysTaskOrderFulfillment.claimed_on as Formula (set on when_condition) (5): holding = lambda row: row.task_action in ('claim' [...]  
+    17. Derive SysTaskOrderFulfillment.claimed_by as Formula (set on when_condition) (4): holding = lambda row: row.task_action in ('claim' [...]  
 ```
 **Logic Log** in Scenario: A Shipped Order cannot be cancelled (5 transactions)
 ```
-Logic Phase:		ROW LOGIC		(session=0x10ab08050, at=15:08:12.970, user=sam, request=POST /api/Order/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,970 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 43, CreatedOn: None, date_shipped: None, amount_total: None, order_status: None, item_count: None  row: 0x10ab26b70  session: 0x10ab08050  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,970 - logic_logger - INFO
-..Order[None] {server_defaults: order_status item_count } id: None, notes: behave test, customer_id: 43, CreatedOn: None, date_shipped: None, amount_total: None, order_status: Started, item_count: 0  row: 0x10ab26b70  session: 0x10ab08050  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,970 - logic_logger - INFO
-..Order[None] {server aggregate_defaults: amount_total item_count } id: None, notes: behave test, customer_id: 43, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10ab26b70  session: 0x10ab08050  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,970 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10ab08050, at=15:08:12.971, user=sam, request=POST /api/Order/)   										 - 2026-12-23 15:08:12,971 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10ab08050, at=15:08:12.971, user=sam, request=POST /api/Order/)   										 - 2026-12-23 15:08:12,971 - logic_logger - INFO
-..Order[49] {AfterFlush Event} id: 49, notes: behave test, customer_id: 43, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10ab26b70  session: 0x10ab08050  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,971 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10cf5c160, at=18:33:20.511, user=sam, request=POST /api/Order/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:20,511 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 43, CreatedOn: None, date_shipped: None, amount_total: None, order_status: None, item_count: None  row: 0x10afc5b30  session: 0x10cf5c160  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,511 - logic_logger - INFO
+..Order[None] {server_defaults: order_status item_count } id: None, notes: behave test, customer_id: 43, CreatedOn: None, date_shipped: None, amount_total: None, order_status: Started, item_count: 0  row: 0x10afc5b30  session: 0x10cf5c160  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,511 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total item_count } id: None, notes: behave test, customer_id: 43, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10afc5b30  session: 0x10cf5c160  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,511 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10cf5c160, at=18:33:20.511, user=sam, request=POST /api/Order/)   										 - 2026-12-23 18:33:20,511 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10cf5c160, at=18:33:20.512, user=sam, request=POST /api/Order/)   										 - 2026-12-23 18:33:20,512 - logic_logger - INFO
+..Order[49] {AfterFlush Event} id: 49, notes: behave test, customer_id: 43, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0  row: 0x10afc5b30  session: 0x10cf5c160  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,512 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x10ab08c00, at=15:08:12.974, user=sam, request=POST /api/Item/) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,974 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: 49, product_id: 1, quantity: 2, amount: None, unit_price: None  row: 0x10aa5e150  session: 0x10ab08c00  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,974 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 49, product_id: 1, quantity: 2, amount: None, unit_price: 150.0000000000  row: 0x10aa5e150  session: 0x10ab08c00  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,975 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: 49, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10aa5e150  session: 0x10ab08c00  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,975 - logic_logger - INFO
-....Order[49] {Update - Adjusting order: item_count, amount_total} id: 49, notes: behave test, customer_id: 43, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10ab70190  session: 0x10ab08c00  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,975 - logic_logger - INFO
-......Customer[43] {Update - Adjusting customer: balance} id: 43, name: Test 1798067292966223000, balance:  [0E-10-->] 300.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10aaa2bd0  session: 0x10ab08c00  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,975 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10ab08c00, at=15:08:12.976, user=sam, request=POST /api/Item/)   										 - 2026-12-23 15:08:12,976 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10ab08c00, at=15:08:12.976, user=sam, request=POST /api/Item/)   										 - 2026-12-23 15:08:12,976 - logic_logger - INFO
-....Order[49] {AfterFlush Event} id: 49, notes: behave test, customer_id: 43, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10ab70190  session: 0x10ab08c00  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,976 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10cf5c050, at=18:33:20.514, user=sam, request=POST /api/Item/) (sqlalchemy before_flush)			 - 2026-12-23 18:33:20,514 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 49, product_id: 1, quantity: 2, amount: None, unit_price: None  row: 0x10cdf5650  session: 0x10cf5c050  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,514 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 49, product_id: 1, quantity: 2, amount: None, unit_price: 150.0000000000  row: 0x10cdf5650  session: 0x10cf5c050  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,515 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 49, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10cdf5650  session: 0x10cf5c050  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,515 - logic_logger - INFO
+....Order[49] {Update - Adjusting order: item_count, amount_total} id: 49, notes: behave test, customer_id: 43, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10cff00f0  session: 0x10cf5c050  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,515 - logic_logger - INFO
+......Customer[43] {Update - Adjusting customer: balance} id: 43, name: Test 1798079600507047000, balance:  [0E-10-->] 300.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10cfe9b50  session: 0x10cf5c050  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,515 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10cf5c050, at=18:33:20.516, user=sam, request=POST /api/Item/)   										 - 2026-12-23 18:33:20,516 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10cf5c050, at=18:33:20.517, user=sam, request=POST /api/Item/)   										 - 2026-12-23 18:33:20,517 - logic_logger - INFO
+....Order[49] {AfterFlush Event} id: 49, notes: behave test, customer_id: 43, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, order_status: Started, item_count:  [0-->] 1  row: 0x10cff00f0  session: 0x10cf5c050  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,517 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x10ab09260, at=15:08:12.980, user=sam, request=POST /api/Order/49/submit) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,980 - logic_logger - INFO
-..Order[49] {Update - client} id: 49, notes: behave test, customer_id: 43, CreatedOn: None, date_shipped: None, amount_total: 300.0000000000, order_status: Started, item_count: 1  row: 0x10aadd310  session: 0x10ab09260  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,980 - logic_logger - INFO
-..Order[49] {State order_status: Started --submit--> Ready to Ship} id: 49, notes: behave test, customer_id: 43, CreatedOn: None, date_shipped: None, amount_total: 300.0000000000, order_status:  [Started-->] Ready to Ship, item_count: 1  row: 0x10aadd310  session: 0x10ab09260  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,980 - logic_logger - INFO
-....SysTaskOrderFulfillment[None] {server_defaults: task_status } id: None, order_id: None, task_status: Queued, assigned_role: None, claimed_by: None, claimed_on: None, reason: None, created_by: None, created_on: None, decided_by: None, decided_on: None  row: 0x10a9a2e60  session: 0x10ab09260  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,981 - logic_logger - INFO
-....SysTaskOrderFulfillment[None] {Insert - ready to ship} id: None, order_id: None, task_status: Queued, assigned_role: None, claimed_by: None, claimed_on: None, reason: Order 49 is ready to ship, created_by: None, created_on: None, decided_by: None, decided_on: None  row: 0x10a9a2e60  session: 0x10ab09260  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,981 - logic_logger - INFO
-....SysTaskOrderFulfillment[None] {Formula assigned_role} id: None, order_id: None, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 49 is ready to ship, created_by: None, created_on: None, decided_by: None, decided_on: None  row: 0x10a9a2e60  session: 0x10ab09260  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,982 - logic_logger - INFO
-....SysTaskOrderFulfillment[None] {Formula created_by} id: None, order_id: None, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 49 is ready to ship, created_by: sam, created_on: None, decided_by: None, decided_on: None  row: 0x10a9a2e60  session: 0x10ab09260  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,982 - logic_logger - INFO
-....SysTaskOrderFulfillment[None] {Formula created_on} id: None, order_id: None, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 49 is ready to ship, created_by: sam, created_on: 2026-12-23 15:08:12.982276, decided_by: None, decided_on: None  row: 0x10a9a2e60  session: 0x10ab09260  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,982 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10ab09260, at=15:08:12.982, user=sam, request=POST /api/Order/49/submit)   										 - 2026-12-23 15:08:12,982 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10ab09260, at=15:08:12.982, user=sam, request=POST /api/Order/49/submit)   										 - 2026-12-23 15:08:12,982 - logic_logger - INFO
-..Order[49] {AfterFlush Event} id: 49, notes: behave test, customer_id: 43, CreatedOn: None, date_shipped: None, amount_total: 300.0000000000, order_status:  [Started-->] Ready to Ship, item_count: 1  row: 0x10aadd310  session: 0x10ab09260  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,982 - logic_logger - INFO
-....SysTaskOrderFulfillment[11] {AfterFlush Event} id: 11, order_id: 49, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 49 is ready to ship, created_by: sam, created_on: 2026-12-23 15:08:12.982276, decided_by: None, decided_on: None  row: 0x10a9a2e60  session: 0x10ab09260  ins_upd_dlt: ins, initial: ins - 2026-12-23 15:08:12,982 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10cf5c7c0, at=18:33:20.520, user=sam, request=POST /api/Order/49/submit) (sqlalchemy before_flush)			 - 2026-12-23 18:33:20,520 - logic_logger - INFO
+..Order[49] {Update - client} id: 49, notes: behave test, customer_id: 43, CreatedOn: None, date_shipped: None, amount_total: 300.0000000000, order_status: Started, item_count: 1  row: 0x10ce03a70  session: 0x10cf5c7c0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,520 - logic_logger - INFO
+..Order[49] {State order_status: Started --submit--> Ready to Ship} id: 49, notes: behave test, customer_id: 43, CreatedOn: None, date_shipped: None, amount_total: 300.0000000000, order_status:  [Started-->] Ready to Ship, item_count: 1  row: 0x10ce03a70  session: 0x10cf5c7c0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,520 - logic_logger - INFO
+....SysTaskOrderFulfillment[None] {server_defaults: task_status } id: None, order_id: None, task_status: Queued, assigned_role: None, claimed_by: None, claimed_on: None, reason: None, created_by: None, created_on: None, decided_by: None, decided_on: None  row: 0x10ce1b540  session: 0x10cf5c7c0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,521 - logic_logger - INFO
+....SysTaskOrderFulfillment[None] {Insert - ready to ship} id: None, order_id: None, task_status: Queued, assigned_role: None, claimed_by: None, claimed_on: None, reason: Order 49 is ready to ship, created_by: None, created_on: None, decided_by: None, decided_on: None  row: 0x10ce1b540  session: 0x10cf5c7c0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,521 - logic_logger - INFO
+....SysTaskOrderFulfillment[None] {Formula assigned_role} id: None, order_id: None, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 49 is ready to ship, created_by: None, created_on: None, decided_by: None, decided_on: None  row: 0x10ce1b540  session: 0x10cf5c7c0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,522 - logic_logger - INFO
+....SysTaskOrderFulfillment[None] {Formula created_by} id: None, order_id: None, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 49 is ready to ship, created_by: sam, created_on: None, decided_by: None, decided_on: None  row: 0x10ce1b540  session: 0x10cf5c7c0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,522 - logic_logger - INFO
+....SysTaskOrderFulfillment[None] {Formula created_on} id: None, order_id: None, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 49 is ready to ship, created_by: sam, created_on: 2026-12-23 18:33:20.522341, decided_by: None, decided_on: None  row: 0x10ce1b540  session: 0x10cf5c7c0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,522 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10cf5c7c0, at=18:33:20.522, user=sam, request=POST /api/Order/49/submit)   										 - 2026-12-23 18:33:20,522 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10cf5c7c0, at=18:33:20.522, user=sam, request=POST /api/Order/49/submit)   										 - 2026-12-23 18:33:20,522 - logic_logger - INFO
+..Order[49] {AfterFlush Event} id: 49, notes: behave test, customer_id: 43, CreatedOn: None, date_shipped: None, amount_total: 300.0000000000, order_status:  [Started-->] Ready to Ship, item_count: 1  row: 0x10ce03a70  session: 0x10cf5c7c0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,522 - logic_logger - INFO
+....SysTaskOrderFulfillment[11] {AfterFlush Event} id: 11, order_id: 49, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 49 is ready to ship, created_by: sam, created_on: 2026-12-23 18:33:20.522341, decided_by: None, decided_on: None  row: 0x10ce1b540  session: 0x10cf5c7c0  ins_upd_dlt: ins, initial: ins - 2026-12-23 18:33:20,522 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109f279b0, at=15:08:12.990, user=wes, request=POST /api/SysTaskOrderFulfillment/11/claim) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,990 - logic_logger - INFO
-..SysTaskOrderFulfillment[11] {Update - client} id: 11, order_id: 49, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 49 is ready to ship, created_by: sam, created_on: 2026-12-23 15:08:12.982276, decided_by: None, decided_on: None  row: 0x10a9a3120  session: 0x109f279b0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,990 - logic_logger - INFO
-..SysTaskOrderFulfillment[11] {State task_status: Queued --claim--> Claimed} id: 11, order_id: 49, task_status:  [Queued-->] Claimed, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 49 is ready to ship, created_by: sam, created_on: 2026-12-23 15:08:12.982276, decided_by: None, decided_on: None  row: 0x10a9a3120  session: 0x109f279b0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,990 - logic_logger - INFO
-..SysTaskOrderFulfillment[11] {Formula claimed_by} id: 11, order_id: 49, task_status:  [Queued-->] Claimed, assigned_role: warehouse, claimed_by:  [None-->] wes, claimed_on: None, reason: Order 49 is ready to ship, created_by: sam, created_on: 2026-12-23 15:08:12.982276, decided_by: None, decided_on: None  row: 0x10a9a3120  session: 0x109f279b0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,990 - logic_logger - INFO
-..SysTaskOrderFulfillment[11] {Formula claimed_on} id: 11, order_id: 49, task_status:  [Queued-->] Claimed, assigned_role: warehouse, claimed_by:  [None-->] wes, claimed_on:  [None-->] 2026-12-23 15:08:12.990593, reason: Order 49 is ready to ship, created_by: sam, created_on: 2026-12-23 15:08:12.982276, decided_by: None, decided_on: None  row: 0x10a9a3120  session: 0x109f279b0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,990 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109f279b0, at=15:08:12.990, user=wes, request=POST /api/SysTaskOrderFulfillment/11/claim)   										 - 2026-12-23 15:08:12,990 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f279b0, at=15:08:12.990, user=wes, request=POST /api/SysTaskOrderFulfillment/11/claim)   										 - 2026-12-23 15:08:12,990 - logic_logger - INFO
-..SysTaskOrderFulfillment[11] {AfterFlush Event} id: 11, order_id: 49, task_status:  [Queued-->] Claimed, assigned_role: warehouse, claimed_by:  [None-->] wes, claimed_on:  [None-->] 2026-12-23 15:08:12.990593, reason: Order 49 is ready to ship, created_by: sam, created_on: 2026-12-23 15:08:12.982276, decided_by: None, decided_on: None  row: 0x10a9a3120  session: 0x109f279b0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,991 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a3df0, at=18:33:20.531, user=wes, request=POST /api/SysTaskOrderFulfillment/11/claim) (sqlalchemy before_flush)			 - 2026-12-23 18:33:20,531 - logic_logger - INFO
+..SysTaskOrderFulfillment[11] {Update - client} id: 11, order_id: 49, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 49 is ready to ship, created_by: sam, created_on: 2026-12-23 18:33:20.522341, decided_by: None, decided_on: None  row: 0x10ce1bcd0  session: 0x10c3a3df0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,531 - logic_logger - INFO
+..SysTaskOrderFulfillment[11] {State task_status: Queued --claim--> Claimed} id: 11, order_id: 49, task_status:  [Queued-->] Claimed, assigned_role: warehouse, claimed_by: None, claimed_on: None, reason: Order 49 is ready to ship, created_by: sam, created_on: 2026-12-23 18:33:20.522341, decided_by: None, decided_on: None  row: 0x10ce1bcd0  session: 0x10c3a3df0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,531 - logic_logger - INFO
+..SysTaskOrderFulfillment[11] {Formula claimed_by} id: 11, order_id: 49, task_status:  [Queued-->] Claimed, assigned_role: warehouse, claimed_by:  [None-->] wes, claimed_on: None, reason: Order 49 is ready to ship, created_by: sam, created_on: 2026-12-23 18:33:20.522341, decided_by: None, decided_on: None  row: 0x10ce1bcd0  session: 0x10c3a3df0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,531 - logic_logger - INFO
+..SysTaskOrderFulfillment[11] {Formula claimed_on} id: 11, order_id: 49, task_status:  [Queued-->] Claimed, assigned_role: warehouse, claimed_by:  [None-->] wes, claimed_on:  [None-->] 2026-12-23 18:33:20.531436, reason: Order 49 is ready to ship, created_by: sam, created_on: 2026-12-23 18:33:20.522341, decided_by: None, decided_on: None  row: 0x10ce1bcd0  session: 0x10c3a3df0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,531 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a3df0, at=18:33:20.531, user=wes, request=POST /api/SysTaskOrderFulfillment/11/claim)   										 - 2026-12-23 18:33:20,531 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a3df0, at=18:33:20.531, user=wes, request=POST /api/SysTaskOrderFulfillment/11/claim)   										 - 2026-12-23 18:33:20,531 - logic_logger - INFO
+..SysTaskOrderFulfillment[11] {AfterFlush Event} id: 11, order_id: 49, task_status:  [Queued-->] Claimed, assigned_role: warehouse, claimed_by:  [None-->] wes, claimed_on:  [None-->] 2026-12-23 18:33:20.531436, reason: Order 49 is ready to ship, created_by: sam, created_on: 2026-12-23 18:33:20.522341, decided_by: None, decided_on: None  row: 0x10ce1bcd0  session: 0x10c3a3df0  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,531 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x109f27ce0, at=15:08:12.996, user=wes, request=POST /api/SysTaskOrderFulfillment/11/ship) (sqlalchemy before_flush)			 - 2026-12-23 15:08:12,996 - logic_logger - INFO
-..SysTaskOrderFulfillment[11] {Update - client} id: 11, order_id: 49, task_status: Claimed, assigned_role: warehouse, claimed_by: wes, claimed_on: 2026-12-23 15:08:12.990593, reason: Order 49 is ready to ship, created_by: sam, created_on: 2026-12-23 15:08:12.982276, decided_by: None, decided_on: None  row: 0x10a9a3280  session: 0x109f27ce0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,996 - logic_logger - INFO
-..SysTaskOrderFulfillment[11] {State task_status: Claimed --ship--> Shipped} id: 11, order_id: 49, task_status:  [Claimed-->] Shipped, assigned_role: warehouse, claimed_by: wes, claimed_on: 2026-12-23 15:08:12.990593, reason: Order 49 is ready to ship, created_by: sam, created_on: 2026-12-23 15:08:12.982276, decided_by: None, decided_on: None  row: 0x10a9a3280  session: 0x109f27ce0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,996 - logic_logger - INFO
-..SysTaskOrderFulfillment[11] {Formula decided_by} id: 11, order_id: 49, task_status:  [Claimed-->] Shipped, assigned_role: warehouse, claimed_by: wes, claimed_on: 2026-12-23 15:08:12.990593, reason: Order 49 is ready to ship, created_by: sam, created_on: 2026-12-23 15:08:12.982276, decided_by:  [None-->] wes, decided_on: None  row: 0x10a9a3280  session: 0x109f27ce0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,996 - logic_logger - INFO
-..SysTaskOrderFulfillment[11] {Formula decided_on} id: 11, order_id: 49, task_status:  [Claimed-->] Shipped, assigned_role: warehouse, claimed_by: wes, claimed_on: 2026-12-23 15:08:12.990593, reason: Order 49 is ready to ship, created_by: sam, created_on: 2026-12-23 15:08:12.982276, decided_by:  [None-->] wes, decided_on:  [None-->] 2026-12-23 15:08:12.996534  row: 0x10a9a3280  session: 0x109f27ce0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,996 - logic_logger - INFO
-....Order[49] {Update - shipped on fulfillment task 11} id: 49, notes: behave test, customer_id: 43, CreatedOn: None, date_shipped: None, amount_total: 300.0000000000, order_status: Ready to Ship, item_count: 1  row: 0x10ab27750  session: 0x109f27ce0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,996 - logic_logger - INFO
-....Order[49] {State order_status: Ready to Ship --ship--> Shipped} id: 49, notes: behave test, customer_id: 43, CreatedOn: None, date_shipped: None, amount_total: 300.0000000000, order_status:  [Ready to Ship-->] Shipped, item_count: 1  row: 0x10ab27750  session: 0x109f27ce0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,997 - logic_logger - INFO
-....Order[49] {Formula date_shipped} id: 49, notes: behave test, customer_id: 43, CreatedOn: None, date_shipped:  [None-->] 2026-12-23, amount_total: 300.0000000000, order_status:  [Ready to Ship-->] Shipped, item_count: 1  row: 0x10ab27750  session: 0x109f27ce0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,997 - logic_logger - INFO
-......Customer[43] {Update - Adjusting customer: balance} id: 43, name: Test 1798067292966223000, balance:  [300.0000000000-->] 0E-10, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10ab33bd0  session: 0x109f27ce0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,997 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x109f27ce0, at=15:08:12.998, user=wes, request=POST /api/SysTaskOrderFulfillment/11/ship)   										 - 2026-12-23 15:08:12,998 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109f27ce0, at=15:08:12.998, user=wes, request=POST /api/SysTaskOrderFulfillment/11/ship)   										 - 2026-12-23 15:08:12,998 - logic_logger - INFO
-..SysTaskOrderFulfillment[11] {AfterFlush Event} id: 11, order_id: 49, task_status:  [Claimed-->] Shipped, assigned_role: warehouse, claimed_by: wes, claimed_on: 2026-12-23 15:08:12.990593, reason: Order 49 is ready to ship, created_by: sam, created_on: 2026-12-23 15:08:12.982276, decided_by:  [None-->] wes, decided_on:  [None-->] 2026-12-23 15:08:12.996534  row: 0x10a9a3280  session: 0x109f27ce0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,998 - logic_logger - INFO
-....Order[49] {AfterFlush Event} id: 49, notes: behave test, customer_id: 43, CreatedOn: None, date_shipped:  [None-->] 2026-12-23, amount_total: 300.0000000000, order_status:  [Ready to Ship-->] Shipped, item_count: 1  row: 0x10ab27750  session: 0x109f27ce0  ins_upd_dlt: upd, initial: upd - 2026-12-23 15:08:12,998 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10c3a2f10, at=18:33:20.536, user=wes, request=POST /api/SysTaskOrderFulfillment/11/ship) (sqlalchemy before_flush)			 - 2026-12-23 18:33:20,536 - logic_logger - INFO
+..SysTaskOrderFulfillment[11] {Update - client} id: 11, order_id: 49, task_status: Claimed, assigned_role: warehouse, claimed_by: wes, claimed_on: 2026-12-23 18:33:20.531436, reason: Order 49 is ready to ship, created_by: sam, created_on: 2026-12-23 18:33:20.522341, decided_by: None, decided_on: None  row: 0x10cfd4940  session: 0x10c3a2f10  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,536 - logic_logger - INFO
+..SysTaskOrderFulfillment[11] {State task_status: Claimed --ship--> Shipped} id: 11, order_id: 49, task_status:  [Claimed-->] Shipped, assigned_role: warehouse, claimed_by: wes, claimed_on: 2026-12-23 18:33:20.531436, reason: Order 49 is ready to ship, created_by: sam, created_on: 2026-12-23 18:33:20.522341, decided_by: None, decided_on: None  row: 0x10cfd4940  session: 0x10c3a2f10  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,537 - logic_logger - INFO
+..SysTaskOrderFulfillment[11] {Formula decided_by} id: 11, order_id: 49, task_status:  [Claimed-->] Shipped, assigned_role: warehouse, claimed_by: wes, claimed_on: 2026-12-23 18:33:20.531436, reason: Order 49 is ready to ship, created_by: sam, created_on: 2026-12-23 18:33:20.522341, decided_by:  [None-->] wes, decided_on: None  row: 0x10cfd4940  session: 0x10c3a2f10  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,537 - logic_logger - INFO
+..SysTaskOrderFulfillment[11] {Formula decided_on} id: 11, order_id: 49, task_status:  [Claimed-->] Shipped, assigned_role: warehouse, claimed_by: wes, claimed_on: 2026-12-23 18:33:20.531436, reason: Order 49 is ready to ship, created_by: sam, created_on: 2026-12-23 18:33:20.522341, decided_by:  [None-->] wes, decided_on:  [None-->] 2026-12-23 18:33:20.537179  row: 0x10cfd4940  session: 0x10c3a2f10  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,537 - logic_logger - INFO
+....Order[49] {Update - shipped on fulfillment task 11} id: 49, notes: behave test, customer_id: 43, CreatedOn: None, date_shipped: None, amount_total: 300.0000000000, order_status: Ready to Ship, item_count: 1  row: 0x10cfba8f0  session: 0x10c3a2f10  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,537 - logic_logger - INFO
+....Order[49] {State order_status: Ready to Ship --ship--> Shipped} id: 49, notes: behave test, customer_id: 43, CreatedOn: None, date_shipped: None, amount_total: 300.0000000000, order_status:  [Ready to Ship-->] Shipped, item_count: 1  row: 0x10cfba8f0  session: 0x10c3a2f10  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,537 - logic_logger - INFO
+....Order[49] {Formula date_shipped} id: 49, notes: behave test, customer_id: 43, CreatedOn: None, date_shipped:  [None-->] 2026-12-23, amount_total: 300.0000000000, order_status:  [Ready to Ship-->] Shipped, item_count: 1  row: 0x10cfba8f0  session: 0x10c3a2f10  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,537 - logic_logger - INFO
+......Customer[43] {Update - Adjusting customer: balance} id: 43, name: Test 1798079600507047000, balance:  [300.0000000000-->] 0E-10, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10cf87e50  session: 0x10c3a2f10  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,537 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10c3a2f10, at=18:33:20.538, user=wes, request=POST /api/SysTaskOrderFulfillment/11/ship)   										 - 2026-12-23 18:33:20,538 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10c3a2f10, at=18:33:20.539, user=wes, request=POST /api/SysTaskOrderFulfillment/11/ship)   										 - 2026-12-23 18:33:20,539 - logic_logger - INFO
+..SysTaskOrderFulfillment[11] {AfterFlush Event} id: 11, order_id: 49, task_status:  [Claimed-->] Shipped, assigned_role: warehouse, claimed_by: wes, claimed_on: 2026-12-23 18:33:20.531436, reason: Order 49 is ready to ship, created_by: sam, created_on: 2026-12-23 18:33:20.522341, decided_by:  [None-->] wes, decided_on:  [None-->] 2026-12-23 18:33:20.537179  row: 0x10cfd4940  session: 0x10c3a2f10  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,539 - logic_logger - INFO
+....Order[49] {AfterFlush Event} id: 49, notes: behave test, customer_id: 43, CreatedOn: None, date_shipped:  [None-->] 2026-12-23, amount_total: 300.0000000000, order_status:  [Ready to Ship-->] Shipped, item_count: 1  row: 0x10cfba8f0  session: 0x10c3a2f10  ins_upd_dlt: upd, initial: upd - 2026-12-23 18:33:20,539 - logic_logger - INFO
 
 ```
 </details>
 
+&nbsp;
+&nbsp;
+
+### Feature: Users  
+
+&nbsp;
+&nbsp;
+
+#### Scenario: Each person in the process logs in -- @1.1 ✅
+&emsp;  Scenario: Each person in the process logs in -- @1.1  
+&emsp;&emsp;    When sam logs in with password p  
+&emsp;&emsp;    Then the login succeeds  
+
+_No logic log for this scenario: the test does not open one, so no rules are shown for it (see "How to add more tests")._
+
+&nbsp;
+&nbsp;
+
+#### Scenario: Each person in the process logs in -- @1.2 ✅
+&emsp;  Scenario: Each person in the process logs in -- @1.2  
+&emsp;&emsp;    When joe logs in with password p  
+&emsp;&emsp;    Then the login succeeds  
+
+_No logic log for this scenario: the test does not open one, so no rules are shown for it (see "How to add more tests")._
+
+&nbsp;
+&nbsp;
+
+#### Scenario: Each person in the process logs in -- @1.3 ✅
+&emsp;  Scenario: Each person in the process logs in -- @1.3  
+&emsp;&emsp;    When ann logs in with password p  
+&emsp;&emsp;    Then the login succeeds  
+
+_No logic log for this scenario: the test does not open one, so no rules are shown for it (see "How to add more tests")._
+
+&nbsp;
+&nbsp;
+
+#### Scenario: Each person in the process logs in -- @1.4 ✅
+&emsp;  Scenario: Each person in the process logs in -- @1.4  
+&emsp;&emsp;    When pat logs in with password p  
+&emsp;&emsp;    Then the login succeeds  
+
+_No logic log for this scenario: the test does not open one, so no rules are shown for it (see "How to add more tests")._
+
+&nbsp;
+&nbsp;
+
+#### Scenario: Each person in the process logs in -- @1.5 ✅
+&emsp;  Scenario: Each person in the process logs in -- @1.5  
+&emsp;&emsp;    When wes logs in with password p  
+&emsp;&emsp;    Then the login succeeds  
+
+_No logic log for this scenario: the test does not open one, so no rules are shown for it (see "How to add more tests")._
+
+&nbsp;
+&nbsp;
+
+#### Scenario: Each person in the process logs in -- @1.6 ✅
+&emsp;  Scenario: Each person in the process logs in -- @1.6  
+&emsp;&emsp;    When kim logs in with password p  
+&emsp;&emsp;    Then the login succeeds  
+
+_No logic log for this scenario: the test does not open one, so no rules are shown for it (see "How to add more tests")._
 &nbsp;&nbsp;  
-/Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/basic_demo_process/test/api_logic_server_behave/behave_run.py completed at December 23, 2026 15:08:13  
-Behave run time: 1.369 s  
+/Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/basic_demo_process/test/api_logic_server_behave/behave_run.py completed at December 23, 2026 18:33:20  
+Behave run time: 1.357 s  
 
 </details>
 
@@ -3917,10 +4002,10 @@ Behave run time: 1.369 s
 
 | Item | Value |
 |---|---|
-| Generated | December 23, 2026 15:09 |
-| Generator | `requirements_traceability_report.py` 2.44 |
+| Generated | December 23, 2026 18:33 |
+| Generator | `requirements_traceability_report.py` 2.45 |
 | Report text from | reports/Requirements Traceability Report Template.md (sha256 9cb7ea3d8f0e) |
-| Tests last ran | December 23, 2026 15:08 |
+| Tests last ran | December 23, 2026 18:33 |
 | Project | basic_demo_process |
 | Project created | December 23, 2026 14:54:04 |
 | Regenerate | `python requirements_traceability_report.py run`, from `test/api_logic_server_behave` |

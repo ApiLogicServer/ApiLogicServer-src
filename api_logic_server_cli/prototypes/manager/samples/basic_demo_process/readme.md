@@ -1,7 +1,8 @@
 ---
 title: Sample_Basic_Process
 do_process_code_block_titles: True
-version: 1.00 (12/23/2026) - first version, from the build of samples/requirements/basic_demo_process/create_script.txt
+version: 1.01 (12/23/2026) - Try it first (see Docs Sample-Basic-Process)
+         1.00 (12/23/2026) - first version, from the build of samples/requirements/basic_demo_process/create_script.txt
 source: docs/Sample-Basic-Process
 Propagation: see api_logic_server_cli/clone_and_overlay_prototypes/create_readme.py (Manager-readme front matter: basic_demo_process)
 ---
@@ -32,10 +33,10 @@ flowchart TD
 
 **How it's created:** you paste one file into your AI assistant: `samples/requirements/basic_demo_process/create_script.txt`. It starts from the basic demo database, adds SQL security, and builds the requirements, tests, a walkthrough and the Requirements Traceability Report. The process part of the requirements is seven short lines; the AI supplies the task pattern (queue, claim, deadline, escalation) from its training.
 
-**What to learn from it** - a light workflow, with no process engine:
+**What to learn from it** - these rules are enough to automate simple processes, with no process engine:
 
 - **[Process (Tasks)](https://apilogicserver.github.io/Docs/Logic-Type-Process):** two team queues, `sys_task_order_approval` and `sys_task_order_fulfillment`. Rules create the tasks when an Order reaches a state.
-- **[Transitions (States)](https://apilogicserver.github.io/Docs/Logic-Type-State):** the Order's status, and each task's status (claim, release, approve, reject, ship, escalate).
+- **[Transitions (States)](https://apilogicserver.github.io/Docs/Logic-Type-State):** the Order's status and each task's, changed by actions (submit, claim, release, approve, reject, ship, escalate).
 - **[Timers](https://apilogicserver.github.io/Docs/Logic-Type-Timer):** a `DeadlineTimer` requests `escalate` when Respond By passes; the rules decide what that means.
 - **[Form Validation](https://apilogicserver.github.io/Docs/Logic-Type-Required):** Reject requires a reason.
 
@@ -44,9 +45,107 @@ flowchart TD
 
 &nbsp;
 
+## Try it
+
+**Who's who.** Passwords are all `p`. Security is SQL (users are rows in the authentication database).
+
+| User | Role | What they do |
+|---|---|---|
+| sam | sales | Place and submit Orders |
+| joe, ann | sales_manager | Claim and decide approval tasks |
+| pat | sales_director | Gets the approvals nobody decided in time |
+| wes, kim | warehouse | Claim and ship fulfillment tasks |
+| admin | | Everything |
+
+**Start the server** (F5, or `python api_logic_server_run.py`), open http://localhost:5656, and log in as each person in turn (log out to switch). The two queues are the **SysTaskOrderApproval** and **SysTaskOrderFulfillment** pages; each task also shows on its Order.
+
+**Or let the AI guide you:** in the IDE's AI chat, say "guide me through the walkthrough". It gives you one step at a time, checks that it worked, and waits for your questions.
+
+Steps 1-2 are the pattern. Step 3 links the two processes, and steps 5-6 add the timer; the rest repeat the pattern, with the refusals. Each step names its box on the diagram. Under a step, *Refused* is what the rules stop: try it, or come back to it later.
+
+<div style="display: flex; flex-wrap: wrap; gap: 2em; align-items: flex-start;" markdown>
+
+<div style="flex: 3; min-width: 22em;" markdown>
+
+1. **Order:** sam submits a big Order (10 Gadgets, 1,500).
+
+    - How: open **Order**, press **Create**, pick Customer Alice, **Save**. On the new Order's Items tab, add 10 Gadget. Then press **Submit**. The new task shows on the Order's SysTaskOrderApproval tab.
+    - **Submit is the key: two arrows leave the Order box.** The arrows are rows of **SysOrderStatusTransition**, and they do two jobs:
+        - **Route the work.** The two Submit rows differ by a condition, `needs_approval` (over 1,000). sam's 1,500 takes the first, to the Approval queue; 1,000 or less takes the second, straight to the warehouse.
+        - **Check the action.** An action is allowed only if a row starts from the Order's current state. Submit starts only from Started, so an Order can't be submitted twice. Cancel (the Order's other button) starts from three states, but not from Shipped: step 9's refusal.
+
+        ```text
+        from     action  to                 condition
+        Started  submit  Awaiting Approval  needs_approval
+        Started  submit  Ready to Ship
+        ```
+    - *Refused:* creating a task directly. Tasks come only from the process.
+
+2. **Approval queue:** sam's Order arrives as a task in **SysTaskOrderApproval**, the queue all the sales managers (joe, ann) see. Respond By is in 2 days.
+
+    - How: log out, log in as **joe**, open **SysTaskOrderApproval** (left menu), open sam's task, and press **Claim**. That's how one person takes a task to work on: it's his until he decides or releases it.
+    - *Refused:* wes claiming it before joe does (it is for the sales managers), and ann claiming it after (joe holds it).
+
+3. **Approval queue:** joe presses **Approve** on sam's task. The task's decision drives the Order: it is Ready to Ship, and a new task appears in **SysTaskOrderFulfillment** for the warehouse. Two processes, linked through one Order.
+
+    - *Refused:* approving the Order directly, through the API. Decisions are made on the task.
+
+4. **Approval queue:** joe rejects task 2 (Order 7, already his in the seed): enter a Decision Comment, then **Reject**. The Order is Cancelled.
+
+    - *Refused:* Reject with no reason.
+
+5. **Director:** the timer. Nobody pressed a button here: the system did.
+
+    - **How it works:** a timer (`timers/order_to_cash/approval_escalation.py`) reads the approval tasks every hour, looking for ones past their Respond By and still undecided. For each, it requests the task's **escalate** action, as a person pressing a button would. The rules do the rest: the task goes to the sales director, pat, with 2 more days.
+    - **See it:** the seed has an approval already past its Respond By, so a minute after the server started, the timer escalated it. Log in as **pat**, open **SysTaskOrderApproval**: task 3 is for the sales director, with Escalated On set. **Claim**, then **Approve**.
+
+6. **Director:** see it again, without waiting 2 days. In the IDE's AI chat, ask "simulate a missed deadline" and pick task 1 (nobody claimed it). It back-dates that task's Respond By and runs the timer: pat now has task 1.
+
+    - *Refused:* a second escalation of the same task. It escalates once.
+
+7. **Warehouse queue:** log in as **wes**, open **SysTaskOrderFulfillment**, **Claim** a task, **Ship**. The Order is Shipped, and the customer's balance drops.
+
+    - *Refused:* kim shipping a task wes holds.
+
+8. **Warehouse queue:** wes **Release**s his other task (the seed gave him one); **kim** claims and ships it.
+9. **Order:** log in as **sam**, open Order 11, press **Submit** (90: straight to the warehouse), then **Cancel**. It is Cancelled, and its warehouse task is withdrawn.
+
+    - Cancel works any time before Ship: on an Order sam is still entering, one awaiting approval, or one in the warehouse queue. Any open task is withdrawn.
+    - *Refused:* cancelling an Order that has shipped.
+
+</div>
+
+<div style="flex: 2; min-width: 18em; position: sticky; top: 4em;" markdown>
+
+```mermaid
+flowchart TD
+    O["Order<br>sam<br>1 · 9"]
+    A["Approval queue<br>joe, ann<br>2 · 3 · 4"]
+    D["Director<br>pat<br>5 · 6"]
+    W["Warehouse queue<br>wes, kim<br>7 · 8"]
+    S([Shipped])
+    C([Cancelled])
+    O -->|Submit, over 1,000| A
+    O -->|Submit, 1,000 or less| W
+    A -->|Escalate: timer, 2 days| D
+    A -->|Approve| W
+    D -->|Approve| W
+    A -->|Reject| C
+    O -->|Cancel| C
+    W -->|Ship| S
+```
+
+</div>
+
+</div>
+
+Each step, with the ids and the exact messages: `docs/requirements/order_to_cash/walkthrough.md`. The build wrote it, and checked it against the running server.
+
+&nbsp;
+
 ## The requirements
 
-`samples/requirements/basic_demo_process/docs/requirements/basic_demo_process/requirements.md`, less the usual Check Credit rules:
+`samples/requirements/basic_demo_process/docs/requirements/basic_demo_process/requirements.md`, less the usual Check Credit rules. What you just did came from these lines:
 
 ```text
 Order Approval
@@ -69,37 +168,9 @@ Order Fulfillment
 
 &nbsp;
 
-## The users
-
-Passwords are all `p`. Security is SQL (users are rows in the authentication database).
-
-| User | Role | What they do |
-|---|---|---|
-| sam | sales | Place and submit Orders |
-| joe, ann | sales_manager | Claim and decide approval tasks |
-| pat | sales_director | Gets the approvals nobody decided in time |
-| wes, kim | warehouse | Claim and ship fulfillment tasks |
-| admin | | Everything |
-
-&nbsp;
-
-## Try it
-
-The build writes a walkthrough and checks it against the running server: `docs/requirements/order_to_cash/walkthrough.md`. In short:
-
-1. **sam submits a big Order** (10 Gadgets, 1,500). It is Awaiting Approval, and a task appears in the sales managers' queue, Respond By in 2 days.
-2. **joe claims a task.** ann can no longer claim it, and wes (warehouse) is told it is for the sales_manager team.
-3. **joe approves.** The Order is Ready to Ship, and a task appears in the warehouse queue.
-4. **joe rejects another:** first with no reason (refused), then with one. The Order is Cancelled.
-5. **pat gets the late one.** A seeded task was past its Respond By; the timer sent it to the sales director with 2 more days.
-6. **Nobody decides in time.** Ask the AI to "simulate a missed deadline", or call the timer debug service. It escalates once; a second call is refused.
-7. **wes ships.** kim can't ship a task wes holds. The Order is Shipped, and the customer's balance drops.
-8. **wes hands one back** (Release), and kim claims and ships it.
-9. **sam cancels** a submitted Order: its warehouse task is withdrawn.
-
-&nbsp;
-
 ## The rules
+
+**The process is built from two primitives, actions and a timer, plus the usual rules.** Actions are Rule.state: transition rows route each action and allow it only from the right state. The timer requests an action when a deadline passes. A task is a table with its own state and actions.
 
 **The approval task:** `logic/logic_discovery/order_to_cash/order_approval.py`. An excerpt:
 
@@ -120,6 +191,7 @@ Rule.required(on=models.SysTaskOrderApproval, columns=[models.SysTaskOrderApprov
 **The escalation:** `timers/order_to_cash/approval_escalation.py`.
 
 ```python
+Task = models.SysTaskOrderApproval
 DeadlineTimer(name="approval_escalation", every="1h",
               table=Task, deadline="respond_by",
               condition=lambda q: q.filter(Task.task_status.in_(['Queued', 'Claimed']), Task.escalated_on == None),

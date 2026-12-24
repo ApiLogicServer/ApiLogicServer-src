@@ -1,3 +1,9 @@
+"""
+Feature: Users
+
+**Users** (password p): sam (sales, places Orders); joe and ann (sales managers);
+pat (sales director); wes and kim (warehouse).
+"""
 from security.system.authorization import Grant, Security, Security, DefaultRolePermission, GlobalFilter
 import logging
 from database import models

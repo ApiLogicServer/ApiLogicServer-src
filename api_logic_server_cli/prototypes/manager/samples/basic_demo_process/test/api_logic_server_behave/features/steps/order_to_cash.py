@@ -436,3 +436,16 @@ def step_respond_by(context, days):
 def step_logic_log(context, text):
     log_file = logic_log_file(context.scenario_name)
     assert test_utils.does_file_contain(text, log_file), f"Logic Log missing '{text}' in {log_file}"
+
+
+@when('{user} logs in with password p')
+def step_login(context, user):
+    """ Users: a person in the process logs in (roles are covered by the scenarios that depend on them) """
+    context.login = requests.post(f"{API}/auth/login", json={"username": user, "password": "p"})
+    context.login_user = user
+
+
+@then('the login succeeds')
+def step_login_succeeds(context):
+    r = context.login
+    assert r.status_code == 200 and r.json().get("access_token"), f"{context.login_user} login: {r.status_code} {r.text}"
