@@ -337,6 +337,9 @@ resources:
     type: Location
     user_key: country
   Order:
+    menu_filters:  #als: a menu item, under Order, that opens a filtered list (gla only; sra ignores it)
+    - label: Orders not Shipped
+      filter: {ShippedDate: null}  # null means empty. Also, eg: {AmountTotal: {gt: 5000}} (eq ne gt ge lt le ilike), {ShipVia: [1, 2]} (any of)
     info_show: <h1>Tour</h1>
           <h3>Automatic Joins</h3>
           <ul>
@@ -597,6 +600,7 @@ settings:
   HomeJS: http://localhost:5656/admin-app/home.js
   max_list_columns: 8
   style_guide:
+    admin_app: gla
     currency_symbol: $
     currency_symbol_position: left
     date_format: LL
