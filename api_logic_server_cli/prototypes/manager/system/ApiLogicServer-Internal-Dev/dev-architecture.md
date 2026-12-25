@@ -6,8 +6,8 @@ Propagation: BLT process → Manager workspace
 Usage: AI assistants read this to understand project structure, development workflow, and recent additions
 version: 2.53
 changelog:
-  - 2.53 (Dec 25 2026) - GLA (genai-logic-admin) is beta: nw_sample uses it (`admin_app: gla` in its admin.yaml), as the showcase.
-    SRA is still the default for new projects (`admin_app: sra` in the Manager's system/style-guide.yaml), and when no `admin_app` is set.
+  - 2.53 (Dec 25 2026) - GLA (genai-logic-admin) is the default Admin App for new projects (`admin_app: gla` in the Manager's
+    system/style-guide.yaml), and for nw_sample. When no `admin_app` is set (existing projects), it is still SRA.
   - 2.52 (Dec 24 2026) - "How the Admin App is located" rewritten: the Admin App is configurable (`admin_app` in the Manager's
     system/style-guide.yaml, for new projects; `APILOGICPROJECT_SRA` in `config/default.env`), to try genai-logic-admin
     beside SRA. The dev installers clone and build genai-logic-admin, clone codespaces_mgr (dev), and create org_git/org_git.code-workspace.
@@ -637,7 +637,7 @@ ApiLogicServer-dev/                               # dev root (created by install
     ├── ApiLogicServer-src/                       # Framework source (edit here)
     ├── LogicBank/                                 # Rule engine source (sibling, cloned for dev convenience)
     ├── Docs/                                     # Documentation project
-    ├── genai-logic-admin/                        # GLA: new Admin App (beta), own CLAUDE.md (say dev-arch there)
+    ├── genai-logic-admin/                        # GLA: default Admin App for new projects, own CLAUDE.md (say dev-arch there)
     ├── org_git.code-workspace                    # VSCode: the cloned repos in one window (installer creates it)
     └── codespaces_mgr/                           # Codespaces trial repo (see below)
 ```
@@ -1273,14 +1273,14 @@ The checklist and expected results are in [sra-test-plan.md](sra-test-plan.md). 
 
 ### How the Admin App (SRA or GLA) is located
 
-There are two Admin Apps: `sra` (safrs-react-admin, the default) and `gla` (`org_git/genai-logic-admin`, beta; `nw_sample` uses it).
+There are two Admin Apps: `gla` (`org_git/genai-logic-admin`, the default for new projects) and `sra` (safrs-react-admin, the earlier one).
 `ui/admin/admin_loader.py` → `get_admin_app()` picks one; the first found wins:
 
 1. **Env variable** `APILOGICPROJECT_SRA` (or the project's `config/default.env`): `sra`, `gla`, or the path of a build folder
 2. **Local project copy**: `ui/safrs-react-admin/robots.txt` exists
 3. **The project's `ui/admin/admin.yaml`**: `settings: style_guide: admin_app`, same values. `genai-logic create` copies it from the
    Manager's `system/style-guide.yaml`, so that file sets the default for new projects
-4. `sra`
+4. `sra` (so existing projects with no `admin_app` keep SRA)
 
 `get_sra_directory()` then finds it. A name is a folder in the `api_logic_server_cli` package in `site-packages`, under `create_from_model/`:
 `safrs-react-admin-npm-build` or `genai-logic-admin-build`. The GLA build is committed in gold (unlike SRA's); its `build-info.txt` names
