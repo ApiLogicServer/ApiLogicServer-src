@@ -61,7 +61,7 @@ How `Rule.state` works, in brief:
 | LogicBank pin `>=1.35.00` | `requirements.txt`, `pyproject.toml`, `requirements-no-cli.txt` |
 | Sample, prompt | `samples/data_modeling/basic_demo_states`, `samples/prompts/basic_demo_states.prompt` |
 | Smaller: process level in the logic-folder stubs; `basic_demo_eai` logic uses rule names and the two-argument lambda | `use_case.py`, `readme_logic_discovery.md`; `samples/basic_demo_eai/logic` and `eai_subscribe.md` 1.10 |
-| SRA build, test and ship procedure | `dev-architecture.md` 2.50, `sra-test-plan.md`, `internal_dev/code_base/sra-assessment-2026-12-09.md` |
+| SRA build, test and ship procedure | `dev-architecture.md` 2.50, `sra-test-plan.md`, `internal_dev/react-admin/sra-assessment-2026-12-09.md` |
 
 **SRA (safrs-react-admin) 0.2.0**
 

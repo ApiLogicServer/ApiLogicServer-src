@@ -98,6 +98,16 @@ if [ $# -eq 0 ]
     
     git clone https://github.com/ApiLogicServer/ApiLogicServer-src.git
     git clone https://github.com/valhuber/LogicBank
+    git clone https://github.com/ApiLogicServer/genai-logic-admin
+
+    # GLA (trial Admin App): its build/ is gitignored, so build it here.  Optional: needs node; a failure does not stop the install
+    # to use it: APILOGICPROJECT_SRA=<path to org_git/genai-logic-admin/build>
+    if command -v npm >/dev/null 2>&1
+    then
+        (cd genai-logic-admin && npm ci && npm run build) || echo "(genai-logic-admin build failed - later: npm ci && npm run build)"
+    else
+        echo "(npm not found: genai-logic-admin cloned, not built - later: npm ci && npm run build)"
+    fi
 
     # provenance: record what this dev env was built from (fills {{CLONE_SHAS}} in ../readme-dev.md)
     if [ -f ../readme-dev.md ]
@@ -105,7 +115,7 @@ if [ $# -eq 0 ]
         mgr_ver=$(ls "$mgr_root/venv/lib/python3.13/site-packages" 2>/dev/null | grep -i '^apilogicserver-.*dist-info' | sed -e 's/^[Aa]pi[Ll]ogic[Ss]erver-//' -e 's/\.dist-info$//')
         {
           echo "- Manager ApiLogicServer: ${mgr_ver:-unknown}"
-          for r in Docs ApiLogicServer-src LogicBank
+          for r in Docs ApiLogicServer-src LogicBank genai-logic-admin
           do
             [ -d "$r" ] && echo "- $r: $(git -C $r rev-parse --short HEAD) ($(git -C $r branch --show-current))"
           done

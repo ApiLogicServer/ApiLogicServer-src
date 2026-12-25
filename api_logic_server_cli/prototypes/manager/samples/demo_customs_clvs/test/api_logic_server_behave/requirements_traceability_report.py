@@ -1539,7 +1539,7 @@ def _requirements_edited_after(root: Path, records: list) -> list:
     import json
     state_path = root / DRIFT_STATE
     try:
-        state = json.loads(state_path.read_text()) if state_path.is_file() else {}
+        state = json.loads(state_path.read_text(encoding='utf-8')) if state_path.is_file() else {}
     except ValueError:
         state = {}
     flagged, new_state = [], {}
@@ -1557,7 +1557,7 @@ def _requirements_edited_after(root: Path, records: list) -> list:
         else:
             new_state[key] = now
     try:
-        state_path.write_text(json.dumps(new_state, indent=2, sort_keys=True) + "\n")
+        state_path.write_text(json.dumps(new_state, indent=2, sort_keys=True) + "\n", encoding='utf-8')
     except OSError:
         pass
     return flagged

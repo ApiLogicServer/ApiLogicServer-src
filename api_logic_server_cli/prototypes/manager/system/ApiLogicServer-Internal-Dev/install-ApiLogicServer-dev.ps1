@@ -93,13 +93,26 @@ if ($clonedocs -eq $true) {
 # (unlike the OS's LongPathsEnabled) fails the checkout without it. No effect on mac/linux.
 git clone -c core.longpaths=true https://github.com/ApiLogicServer/ApiLogicServer-src.git
 git clone -c core.longpaths=true https://github.com/valhuber/LogicBank
+git clone -c core.longpaths=true https://github.com/ApiLogicServer/genai-logic-admin
+
+# GLA (trial Admin App): its build/ is gitignored, so build it here.  Optional: needs node; a failure does not stop the install
+# to use it: APILOGICPROJECT_SRA=<path to org_git\genai-logic-admin\build>
+if (Get-Command npm -ErrorAction SilentlyContinue) {
+    Push-Location genai-logic-admin
+    npm ci
+    if ($LASTEXITCODE -eq 0) { npm run build }
+    if ($LASTEXITCODE -ne 0) { Write-Output "(genai-logic-admin build failed - later: npm ci, then npm run build)" }
+    Pop-Location
+} else {
+    Write-Output "(npm not found: genai-logic-admin cloned, not built - later: npm ci, then npm run build)"
+}
 
 # provenance: record what this dev env was built from (fills {{CLONE_SHAS}} in ..\readme-dev.md)
 if (Test-Path -Path ..\readme-dev.md) {
     $dist = Get-ChildItem (Join-Path $mgrRoot "venv\Lib\site-packages") -Directory -Filter "apilogicserver-*.dist-info" -ErrorAction SilentlyContinue | Select-Object -First 1
     $mgrVer = if ($dist) { $dist.Name -replace '^apilogicserver-','' -replace '\.dist-info$','' } else { "unknown" }
     $lines = @("- Manager ApiLogicServer: $mgrVer")
-    foreach ($r in "Docs","ApiLogicServer-src","LogicBank") {
+    foreach ($r in "Docs","ApiLogicServer-src","LogicBank","genai-logic-admin") {
         if (Test-Path -Path $r) { $lines += "- ${r}: $(git -C $r rev-parse --short HEAD) ($(git -C $r branch --show-current))" }
     }
     (Get-Content -Raw ..\readme-dev.md).Replace("{{CLONE_SHAS}}", ($lines -join "`n")) | Set-Content -NoNewline ..\readme-dev.md

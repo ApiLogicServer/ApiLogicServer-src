@@ -23,10 +23,10 @@ _counter = [0]
 
 def record_mode(context, mode, broker=None):
     """Remember how this scenario's message was delivered, for the traceability report."""
-    modes = json.loads(MODE_FILE.read_text()) if MODE_FILE.is_file() else {}
+    modes = json.loads(MODE_FILE.read_text(encoding='utf-8')) if MODE_FILE.is_file() else {}
     modes[f'{context.feature.name} / {context.scenario.name}'] = {"mode": mode, **({"broker": broker} if broker else {})}
     MODE_FILE.parent.mkdir(parents=True, exist_ok=True)
-    MODE_FILE.write_text(json.dumps(modes, indent=2))
+    MODE_FILE.write_text(json.dumps(modes, indent=2), encoding='utf-8')
 
 
 def unique_oid() -> int:
@@ -36,7 +36,7 @@ def unique_oid() -> int:
 
 def build_message(context) -> str:
     """Reference XML with this scenario's key and the scenario's inputs substituted in."""
-    xml = TEMPLATE.read_text()
+    xml = TEMPLATE.read_text(encoding='utf-8')
     oid = str(context.oid)
     xml = re.sub(r'(<(?:LOCAL_SHIPMENT_OID_NBR|OID_NBR|LOCAL_PIECE_OID_NBR)>)\d+(</)', r'\g<1>' + oid + r'\2', xml)
     xml = re.sub(r'(<AWB_NBR>)\d+(</)', r'\g<1>' + oid + r'\2', xml)
@@ -53,7 +53,7 @@ def write_message(context, xml: str) -> str:
     folder = PROJECT_DIR / MSG_DIR_REL
     folder.mkdir(parents=True, exist_ok=True)
     name = f'msg_{context.oid}_{int(time.time() * 1000)}.xml'
-    (folder / name).write_text(xml)
+    (folder / name).write_text(xml, encoding='utf-8')
     return f'{MSG_DIR_REL}/{name}'
 
 

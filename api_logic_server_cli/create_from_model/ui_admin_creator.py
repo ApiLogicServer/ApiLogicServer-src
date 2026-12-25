@@ -556,22 +556,22 @@ class AdminCreator(object):
             log.debug(f'.. .. ..{write_file} {yaml_file_name} - creating merge at {yaml_merge_file_name}')
             merge_yaml = self.create_yaml_merge()
             admin_merge_yaml_dump = yaml.dump(merge_yaml)
-            with open(yaml_merge_file_name, 'w') as yaml_merge_file:
+            with open(yaml_merge_file_name, 'w', encoding='utf-8') as yaml_merge_file:
                 yaml_merge_file.write(admin_merge_yaml_dump)
 
         if write_file == "Write":
             log.debug(f'.. .. ..{write_file} {yaml_file_name}')
-            with open(yaml_file_name, 'w') as yaml_file:
+            with open(yaml_file_name, 'w', encoding='utf-8') as yaml_file:
                 yaml_file.write(admin_yaml_dump)
             if self.mod_gen.project.command != "add_db":  # add_db writes <bind_key>_admin.yaml, not tracked
-                with open(yaml_hash_file_name, 'w') as yaml_hash_file:
+                with open(yaml_hash_file_name, 'w', encoding='utf-8') as yaml_hash_file:
                     yaml_hash_file.write(self.admin_yaml_hash(admin_yaml_dump) + '\n')
 
         yaml_created_file_name = \
             os.path.join(Path(self.mod_gen.project_directory), Path(f'ui/admin/admin-created.yaml'))
         create_initial_backup = False  # caused rebuild confusion, so disabled
         if create_initial_backup:
-            with open(yaml_created_file_name, 'w') as yaml_created_file:
+            with open(yaml_created_file_name, 'w', encoding='utf-8') as yaml_created_file:
                 yaml_created_file.write(admin_yaml_dump)
 
         if self.mod_gen.project.nw_db_status in ["nw", "nw+"] and self.mod_gen.project.api_name == "api":
@@ -590,7 +590,7 @@ class AdminCreator(object):
         """ True if admin.yaml still matches the hash recorded when it was written (no user edits since) """
         if not yaml_hash_file_path.exists():
             return False
-        return yaml_hash_file_path.read_text().strip() == self.admin_yaml_hash(yaml_file_path.read_text())
+        return yaml_hash_file_path.read_text(encoding='utf-8').strip() == self.admin_yaml_hash(yaml_file_path.read_text(encoding='utf-8'))
 
     def create_yaml_merge(self) -> dict:
         """
@@ -599,7 +599,7 @@ class AdminCreator(object):
         """
         yaml_admin_file_name = \
             os.path.join(Path(self.mod_gen.project_directory), Path(f'ui/admin/admin.yaml'))
-        with open(yaml_admin_file_name,'r')as file_descriptor: # new rsc, attr
+        with open(yaml_admin_file_name,'r', encoding='utf-8')as file_descriptor: # new rsc, attr
             merge_yaml_dict = yaml.load(file_descriptor, Loader=yaml.SafeLoader)
         merge_resources = merge_yaml_dict['resources']
         current_resources = self.admin_yaml.resources

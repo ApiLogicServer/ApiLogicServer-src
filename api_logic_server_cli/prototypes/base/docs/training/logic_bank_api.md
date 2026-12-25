@@ -1,9 +1,15 @@
 ---
 # LogicBank API Reference
-# Version: 1.0.62
+# Version: 1.0.64
 # Last Updated: December 24, 2026
 # Description: The Logic Rosetta Stone: simplified API for creating declarative business logic rules
 # Changelog:
+#   1.0.64 (Dec 24 2026) - LogicBank 1.36.05: collect=True withdraws a failure that a later pass satisfies, so "at least one Item" is a
+#            Rule.constraint(collect=True), checked before commit events (replaces 1.0.59's check inside the event). LATEST CHILD: the child
+#            pushes its values to the parent. A named intermediate value is a column with a formula, not a helper function.
+#   1.0.63 (Dec 24 2026) - REASONS: never a function that builds a list. If the row must carry them, a formula per reason plus one that
+#            joins them; else a constraint per reason with collect=True, now the default for several user-facing checks in one save. The
+#            examples showed a calling= function as correct, and a customs modernization copied it.
 #   1.0.62 (Dec 24 2026) - Rule.copy of a price, rate or limit: add a constraint that refuses a direct change, unless users may
 #            override it ("Guard a copied price"). old_row is None on a delete: the lock example read it and failed every Order
 #            delete with a 500; corrected.
@@ -407,15 +413,15 @@ CRITICAL - HOW TO WIRE A FUNCTION INTO A RULE:
                as_expression=lambda row: round2(D(row.taxbaseamt) * D(row.rate) / 100) if row.doctaxamount == 'D' else D(row.linetaxamt))
   ```
   `D()` is needed, not decoration: a value PATCHed through the API arrives as a float, and Decimal x float raises.
-  Use `calling=` only when the logic needs a lookup or more than one statement,
-  or builds something (a reasons list). A conditional expression (`'Y' if ... else 'N'`) is one line, not a branch:
+  Use `calling=` only when the logic needs a lookup or more than one statement.
+  A list of reasons is not such a case (see REASONS below). A conditional expression (`'Y' if ... else 'N'`) is one line, not a branch:
   a flag or status derived from other columns is a lambda. Neighbouring `calling=` functions are no reason to add
   another, and a requirement tag goes on the rule line as a comment (`# R23`), not in a docstring.
   REAL CASE (an ERP modernization, Nov 2026): four money formulas were written as `calling=` functions only because the
   Decimal conversions made them multi-line; as one-line rules the diagram showed `taxamt = round2(round2(D(taxbaseamt))
   * D(rate) / 100)` instead of `taxamt = _line_tax_amount(row)`, and the file shrank from 113 to 90 lines. A later
   process of the same build wrote `ispaid` (`'Y' if completed and nothing outstanding else 'N'`) as a function,
-  following the `_eligible_flag` example below, which then used `calling=` for a one-line flag.
+  following an example here that then used `calling=` for a one-line flag.
 
   These two forms are equivalent. Every other form is wrong:
   ```python
@@ -425,25 +431,28 @@ CRITICAL - HOW TO WIRE A FUNCTION INTO A RULE:
   LB scans the lambda body `my_func(row)` and finds zero `row.attr` references,
   so it never knows to re-fire the rule when qty or unit_price change.
 
-  ✅ CORRECT — multi-condition eligibility: calling= for the reasons list (it builds something), a lambda for the flag:
+  ✅ CORRECT — REASONS: why something is not allowed, or not eligible. Never a function that appends to a list. Ask one
+  question: does the ROW need to carry the reasons (a screen, a report or a status shows them before the user acts)?
+
+  **Yes: a formula per reason, and one that joins them.** Each reason is a stored column (add it in Phase 1, default '',
+  existing rows backfilled), so it can be read, tested and traced on its own:
   ```python
-  def _eligible_reason(row, old_row, logic_row):
-      """Derive eligible_reason: comma-delimited reasons the order is not eligible (blank if eligible)."""
-      reasons = []
-      if row.customer_approved != 'Y':
-          reasons.append("not approved")
-      if row.amount_total > row.credit_limit:
-          reasons.append(f"amount {row.amount_total} exceeds credit {row.credit_limit}")
-      if row.restricted_item_count > 0:
-          reasons.append("contains restricted items")
-      return ", ".join(reasons)
-
-  Rule.formula(derive=models.Order.eligible_reason, calling=_eligible_reason)
-  Rule.formula(derive=models.Order.eligible, as_expression=lambda row: 'N' if row.eligible_reason else 'Y')
+  Rule.formula(derive=models.Order.block_approval, as_expression=lambda row: 'Not approved. ' if row.customer_approved != 'Y' else '')
+  Rule.formula(derive=models.Order.block_credit, as_expression=lambda row: 'Over the credit limit. ' if row.amount_total > row.credit_limit else '')
+  Rule.formula(derive=models.Order.block_items, as_expression=lambda row: 'Has restricted items. ' if row.restricted_item_count > 0 else '')
+  Rule.formula(derive=models.Order.block_reason, as_expression=lambda row: row.block_approval + row.block_credit + row.block_items)
+  Rule.formula(derive=models.Order.eligible, as_expression=lambda row: 'N' if row.block_reason else 'Y')
+  Rule.constraint(validate=models.Order, when_condition=submitting, as_condition=lambda row: not row.block_reason, error_msg="Cannot submit: {row.block_reason}")
   ```
+  - Put the separator in each reason's text, so joining is a plain `+`. Every reason returns '' (never None) when it does not apply.
+  - Messages of which only ONE can apply (complete / pending / missing) are one formula with a conditional expression, not three.
+  - A reason that applies only when another does not reads that column: `... if row.x and not row.block_approval else ''`.
+  - The constraint on the joined reason already reports them all: it needs no `collect`.
 
-  Note: the flag's lambda references row.eligible_reason directly — LB sees that dependency.
-  Note: _eligible_reason references row.attr DIRECTLY — no nested helper functions.
+  **No: a constraint per reason, with `collect=True`** (see `Rule.constraint`): every failure is reported at once, with no new columns.
+
+  REAL CASE (a customs modernization, Dec 2026): a 30-line `calling=` function built seven reasons, following an earlier
+  version of this section. As seven one-line formulas, the log and the traceability report show which reason fired.
 
 CRITICAL — DOCSTRING ON EVERY calling= FUNCTION:
   Every function wired via calling= MUST have a one-line docstring summarising what it derives.
@@ -457,8 +466,8 @@ CRITICAL — DOCSTRING ON EVERY calling= FUNCTION:
       """Derive clvs_eligible: 1 if shipment meets all CLVS criteria, else 0."""
       ...
 
-  def _clvs_reason(row, old_row, logic_row):
-      """Derive clvs_reason: comma-delimited list of CLVS ineligibility reasons (blank if eligible)."""
+  def _duty_rate(row, old_row, logic_row):
+      """Derive duty_rate: the tariff in effect on the ship date for the item's HS code and origin."""
       ...
   ```
 
@@ -624,49 +633,33 @@ CRITICAL — ONE VALUE PER FORMULA:
   derived column — this is usually possible when one value is a detail (a reason string, a
   computed amount) and the other is a status/flag summarizing it:
   ```python
-  def _clvs_reason(row, old_row, logic_row):
-      """Derive clvs_reason: comma-delimited list of CLVS ineligibility reasons (blank if eligible)."""
-      reasons = []
-      if float(row.local_customs_value_amt or 0) > 3300:
-          reasons.append("value exceeds threshold")
-      if row.prohibited_commodity_count > 0:
-          reasons.append(f"{row.prohibited_commodity_count} prohibited line(s)")
-      return ", ".join(reasons)
-
-  Rule.formula(derive=models.Shipment.clvs_reason, calling=_clvs_reason)
-  Rule.formula(derive=models.Shipment.clvs_eligible, as_expression=lambda row: 1 if row.clvs_reason == "" else 0)
+  Rule.formula(derive=models.Shipment.block_value, as_expression=lambda row: 'Value exceeds threshold. ' if D(row.local_customs_value_amt) > 3300 else '')
+  Rule.formula(derive=models.Shipment.block_goods, as_expression=lambda row: 'Has prohibited lines. ' if row.prohibited_commodity_count > 0 else '')
+  Rule.formula(derive=models.Shipment.clvs_reason, as_expression=lambda row: row.block_value + row.block_goods)
+  Rule.formula(derive=models.Shipment.clvs_eligible, as_expression=lambda row: 0 if row.clvs_reason else 1)
   ```
-  No helper, no anchor tuple needed on either rule: `_clvs_reason` references every row.attr
-  it needs directly in its own body, and `clvs_eligible` depends on the real, scannable
-  `row.clvs_reason` column. This is the preferred shape whenever it fits — reach for it first.
+  No function, no helper, no anchor tuple: every rule reads real, scannable columns. This is the
+  preferred shape whenever it fits — reach for it first (REASONS, above).
 
   ⚠️ FALLBACK ONLY — a shared helper genuinely called from 2+ independent rule functions
-  (not decomposable into "one derives from the other"): every calling function that delegates
+  (not decomposable into "one derives from the other"; reasons always are, so they never need it): every calling function that delegates
   to the helper needs a manually-maintained dependency-anchor tuple, since LB does not scan
   into helpers:
   ```python
-  def _clvs_eligible(row, old_row, logic_row):
-      """Derive clvs_eligible: 1 if shipment meets all CLVS criteria, else 0."""
-      # Dependency anchor — LB scans this function's own body only; _reasons() holds the
-      # real reads. Keep this list in sync with every row.attr read inside _reasons().
-      _ = row.local_customs_value_amt, row.prohibited_commodity_count
-      return 1 if not _reasons(row) else 0
+  def _duty_rate(row, old_row, logic_row):
+      """Derive duty_rate: the tariff in effect on the ship date for the item's HS code and origin."""
+      # Dependency anchor — LB scans this function's own body only; _find_tariff() holds the
+      # real reads. Keep this list in sync with every attribute read inside _find_tariff().
+      _ = row.hs_code, row.origin_country, row.ship_date
+      return _find_tariff(row, logic_row).rate
 
-  def _clvs_reason(row, old_row, logic_row):
-      """Derive clvs_reason: comma-delimited list of CLVS ineligibility reasons (blank if eligible)."""
-      _ = row.local_customs_value_amt, row.prohibited_commodity_count
-      return ", ".join(_reasons(row))
+  def _duty_basis(row, old_row, logic_row):
+      """Derive duty_basis: the legal basis of the tariff in effect (statute or order)."""
+      _ = row.hs_code, row.origin_country, row.ship_date
+      return _find_tariff(row, logic_row).basis
 
-  def _reasons(row):
-      reasons = []
-      if float(row.local_customs_value_amt or 0) > 3300:
-          reasons.append("value exceeds threshold")
-      if row.prohibited_commodity_count > 0:
-          reasons.append(f"{row.prohibited_commodity_count} prohibited line(s)")
-      return reasons
-
-  Rule.formula(derive=models.Shipment.clvs_eligible, calling=_clvs_eligible)
-  Rule.formula(derive=models.Shipment.clvs_reason,   calling=_clvs_reason)
+  Rule.formula(derive=models.Item.duty_rate,  calling=_duty_rate)
+  Rule.formula(derive=models.Item.duty_basis, calling=_duty_basis)
   ```
   Before writing this shape, confirm the helper truly can't be collapsed into the "derive one
   from the other" form above — that form needs zero anchors and is almost always available
@@ -674,14 +667,11 @@ CRITICAL — ONE VALUE PER FORMULA:
 
   ❌ WRONG — shared helper called from as_expression: LB sees zero dependencies on BOTH rules:
   ```python
-  def _reasons(row): ...          # helper — LB does NOT scan this
-  def _eligible(row): return 'N' if _reasons(row) else 'Y'   # LB does NOT scan this
-  def _reason_str(row): return ", ".join(_reasons(row))       # LB does NOT scan this
-
-  Rule.formula(derive=models.Order.eligible,
-               as_expression=lambda row: _eligible(row))      # LB sees no row.attr refs
-  Rule.formula(derive=models.Order.eligible_reason,
-               as_expression=lambda row: _reason_str(row))    # LB sees no row.attr refs
+  def _find_tariff(row): ...      # helper — LB does NOT scan this
+  Rule.formula(derive=models.Item.duty_rate,
+               as_expression=lambda row: _find_tariff(row).rate)       # LB sees no column references
+  Rule.formula(derive=models.Item.duty_basis,
+               as_expression=lambda row: _find_tariff(row).basis)      # LB sees no column references
   ```
 
 CRITICAL - DOCSTRINGS: COPY THE REQUIREMENT, NOTHING ELSE:
@@ -816,7 +806,17 @@ class Rule:
 
         collect=True (LogicBank >= 1.36.00): record the failure and go on; the transaction then fails once, before
         Commit Logic and after-flush events, with every collected message (ConstraintException.failures). Use it when
-        the requirement says "report every problem", "list all errors", or validates a whole form at once.
+        one save has several checks whose messages a user reads (a form, a submit), unless the requirement says to stop
+        at the first problem. The requirement need not ask for it: log it as an ad-lib if it does not say.
+        A check on a value that another check already refuses must allow it ("not a valid date" only when the format is
+        right), or one mistake is reported twice.
+        "At least one Item" (LogicBank >= 1.36.05): a constraint on the count, with collect=True. It fails when the
+        Order is inserted, and is withdrawn as the Items adjust the count; if there are none, the save is refused before
+        commit events (so before an outside call made in one). Do not add a when_condition: the later pass is then no
+        longer the transition, and the failure stands; test the state in as_condition (row.status != 'S' or ...).
+            Rule.count(derive=Order.item_count, as_count_of=Item)
+            Rule.constraint(validate=Order, as_condition=lambda row: row.item_count > 0, error_msg="An Order needs an Item", collect=True)
+        If the row must carry the reasons, use a formula per reason (REASONS).
 
         Example
             Prompt
@@ -902,8 +902,9 @@ class Rule:
 
         WARNING: runs AFTER every commit_row_event. If a commit event calls an outside service
         (eg, to get a number), that call has been made by the time this refuses the save, and
-        the rollback does not undo it. Tests still pass. In that case put the check in the
-        commit event, before the call: raise ConstraintException if row.item_count is 0.
+        the rollback does not undo it. Tests still pass. In that case use Rule.constraint with
+        collect=True (LogicBank >= 1.36.05, see Rule.constraint), which is checked before commit
+        events. Do not repeat the check in the event.
         """
         if error_attributes is None:
             error_attributes = []
@@ -1317,6 +1318,7 @@ flush — it can still reflect the pre-update state (typically `None`), so a dow
 `Rule.formula` that branches on `row.customs_office.some_flag` silently evaluates against
 stale/missing data, even though the FK column itself is correct.
 
+  (These examples show the lookup. For the reasons themselves, use a formula per reason: REASONS, above.)
   ❌ WRONG — relationship attribute read in the same flush that set the FK; not guaranteed fresh:
       def _reasons(row):
           if row.customs_office_id is None:
@@ -1350,8 +1352,8 @@ stale/missing data, even though the FK column itself is correct.
   `session.query(...).get(fk_value)` over `row.<relationship_name>` whenever the FK was just set.
 
 ALSO APPLIES inside row_event / calling= functions:
-  A row_event that checks a child-row condition as part of a multi-condition evaluation
-  (e.g. a reasons-list) is still subject to the same rule. The count column feeds the
+  A row_event that checks a child-row condition as part of a multi-condition evaluation is
+  still subject to the same rule (and if it only builds reasons, it should be formulas: REASONS, above). The count column feeds the
   event; it does not replace it.
 
   ❌ WRONG — session.query() inside a row_event; goes stale when child rows change:
@@ -2055,8 +2057,8 @@ only, not as a check before every action.
 
 The Requirements Traceability Report draws each state column as a state diagram from the rule and its rows.
 
-Make an action's availability a derived value when the reasons matter to the user: a block-reason column ("agency
-data required"), the "DETAIL VALUE + DERIVED FLAG" shape, checked by a constraint with `when_condition` on the action.
+Make an action's availability a derived value when the reasons matter to the user: a formula per reason ("agency
+data required") and a block-reason column that joins them (REASONS, above), checked by a constraint with `when_condition` on the action.
 
 Legacy code usually has one procedure per button (an action code passed to a service). Rebuilding it as Rule.state is a
 design change: log it as an ad-lib. Keep procedural only what is not a change of state: replacing a document's lines
@@ -2122,6 +2124,35 @@ early_row_event sets an FK column, do NOT read the FK's relationship attribute" 
 file for the general risk (a relationship attribute set earlier in the same flush is not
 guaranteed fresh) — verify this pattern's actual behavior with a real insert/commit/re-read
 test before trusting it in production logic; do not assume it from this write-up alone.
+
+=============================================================================
+⬆️ Latest Child — the child pushes its values to the parent
+=============================================================================
+
+"A Customer shows its last payment date and amount"; "the Shipment shows its latest status". No rule type picks one row
+from a list. Do not loop over the children, or query for the latest, in the parent's logic: when a child is inserted, its
+event pushes the values to the parent, and the last one wins. The parent's own rules then run on them.
+
+    def push_last_payment(row, old_row, logic_row):
+        """Payment event: a new Payment that is the latest becomes the Customer's last payment."""
+        customer = logic_row.user_row_update(row=row.customer, ins_upd_dlt="upd")
+        customer.row.last_payment_date, customer.row.last_payment_amount = row.payment_date, row.amount
+        customer.update(reason="last payment")
+
+    Rule.row_event(on_class=Payment, calling=push_last_payment,
+                   when_condition=lambda row, logic_row: logic_row.is_inserted() and row.customer is not None
+                   and (row.customer.last_payment_date is None or row.payment_date >= row.customer.last_payment_date))
+
+The date test keeps a backdated Payment from winning. Without it, "last" means last entered.
+
+Use it only when BOTH hold; else choose from the list, in an event, at the moment the choice is needed:
+  - the choice depends only on the child row (and what the parent already holds). If it also depends on other data that can
+    change later ("the contact for the Order's only product line"), the pushed value goes stale;
+  - children are rarely updated or deleted. Deleting the latest leaves its values on the parent.
+
+A NAMED INTERMEDIATE VALUE IS A COLUMN. When code looks up or computes a value a business user would recognize (a contact's
+type text, "the customer uses their own number"), give it a column and a formula, not a helper function: it is then
+visible, traced and tested, and every reader uses the same one. A value that is only a step of a calculation needs no column.
 
 =============================================================================
 🚫 Absence of an Event — No Rule Can Fire on a Row That Never Arrives

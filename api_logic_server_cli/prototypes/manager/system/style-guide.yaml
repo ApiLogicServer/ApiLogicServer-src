@@ -5,6 +5,7 @@ detail_mode: tab
 pick_style : list 
 style : light 
 admin_theme: violet  # Admin App color theme, for new projects: forest, violet, indigo, nano, radiant or house. A theme the user picks in the app wins.
+admin_app: sra  # Admin App, for new projects: sra (the current one), gla (genai-logic-admin, a trial), or the full path of a build folder. To change one project: its ui/admin/admin.yaml, settings, style_guide.
 currency_symbol: '$' # "€" 
 currency_symbol_position: left 
 thousand_separator: ',' 

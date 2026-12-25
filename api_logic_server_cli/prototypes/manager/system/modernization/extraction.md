@@ -1,6 +1,8 @@
 ---
 title: Requirements Extraction from a Legacy System (modernization, stage 1)
-version: 1.10 (Dec 24 2026) - Two patterns: Deadline (a scheduled job that times rows out: `DeadlineTimer`) and Task (work
+version: 1.11 (Dec 24 2026) - Checks and reasons: say whether users see every problem at once, and list each reason of an
+  availability on its own. Five form checks were extracted as plain constraints, so they were reported one at a time.
+  1.10 (Dec 24 2026) - Two patterns: Deadline (a scheduled job that times rows out: `DeadlineTimer`) and Task (work
   waiting for a person or team). Scheduled jobs were read only as "absence of an event".
   1.9 (Dec 20 2026) - List outside writers: for a state column, list each writer's direct move; the build adds a
   transition row with no action for each and still uses Rule.state. A customs build skipped Rule.state because other
@@ -255,9 +257,9 @@ written" reads as authoritative: it is still a procedure. For each step, ask wha
 | A step that ... | Is | Write it as |
 |---|---|---|
 | sets the status (`SET status = 'X'`, `SaveStatusCds`) | the transition itself | "Submit: the status becomes Submitted" (the action sets the status; rules react) |
-| validates before the status changes (`REQUIRE ...`, a validate step, a reject) | a transition check | a requirement per check, "When a declaration is submitted, ..." (transition constraint) |
+| validates before the status changes (`REQUIRE ...`, a validate step, a reject) | a transition check | a requirement per check, "When a declaration is submitted, ..." (transition constraint). With several checks, add "every problem is reported at once" (`collect=True`), even if the legacy stops at the first: record what the legacy does and mark it 🔴 to confirm |
 | computes a value (a flag, a total, a default, a copy from a parent) | a derivation | the usual sum / formula / copy requirement, with no mention of the action unless the value is frozen at it |
-| decides which actions are allowed, with a reason (button enabled, tooltip) | a derived availability | "Submit is not available while ...: <reason>" (a derived reason column) |
+| decides which actions are allowed, with a reason (button enabled, tooltip) | a derived availability | "Submit is not available while ...: <reason>", one line per reason, with its text (a formula per reason, and one that joins them) |
 | writes a log, history or activity row | an event on the transition | "Submitting records an activity ..." |
 | sends a message, calls a service | an integration action | "When submitted, the declaration is sent to ..." (message format sample); say if it must run after commit |
 | locks in its own transaction, replaces child rows the client sent, deletes | genuinely procedural | keep as a step, and say why it is not a rule |

@@ -1,0 +1,3 @@
+# admin_loader.py looks for this file to recognize an Admin App build
+User-agent: *
+Disallow:

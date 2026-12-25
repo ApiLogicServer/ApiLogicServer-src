@@ -1,6 +1,7 @@
 ---
 title: Reviewing a Modernization Run
-version: 1.1 (Dec 24 2026) - STEP 5 also reads the API services for business decisions (mapping a field is fine there,
+version: 1.3 (Dec 24 2026) - Three more signs: a helper that looks up a named value, a check inside a commit event, a loop for the latest child. 1.2 (Dec 24 2026) - Two more signs: a function that builds reasons, and form checks reported one at a time.
+  1.1 (Dec 24 2026) - STEP 5 also reads the API services for business decisions (mapping a field is fine there,
   deciding something is not). A first review passed an API as "payload mapping"; it deleted rows, derived a column, and
   was missing one clause of its requirement.
   1.0 (Dec 21 2026) - First version. A build reports on itself (the Modernization Report, ad-libs.md); this
@@ -60,6 +61,11 @@ payload mapping, a format checked before conversion, a value that must follow ev
 | A lookup whose result is stored | `Rule.formula` with `calling=` |
 | "The row's value, else the parent's, else the configured default" | `Rule.formula` |
 | A check that raises `ConstraintException` | `Rule.constraint` |
+| A check at the start of a commit event ("no items: refuse") | `Rule.constraint` on a `Rule.count`, with `collect=True`: checked before commit events (LogicBank 1.36.05) |
+| A helper that looks up or computes a value the business has a name for, or the same test written in two places | A column with a `Rule.formula`, read by both |
+| A loop or sort over children to find the latest | Latest child: the child's event pushes its values (`logic_patterns.md`); not if the choice depends on other data |
+| A function that builds a list of reasons, or joins messages | A `Rule.formula` per reason and one that joins them, if the row carries them; else constraints with `collect=True` |
+| Several checks on one save, without `collect=True` | `collect=True`: users see every problem at once |
 | A value set in a commit event that a rule reads | Stale: `logic_bank_api.md`, "A value set in a commit event" |
 | A status chosen from counts or flags | `Rule.formula`, or `Rule.state` if it is moved by actions |
 | An action attribute, `flag_modified` or a transition check written by hand | `Rule.state` |

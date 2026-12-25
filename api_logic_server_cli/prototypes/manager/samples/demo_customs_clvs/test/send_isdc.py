@@ -16,7 +16,7 @@ DEFAULT_FILE = "docs/requirements/customs_demo/message_formats/MDE-CDV-HVS-WR-Re
 
 def main():
     path = sys.argv[1] if len(sys.argv) > 1 else DEFAULT_FILE
-    payload = Path(path).read_text()
+    payload = Path(path).read_text(encoding='utf-8')
     producer = Producer({"bootstrap.servers": os.getenv("KAFKA_SERVER", "localhost:9092")})
     result = {}
 

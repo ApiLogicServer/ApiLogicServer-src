@@ -4,8 +4,11 @@ Description: Enables AI assistants to be co-designers for GenAI-Logic features
 Source: ApiLogicServer-src/prototypes/manager/system/ApiLogicServer-Internal-Dev/dev-architecture.md
 Propagation: BLT process → Manager workspace
 Usage: AI assistants read this to understand project structure, development workflow, and recent additions
-version: 2.51
+version: 2.52
 changelog:
+  - 2.52 (Dec 24 2026) - "How the Admin App is located" rewritten: the Admin App is configurable (`admin_app` in the Manager's
+    system/style-guide.yaml, for new projects; `APILOGICPROJECT_SRA` in `config/default.env`), to try genai-logic-admin
+    beside SRA. The dev installers clone and build genai-logic-admin.
   - 2.51 (Dec 21 2026) - New "Diagnosing a modernization run": a pointer to the on-demand Manager command "review the
     modernization of <project>" (system/modernization/review.md), which checks the build's self-report against the code. From a customs modernization review, where the
     three missed rules were all listed in ad-libs "Why not rules", each with a plausible reason that did not hold.
@@ -632,6 +635,7 @@ ApiLogicServer-dev/                               # dev root (created by install
     ├── ApiLogicServer-src/                       # Framework source (edit here)
     ├── LogicBank/                                 # Rule engine source (sibling, cloned for dev convenience)
     ├── Docs/                                     # Documentation project
+    ├── genai-logic-admin/                        # GLA: trial Admin App, own CLAUDE.md (say dev-arch there)
     └── codespaces_mgr/                           # Codespaces trial repo (see below)
 ```
 
@@ -654,7 +658,7 @@ that *local* copy's `dockercompose_start_kafka.yml` at
 **`org_git/` convention — sibling clones of related repos:** `org_git/` exists so every
 git repo related to ApiLogicServer dev lives as a sibling, cloned side-by-side, not buried
 inside `ApiLogicServer-src/` or installed only as an opaque pip dependency. `install-ApiLogicServer-dev.sh`
-clones `ApiLogicServer-src`, `Docs`, and `LogicBank` here for a fresh dev setup (see
+clones `ApiLogicServer-src`, `Docs`, `LogicBank` and `genai-logic-admin` (built too, if npm is installed) here for a fresh dev setup (see
 `system/ApiLogicServer-Internal-Dev/install-ApiLogicServer-dev.sh`). Today the `LogicBank`
 clone is a reference checkout — not wired to `pip install -e` or any venv override — but
 it is not bare source: `org_git/LogicBank/` has its own self-contained CE/internals doc
@@ -1264,15 +1268,24 @@ The checklist and expected results are in [sra-test-plan.md](sra-test-plan.md). 
    home page) was either in the March 2025 build too, or caused by the test setup.
 6. **Add a row to the plan's "Record of runs"**, then copy the build into gold (previous section, step 2).
 
-### How the Admin App (SRA) is located
+### How the Admin App (SRA or GLA) is located
 
-`ui/admin/admin_loader.py` → `get_sra_directory()` resolves in this order:
+There are two Admin Apps: `sra` (safrs-react-admin, the default) and `gla` (`org_git/genai-logic-admin`, a trial).
+`ui/admin/admin_loader.py` → `get_admin_app()` picks one; the first found wins:
 
-1. **Env override** — `os.environ.get("APILOGICPROJECT_SRA", 'ui/safrs-react-admin')` (unusual; only set in special configs)
-2. **Local project copy** — `ui/safrs-react-admin/robots.txt` exists (project has its own SRA copy)
-3. **Venv — the normal case** — `from api_logic_server_cli.create_from_model import api_logic_server_utils`; the SRA static files are inside the `api_logic_server_cli` package in `site-packages`
+1. **Env variable** `APILOGICPROJECT_SRA` (or the project's `config/default.env`): `sra`, `gla`, or the path of a build folder
+2. **Local project copy**: `ui/safrs-react-admin/robots.txt` exists
+3. **The project's `ui/admin/admin.yaml`**: `settings: style_guide: admin_app`, same values. `genai-logic create` copies it from the
+   Manager's `system/style-guide.yaml`, so that file sets the default for new projects
+4. `sra`
 
-Step 3 is just a normal Python import — it works because **the venv Python binary is running**, so `api_logic_server_cli` is already on `sys.path`. No `PYTHONPATH` setting, no `APILOGICPROJECT_APILOGICSERVERHOME` needed.
+`get_sra_directory()` then finds it. A name is a folder in the `api_logic_server_cli` package in `site-packages`, under `create_from_model/`:
+`safrs-react-admin-npm-build` or `genai-logic-admin-build`. The GLA build is committed in gold (unlike SRA's); its `build-info.txt` names
+the source commit. To update it: commit and build in `org_git/genai-logic-admin`, delete the gold folder (file names change with each
+build), copy `build/` there, and rewrite `build-info.txt`. If the chosen app is not there, the log warns and SRA is served. The log
+names the folder in use ("Admin App: ..."). Projects created before this (Dec 2026) have the older loader: only a path in the env variable works.
+
+Finding the package is just a normal Python import — it works because **the venv Python binary is running**, so `api_logic_server_cli` is already on `sys.path`. No `PYTHONPATH` setting, no `APILOGICPROJECT_APILOGICSERVERHOME` needed.
 
 The `except` fallback (tries `APILOGICSERVER_HOME` → `args.api_logic_server_home` → `HOME`) handles environments where the CLI is **not** installed in the venv (certain Azure/Docker configs). Not the normal dev case.
 

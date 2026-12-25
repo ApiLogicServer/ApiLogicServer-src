@@ -1,4 +1,5 @@
 ---
+version: 3.103 - 12/24/26 - Reasons are never built by a function: a formula per reason, or constraints with collect=True (logic_bank_api.md 1.0.63, REASONS). The dependency-anchor example here showed one.
 version: 3.102 - 12/23/26 - New trigger "guide me through the walkthrough" (also "guide me" in a project with a walkthrough.md and no tutor.md): the AI conducts the walkthrough one step per turn and checks each step; recipe in tasks_and_timers.md 1.6, section 6.
 version: 3.101 - 12/23/26 - Before-you're-done scan: a build with a sys_task_ table runs the guards check of tasks_and_timers.md 1.4 (seven one-line constraints per task table, listed by file:line; a missing one is written or a 🔴 ad-lib). A blind basic_demo_process rebuild left out "created by the rules", so a client could POST a stray approval task, and every test passed.
 version: 3.100 - 12/23/26 - STEP 7 key image: pick the Mermaid direction (TD for more than 4 nodes, a process chain or long labels; LR only for 2-4 nodes with short labels): a wide chart is unreadable in the 400px box.
@@ -1228,11 +1229,11 @@ STEP 6: Implement all steps in requirements.md in sequence.
                every row.attr the helper reads. It has no runtime effect; it only gives LB the
                tokens it needs. Keep the list in sync with the helper.
                Example:
-                 def _clvs_eligible(row, old_row, logic_row):
+                 def _duty_rate(row, old_row, logic_row):
                      # Dependency anchor — LB scans this body; helper has the refs but LB won't
-                     # recurse. Keep this tuple in sync with every attribute read inside _reasons().
-                     _ = row.service_type_cd, row.local_customs_value_amt, row.controlled_item_count
-                     return 1 if not _reasons(row) else 0
+                     # recurse. Keep this tuple in sync with every attribute read inside _find_tariff().
+                     _ = row.hs_code, row.origin_country, row.ship_date
+                     return _find_tariff(row, logic_row).rate
                ⚠️ Do NOT write the literal substring "row.attr" (or "row.<attr>") anywhere in a
                calling= function body, including in comments — LB's dependency scanner whitespace-
                splits the ENTIRE function source (via inspect.getsource(), comments included) for
@@ -1241,7 +1242,7 @@ STEP 6: Implement all steps in requirements.md in sequence.
                crashes server startup with LBActivateException: Missing Attrs. This is not
                hypothetical — it was hit verbatim by copying this example's wording into a real
                dependency-anchor comment (customs_demo, Aug 2026). Describe the anchor generically
-               ("every attribute read inside _reasons()") instead of using "row.attr" as a token.
+               ("every attribute read inside _find_tariff()") instead of using "row.attr" as a token.
                The governance report flags missing anchors as 🔴 "Broken dependency tracking."
            [ ] NON-LOGIC IMPLEMENTATION FILES NEED A `Feature:` DOCSTRING TOO — as you write
                each one, not after the report flags it. The Requirements Traceability Report

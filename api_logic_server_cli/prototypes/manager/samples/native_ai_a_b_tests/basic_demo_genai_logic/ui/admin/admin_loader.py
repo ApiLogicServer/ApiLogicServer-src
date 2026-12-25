@@ -9,28 +9,60 @@ from werkzeug.utils import safe_join
 from config.config import Config
 from config.config import Args
 from pathlib import Path
-import os, inspect
+import os, inspect, re, mimetypes
 from safrs import ValidationError
 from api.system.api_utils import safe_log
 
 admin_logger = logging.getLogger(__name__)  # log levels: critical < error < warning(20) < info(30) < debug
 
+# Windows: Python takes these from the registry, where .js can be text/plain.  Browsers then refuse gla's script (a module): blank page
+for _type, _ext in (('text/javascript', '.js'), ('text/css', '.css'), ('image/svg+xml', '.svg')):
+    mimetypes.add_type(_type, _ext)
+
 did_send_spa = False
+logged_admin_app = None
+
+ADMIN_APPS = {'sra': 'safrs-react-admin-npm-build', 'gla': 'genai-logic-admin-build'}
+""" the Admin Apps in the api_logic_server_cli package: name -> folder in create_from_model """
+
+def get_admin_app() -> str:
+    """
+    return which Admin App to serve: a name in ADMIN_APPS, or the path of a build folder.  First one found:
+
+    1. env variable APILOGICPROJECT_SRA (also from config/default.env)
+    2. local to project: ui/safrs-react-admin
+    3. ui/admin/admin.yaml - settings: style_guide: admin_app (from the Manager's system/style-guide.yaml, on create)
+    4. sra
+    """
+    if from_env := os.environ.get("APILOGICPROJECT_SRA", '').strip():
+        return from_env
+    if Path('ui/safrs-react-admin/robots.txt').is_file():
+        return 'ui/safrs-react-admin'
+    try:  # a text scan: this runs for each file the app loads, and parsing a large admin.yaml is slow
+        found = re.search(r"""^[ ]+admin_app:[ ]*(?:'([^']*)'|"([^"]*)"|([^#\n]*))""",
+                          Path('ui/admin/admin.yaml').read_text(encoding='utf-8'), re.MULTILINE)
+    except (OSError, UnicodeDecodeError):
+        found = None
+    return (next((each for each in found.groups() if each), '').strip() if found else '') or 'sra'
 
 def get_sra_directory(args: Args) -> str:
     """
-    return location of minified sra, which can be...
+    return location of the minified Admin App (see get_admin_app), which can be...
 
     1. in the venv (from install or Docker) -- the normal case (small projects, less git)
-    2. local to project: ui/safrs-react-admin
+    2. a build folder: local to project (ui/safrs-react-admin), or a path
     3. in env(APILOGICSERVER_HOME | APILOGICPROJECT_APILOGICSERVER_HOME)
         * eg, ...ApiLogicServer/venv/lib/python3.12/site-packages
+
+    If the chosen one is not there, logs a warning and uses sra.
     
     This enables the sra code to be re-used, reducing app size 32MB -> 2.5 MB
     """
     admin_logger.debug("get_sra_directory - finding sra")
-    directory = os.environ.get("APILOGICPROJECT_SRA", 'ui/safrs-react-admin')  # local project sra typical API Logic Server path (index.yaml)
-    if Path(directory).joinpath('robots.txt').is_file():
+    global logged_admin_app
+    admin_app = get_admin_app()
+    directory = str(Path(admin_app).expanduser())
+    if admin_app not in ADMIN_APPS and Path(directory).joinpath('robots.txt').is_file():
         admin_logger.debug("return_spa - using local directory")
     else:        # else use installed sra - from venv, or, for dev, in APILOGICSERVER_HOME
         try:     # works for installed, docker, codespaces.  not Azure
@@ -54,8 +86,16 @@ def get_sra_directory(args: Args) -> str:
                 raise Exception('\n\nWrong venv (ApiLogicServer not in venv), or env APILOGICSERVER_HOME or HOME must be set\n.. VSCode users: Ctrl-Shift-P, Python: Select Interpreter > Use Python from "python.defaultInterpreterPath"\n\n')
         admin_logger.debug("return_spa - install directory")
         utils_str = inspect.getfile(api_logic_server_utils)
-        sra_path = Path(utils_str).parent.joinpath('safrs-react-admin-npm-build')
+        installed = Path(utils_str).parent
+        sra_path = installed.joinpath(ADMIN_APPS.get(admin_app, ADMIN_APPS['sra']))
+        if admin_app not in ADMIN_APPS or not sra_path.joinpath('robots.txt').is_file():
+            if logged_admin_app != admin_app:
+                admin_logger.warning(f'Admin App "{admin_app}" not found - using sra')
+            sra_path = installed.joinpath(ADMIN_APPS['sra'])
         directory = str(sra_path)
+    if logged_admin_app != admin_app:
+        logged_admin_app = admin_app
+        admin_logger.info(f'Admin App: {directory}')
     return directory
 
 
@@ -124,7 +164,7 @@ def admin_events(flask_app: Flask, args: Args, validation_error: ValidationError
             safe_path = safe_join('ui/admin', path)
             if safe_path is None:
                 abort(404)
-            with open(safe_path, "r") as f:  # path is admin.yaml for default url/app
+            with open(safe_path, "r", encoding='utf-8') as f:  # path is admin.yaml for default url/app
                 content = f.read()
 
             if args.client_uri is not None:

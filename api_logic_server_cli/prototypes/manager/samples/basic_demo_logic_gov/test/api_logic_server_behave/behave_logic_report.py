@@ -39,7 +39,7 @@ def line_spacer():
 def get_current_readme(prepend_wiki: str):
     """ initialize wiki_data with readme up to {report_name} """
     report_name = "Behave Logic Report"
-    with open(prepend_wiki) as readme:
+    with open(prepend_wiki, encoding='utf-8') as readme:
         readme_lines = readme.readlines()
     need_spacer = True
     for each_readme_line in readme_lines:
@@ -72,7 +72,7 @@ def show_logic(scenario: str, logic_logs_dir: str):
             full_name = f'{os.getcwd()}/{logic_file_name}'
             print(f'..FULL: {os.getcwd()}/{logic_file_name}')
             logic_file_name = '{logic_logs_dir}/test.log'
-            with open(logic_file_name) as logic:
+            with open(logic_file_name, encoding='utf-8') as logic:
                 logic_lines = logic.readlines()
     else:
         logic_log = []
@@ -89,7 +89,7 @@ def show_logic(scenario: str, logic_logs_dir: str):
             line_spacer()
         wiki_data.append(f'**Rules Used** in Scenario: {scenario}')
         wiki_data.append("```")
-        with open(logic_file_name) as logic:
+        with open(logic_file_name, encoding='utf-8') as logic:
             logic_lines = logic.readlines()
         is_logic_log = True
         last_rules_start = -1
@@ -178,7 +178,7 @@ def get_docStrings(steps_dir: str):
     for each_steps_dir_file in steps_dir_files:
         each_steps_dir_file_path = Path(steps_dir).joinpath(each_steps_dir_file)
         if each_steps_dir_file_path.is_file():
-            with open(each_steps_dir_file_path) as f:
+            with open(each_steps_dir_file_path, encoding='utf-8') as f:
                 step_code = f.readlines()
             # print(f'Found File: {str(each_steps_dir_file_path)}')
             for index, each_step_code_line in enumerate(step_code):
@@ -219,7 +219,7 @@ def main(behave_log: str, scenario_logs: str, wiki: str, prepend_wiki: str):
     get_current_readme(prepend_wiki=prepend_wiki)
 
     contents = None
-    with open(behave_log) as f:
+    with open(behave_log, encoding='utf-8') as f:
         contents = f.readlines()
 
     just_saw_then = False
@@ -267,7 +267,7 @@ def main(behave_log: str, scenario_logs: str, wiki: str, prepend_wiki: str):
     if just_saw_then and current_scenario:
         show_logic(scenario=current_scenario, logic_logs_dir=scenario_logs)
 
-    with open(wiki, 'w') as rpt:
+    with open(wiki, 'w', encoding='utf-8') as rpt:
         rpt.write('\n'.join(wiki_data))
     wiki_full_path = Path(wiki).absolute()
     print(f'Wiki Output: {wiki_full_path}\n\n')
