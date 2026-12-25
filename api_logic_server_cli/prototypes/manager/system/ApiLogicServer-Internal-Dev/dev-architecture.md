@@ -8,7 +8,7 @@ version: 2.52
 changelog:
   - 2.52 (Dec 24 2026) - "How the Admin App is located" rewritten: the Admin App is configurable (`admin_app` in the Manager's
     system/style-guide.yaml, for new projects; `APILOGICPROJECT_SRA` in `config/default.env`), to try genai-logic-admin
-    beside SRA. The dev installers clone and build genai-logic-admin.
+    beside SRA. The dev installers clone and build genai-logic-admin, clone codespaces_mgr (dev), and create org_git/org_git.code-workspace.
   - 2.51 (Dec 21 2026) - New "Diagnosing a modernization run": a pointer to the on-demand Manager command "review the
     modernization of <project>" (system/modernization/review.md), which checks the build's self-report against the code. From a customs modernization review, where the
     three missed rules were all listed in ad-libs "Why not rules", each with a plausible reason that did not hold.
@@ -636,6 +636,7 @@ ApiLogicServer-dev/                               # dev root (created by install
     ├── LogicBank/                                 # Rule engine source (sibling, cloned for dev convenience)
     ├── Docs/                                     # Documentation project
     ├── genai-logic-admin/                        # GLA: trial Admin App, own CLAUDE.md (say dev-arch there)
+    ├── org_git.code-workspace                    # VSCode: the cloned repos in one window (installer creates it)
     └── codespaces_mgr/                           # Codespaces trial repo (see below)
 ```
 
@@ -658,7 +659,7 @@ that *local* copy's `dockercompose_start_kafka.yml` at
 **`org_git/` convention — sibling clones of related repos:** `org_git/` exists so every
 git repo related to ApiLogicServer dev lives as a sibling, cloned side-by-side, not buried
 inside `ApiLogicServer-src/` or installed only as an opaque pip dependency. `install-ApiLogicServer-dev.sh`
-clones `ApiLogicServer-src`, `Docs`, `LogicBank` and `genai-logic-admin` (built too, if npm is installed) here for a fresh dev setup (see
+clones `ApiLogicServer-src`, `Docs`, `LogicBank`, `genai-logic-admin` (built too, if npm is installed) and `codespaces_mgr` (branch `dev`) here for a fresh dev setup (see
 `system/ApiLogicServer-Internal-Dev/install-ApiLogicServer-dev.sh`). Today the `LogicBank`
 clone is a reference checkout — not wired to `pip install -e` or any venv override — but
 it is not bare source: `org_git/LogicBank/` has its own self-contained CE/internals doc

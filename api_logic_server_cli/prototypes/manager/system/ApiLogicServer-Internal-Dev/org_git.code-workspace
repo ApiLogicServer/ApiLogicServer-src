@@ -1,0 +1,47 @@
+{
+	// Gold source: the repos that are committed and released. Open with File > Open Workspace from File.
+	// The Manager (build_and_test/genai-logic) stays in its own window: it holds copies of gold.
+	"folders": [
+		{
+			"name": "ApiLogicServer-src",
+			"path": "ApiLogicServer-src"
+		},
+		{
+			"name": "Docs",
+			"path": "Docs"
+		},
+		{
+			"name": "LogicBank",
+			"path": "LogicBank"
+		},
+		{
+			"name": "genai-logic-admin",
+			"path": "genai-logic-admin"
+		},
+		{
+			"name": "codespaces_mgr",
+			"path": "codespaces_mgr"
+		}
+	],
+	"settings": {
+		// keep search and file watching to source: no venvs, builds or node_modules
+		"search.exclude": {
+			"**/venv": true,
+			"**/.venv": true,
+			"**/node_modules": true,
+			"**/dist": true,
+			"**/build": true,
+			"**/site": true,
+			"**/__pycache__": true
+		},
+		"files.watcherExclude": {
+			"**/venv/**": true,
+			"**/.venv/**": true,
+			"**/node_modules/**": true,
+			"**/dist/**": true,
+			"**/build/**": true,
+			"**/site/**": true
+		},
+		"codeQL.githubDatabase.download": "never"
+	}
+}

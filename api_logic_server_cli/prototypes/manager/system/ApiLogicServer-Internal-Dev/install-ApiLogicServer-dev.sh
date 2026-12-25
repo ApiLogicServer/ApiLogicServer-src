@@ -99,6 +99,7 @@ if [ $# -eq 0 ]
     git clone https://github.com/ApiLogicServer/ApiLogicServer-src.git
     git clone https://github.com/valhuber/LogicBank
     git clone https://github.com/ApiLogicServer/genai-logic-admin
+    git clone --branch dev https://github.com/ApiLogicServer/codespaces_mgr   # Codespaces trial repo: work is on dev, main is the released one
 
     # GLA (trial Admin App): its build/ is gitignored, so build it here.  Optional: needs node; a failure does not stop the install
     # to use it: APILOGICPROJECT_SRA=<path to org_git/genai-logic-admin/build>
@@ -109,13 +110,21 @@ if [ $# -eq 0 ]
         echo "(npm not found: genai-logic-admin cloned, not built - later: npm ci && npm run build)"
     fi
 
+    # VSCode workspace: all the repos in one window (gold: system/ApiLogicServer-Internal-Dev/org_git.code-workspace)
+    if [ -f "$mgr_root/system/ApiLogicServer-Internal-Dev/org_git.code-workspace" ]
+    then
+        cp "$mgr_root/system/ApiLogicServer-Internal-Dev/org_git.code-workspace" org_git.code-workspace
+    else
+        echo "(org_git.code-workspace not found under $mgr_root - workspace not created)"
+    fi
+
     # provenance: record what this dev env was built from (fills {{CLONE_SHAS}} in ../readme-dev.md)
     if [ -f ../readme-dev.md ]
     then
         mgr_ver=$(ls "$mgr_root/venv/lib/python3.13/site-packages" 2>/dev/null | grep -i '^apilogicserver-.*dist-info' | sed -e 's/^[Aa]pi[Ll]ogic[Ss]erver-//' -e 's/\.dist-info$//')
         {
           echo "- Manager ApiLogicServer: ${mgr_ver:-unknown}"
-          for r in Docs ApiLogicServer-src LogicBank genai-logic-admin
+          for r in Docs ApiLogicServer-src LogicBank genai-logic-admin codespaces_mgr
           do
             [ -d "$r" ] && echo "- $r: $(git -C $r rev-parse --short HEAD) ($(git -C $r branch --show-current))"
           done
@@ -161,6 +170,8 @@ if [ $# -eq 0 ]
     echo "IDEs are preconfigured with run/launch commands to create and run the sample"
     echo ""
     echo "ApiLogicServer/react-admin contains shell burn-and-rebuild-react-admin"
+    echo ""
+    echo "To edit all the repos in one VSCode window: open ApiLogicServer-dev/org_git/org_git.code-workspace"
     echo ""
     echo "If a sample uses docker/podman (Kafka, Keycloak), see container-volumes/readme.md - it's a"
     echo "rebuild-safe place for volumes that must survive a Manager/BLT rebuild"

@@ -94,6 +94,7 @@ if ($clonedocs -eq $true) {
 git clone -c core.longpaths=true https://github.com/ApiLogicServer/ApiLogicServer-src.git
 git clone -c core.longpaths=true https://github.com/valhuber/LogicBank
 git clone -c core.longpaths=true https://github.com/ApiLogicServer/genai-logic-admin
+git clone -c core.longpaths=true --branch dev https://github.com/ApiLogicServer/codespaces_mgr   # Codespaces trial repo: work is on dev, main is the released one
 
 # GLA (trial Admin App): its build/ is gitignored, so build it here.  Optional: needs node; a failure does not stop the install
 # to use it: APILOGICPROJECT_SRA=<path to org_git\genai-logic-admin\build>
@@ -107,12 +108,20 @@ if (Get-Command npm -ErrorAction SilentlyContinue) {
     Write-Output "(npm not found: genai-logic-admin cloned, not built - later: npm ci, then npm run build)"
 }
 
+# VSCode workspace: all the repos in one window (gold: system/ApiLogicServer-Internal-Dev/org_git.code-workspace)
+$workspaceTemplate = Join-Path $mgrRoot "system/ApiLogicServer-Internal-Dev/org_git.code-workspace"
+if (Test-Path -Path $workspaceTemplate) {
+    Copy-Item $workspaceTemplate org_git.code-workspace
+} else {
+    Write-Output "(org_git.code-workspace not found under $mgrRoot - workspace not created)"
+}
+
 # provenance: record what this dev env was built from (fills {{CLONE_SHAS}} in ..\readme-dev.md)
 if (Test-Path -Path ..\readme-dev.md) {
     $dist = Get-ChildItem (Join-Path $mgrRoot "venv\Lib\site-packages") -Directory -Filter "apilogicserver-*.dist-info" -ErrorAction SilentlyContinue | Select-Object -First 1
     $mgrVer = if ($dist) { $dist.Name -replace '^apilogicserver-','' -replace '\.dist-info$','' } else { "unknown" }
     $lines = @("- Manager ApiLogicServer: $mgrVer")
-    foreach ($r in "Docs","ApiLogicServer-src","LogicBank","genai-logic-admin") {
+    foreach ($r in "Docs","ApiLogicServer-src","LogicBank","genai-logic-admin","codespaces_mgr") {
         if (Test-Path -Path $r) { $lines += "- ${r}: $(git -C $r rev-parse --short HEAD) ($(git -C $r branch --show-current))" }
     }
     (Get-Content -Raw ..\readme-dev.md).Replace("{{CLONE_SHAS}}", ($lines -join "`n")) | Set-Content -NoNewline ..\readme-dev.md
@@ -148,6 +157,8 @@ if ($IDE -eq "vscode") {
 }
 Write-Output ""
 Write-Output "IDEs are preconfigured with run/launch commands to create and run the sample"
+Write-Output ""
+Write-Output "To edit all the repos in one VSCode window: open ApiLogicServer-dev/org_git/org_git.code-workspace"
 Write-Output ""
 Write-Output "If a sample uses docker/podman (Kafka, Keycloak), see container-volumes/readme.md - it's a"
 Write-Output "rebuild-safe place for volumes that must survive a Manager/BLT rebuild"

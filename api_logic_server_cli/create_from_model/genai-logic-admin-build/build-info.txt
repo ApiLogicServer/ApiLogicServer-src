@@ -1,2 +1,2 @@
-genai-logic-admin d5ccab7 (2026-12-24) plus the narrow-window fix in src/app/AppLayout.tsx (not committed when copied), copied 2026-12-24
+genai-logic-admin c518646 (2026-12-25), copied 2026-12-25
 Source: https://github.com/ApiLogicServer/genai-logic-admin
