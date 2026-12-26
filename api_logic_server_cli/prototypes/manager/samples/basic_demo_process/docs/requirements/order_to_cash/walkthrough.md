@@ -3,7 +3,7 @@
 Several people act in turn: sales places Orders, sales managers approve the big ones, the sales director gets the
 late ones, and the warehouse ships. Each team works from a queue: one person **claims** a task, then acts on it.
 
-**Take the tour first:** start the server, then open http://localhost:5656/tour. In one window: the live app, the workflow map (with where the Order is now), and a guide. It starts with the prompt, and shows the rules behind each result on a database diagram. Six stops, at your pace; no logging in and out.
+**Take the tour first:** start the server, then click **Take the tour** on the page that opens (http://localhost:5656; in Codespaces: **Ports** tab, port 5656, click the globe). In one window: the live app, the workflow map (with where the Order is now), and a guide. It starts with the prompt, and shows the rules behind each result on a database diagram. Six stops, at your pace; no logging in and out.
 This page is the detailed version: all nine steps, with the refusals.
 
 **Who's who.** Passwords are all `p`.
@@ -15,7 +15,7 @@ This page is the detailed version: all nine steps, with the refusals.
 | pat | sales_director | Gets the approvals nobody decided in time |
 | wes, kim | warehouse | Claim and ship fulfillment tasks |
 
-**Start the server** (F5, or `python api_logic_server_run.py`), open http://localhost:5656, and log in as each person
+**Start the server** (F5, or `python api_logic_server_run.py`), open http://localhost:5656, choose **Open the Admin App**, and log in as each person
 in turn (to switch: click the user name, upper right, then **Logout**). The queues are the pages **Sys Task Order Approval** (approvals) and
 **Sys Task Order Fulfillment** (shipping), in the left menu (long names are cut
 short there: "Sys Task Order A…", "Sys Task Order F…"); each task also shows on its Order (tabs at the bottom).

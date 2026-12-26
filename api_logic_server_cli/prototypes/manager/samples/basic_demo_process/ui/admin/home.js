@@ -27,9 +27,19 @@ const dev_links =
     '   and <a ' + link + ' href="/stop">stop the server</a>.' +
     '</div>';
 
+// The Live Tour (ui/tour/index.html, served by api/api_discovery/tour.py). A relative link, so it also works in Codespaces.
+// It opens in this window: VS Code's own browser can block new tabs. Not shown when the tour itself is framing this app.
+var in_tour = false;
+try { in_tour = window.parent !== window && window.parent.location.pathname.startsWith('/tour'); } catch (e) {}
+const tour_link = in_tour ? '' :
+    '<div style="margin: 0.5em 1em 1em; font-size: 1.1em;">' +
+    '   <a class="custom" style="color: #3f51b5" href="/tour"><b>Take the tour</b></a>: ' +
+    '   see an Order move from sales, to approval, to the warehouse, and the rules behind it. Best in a wide window.' +
+    '</div>';
+
 const sla_doc =
     '<div class="MuiTypography-root jss4" style="color: rgba(0, 0, 0, 0.66)">' +
-    summary + dashboard + dev_links +
+    tour_link + summary + dashboard + dev_links +
     '</div>';
 
 

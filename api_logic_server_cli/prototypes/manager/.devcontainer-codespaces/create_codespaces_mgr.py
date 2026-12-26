@@ -383,14 +383,11 @@ def main():
     else:
         print("  (notes already present, skipped)")
 
-    # AI Assistance opener: swap the LOCAL-MGR-ONLY paragraph(s) for the
-    # CODESPACES-ONLY paragraph(s) — cs-mgr is Copilot-only (no Claude Code
-    # CLI/plugin available), so "any AI assistant works" is misleading there.
-    # Both variants live in gold source, wrapped in HTML comments: the
-    # LOCAL-MGR-ONLY block renders natively (plain markdown) everywhere except
-    # here; the CODESPACES-ONLY block is comment-suppressed everywhere except
-    # here. This is a straight block-for-block swap, not a text-pattern
-    # replace, so it doesn't drift if the surrounding wording changes later.
+    # Codespaces-specific wording. Both variants live in gold source (Docs Manager-readme.md), in HTML comments:
+    # a LOCAL-MGR-ONLY block renders everywhere except here, so it is removed; a CODESPACES-ONLY block is
+    # hidden everywhere except here, so it is revealed. The two are independent: either can appear without the
+    # other. (Until Dec 2026 the reveal ran only if a LOCAL-MGR-ONLY block was present; when the README's last one
+    # went away, the Codespaces notes silently stayed hidden.) Blocks, not text patterns, so wording can change freely.
     local_mgr_re = re.compile(
         r"<!-- LOCAL-MGR-ONLY-START -->\n.*?\n<!-- LOCAL-MGR-ONLY-END -->\n?",
         re.DOTALL,
@@ -399,12 +396,9 @@ def main():
         r"<!-- CODESPACES-ONLY-START\n(.*?)\nCODESPACES-ONLY-END -->\n?",
         re.DOTALL,
     )
-    if "<!-- LOCAL-MGR-ONLY-START -->" in readme:
-        readme = local_mgr_re.sub("", readme)
-        readme = codespaces_re.sub(lambda m: m.group(1) + "\n", readme)
-        print("  ✅ AI Assistance opener swapped for Codespaces-specific wording")
-    else:
-        print("  (AI Assistance opener already swapped, skipped)")
+    readme, removed = local_mgr_re.subn("", readme)
+    readme, revealed = codespaces_re.subn(lambda m: m.group(1) + "\n", readme)
+    print(f"  ✅ Codespaces wording: {revealed} Codespaces-only note(s) revealed, {removed} local-only removed")
 
     readme_path.write_text(readme)
 

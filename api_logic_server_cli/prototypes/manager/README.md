@@ -1,5 +1,5 @@
 <!--
-title: Welcome - see end for instructions to hide this
+title: Welcome to GenAI-Logic
 Description: Instant mcp-enabled microservices, standard projects, declarative business logic
 Source: docs/Manager-readme
 version info: 17.03.08 (07/22/2026)
@@ -17,32 +17,35 @@ demo_vibe: Sample-Basic-Demo-Vibe
 demo_copilot_mcp_discovery: Sample-ai-mcp
 basic_demo_process: Sample-Basic-Process
 basic_demo: Sample-Basic-Demo
+basic_demo_rfi: Sample-Basic-Demo-RFI
+basic_demo_rule_reuse: Sample-Demo-Reuse
+basic_demo_states: Sample-Basic-States
+demo_form_validation: Sample-Form-Validation
 codespaces_patch: |
   create_codespaces_mgr.py injects a Codespaces-only browser note immediately after
   the "## 🚀 First Time Here?" heading (sentinel: do not rename that heading without
   updating the matching logic in create_codespaces_mgr.py). The note warns Safari users to
   switch to Chrome/Edge. This avoids forking the README for Codespaces.
+image_links: |
+  Use markdown ![alt](images/...) with a doc-relative path, so images show in the editor preview and on
+  the mkdocs site; copy_md() makes them absolute for the Manager copy (only lines starting with "![").
+  A raw <img> tag is NOT rewritten by mkdocs (404s on the site) - use one only when you need align=,
+  with an absolute raw.githubusercontent.com URL (see the right-aligned diagram in "Trustworthy and Auditable").
 -->
-<style>
-  -typeset h1,
-  -content__button {
-    display: none;
-  }
-</style>
 
 # Welcome to GenAI-Logic
 
-For IT teams that want the speed and simplicity of AI, with enterprise-class governance:
+GenAI-Logic turns your requirements into working database systems: **transactions**, **multi-user processes** and **app integration**.
 
-GenAI-Logic creates extensible projects for database transaction systems from your requirements. The AI is guided to write **rules first** (code only where needed): **no-bypass** logic you can read, trust and maintain.
+AI writes **rules**, and a **rules engine** guarantees them. **What you read is what runs**: on every change, from every source, with ordering and dependencies handled for you. And there's 40x less to read: five rules, where AI alone wrote about 220 lines.
 
-**Rules** are **readable**: complete, concise and clear. AI codegen alone leaves you only requirements (incomplete) and code (bloated, complicated), however good the model.
+That makes it **governable**: AI flags its assumptions, you read the rules, and a **Requirements Traceability Report** shows each requirement, its rules, and the tests that ran them.
 
-Governance here is **proactive**: governing rules are the policy you read, enforced on every transaction. Elsewhere it is often *reactive*: procedures that catch problems after the fact.
+It **fits what you already use**: your database, your IDE, your AI assistant. Your requirements can be plain English, Gherkin or regulation text, or the AI can **interview** you to draft them.
 
-Whatever comes in, **governing rules come out** — project after project. It reads your requirements in whatever form they already exist — **plain English, Gherkin, actual regulation text** — or you can request an **interview** to discover them.
+**Evaluating this as an architect?** Start with the [Architecture Brief](https://apilogicserver.github.io/Docs/Tech-Architects/).
 
-And it **fits what you already use**: your methodology, standard tools, and shared artifacts, **fostering collaboration** between Business Users and Developers.
+**Evaluating this for DevOps?** Set up and test your container runtime ([Podman or Docker](#containers-podman-or-docker)), then follow the [DevOps Quick Start](https://apilogicserver.github.io/Docs/DevOps-Quick-Start/). For dev, pre-prod and prod settings and secrets, see [Environments and Secrets](https://apilogicserver.github.io/Docs/DevOps-Container-Configuration/#environments-and-secrets-dev-pre-prod-prod).
 
 This is the start page for the [GenAI-Logic Manager](https://apilogicserver.github.io/Docs/Manager) — where you manage projects, notes and resources. It's also your learning hub.
 <!-- CODESPACES-ONLY-START
@@ -63,25 +66,58 @@ CODESPACES-ONLY-END -->
 ## 🚀 First Time Here?
 <!-- CODESPACES-INSERT-POINT: create_codespaces_mgr.py injects browser note here — do not rename this heading -->
 
+### 1. See it: the Live Tour
+
+Nothing to build. In one window: a live system, a map of the work, and a guide.
+
+1. Start the server: **Cmd/Ctrl+Shift+P**, "Debug: Select and Start Debugging", "API Logic Server Run", then choose `samples/basic_demo_process`
+2. On the page that opens, click **Take the tour**
+
+*No page? Open [localhost:5656](http://localhost:5656). In Codespaces: **Ports** tab, port 5656, click the globe.*
+
+You'll see the prompt, the rules it became, and an Order moving from sales, to approval, to the warehouse.
+
+**Then see the proof.** Open this system's [Requirements Traceability Report](samples/basic_demo_process/docs/requirements/Requirements%20Traceability%20Report.md): each requirement, the rules that implement it, and the tests that ran them.
+
+**Why not just AI?** Suppose AI alone gets it all right. **How would you know?**
+
+| What would you review? | |
+|---|---|
+| **The requirements** | Too little: AI fills the gaps with guesses you don't see |
+| **The code** | Too much: about 220 lines for five requirements |
+| **The rules** | **Just right:** five rules, and what you read is what runs |
+
+It's not just theory. In one test, we observed AI-written code miss two kinds of change: a new product on an Item, and an Order moved to another customer. No error, just wrong numbers, found only by asking about those cases. [See the A/B test](samples/basic_demo_logic_gov/logic/procedural/declarative-vs-procedural-comparison.md).
+
+&nbsp;
+
+### 2. Build it (about 15 minutes, mostly waiting)
+
+The tour is our sample. Now have your own AI assistant build **the same system, from the same prompt**:
+
+1. Stop the tour's server (your build will need the same port)
+2. Open [create_script.md](samples/requirements/basic_demo_process/create_script.md). **Read it first:** it's about a page, and it's everything the AI gets from you
+3. Paste its contents into your AI assistant
+4. Stay nearby: it may ask to run commands
+
+From that page, you get:
+
+- A running system: database, API, Admin App and security
+- Two team processes, with approvals, queues and a deadline timer
+- The logic as **rules** you can read
+- Tests, already run, and your own **Requirements Traceability Report**
+- A list of the **assumptions the AI made**, for you to review
+
+**While it runs,** read our copy of the report, linked above. Yours will cover the same requirements.
+
+**When it's done,** start the server and choose `basic_demo_process`. The tour is only in our sample, so follow the walkthrough your build wrote: `basic_demo_process/docs/requirements/order_to_cash/walkthrough.md`.
+
+**Only have a few minutes?** Build just the credit check instead: five requirements, five rules.
+
 <details markdown>
-<summary>The Ideal — executable business prompts, held to an enterprise standard</summary>
-<h3 id="the-ideal" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;white-space:nowrap;border:0">The Ideal</h3>
+<summary>Show me the short build</summary>
 
 <br>
-
-**Widespread agreement on governance.** It's a [standing CIO concern](https://www.nascio.org/resource/state-cio-top-ten-policy-and-technology-priorities-for-2026/) — AI took the #1 spot in NASCIO's 2026 survey of state CIOs, and governance is the first concern NASCIO lists under it.
-
-**How do we get the speed and simplicity of AI — with the governance enterprises require?**
-
-Everyone who's had AI build a system hits the same wall afterward: *what have I actually got?* The developer can't be sure what it does when something changes. QA doesn't know what to test. The business can't say what policy it's really enforcing — and the auditor can't certify what nobody can read. Requirements are, and should be, incomplete. Code is complete but unreadable at scale.
-
-**The missing artifact is spreadsheet-like rules.** *Balance = sum of unshipped orders. Balance must not exceed credit limit.* One line per requirement, readable by anyone who's ever read a spreadsheet. And like a spreadsheet, they *react*: change anything, every dependent value recalculates — automatically, on every path, nothing to forget. That's why they're trustworthy, not just readable.
-
-That's governance by architecture, not process: logic everyone can read, and trust that the engine enforces.
-
-Many assume AI will eventually get good enough that the prompt becomes the system of record, and code is just compiler output nobody reads. We hope so — but even then, **governance still needs something you can read and check.** Spreadsheet-like rules are that thing, regardless of which model wrote them.
-
-Watch it live below: the save that fails in a moment is governance in action.
 
 Paste these **requirements** into your AI assistant (allow several minutes):
 
@@ -99,18 +135,12 @@ Use case: App Integration
     1. Publish the Order to Kafka topic 'order_shipping' when the date_shipped is not None.
 ```
 
-<!-- CODESPACES-ONLY-START
-> **In a hurry, or want zero AI/model dependency?** Skip the wait — copy the finished result instead:
-> ```bash
-> cp -r samples/basic_demo_existing_db basic_demo
-> ```
-> Same prompt, same logic, same rules — [check_credit.py](samples/basic_demo_existing_db/logic/logic_discovery/place_order/check_credit.py) is real, already there. Press F5 and you're looking at a working, governed project in seconds, no AI call required.
-CODESPACES-ONLY-END -->
-
 <details markdown>
 <summary>The AI turns those <strong>requirements</strong> into five <strong>rules</strong>, one for each — click to see them in your IDE</summary>
 
-<br><img src="https://raw.githubusercontent.com/ApiLogicServer/Docs/main/docs/images/manager/readme/check_credit.png" alt="VS Code showing check_credit.py: the five requirements as intent at the top, and the five matching declarative rules below" width="640">
+<br>
+
+![VS Code showing check_credit.py: the five requirements as intent at the top, and the five matching declarative rules below](https://raw.githubusercontent.com/ApiLogicServer/Docs/main/docs/images/manager/readme/check_credit.png)
 
 The requirements are the docstring; the rules are the five lines of `declare_logic()`, one per requirement. The file is [check_credit.py](samples/basic_demo_logic_gov/logic/logic_discovery/place_order/check_credit.py).
 
@@ -170,9 +200,49 @@ Key take-aways:
 
 * The save fails — note the dialog.  The **dialog is governance in action.**
 * **First thing to check: read the rules.** The API and Admin App are mechanical; open `logic/logic_discovery/place_order/check_credit.py` in your project — that's where "is it right?" is decided.
-* That's 5 rules — not ~200 lines of code — governing this transaction across four tables. **Not what you'd get if you'd asked AI alone.** Let's explore.
+* That's 5 rules — not ~220 lines of code — governing this transaction across four tables. **Not what you'd get if you'd asked AI alone.**
 
 </details>
+
+&nbsp;
+
+### 3. Make it yours
+
+Say this to your AI assistant, with your own database:
+
+```
+Create project my_project from <your database>
+```
+
+Then give it your requirements. None written yet? Ask it to interview you.
+
+&nbsp;
+
+## Why It Matters
+
+The reasons behind what you just saw. Open what interests you.
+
+<details markdown>
+<summary>The Ideal — executable business prompts, held to an enterprise standard</summary>
+<h3 id="the-ideal" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;white-space:nowrap;border:0">The Ideal</h3>
+
+<br>
+
+**Widespread agreement on governance.** It's a [standing CIO concern](https://www.nascio.org/resource/state-cio-top-ten-policy-and-technology-priorities-for-2026/) — AI took the #1 spot in NASCIO's 2026 survey of state CIOs, and governance is the first concern NASCIO lists under it.
+
+**How do we get the speed and simplicity of AI — with the governance enterprises require?**
+
+Everyone who's had AI build a system hits the same wall afterward: *what have I actually got?* The *requirements* are incomplete, and AI fills the gaps with **guesses you never see**. The *code* is complete, but **hard to read and trust** at scale. You can't govern what you can't see, or what you can't read.
+
+**The missing artifact is spreadsheet-like rules.** *Balance = sum of unshipped orders. Balance must not exceed credit limit.* One line per requirement, readable by anyone who's ever read a spreadsheet. And like a spreadsheet, they *react*: change anything, every dependent value recalculates — automatically, on every path, nothing to forget. That's why they're trustworthy, not just readable.
+
+That's governance by architecture, not process: logic everyone can read, and trust that the engine enforces.
+
+Many assume AI will eventually get good enough that the prompt becomes the system of record, and code is just compiler output nobody reads. We hope so — but even then, **governance still needs something you can read and check.** Spreadsheet-like rules are that thing, regardless of which model wrote them.
+
+
+</details>
+
 
 &nbsp;
 
@@ -182,22 +252,22 @@ Key take-aways:
 
 <br>AI is genuinely good at UI, data mapping, boilerplate, etc — we see impressive results. **Business logic is the exception.**
 
-Left unguided, any AI assistant — including the one that just built basic_demo for you — generates a running system from this requirement. On inspection, we found three problems:
+Left unguided, any AI assistant — including the one you just used — generates a running system from this requirement. On inspection, we found three problems:
 
 <details markdown>
-<summary>&emsp;&emsp;<strong>Not readable</strong> — you can't govern what you can't read (5 vs ~200 lines)</summary>
+<summary>&emsp;&emsp;<strong>Not readable</strong> — you can't govern what you can't read (5 vs ~220 lines)</summary>
 
-<br>**~200 lines** of procedural code — ***hard to read, intent unclear*:**
-<img src="https://raw.githubusercontent.com/ApiLogicServer/Docs/main/docs/images/manager/readme/credit_service.png" alt="~200 lines of procedural credit-check code, for the same 5 requirements 5 declarative rules cover" width="640">
+<br>**~220 lines** of procedural code — ***hard to read, intent unclear*:**
+![~220 lines of procedural credit-check code, for the same 5 requirements 5 declarative rules cover](https://raw.githubusercontent.com/ApiLogicServer/Docs/main/docs/images/manager/readme/credit_service.png)
 
-Same 5 requirements from the Check Credit prompt in "The Ideal" above — handed to AI with no guidance, it generated this: [procedural/credit_service.py](samples/basic_demo_logic_gov/logic/procedural/credit_service.py) — **~200 lines**. Open it and judge for yourself.
+Same 5 requirements from the Check Credit prompt in "Build it" above — handed to AI with no guidance, it generated this: [procedural/credit_service.py](samples/basic_demo_logic_gov/logic/procedural/credit_service.py) — **~220 lines**. Open it and judge for yourself.
 
 **5 declarative rules — *readable* at a glance:**
-<img src="https://raw.githubusercontent.com/ApiLogicServer/Docs/main/docs/images/manager/readme/check_credit.png" alt="5 declarative rules for check_credit — the same 5 requirements, readable in seconds" width="640">
+![5 declarative rules for check_credit — the same 5 requirements, readable in seconds](https://raw.githubusercontent.com/ApiLogicServer/Docs/main/docs/images/manager/readme/check_credit.png)
 
 [logic_discovery/place_order/check_credit.py](samples/basic_demo_logic_gov/logic/logic_discovery/place_order/check_credit.py) — same 5 requirements, same AI.
 
-~200 lines is a **demo-scale** number — a real system runs 1-2 orders of magnitude more requirements, and proportionally more procedural code to match. That's why **business logic ends up as roughly half the total effort on a real system**. Nobody can audit that at a glance — not the next developer, not compliance, not you in six months. At that scale, an auditor can't read it all — they can only sample, and hope.
+~220 lines is a **demo-scale** number — a real system runs 1-2 orders of magnitude more requirements, and proportionally more procedural code to match. That's why **business logic ends up as roughly half the total effort on a real system**. Nobody can audit that at a glance — not the next developer, not compliance, not you in six months. At that scale, an auditor can't read it all — they can only sample, and hope.
 
 </details>
 
@@ -242,6 +312,7 @@ Both produced the same shape of code: one function, wired to order creation. **N
 Probed directly: change an item's quantity, delete an item, reassign an order to a different customer, reassign an item to a different product. Every case, both models, left stale data behind. No error. Nothing to catch it.
 
 **Key takeaways:**
+
 - **The logic wasn't buggy so much as absent** — it existed for exactly one path and nowhere else. [Full experiment →](https://apilogicserver.github.io/Docs/Tech-Standard-Reqs)
 - **A similar finding, looking beyond logic:** the hand-written API has no PATCH or DELETE on any resource either — not a bug, just more of what the prompt never asked for. [Full assessment →](samples/native_ai_a_b_tests/bd_claude_native_ai/project-assessment.md)
 
@@ -286,7 +357,7 @@ That's not (only) a capability gap — it's what happens when dependencies are e
 3. **Admin App** — multi-table, with navigations and lookups (`ui/admin/admin.yaml` — simple YAML, not HTML/JS)
 4. **Business logic** — [logic_discovery/place_order/check_credit.py](samples/basic_demo_logic_gov/logic/logic_discovery/place_order/check_credit.py) — 5 rules (~40X less), same requirements, same AI, 0 bugs
 
-**Difference 2: the logic itself is declarative.** 5 lines, intent still clear — not ~200 lines of procedural frankencode. That's what declarative buys — more on that below.
+**Difference 2: the logic itself is declarative.** 5 lines, intent still clear — not ~220 lines of procedural frankencode. That's what declarative buys — more on that below.
 
 It's plain Python — standard tooling applies. Security is opt-in, not default — bootstrap RBAC anytime with `genai-logic add-auth`.
 
@@ -337,7 +408,7 @@ To change a requirement later, edit its `requirements.md` and say "implement req
 <br>The "Change it" example above — like maintenance generally — was remarkably simple, because **rules are declarative:**
 
 - **No need to call the new logic.** Rules are invoked automatically - regardless of the originating path.  You can **trust** that they'll always run.
-- **Order doesn't matter.** Open `check_credit.py` and shuffle the five rules into any order you like. Rerun — still correct. Try that with 200 lines of procedural code.  You can **trust** that they'll run in the right order.
+- **Order doesn't matter.** Open `check_credit.py` and shuffle the five rules into any order you like. Rerun — still correct. Try that with 220 lines of procedural code.  You can **trust** that they'll run in the right order.
 - **You got more than you asked for.** The original requirement said *"On Placing Orders, Check Credit"* — insert time. But the save that failed was an *edit* to an existing order. Nobody wrote an update-time check.
 
 Functions don't behave like that. So why is that? **Traditional logic is procedural** — you own *how*: when it's called, and in what order. **Declarative logic — rules** — is about *what*, not how: you state the fact, and the system takes responsibility for invocation and ordering.
@@ -371,6 +442,7 @@ Full writeup: [declarative/procedural comparison](samples/basic_demo_logic_gov/l
 But that same incompleteness is why **natural language requirements can't be the system of record.** An auditor needs something rigorous and complete to check against.
 
 **Rules *are* a suitable system of record — rigorous, complete — for auditing:**
+
 - **Readable** — ~40x less than the procedural equivalent in this example, critical at enterprise scale
 - **Trustworthy** — the engine guarantees it: an auditor isn't tracing execution paths, complex dependency chains, or worrying code did not get called at all. This is the exact chain AI's procedural code missed earlier — reparenting an Item silently left one side of the balance stale.
 
@@ -395,7 +467,7 @@ They sit alongside the infrastructure you already rely on — your database, Kaf
 
 **Think of a DBMS** — the rules are the DDL, the rules engine is the database server. The rules are plain Python files in your project, under source control, the way DDL is a script you keep. The rules engine runs inside your service and enforces them at commit, the way a database server enforces its schema.
 
-<img src="https://raw.githubusercontent.com/ApiLogicServer/Docs/main/docs/images/manager/readme/Gov-Layer.png" alt="AI Driven Rules sit between callers and the database, alongside security (Keycloak/RBAC) and messaging (Kafka); rules are written by AI and Context Engineering" width="640">
+![AI Driven Rules sit between callers and the database, alongside security (Keycloak/RBAC) and messaging (Kafka); rules are written by AI and Context Engineering](https://raw.githubusercontent.com/ApiLogicServer/Docs/main/docs/images/manager/readme/Gov-Layer.png)
 
 &nbsp;
 
@@ -424,7 +496,7 @@ The alternatives don't give you that:
 - **Requirements are easy to read, but incomplete — and a little vague.** They leave decisions unmade and open to interpretation, so they can't tell you what the system does.
 - **Code is bloated, complicated, and hard to trust.** There's far more of it, and you have to trace where it's called, whether it's ordered correctly, and whether dependencies are handled.
 
-<img src="https://raw.githubusercontent.com/ApiLogicServer/Docs/main/docs/images/manager/readme/check_credit.png" alt="5 declarative rules for check_credit — the same 5 requirements, readable in seconds" width="640">
+![5 declarative rules for check_credit — the same 5 requirements, readable in seconds](https://raw.githubusercontent.com/ApiLogicServer/Docs/main/docs/images/manager/readme/check_credit.png)
 
 [logic_discovery/place_order/check_credit.py](samples/basic_demo_logic_gov/logic/logic_discovery/place_order/check_credit.py): five requirements, five rules. What they can't show you is what the requirement left unsaid and the AI had to assume. That's next.
 
@@ -435,7 +507,9 @@ The alternatives don't give you that:
 <details markdown>
 <summary>&emsp;&emsp;↳ <strong>AI Alerts</strong> — proactive human-in-the-loop, every AI assumption</summary>
 
-<br><img src="https://raw.githubusercontent.com/ApiLogicServer/Docs/main/docs/images/manager/readme/ad-lib-report.png" alt="Ad-libs report: a Review Required entry naming a blocking ambiguity, with candidate resolutions" width="640">
+<br>
+
+![Ad-libs report: a Review Required entry naming a blocking ambiguity, with candidate resolutions](https://raw.githubusercontent.com/ApiLogicServer/Docs/main/docs/images/manager/readme/ad-lib-report.png)
 
 Every requirement leaves things unsaid — the AI can and should resolve that ambiguity. But that carries the responsibility to provide a **proactive** heads-up so you can confirm the decision; that's shown in the report above.
 
@@ -461,7 +535,9 @@ A compliance reviewer can check the implementation in minutes, not by reading co
 <details markdown>
 <summary>&emsp;&emsp;↳ <strong>Health Check</strong> — logic analysis / usage / utilization</summary>
 
-<br><img src="https://raw.githubusercontent.com/ApiLogicServer/Docs/main/docs/images/manager/readme/proj-gov-report.png" alt="Health check report: coverage, integrity, and red-flag scores for a project's rules" width="640">
+<br>
+
+![Health check report: coverage, integrity, and red-flag scores for a project's rules](https://raw.githubusercontent.com/ApiLogicServer/Docs/main/docs/images/manager/readme/proj-gov-report.png)
 
 Ongoing hygiene, not just at creation: run any time to confirm the codebase still holds up as the project evolves — rule adoption, dependency-tracking integrity, missing docstrings, across the whole project. [Full report](samples/basic_demo_logic_gov/docs/requirements/health_check.md).
 
@@ -472,7 +548,9 @@ Ongoing hygiene, not just at creation: run any time to confirm the codebase stil
 <details markdown>
 <summary>&emsp;&emsp;↳ <strong>Test Creation</strong> — requirements traceability (from rules analysis)</summary>
 
-<br><img src="https://raw.githubusercontent.com/ApiLogicServer/Docs/main/docs/images/manager/readme/hehave-test.png" alt="Behave Logic Report: a test scenario traced to the rules it exercised and the logic log proving they fired" width="640">
+<br>
+
+![Behave Logic Report: a test scenario traced to the rules it exercised and the logic log proving they fired](https://raw.githubusercontent.com/ApiLogicServer/Docs/main/docs/images/manager/readme/hehave-test.png)
 
 The three reports above analyze the rules as declared — this one proves they ran. Behave tests trace straight back to the requirement that drove them — and the report shows which declarative rules fired for each scenario, with before/after values, not just pass/fail. Requirement → test → rule → execution log, in one place. [Full report](samples/basic_demo_logic_gov/test/api_logic_server_behave/reports/Behave%20Logic%20Report.md).
 
@@ -529,7 +607,7 @@ patterns. [More on system vs. domain knowledge →](https://apilogicserver.githu
 
 <br>The demo above showed ***Publish** the Order to Kafka topic*. For the **subscribe** side, see [samples/basic_demo_eai/readme.md](samples/basic_demo_eai/readme.md): B2B orders from partner systems, via a Custom API or Kafka subscriber, including *lookups* so partners send `"Account": "Alice"` (not internal IDs). One project handles both directions — no separate system to stand up:
 
-<img src="https://raw.githubusercontent.com/ApiLogicServer/Docs/main/docs/images/integration/demo-eai.png" alt="basic_demo_eai: B2B Partner and Broker both feed one governed order system, which publishes order_shipping" width="560">
+![basic_demo_eai: B2B Partner and Broker both feed one governed order system, which publishes order_shipping](https://raw.githubusercontent.com/ApiLogicServer/Docs/main/docs/images/integration/demo-eai.png)
 
 Below is the portion of the requirement for subscribing:
 
@@ -564,9 +642,9 @@ this platform generates. You don't ask for it.
 <details markdown>
 <summary>&emsp;&emsp;↳ <strong>MCP</strong> (Model Context Protocol) — your API is agent-discoverable out of the box</summary>
 
-<br>Your API is **MCP-discoverable** out of the box (`/.well-known/mcp.json`). Copilot, Claude, or ChatGPT can find the schema and answer natural-language queries against it. There's no discovery layer for you to write — see [samples/basic_demo_ai_rules-supplier/readme_ai_mcp.md](samples/basic_demo_ai_rules-supplier/readme_ai_mcp.md)
+<br>Your API is **MCP-discoverable** out of the box (`/.well-known/mcp.json`). Copilot, Claude, or ChatGPT can find the schema and answer natural-language queries against it. There's no discovery layer for you to write — see [samples/basic_demo_ai_rules-supplier/readme.md](samples/basic_demo_ai_rules-supplier/readme.md)
 
-<img src="https://raw.githubusercontent.com/ApiLogicServer/Docs/main/docs/images/basic_demo/mcp-ui.png" alt="Admin App SysMcp form — a business user enters a natural-language request (list unpaid orders, email each customer a discount), no code written" width="560">
+![Admin App SysMcp form — a business user enters a natural-language request (list unpaid orders, email each customer a discount), no code written](https://raw.githubusercontent.com/ApiLogicServer/Docs/main/docs/images/basic_demo/mcp-ui.png)
 
 Here, an end user makes a NL request to find some data, and send email — **the same governing rules enforce it**, whether the request came from MCP, the API, or a form. No new door, no new bypass.
 
@@ -583,7 +661,7 @@ You can also use MCP in your IDE to issue queries in natural language.
 
 Point yours at the generated API, and it renders against real, governed data — the same logic runs no matter what's calling it. One database, one API, any number of custom front ends: dashboards, tree views, maps, card layouts — all shown below, same backend, all generated in about 15 minutes with no hand-written JavaScript.
 
-<img src="https://raw.githubusercontent.com/ApiLogicServer/Docs/main/docs/images/ui-vibe/nw/vibe-gallery.png" alt="Gallery of vibe-generated UIs — dashboard, tree view, map, cards — all against one governed API" width="700">
+![Gallery of vibe-generated UIs — dashboard, tree view, map, cards — all against one governed API](https://raw.githubusercontent.com/ApiLogicServer/Docs/main/docs/images/ui-vibe/nw/vibe-gallery.png)
 
 The card layout above, worked first try:
 
@@ -643,7 +721,7 @@ for more NL → declaration examples.
 
 <br>Rules that call AI for genuinely judgment-call decisions (e.g. picking a supplier under disrupted shipping lanes). Such AI "proposals" are **governed by the deterministic rules** to ensure results conform to business policy, with a full audit trail of every AI request and response — see [samples/basic_demo_ai_rules-supplier/readme.md](samples/basic_demo_ai_rules-supplier/readme.md)
 
-<img src="https://raw.githubusercontent.com/ApiLogicServer/Docs/main/docs/images/sample-ai/copilot/AI-Rules-Audit.png" alt="Audit trail of an AI Rule's request and response, shown in the Admin App" width="560">
+![Audit trail of an AI Rule's request and response, shown in the Admin App](https://raw.githubusercontent.com/ApiLogicServer/Docs/main/docs/images/sample-ai/copilot/AI-Rules-Audit.png)
 
 The rule below is one line (`__Use AI__ to Set...`) inside an otherwise ordinary logic declaration — deterministic and AI rules aren't two systems, they're the same DSL:
 
@@ -895,7 +973,7 @@ Full case: [Governance by Architecture, Not Discipline](https://apilogicserver.g
 &nbsp;
 
 <details markdown>
-<summary>&emsp;&emsp;<strong>Guided tour</strong> — the full 30-45 min build, past what "The Ideal" showed</summary>
+<summary>&emsp;&emsp;<strong>Guided tour</strong> — the full 30-45 min build, past what "Build it" showed</summary>
 
 <br>**Create basic_demo** (auto-opens with guided tour option):
 ```bash
@@ -916,6 +994,7 @@ genai-logic create --project_name=basic_demo --db_url=sqlite:///samples/dbs/basi
 <br>Same materials, same AI you've been using — it doesn't just write rules, it automates everything above and helps when things break: EAI's 2-message Kafka pattern, the AI/Request Pattern wiring, Executable Requirements' pre-coding schema assessment — all documented training material (`docs/training/*`) the AI reads *before* writing your code, not generic knowledge it's guessing from. Ask "what are rules?" or "how do rules work?" — or, without an AI handy, just read [samples/basic_demo_logic_gov/logic/readme_logic.md](samples/basic_demo_logic_gov/logic/readme_logic.md) — same material.
 
 Ask it your own questions directly:
+
 - Is this really infrastructure, like a database?
 - Is this a black box? How do I debug a rule chain?
 - Can I verify this with tests, not just take it on faith?
@@ -966,6 +1045,7 @@ Each of these builds a complete system from a single prompt or command — 💬 
 
 | Use Case | 💬 Say to your AI, or › run | What You'll Learn |
 |----------|---------|-------------------|
+| **[EAI: Enterprise App Integration](samples/basic_demo_eai/readme.md)** <br>demo_eai | 💬 paste [samples/requirements/demo_eai/create_script.txt](samples/requirements/demo_eai/create_script.txt)<br>(each step explained: [annotated version](samples/requirements/demo_eai/create_script_annotated.txt))<br><br>**Skip Docker/Podman?** Paste [create_script_no_container.txt](samples/requirements/demo_eai/create_script_no_container.txt) instead (the main script also falls back to this by itself when none is running)<br><br>Or, 💬 say `run a level 1 diagnostic` | **Study this one** - every idea in the [Architects Brief](https://apilogicserver.github.io/Docs/Tech-Architects/), in one paste:<br>- **Executable requirements:** six Gherkin features in, a running system out<br>- **Governed:** see the guesses (the AI's ad-libs), read and trust the rules (Check Credit), prove it (generated tests and a requirements traceability report); and *is the business flowing?* (daily totals, as rules)<br>- **Enterprise-class:** a B2B Custom API, Kafka subscribe and publish, row-level security<br>- Optional: Keycloak, logic diagrams, live Kafka (Docker or Podman) |
 | **[Allocation with AI Rules](samples/allocate_dept_account_demo/docs/requirements/logic_flow_allocate_dept_account_demo.md)** <br> demo_allo_dept_gl | 💬 create demo_allo_dept_gl from samples/prompts/allocation.prompt.md | - [Cascade Allocation (Costs to Depts/GL)](https://apilogicserver.github.io/Docs/Sample_Allo_Dept_GL_readme) <br> - AI Rules for fuzzy match to project |
 | **[Customs CLVS](samples/requirements/customs_demo_clvs/docs/requirements/customs_demo/requirements.md)** <br> demo_customs_clvs | 💬 paste [samples/requirements/customs_demo_clvs/create_script.txt](samples/requirements/customs_demo_clvs/create_script.txt)<br><br>(no Docker/Podman running? It says so up front and continues, with Kafka simulated) | - Governed Business Systems<br> - EAI (using XML), Gherkin requirements<br> - **Verify:** live Kafka check, tests, and a requirements traceability report<br> - **Review:** the AI's ad-libs list the judgment calls it made |
 | **[Customs Surtax](samples/prompts/customs_cbsa.prompt.md)** <br> demo_customs_surtax | 💬 create project demo_customs_surtax from samples/prompts/customs_cbsa.prompt.md | - New Business System from Regulations |
@@ -983,12 +1063,11 @@ Each of these builds a complete system from a single prompt or command — 💬 
 
 | Use Case | 💬 Say to your AI, or › run | What You'll Learn |
 |----------|---------|-------------------|
-| **[EAI: Enterprise App Integration](samples/basic_demo_eai/readme.md)** <br>demo_eai | 💬 paste [samples/requirements/demo_eai/create_script.txt](samples/requirements/demo_eai/create_script.txt)<br>(each step explained: [annotated version](samples/requirements/demo_eai/create_script_annotated.txt))<br><br>**Skip Docker/Podman?** Paste [create_script_no_container.txt](samples/requirements/demo_eai/create_script_no_container.txt) instead (the main script also falls back to this by itself when none is running)<br><br>Or, 💬 say `run a level 1 diagnostic` | **Study this one — the full tour, in one paste:** requirements → running system → tests → traceability report.<br>- **Requirements in, system out:** Check Credit rules, a B2B Custom API, Kafka subscribe and publish, row-level security<br>- **Verify:** tests and a requirements traceability report, generated from the rules<br>- **Review:** the AI's ad-libs list the judgment calls it made<br>- Optional: Keycloak, logic diagrams, live Kafka (Docker or Podman) |
-| **[AI Rules](samples/basic_demo_ai_rules-supplier/readme.md)**<br> demo_ai_rules_supplier | › genai-logic create --project_name=demo_ai_rules_supplier --db_url=sqlite:///samples/dbs/basic_demo.sqlite | - Use AI Rules (req pattern) to choose Optimal Supplier, per world conditions |
-| **[Multi-User Process](https://apilogicserver.github.io/Docs/Sample-Basic-Process)**<br> basic_demo_process | 💬 paste [samples/requirements/basic_demo_process/create_script.txt](samples/requirements/basic_demo_process/create_script.txt) | - Team queues: claim a task, then approve, reject or ship<br>- Two processes on one Order (approval, then fulfillment)<br>- A timer escalates approvals nobody decides in time<br>- Try it: 💬 *guide me through the basic_demo_process walkthrough*. The AI takes you one step at a time, as each user ([Walkthrough](samples/basic_demo_process/docs/requirements/order_to_cash/walkthrough.md)) |
+| **[AI Rules](samples/basic_demo_ai_rules-supplier/readme.md)**<br> demo_ai_rules_supplier | 💬 paste [samples/requirements/demo_ai_rules_supplier/create_script.txt](samples/requirements/demo_ai_rules_supplier/create_script.txt) | - Use AI Rules (req pattern) to choose Optimal Supplier, per world conditions |
+| **[Multi-User Process](https://apilogicserver.github.io/Docs/Sample-Basic-Process)**<br> basic_demo_process | 💬 paste [samples/requirements/basic_demo_process/create_script.md](samples/requirements/basic_demo_process/create_script.md) | - Team queues: claim a task, then approve, reject or ship<br>- Two processes on one Order (approval, then fulfillment)<br>- A timer escalates approvals nobody decides in time<br>- **Take the tour:** see [the Live Tour](#1-see-it-the-live-tour), above<br>- Or read the [Walkthrough](samples/basic_demo_process/docs/requirements/order_to_cash/walkthrough.md) |
 | **[Governed MCP Server](https://apilogicserver.github.io/Docs/Sample-Basic-Demo-MCP-Send-Email)** <br>demo_mcp_send_email | 💬 `implement reqs samples/prompts/demo_mcp_send_email` | Executable Requirements (fast path) or manual steps<br>- Bus Users compose new service to send email to overdue customers, subject to email opt-out rules<br>- Create custom API with NL<br>- Create an email service (req pattern) |
 | **[Vibe Dev Backend](https://apilogicserver.github.io/Docs/Sample-Basic-Demo-Vibe)** <br> demo_vibe | › genai-logic create --project_name=demo_vibe --db_url=sqlite:///samples/dbs/basic_demo.sqlite | - UI elements, eg, Cards, Maps, Trees... |
-| **[Requirements From Interview](https://apilogicserver.github.io/Docs/Exec-Reqmts/)** <br> basic_demo_rfi | 💬 paste [samples/prompts/basic_demo_rfi.prompt](samples/prompts/basic_demo_rfi.prompt) | - Most of this prompt is fully specified (AI builds those parts directly, no questions asked)<br>- And requests interview ("Also, interview me to work out this general intent: ...")... AI interviews you on that part only, confirms before building<br>- [Real transcript included](samples/requirements/RFI/RFI-transcript.md) |
+| **[Requirements From Interview](https://apilogicserver.github.io/Docs/Sample-Basic-Demo-RFI/)** <br> basic_demo_rfi | 💬 paste [samples/prompts/basic_demo_rfi.prompt](samples/prompts/basic_demo_rfi.prompt) | - Most of this prompt is fully specified (AI builds those parts directly, no questions asked)<br>- And requests interview ("Also, interview me to work out this general intent: ...")... AI interviews you on that part only, confirms before building<br>- [Real transcript included](samples/reqmts_from_interview/basic_demo_rfi/docs/requirements/transacript_reconstructed.md) |
 | **[Business Users](https://www.genai-logic.com/#h.69d2voz8q5r1)** <br> webgenai | See `webgenai/` in this Manager | - Create systems from browser, with logic, sample data and derived attributes |
 
 &nbsp;
@@ -1002,7 +1081,7 @@ Advanced examples and specialized patterns:
 |------|---------|-------------------|
 | **Executable Requirements** | See [samples/requirements/readme_reqmts.md](samples/requirements/readme_reqmts.md) | Create from Gherkin requirements <br>implement reqs <path> |
 | **New system from prompt** | › genai-logic genai --using=samples/prompts/genai_demo.prompt | Create systems from prompt<br>Like WebGenAI, but from IDE |
-| **Coding Samples** | › code samples/nw_sample | Useful code examples<br>Search: `#als` |
+| **Coding Samples** | › code samples/nw_sample | Customization examples: events, Kafka, custom APIs, security<br>Each key example is marked with an `#als:` comment: search the project for `#als` |
 | **MCP Discovery** <br> demo_copilot_mcp_discovery | › genai-logic create --project_name=demo_copilot_mcp_discovery --db_url=sqlite:///samples/dbs/basic_demo.sqlite | test rules via Copilot access to MCP Server | 
 
 
@@ -1118,7 +1197,7 @@ To explore our new logic for green products:
 
 * [nw_sample](https://apilogicserver.github.io/Docs/Sample-Database/) - same database, but with ***with [customizations](https://apilogicserver.github.io/Docs/IDE-Customize/) added***.  It's a great resource for exploring how to customize your projects.
 
-    * Hint: use your IDE to search for `#als`
+    * Each key customization example (events, Kafka, custom APIs, security, model extensions) is marked with an `#als:` comment. Search the project for `#als` (Cmd/Ctrl+Shift+F) to list them.
 
 * [tutorial](https://apilogicserver.github.io/Docs/Tutorial/) - short (~30 min) walk-through of using API Logic Server using the northwind (customers, orders...) database
 
@@ -1144,21 +1223,150 @@ ApiLogicServer create --project-name=samples/nw_sample_nocust --db-url=nw
 
 &nbsp;
 
-### Hiding Front Matter
+### Containers: Podman or Docker
 
 <details markdown>
 
-<summary>Hiding Front Matter </summary>
+<summary>Postgres, Keycloak and Kafka: Podman or Docker</summary>
 
-To hide the YAML or JSON front matter (the metadata block at the top of your markdown files) in the built-in VS Code markdown preview, you can adjust your editor settings:
+<br>Some samples use containers: Postgres (5432), Keycloak (8080), Kafka (9092). Use either runtime: step 1 sets `CONTAINER_CLI` to `docker` or `podman`, and every command below uses `$CONTAINER_CLI`. Neither is required for the basic demos: scripts that need a container say so up front and fall back.
 
-1. Open the Settings panel using Ctrl + , (Windows/Linux) or Cmd + , (macOS).
-2. Search for the following term: `markdown.previewFrontMatter`.
-3. Change the dropdown value from show to `hide`.
+**1. Install and start the runtime**
 
-The preview will now automatically strip the front matter from the rendered view.
+* **Podman (Mac):** `brew install podman`, then `podman machine init` (once) and `podman machine start`. Install with Homebrew: the dmg alone left the command line incomplete. See [Podman setup](https://apilogicserver.github.io/Docs/DevOps-Podman/).
+* **Docker:** install and start Docker Desktop.
 
-![hide-front-matter](https://raw.githubusercontent.com/ApiLogicServer/Docs/main/docs/images/manager/hide-front-matter.png)
+Then tell the shell which one you use (every command below uses it; a new terminal needs it again, unless you add it to your profile as shown after the block):
+
+```bash
+# or: export CONTAINER_CLI=podman
+export CONTAINER_CLI=docker
+```
+
+To avoid repeating this in every terminal, put one line in your shell profile (`~/.zshrc`, or `~/.bashrc`); it picks Docker if it is running, else Podman:
+
+```bash
+export CONTAINER_CLI=$(docker info >/dev/null 2>&1 && echo docker || echo podman)
+```
+
+It is exported so scripts (for example a project's `devops/docker-image/build_image.sh`) use the same runtime.
+
+(zsh only: also run `setopt interactive_comments` once, and add it to the same profile.  Without it, zsh prints `command not found: #` for comment lines in pasted blocks, which is harmless as long as the comments stand on their own line.)
+
+**1b. Test it** (pulls the standard image on first use, about 1 GB; prints the Python and GenAI-Logic versions):
+
+```bash
+$CONTAINER_CLI run --rm apilogicserver/api_logic_server python3 --version
+$CONTAINER_CLI run --rm apilogicserver/api_logic_server genai-logic welcome
+```
+
+**2. Postgres**
+
+```bash
+$CONTAINER_CLI run -d --restart always --name postgresql-container -p 5432:5432 -e POSTGRES_PASSWORD=p docker.io/apilogicserver/postgres:latest
+```
+
+The [Database-Docker](https://apilogicserver.github.io/Docs/Database-Docker/) page lists this and the MySQL and SQL Server images. It uses `docker`; use `$CONTAINER_CLI`. Its commands add `--net dev-network`, which is not needed here: the server runs on your machine and reaches each container through its published port (`localhost:5432`). It is needed only when API Logic Server itself runs in a container and connects by container name (`postgresql-container`). In that case, create the network once (`$CONTAINER_CLI network create dev-network`) and attach the database container: `$CONTAINER_CLI network connect dev-network postgresql-container`.
+
+**3. Keycloak**
+
+Keycloak imports its realm files from a folder you mount. Keep that folder outside the Manager, so a Manager refresh does not remove it (a container records the folder's absolute path when it is created):
+
+```bash
+V=$HOME/container-volumes
+mkdir -p $V/keycloak/import
+cp -n system/ApiLogicServer-Internal-Dev/container-volumes-template/keycloak/import/*.json $V/keycloak/import/
+$CONTAINER_CLI run -d --restart always --name keycloak -p 8080:8080 -e KEYCLOAK_ADMIN=admin -e KEYCLOAK_ADMIN_PASSWORD=password \
+  -v $V/keycloak/import:/opt/keycloak/data/import quay.io/keycloak/keycloak:23.0.6 \
+  start-dev --import-realm --proxy=edge --hostname-strict=false --hostname-strict-https=false
+```
+
+Verify: `curl -s -o /dev/null -w "%{http_code}\n" http://localhost:8080/realms/kcals` returns `200`. Admin console: http://localhost:8080 (admin / password). More: [Security-Keycloak](https://apilogicserver.github.io/Docs/Security-Keycloak/).
+
+**4. Kafka**
+
+One broker, `broker1`, serves every project on the machine. Live Kafka is optional: without it the server runs in fallback mode, and `/consume_debug/<topic>` exercises the same consumer code with a curl.
+
+```bash
+V=$HOME/container-volumes
+mkdir -p $V/kafka/data
+$CONTAINER_CLI run -d --restart always --name broker1 -p 9092:9092 -p 9093:9093 \
+  -e KAFKA_NODE_ID=1 -e KAFKA_PROCESS_ROLES=broker,controller -e KAFKA_CONTROLLER_LISTENER_NAMES=CONTROLLER \
+  -e KAFKA_LISTENERS=PLAINTEXT://:9092,CONTROLLER://:9093 -e KAFKA_INTER_BROKER_LISTENER_NAME=PLAINTEXT \
+  -e KAFKA_LISTENER_SECURITY_PROTOCOL_MAP=CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT \
+  -e KAFKA_ADVERTISED_LISTENERS=PLAINTEXT://localhost:9092 -e KAFKA_CONTROLLER_QUORUM_VOTERS=1@localhost:9093 \
+  -e CLUSTER_ID=r4zt_wrqTRuT7W2NJsB_GA -e KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR=1 \
+  -e KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR=1 -e KAFKA_TRANSACTION_STATE_LOG_MIN_ISR=1 \
+  -v $V/kafka/data:/integration/kafka/volume docker.io/apache/kafka:3.7.0
+```
+
+Verify: `$CONTAINER_CLI exec broker1 /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list` connects (an empty list is fine). Read a topic: `$CONTAINER_CLI exec broker1 /opt/kafka/bin/kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic order_b2b --from-beginning --group fresh-group-1` (any topic name works; use a new group number to re-read).
+
+Each project's `integration/kafka/dockercompose_start_kafka.yml` starts the same broker with `compose`. Podman then needs a compose provider (`brew install docker-compose`, then `{"cliPluginsExtraDirs":["/opt/homebrew/lib/docker/cli-plugins"]}` in `~/.docker/config.json`); the `$CONTAINER_CLI run` above avoids that. To have Podman's VM start at login instead of `podman machine start` after each reboot: `brew install --cask podman-desktop`.
+
+Then, in the project: set `KAFKA_SERVER` and reset topics, as in its `integration/kafka/kafka_readme.md`. Stop the broker with `$CONTAINER_CLI stop broker1`.
+
+**5. Verify the containers end to end**
+
+The checks above show each container is up. This shows they work with a project: Keycloak logs you in, Kafka carries a message in and out. It uses `samples/basic_demo_eai`, which is already wired to all three (Keycloak realm `kcals`, broker `localhost:9092`). Start the server in one terminal, from the Manager folder, and leave it running:
+
+```bash
+cd samples/basic_demo_eai
+source ../../venv/bin/activate
+mkdir -p logs
+python api_logic_server_run.py
+```
+
+Wait for `Kafka mode: ACTIVE` in the output (about 10 seconds). The server never commits Kafka offsets, so every start re-reads the messages still on the topics. The last command below empties them, so the next start has nothing to replay. Then, in a second terminal, run the rest from the Manager folder (paths below are qualified; a new terminal does not have `CONTAINER_CLI` unless you added it to your profile, so the block sets it). It adds one order and one message row to the sample's database; nothing else changes. Stop the server with Ctrl+C when you are done.
+
+```bash
+# or: podman, and skip this line if it is set in your profile
+export CONTAINER_CLI=docker
+
+# Postgres: lists the databases
+$CONTAINER_CLI exec postgresql-container psql -U postgres -c '\l'
+
+# Kafka in: empty the queue, then send the sample order message through the broker
+curl -X POST http://localhost:5656/consume_debug/order_b2b/reset
+curl "http://localhost:5656/consume_debug/order_b2b?file=docs/requirements/demo_eai/message_formats/order_b2b.json"
+# wait about 5 seconds, then see that it landed
+sqlite3 samples/basic_demo_eai/database/db.sqlite "select id, is_processed from order_b2b_message order by id desc limit 1; select id, amount_total, notes from 'order' order by id desc limit 1;"
+
+# Keycloak: log in, then read who issued the token
+TOKEN=$(curl -s -X POST http://localhost:5656/api/auth/login -H 'Content-Type: application/json' -d '{"username":"admin","password":"p"}' | python3 -c "import sys,json;print(json.load(sys.stdin)['access_token'])")
+python3 -c "import sys,json,base64;p=sys.argv[1].split('.')[1];p+='='*(-len(p)%4);print(json.loads(base64.urlsafe_b64decode(p))['iss'])" "$TOKEN"
+
+# Kafka out: ship that order, the newest one, then check the log
+ORDER_ID=$(sqlite3 samples/basic_demo_eai/database/db.sqlite "select max(id) from 'order'")
+curl -X PATCH http://localhost:5656/api/Order/$ORDER_ID/ -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/vnd.api+json' -d "{\"data\":{\"type\":\"Order\",\"id\":\"$ORDER_ID\",\"attributes\":{\"date_shipped\":\"2026-11-15\"}}}"
+grep "delivered to topic" samples/basic_demo_eai/logs/als.log
+
+# Clean up: empty the queue again, so the next server start replays nothing, because a replay would create duplicate orders
+curl -X POST http://localhost:5656/consume_debug/order_b2b/reset
+```
+
+| Check | Pass looks like |
+|---|---|
+| Postgres | A table of databases prints |
+| Kafka in | The `consume_debug` reply says `"mode":"live"` and `"published":true`; the sqlite output shows `is_processed` = `1` and a new order with amount `390` and notes `Kafka order from sales` |
+| Keycloak | The issuer is `http://localhost:8080/realms/kcals` |
+| Kafka out | The `PATCH` answers `200`; the log shows `delivered to topic 'order_shipping'` |
+
+If `"mode"` says `simulated` the broker did not answer: check `$CONTAINER_CLI ps` and that `KAFKA_SERVER` is set in `config/default.env`. The Keycloak line only applies to a project set up with Keycloak (a SQL-auth project shows a different issuer). Reading the log, not the topic, makes the Kafka-out check independent of messages left by earlier runs.
+
+**6. After a reboot**
+
+The commands above use `--restart always`, so the containers come back by themselves once Podman's VM is up. On a Mac that is the only step, and Podman Desktop (`brew install --cask podman-desktop`) does it at login:
+
+```bash
+podman machine start
+# postgresql-container, keycloak, broker1 should be Up
+$CONTAINER_CLI ps
+```
+
+A container created without `--restart always` stays stopped: start it with `$CONTAINER_CLI start broker1` (or `keycloak`, `postgresql-container`), or recreate it with the flag.
+
+**Framework developers:** the dev install creates `ApiLogicServer-dev/container-volumes/` for these mounts, and BLT checks the containers before it builds. See `system/ApiLogicServer-Internal-Dev/internals-readme.md`.
 
 </details>
 

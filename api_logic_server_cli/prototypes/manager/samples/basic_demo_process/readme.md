@@ -31,7 +31,7 @@ flowchart TD
 
 **What it is:** orders that several people work on in turn. Sales places an Order and submits it. An Order over 1,000 goes to the **sales managers' queue**: one claims it, then approves or rejects it. If nobody decides within 2 days, a **timer escalates** it to the sales director. Orders ready to ship go to the **warehouse queue**, where one person claims and ships each.
 
-**How it's created:** you paste one file into your AI assistant: `samples/requirements/basic_demo_process/create_script.txt`. It starts from the basic demo database, adds SQL security, and builds the requirements, tests, a walkthrough and the Requirements Traceability Report. The process part of the requirements is seven short lines; the AI supplies the task pattern (queue, claim, deadline, escalation) from its training.
+**How it's created:** you paste one file into your AI assistant: `samples/requirements/basic_demo_process/create_script.md`. It starts from the basic demo database, adds SQL security, and builds the requirements, tests, a walkthrough and the Requirements Traceability Report. The process part of the requirements is seven short lines; the AI supplies the task pattern (queue, claim, deadline, escalation) from its training.
 
 **What to learn from it** - these rules are enough to automate simple processes, with no process engine:
 
@@ -47,7 +47,7 @@ flowchart TD
 
 ## Try it
 
-**Take the tour first:** start the server, then open http://localhost:5656/tour. In one window: the live app, the workflow map (with where the Order is now), and a guide. It starts with the prompt, and shows the rules behind each result on a database diagram. Six stops, at your pace; no logging in and out.
+**Take the tour first:** start the server on our sample, `samples/basic_demo_process`, then click **Take the tour** on the page that opens (http://localhost:5656; in Codespaces: **Ports** tab, port 5656, click the globe). A project you build yourself has no tour. In one window: the live app, the workflow map (with where the Order is now), and a guide. It starts with the prompt, and shows the rules behind each result on a database diagram. Six stops, at your pace; no logging in and out.
 
 **Who's who.** Passwords are all `p`. Security is SQL (users are rows in the authentication database).
 
@@ -59,7 +59,7 @@ flowchart TD
 | wes, kim | warehouse | Claim and ship fulfillment tasks |
 | admin | | Everything |
 
-**Or walk through it yourself.** Start the server (F5, or `python api_logic_server_run.py`), open http://localhost:5656, and log in as each person in turn (log out to switch). The two queues are the **Sys Task Order Approval** and **Sys Task Order Fulfillment** pages; each task also shows on its Order.
+**Or walk through it yourself.** Start the server (F5, or `python api_logic_server_run.py`), open http://localhost:5656 (in our sample, choose **Open the Admin App**), and log in as each person in turn (log out to switch). The two queues are the **Sys Task Order Approval** and **Sys Task Order Fulfillment** pages; each task also shows on its Order.
 
 **Or let the AI guide you:** in the IDE's AI chat, say "guide me through the walkthrough". It gives you one step at a time, checks that it worked, and waits for your questions.
 
@@ -147,7 +147,7 @@ Each step, with the ids and the exact messages: `docs/requirements/order_to_cash
 
 ## The requirements
 
-`samples/requirements/basic_demo_process/docs/requirements/basic_demo_process/requirements.md`, less the usual Check Credit rules. What you just did came from these lines:
+`samples/requirements/basic_demo_process/create_script.md`, less the usual Check Credit rules. What you just did came from these lines:
 
 ```text
 Order Approval
