@@ -4,9 +4,10 @@ Seed data for Order to Cash: Orders waiting in each queue, and one approval past
 Two steps, from the project root:
     python database/test_data/seed_order_to_cash.py              # 1. with the server RUNNING: places the Orders
     # stop the server, then:
-    python database/test_data/seed_order_to_cash.py --past-due   # 2. with the server STOPPED: back-dates one approval
+    python database/test_data/seed_order_to_cash.py --past-due   # 2. with the server STOPPED: sets the approval deadlines
 Step 1 goes through the API, logged in as each person (password p), so the rules and security run. Step 2 is a direct
-UPDATE, as if 2 days had passed. Run it with the server stopped: a running server's timer would escalate that approval
+UPDATE: one approval is a day late, as if its 2 days had passed; the other open ones get a Respond By in 2036, so the
+sample does not expire (else, 2 days after seeding, the timer escalates them all, and the walkthrough no longer fits). Run it with the server stopped: a running server's timer would escalate that approval
 at once, during seeding. Copy the result to database/db_seeded.sqlite: on the next start, the timer finds the approval
 and escalates it to the sales director (pat), as the walkthrough shows.
 It creates, as the people in the process (password p):
@@ -62,15 +63,19 @@ def order(customer_id, product_id, quantity, notes, submit=True):
 
 
 LATE_NOTES = "Alice: 12 Widgets - approval past its deadline"
+FAR_DEADLINE = "2036-12-25 15:00:00.000000"
 
 
 def past_due():
-    """ step 2, server stopped: back-date the Respond By of LATE_NOTES's approval task (a direct UPDATE, no rules) """
+    """ step 2, server stopped: back-date the Respond By of LATE_NOTES's approval task, and move the other open ones
+    to 2036, so only this one is ever late (a direct UPDATE, no rules) """
     with sqlite3.connect(DB) as con:
         late = con.execute('SELECT t.id FROM sys_task_order_approval t JOIN "order" o ON o.id = t.order_id '
                            "WHERE o.notes = ? AND t.task_status = 'Queued'", (LATE_NOTES,)).fetchone()
         assert late, f"no Queued approval task for the Order '{LATE_NOTES}': run step 1 first"
         con.execute("UPDATE sys_task_order_approval SET respond_by = datetime('now', 'localtime', '-1 day') WHERE id = ?", late)
+        con.execute(f"UPDATE sys_task_order_approval SET respond_by = '{FAR_DEADLINE}' "
+                    "WHERE id <> ? AND task_status IN ('Queued', 'Claimed')", late)
     print(f"Approval task {late[0]} is past its deadline: on the next start, the timer escalates it to the sales director")
 
 

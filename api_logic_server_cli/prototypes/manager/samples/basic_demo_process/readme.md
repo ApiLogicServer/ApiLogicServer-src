@@ -47,6 +47,8 @@ flowchart TD
 
 ## Try it
 
+**Take the tour first:** start the server, then open http://localhost:5656/tour. In one window: the live app, the workflow map (with where the Order is now), and a guide. It starts with the prompt, and shows the rules behind each result on a database diagram. Six stops, at your pace; no logging in and out.
+
 **Who's who.** Passwords are all `p`. Security is SQL (users are rows in the authentication database).
 
 | User | Role | What they do |
@@ -57,7 +59,7 @@ flowchart TD
 | wes, kim | warehouse | Claim and ship fulfillment tasks |
 | admin | | Everything |
 
-**Start the server** (F5, or `python api_logic_server_run.py`), open http://localhost:5656, and log in as each person in turn (log out to switch). The two queues are the **SysTaskOrderApproval** and **SysTaskOrderFulfillment** pages; each task also shows on its Order.
+**Or walk through it yourself.** Start the server (F5, or `python api_logic_server_run.py`), open http://localhost:5656, and log in as each person in turn (log out to switch). The two queues are the **Sys Task Order Approval** and **Sys Task Order Fulfillment** pages; each task also shows on its Order.
 
 **Or let the AI guide you:** in the IDE's AI chat, say "guide me through the walkthrough". It gives you one step at a time, checks that it worked, and waits for your questions.
 
@@ -69,8 +71,8 @@ Steps 1-2 are the pattern. Step 3 links the two processes, and steps 5-6 add the
 
 1. **Order:** sam submits a big Order (10 Gadgets, 1,500).
 
-    - How: open **Order**, press **Create**, pick Customer Alice, **Save**. On the new Order's Items tab, add 10 Gadget. Then press **Submit**. The new task shows on the Order's SysTaskOrderApproval tab.
-    - **Submit is the key: two arrows leave the Order box.** The arrows are rows of **SysOrderStatusTransition**, and they do two jobs:
+    - How: open **Order**, press **Add**. In the new row at the top of the list, pick Customer Alice, and click the **checkmark** at the right end of the row (scroll right if you don't see it). Click the new Order to open it. On its Item tab, press **Add Item**: Gadget, 10, **checkmark**. Then press **Submit**. The new task shows on the Order's Sys Task Order Approval tab.
+    - **Submit is the key: two arrows leave the Order box.** The arrows are rows of **Sys Order Status Transition**, and they do two jobs:
         - **Route the work.** The two Submit rows differ by a condition, `needs_approval` (over 1,000). sam's 1,500 takes the first, to the Approval queue; 1,000 or less takes the second, straight to the warehouse.
         - **Check the action.** An action is allowed only if a row starts from the Order's current state. Submit starts only from Started, so an Order can't be submitted twice. Cancel (the Order's other button) starts from three states, but not from Shipped: step 9's refusal.
 
@@ -81,12 +83,12 @@ Steps 1-2 are the pattern. Step 3 links the two processes, and steps 5-6 add the
         ```
     - *Refused:* creating a task directly. Tasks come only from the process.
 
-2. **Approval queue:** sam's Order arrives as a task in **SysTaskOrderApproval**, the queue all the sales managers (joe, ann) see. Respond By is in 2 days.
+2. **Approval queue:** sam's Order arrives as a task in **Sys Task Order Approval**, the queue all the sales managers (joe, ann) see. Respond By is in 2 days.
 
-    - How: log out, log in as **joe**, open **SysTaskOrderApproval** (left menu), open sam's task, and press **Claim**. That's how one person takes a task to work on: it's his until he decides or releases it.
+    - How: log out, log in as **joe**, open **Sys Task Order Approval** (left menu), open sam's task, and press **Claim**. That's how one person takes a task to work on: it's his until he decides or releases it.
     - *Refused:* wes claiming it before joe does (it is for the sales managers), and ann claiming it after (joe holds it).
 
-3. **Approval queue:** joe presses **Approve** on sam's task. The task's decision drives the Order: it is Ready to Ship, and a new task appears in **SysTaskOrderFulfillment** for the warehouse. Two processes, linked through one Order.
+3. **Approval queue:** joe presses **Approve** on sam's task. The task's decision drives the Order: it is Ready to Ship, and a new task appears in **Sys Task Order Fulfillment** for the warehouse. Two processes, linked through one Order.
 
     - *Refused:* approving the Order directly, through the API. Decisions are made on the task.
 
@@ -97,13 +99,13 @@ Steps 1-2 are the pattern. Step 3 links the two processes, and steps 5-6 add the
 5. **Director:** the timer. Nobody pressed a button here: the system did.
 
     - **How it works:** a timer (`timers/order_to_cash/approval_escalation.py`) reads the approval tasks every hour, looking for ones past their Respond By and still undecided. For each, it requests the task's **escalate** action, as a person pressing a button would. The rules do the rest: the task goes to the sales director, pat, with 2 more days.
-    - **See it:** the seed has an approval already past its Respond By, so a minute after the server started, the timer escalated it. Log in as **pat**, open **SysTaskOrderApproval**: task 3 is for the sales director, with Escalated On set. **Claim**, then **Approve**.
+    - **See it:** the seed has an approval already past its Respond By, so a minute after the server started, the timer escalated it. Log in as **pat**, open **Sys Task Order Approval**: task 3 is for the sales director, with Escalated On set. **Claim**, then **Approve**.
 
 6. **Director:** see it again, without waiting 2 days. In the IDE's AI chat, ask "simulate a missed deadline" and pick task 1 (nobody claimed it). It back-dates that task's Respond By and runs the timer: pat now has task 1.
 
     - *Refused:* a second escalation of the same task. It escalates once.
 
-7. **Warehouse queue:** log in as **wes**, open **SysTaskOrderFulfillment**, **Claim** a task, **Ship**. The Order is Shipped, and the customer's balance drops.
+7. **Warehouse queue:** log in as **wes**, open **Sys Task Order Fulfillment**, **Claim** a task, **Ship**. The Order is Shipped, and the customer's balance drops.
 
     - *Refused:* kim shipping a task wes holds.
 

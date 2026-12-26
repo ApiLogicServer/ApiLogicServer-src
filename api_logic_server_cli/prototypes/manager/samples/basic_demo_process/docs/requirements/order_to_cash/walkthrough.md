@@ -3,6 +3,9 @@
 Several people act in turn: sales places Orders, sales managers approve the big ones, the sales director gets the
 late ones, and the warehouse ships. Each team works from a queue: one person **claims** a task, then acts on it.
 
+**Take the tour first:** start the server, then open http://localhost:5656/tour. In one window: the live app, the workflow map (with where the Order is now), and a guide. It starts with the prompt, and shows the rules behind each result on a database diagram. Six stops, at your pace; no logging in and out.
+This page is the detailed version: all nine steps, with the refusals.
+
 **Who's who.** Passwords are all `p`.
 
 | User | Role | What they do |
@@ -13,9 +16,11 @@ late ones, and the warehouse ships. Each team works from a queue: one person **c
 | wes, kim | warehouse | Claim and ship fulfillment tasks |
 
 **Start the server** (F5, or `python api_logic_server_run.py`), open http://localhost:5656, and log in as each person
-in turn (log out to switch). The queues are the pages **SysTaskOrderApproval** (approvals) and
-**SysTaskOrderFulfillment** (shipping), in the left menu; each task also shows on its Order (tabs at the bottom).
+in turn (to switch: click the user name, upper right, then **Logout**). The queues are the pages **Sys Task Order Approval** (approvals) and
+**Sys Task Order Fulfillment** (shipping), in the left menu (long names are cut
+short there: "Sys Task Order A…", "Sys Task Order F…"); each task also shows on its Order (tabs at the bottom).
 The seed data has Orders waiting in each queue (Orders 6-11); ids below are those of a freshly seeded database.
+(Tasks 1 and 2 have a Respond By in 2036, so that only task 3 is late, whenever you run this.)
 
 **Or let the AI guide you:** in the IDE's AI chat, say "guide me through the walkthrough". It gives you one step at a time, checks that it worked, and waits for your questions.
 
@@ -29,11 +34,13 @@ come back to it later.
 
 1. **Order: sam submits a big Order.**
 
-    - How: as **sam**, open **Order**, press **Create**: Customer Alice, notes "walkthrough", **Save**. On the Items tab
-      add 10 Gadget. Press **Submit**.
-    - You'll see: Order 12, Awaiting Approval (1,500 is over 1,000), and on its SysTaskOrderApproval tab a new task 4:
+    - How: as **sam**, open **Order**, press **Add**. A new row opens at the top of the list: Customer Alice, notes
+      "walkthrough", then click the **checkmark** at the right end of the row (scroll right if you don't see it). Click the
+      new Order (12) to open it. On its Item tab, press **Add Item**: Product Gadget, Quantity 10, **checkmark**. Then
+      press **Submit**.
+    - You'll see: Order 12, Awaiting Approval (1,500 is over 1,000), and on its Sys Task Order Approval tab a new task 4:
       Queued, Assigned Role sales_manager, Respond By two days from now.
-    - **Submit routes the work.** Two arrows leave the Order box: they are rows of **SysOrderStatusTransition**. The
+    - **Submit routes the work.** Two arrows leave the Order box: they are rows of **Sys Order Status Transition**. The
       rows route the action (over 1,000 goes to approval, else straight to the warehouse), and allow it only from the
       current state (Submit only from Started).
 
@@ -43,23 +50,25 @@ come back to it later.
         Started  submit  Ready to Ship
         ```
     - *Refused:* Submit on an Order with no Items: "Order ... has no Items: add one before Submit".
-    - *Refused:* creating a task directly (SysTaskOrderApproval, **Create**, Order 11, **Save**): "An approval task is
+    - *Refused:* creating a task directly (Sys Task Order Approval, **Add**, Order 11, **checkmark**): "An approval task is
       created when its Order is submitted, not directly".
 
 2. **Approval queue: joe claims sam's task.** The queue is shared by all the sales managers; claiming is how one of
    them takes a task to work on. It is his until he decides or releases it.
 
-    - How: log in as **joe**, open **SysTaskOrderApproval**, open task 4, press **Claim**.
+    - How: log in as **joe**, open **Sys Task Order Approval**, open task 4, press **Claim**.
     - You'll see: Task Status Claimed, Claimed By joe.
     - *Refused:* before joe claims, **wes** tries Claim on task 4: "Task 4 is for the sales_manager team". After,
-      **ann** tries: "SysTaskOrderApproval: action claim is not allowed in task_status Claimed".
+      **ann** opens task 4: there is no Claim button, since joe holds it. (The API refuses it too: "SysTaskOrderApproval:
+      action claim is not allowed in task_status Claimed".)
 
 3. **Approval queue: joe approves.** The decision on the task drives the Order: two processes, linked through one
    Order.
 
     - How: on task 4, press **Approve**.
-    - You'll see: task Approved, Decided By joe, Decided Amount Total 1,500; Order 12 Ready to Ship; a new warehouse
-      task 3 in **SysTaskOrderFulfillment**, Queued.
+    - You'll see, on this page: Task Status Approved, Decided By joe, Decided Amount Total 1,500.
+    - Then click the Order link (**12**) on the task. A panel shows the Order is Ready to Ship. Press **Open** in the panel
+      for the full Order page: its Sys Task Order Fulfillment tab has a new warehouse task 3, Queued.
     - *Refused:* approving an Order without its task. The Order has no Approve button, but the API takes the action:
       as joe, `curl -X PATCH "http://localhost:5656/api/Order/7/" -H "Authorization: Bearer <token>"
       -H "Content-Type: application/vnd.api+json" -d '{"data": {"type": "Order", "id": "7", "attributes": {"order_action": "approve"}}}'`:
@@ -68,8 +77,10 @@ come back to it later.
 4. **Approval queue: joe rejects one.** Task 2 (Order 7, Bob, 1,200) is already his in the seed.
 
     - How: press **Reject** (refused, below); edit the task, enter a Decision Comment ("Bob asked for a discount;
-      requote"), **Save**, press **Reject** again.
-    - You'll see: task Rejected; Order 7 Cancelled; Bob's balance 0 (a cancelled Order does not count).
+      requote"), **Save** (the task is still Claimed: saving the comment does not reject it). Then press **Reject** again.
+    - You'll see, on this page: Task Status Rejected, Decided By joe.
+    - Then click the Order link (**7**): the panel shows the Order is Cancelled. The balance is on the Customer, not
+      the Order: click **Bob** (in the panel, or on the Order page) to see it is 0 (a cancelled Order does not count).
     - *Refused:* Reject with no reason: "Reject requires a reason: enter the Decision Comment first".
 
 5. **Director: the timer.** Nobody pressed a button here: the system did.
@@ -79,8 +90,8 @@ come back to it later.
       person pressing a button would. The rules do the rest: the task goes to the sales director, with 2 more days.
     - See it: task 3 (Order 8, Alice, 1,080) was past its Respond By in the seed, so about a minute after the server
       started, the timer escalated it (`logs/timers.log` shows the run). Log in as **pat**, open
-      **SysTaskOrderApproval**, open task 3: Queued, Assigned Role sales_director, Escalated On set, a new Respond By.
-      Press **Claim**, then **Approve**: Order 8 is Ready to Ship.
+      **Sys Task Order Approval**, open task 3: Queued, Assigned Role sales_director, Escalated On set, a new Respond By.
+      Press **Claim**, then **Approve**. Click the Order link (**8**): the panel shows it is Ready to Ship.
 
 6. **Director: see it again, without waiting 2 days.** Task 1 (Order 6) is still in the queue; nobody claimed it.
 
@@ -92,10 +103,11 @@ come back to it later.
 
 7. **Warehouse queue: wes ships.**
 
-    - How: log in as **wes**, open **SysTaskOrderFulfillment**: Orders 9, 12 and 8 are Queued. Open task 1 (Order 9,
+    - How: log in as **wes**, open **Sys Task Order Fulfillment**: Orders 9, 12 and 8 are Queued. Open task 1 (Order 9,
       Charlie, 300), **Claim**, then **Ship**.
-    - You'll see: task Shipped, Decided By wes; Order 9 Shipped, Date Shipped today; Charlie's balance drops from 520
-      to 220 (a shipped Order does not count).
+    - You'll see, on this page: Task Status Shipped, Decided By wes.
+    - Then click the Order link (**9**): the panel shows Shipped, Date Shipped today. Click **Charlie** in the panel: the
+      balance dropped from 520 to 220 (a shipped Order does not count).
     - *Refused:* before wes ships, **kim** presses Ship on task 1: "Task 1: only the person who claimed it can act on it".
 
 8. **Warehouse queue: wes hands one back.** Task 2 (Order 10) is his in the seed: press **Release** (Queued again,
@@ -106,8 +118,10 @@ come back to it later.
 
     - How: as **sam**, open Order 11 (Diana, Started), press **Submit** (90: no approval; it goes to the warehouse),
       then **Cancel**.
-    - You'll see: Order Cancelled; its fulfillment task 5 Withdrawn (it leaves the warehouse queue); Diana's balance 0.
-    - *Refused:* Cancel on a Shipped Order (Order 9): "Order: action cancel is not allowed in order_status Shipped".
+    - You'll see, on this page: Order Status Cancelled; on the Sys Task Order Fulfillment tab, task 5 is Withdrawn. Click
+      **Diana**: the balance is 0.
+    - *Refused:* a Shipped Order (Order 9) has no Cancel button. (The API refuses it too: "Order: action cancel is not
+      allowed in order_status Shipped".)
 
 </div>
 
