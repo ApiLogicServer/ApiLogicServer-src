@@ -84,7 +84,7 @@ You'll see the prompt, the rules it became, and an Order moving from sales, to a
 | What would you review? | |
 |---|---|
 | **The requirements** | Too little: AI fills the gaps with guesses you don't see |
-| **The code** | Too much: about 220 lines for five requirements |
+| **The code** | Too much, and tangled: about 220 lines for five requirements, and you have to trace what runs when |
 | **The rules** | **Just right:** five rules, and what you read is what runs |
 
 It's not just theory. In one test, we observed AI-written code miss two kinds of change: a new product on an Item, and an Order moved to another customer. No error, just wrong numbers, found only by asking about those cases. [See the A/B test](samples/basic_demo_logic_gov/logic/procedural/declarative-vs-procedural-comparison.md).
@@ -232,7 +232,7 @@ The reasons behind what you just saw. Open what interests you.
 
 **How do we get the speed and simplicity of AI — with the governance enterprises require?**
 
-Everyone who's had AI build a system hits the same wall afterward: *what have I actually got?* The *requirements* are incomplete, and AI fills the gaps with **guesses you never see**. The *code* is complete, but **hard to read and trust** at scale. You can't govern what you can't see, or what you can't read.
+Everyone who's had AI build a system hits the same wall afterward: *what have I actually got?* The *requirements* are incomplete, and AI fills the gaps with **guesses you never see**. The *code* is complete, but **hard to read and trust**: what runs when, and what depends on what, is buried in it. You can't govern what you can't see, or what you can't read.
 
 **The missing artifact is spreadsheet-like rules.** *Balance = sum of unshipped orders. Balance must not exceed credit limit.* One line per requirement, readable by anyone who's ever read a spreadsheet. And like a spreadsheet, they *react*: change anything, every dependent value recalculates — automatically, on every path, nothing to forget. That's why they're trustworthy, not just readable.
 
@@ -266,6 +266,8 @@ Same 5 requirements from the Check Credit prompt in "Build it" above — handed 
 ![5 declarative rules for check_credit — the same 5 requirements, readable in seconds](https://raw.githubusercontent.com/ApiLogicServer/Docs/main/docs/images/manager/readme/check_credit.png)
 
 [logic_discovery/place_order/check_credit.py](samples/basic_demo_logic_gov/logic/logic_discovery/place_order/check_credit.py) — same 5 requirements, same AI.
+
+**Length isn't the hardest part.** To know what the code does, you have to trace what calls it, in what order, and what else must change. That's where the bugs below were hiding.
 
 ~220 lines is a **demo-scale** number — a real system runs 1-2 orders of magnitude more requirements, and proportionally more procedural code to match. That's why **business logic ends up as roughly half the total effort on a real system**. Nobody can audit that at a glance — not the next developer, not compliance, not you in six months. At that scale, an auditor can't read it all — they can only sample, and hope.
 

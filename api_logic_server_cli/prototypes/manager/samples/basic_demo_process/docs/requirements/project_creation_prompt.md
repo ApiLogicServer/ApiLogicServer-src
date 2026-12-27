@@ -11,7 +11,7 @@ Create project `basic_demo_process` from `samples/dbs/basic_demo.sqlite`, add se
 
 **Check Credit**, on placing orders:
 
-1. The Customer's balance is less than the credit limit.
+1. The Customer's balance does not exceed the credit limit.
 2. The Customer's balance is the sum of the unshipped, not Cancelled, Order amount_total.
 3. The Order's amount_total is the sum of the Item amount.
 4. The Item amount is the quantity * unit_price.

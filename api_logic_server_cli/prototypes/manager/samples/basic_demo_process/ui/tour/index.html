@@ -151,7 +151,10 @@ async function tidy() {                              // cancel Orders left by ea
 async function look() {
   try {
     if (S.base === null && !S.order) return;
-    if (!S.order) { const [o] = await get('Order?sort=-id&page[limit]=1'); if (o && +o.id > S.base) S.order = +o.id; else return;
+    const entering = BEATS[S.beat].entering && !S.done;                            // sam may add an Order, abandon it, and add another: follow the newest
+    const [o] = !S.order || entering ? await get('Order?sort=-id&page[limit]=1') : [];
+    if (!S.order && !(o && +o.id > S.base)) return;
+    if (o && +o.id > S.base && +o.id !== S.order) { S.order = +o.id;
       const notes = o.attributes.notes || '';                                      // entered by hand: mark it as the tour's, so the next tour's tidy() finds it
       if (!notes.startsWith(NOTES)) await change('PATCH', 'Order/' + o.id, 'Order', o.id, { notes: NOTES + (notes && ': ' + notes) }) }
     const a = (await get('Order/' + S.order)).attributes; S.status = a.order_status; S.total = +a.amount_total;
@@ -233,15 +236,17 @@ const BEATS = [
   { stop: 'Welcome', box: null, title: 'Follow one Order through the company',
     text: () => `<p>One Order passes through several hands: sales places it, a manager approves it, the warehouse ships it.</p>
       <p>Above is the map. Each box is a place where work <b>waits for someone</b>, and each arrow is a button someone presses. The orange marker will show where our Order is.</p>
-      <p>On the left is the real app, with live data. At each stop, press the button yourself, or let the tour press it.</p>`,
-    next: 'Start', leave: async () => { await go('sam', '#/Order'); await tidy(); S.sent = false; S.changes = []; S.item = null; S.customer = null; S.bal = S.was = +(await get('Customer/1')).attributes.balance; S.base = +(await get('Order?sort=-id&page[limit]=1'))[0].id } },
+      <p>On the left is the real app, with live data. At each stop, press the button yourself, or let the tour press it.</p>
+      <p>You can run this as often as you like. Each run makes new Orders, and cancels any that earlier runs left open.</p>`,
+    next: 'Start', leave: async () => { await go('sam', '#/Order'); await tidy(); button('Refresh')?.click(); S.sent = false; S.changes = []; S.item = null; S.customer = null; S.bal = S.was = +(await get('Customer/1')).attributes.balance; S.base = +(await get('Order?sort=-id&page[limit]=1'))[0].id } },
   { stop: 'Stop 1 of 6', box: 'order', kind: 'transaction', title: 'sam enters a big Order',
     text: () => `<p><b>sam</b> is in sales. The tour has logged you in as sam: see the name at the top right of the app.</p>
       <p>Alice wants 10 Gadgets, which comes to <b>1,500</b>. Anything over 1,000 needs a manager's approval.</p>
-      <p>To do it yourself: press <b>Add</b>, choose Alice, click the checkmark at the end of the row, and open the new Order. Then <b>Add Item</b>: Gadget, 10, checkmark.</p>`,
-    act: 'Enter the Order', isDone: () => S.status === 'Started' && S.total > 1000,
+      <p>To do it yourself: press <b>Add</b>, choose Alice, click the checkmark at the end of the row, and open ${S.order ? `<b>Order ${S.order}</b>` : 'the new Order'}. Then <b>Add Item</b>: Gadget, 10, checkmark.</p>`,
+    entering: true, act: 'Enter the Order', isDone: () => S.status === 'Started' && S.total > 1000,
     do: async () => {
-      await go('sam', '#/Order'); await press('Add'); await choose('Customer', 'Alice'); await type('Notes', NOTES); await save();
+      await go('sam', '#/Order'); await tidy();                                    // cancels one begun by hand, or by a first try
+      S.order = null; S.base = +(await get('Order?sort=-id&page[limit]=1'))[0].id; await press('Add'); await choose('Customer', 'Alice'); await type('Notes', NOTES); await save();
       await until('the new Order', async () => { await look(); return S.order }); await go('sam', `#/Order/${S.order}/show`);
       await press('Add Item'); await choose('Product', 'Gadget'); await type('Quantity', '10'); await save();
       await until('the total', async () => { await look(); return S.total > 1000 }); await go('sam', `#/Order/${S.order}/show`);
@@ -255,16 +260,19 @@ const BEATS = [
     text: () => S.done ? '' : `<p>We had a <b>new</b> Order in mind. But people also edit, delete, and move an Order to another customer. In code, each one is another case to think of, write and test.</p>
       <p>Watch the numbers as the tour makes those changes, as sam.</p>`,
     act: 'Make the changes', isDone: () => S.changes.length === CHANGES.length, do: everyChange,
-    see: () => `<b>None. The same five rules covered every change.</b></div><p>In the table on the left, see the shaded row, <b>Move the Order to Bob</b>: Alice's balance went down <b>and</b> Bob's went up. Nobody had to think of that case. The last column shows what we observed in one test: AI-written code missed it, and the new product's price.</p><p>Even if AI alone gets every case right, <b>how would you know?</b> You'd have about 220 lines to check. Here, you read five rules.</p>
-      <p>A rule says what is true, not when to check it. So it applies to every change, from any screen or app.</p><p>The tour then put the Order back: 10 Gadgets, for Alice.</p><div>` },
+    see: () => `<b>None. The same five rules covered every change.</b></div><p>In the table, see the shaded row, <b>Move the Order to Bob</b>: Alice's balance went down <b>and</b> Bob's went up. Nobody had to think of that case. Last column: in one test, we observed AI-written code miss it, and the new product's price.</p><p>Even if AI alone gets every case right, <b>how would you know?</b> You'd have about 220 lines to trace: what runs when, and what depends on what. Here, you read five rules. <b>The engine orders and chains them:</b> change a quantity, and the amount, the total and the balance follow. <b>Nothing to untangle.</b></p>
+      <p>A rule says what is true, not when to check it, so it covers every change, from any screen or app. (The Order is now back to 10 Gadgets, for Alice.)</p><div>` },
   { stop: 'Stop 1 of 6', box: 'order', arrows: ['submit'], title: 'sam presses Submit, and lets go of it',
-    text: () => `<p>On the map, boxes are <b>states</b> and arrows are <b>actions</b>. AI worked them out from the requirements, and built:</p>
-      <ul><li><b>The buttons</b>, such as Submit and Cancel, shown only when they apply.</li><li><b>One rule</b> behind them. It checks that the action is allowed from the current state, then picks the next: over 1,000 goes to Approval, the rest to the Warehouse.</li></ul>${S.done ? '' : '<p>Watch the orange marker.</p>'}`,
+    text: () => S.done ? '' : `<p>On the map, boxes are <b>states</b> and arrows are <b>actions</b>. AI worked them out from the requirements, and built:</p>
+      <ul><li><b>The buttons</b>, such as Submit and Cancel, shown only when they apply.</li><li><b>One rule</b> behind them. It checks that the action is allowed from the current state, then picks the next: over 1,000 goes to Approval, the rest to the Warehouse.</li></ul><p>Watch the orange marker.</p>`,
     act: 'Press Submit', isDone: () => S.status !== 'Started' && !!S.task, enter: () => go('sam', `#/Order/${S.order}/show`), do: () => press('Submit'),
-    see: () => `The Order is <b>Awaiting Approval</b>: the marker moved. The system also created ${task()} there, a to-do for the sales managers.` },
+    see: () => `The Order is <b>Awaiting Approval</b>: the marker moved. The system also created ${task()} there, a to-do for the sales managers.</div><p><b>You've now seen the core:</b></p>
+      <ul><li><b>Transactions:</b> rules say what must be true. You can trust them to run on every change.</li><li><b>Process:</b> rules decide where the work goes next, and create the task for that team.</li></ul>
+      <p><b>Still to come:</b> how a team shares a queue, how other apps use the same rules, and what happens when <b>nobody</b> acts.</p><div>` },
   { stop: 'Stop 2 of 6', box: 'approval', title: 'joe claims the task',
-    text: () => `<p>We are now <b>joe</b>, a sales manager. He and ann share one list of approvals, called a <b>queue</b>. Claiming means "I've got this one", so two people don't work on the same thing.</p>`,
-    act: 'Press Claim', isDone: () => S.task?.attributes.claimed_by === 'joe', enter: () => go('joe', taskPage()), do: () => press('Claim'),
+    text: () => `<p>We are now <b>joe</b>, a sales manager. This list, <b>Sys Task Order Approval</b>, is the sales managers' <b>work queue</b>. It's an ordinary table: each row is a task. Nobody typed in ${task()}; the rules added it when sam pressed Submit.</p>
+      <p>joe and ann share this queue. Claiming means "I've got this one", so two people don't work on the same thing.</p>${S.done ? '' : `<p>To do it yourself: open ${task()}, then press <b>Claim</b>.</p>`}`,
+    act: 'Press Claim', isDone: () => S.task?.attributes.claimed_by === 'joe', enter: () => go('joe', '#/SysTaskOrderApproval'), do: async () => { await go('joe', taskPage()); await press('Claim') },
     extra: 'What if the wrong person tries?', try: async () => {
       await go('wes', taskPage()); await press('Claim');
       const m = await until('the refusal', () => [...doc().querySelectorAll('[role=alert]')].map(e => e.textContent.trim()).find(t => t.includes('team')));
@@ -278,7 +286,7 @@ const BEATS = [
   { stop: 'Stop 3 of 6', box: 'warehouse', arrows: ['approve'], title: 'The warehouse has it now', done: true,
     enter: async () => { await go('joe', `#/Order/${S.order}/show`); (await until('the Fulfillment tab', () => [...doc().querySelectorAll('[role=tab]')].find(t => t.textContent.includes('Fulfillment')))).click() },
     text: () => `<div class="see">Here is the Order: <b>Ready to Ship</b>. Its Sys Task Order Fulfillment tab has a new <b>task ${S.ship?.id ?? ''}</b>, waiting for the warehouse.</div>
-      <p>People press buttons on their own tasks. Rules decide where the work goes next, and create the next team's task.</p>`,
+      <p>The warehouse has its own queue, <b>Sys Task Order Fulfillment</b>. When joe approved, the rules added task ${S.ship?.id ?? ''} to it.</p><p>That's how work moves: finish a task in one queue, and the rules put the next one in another.</p>`,
     more: 'Show me the rules', skip: 2 },
   { stop: 'Stop 3 of 6 · the rules', kind: 'process', title: 'How one press reached three tables', done: true, db: ['tApproval', 'tOrder', 'tShip'], arrows: ['decide', 'create'],
     doc: () => rules('Approve: the rules that moved the work', [
@@ -316,7 +324,7 @@ const BEATS = [
     see: () => `The marker moved to the Director, and nobody pressed a button. We are now <b>pat</b>: the task's Assigned Role is <b>sales_director</b>, Escalated On is filled in, and pat has two more days. pat can Claim and Approve it, just as joe did.` },
   { stop: 'The end', box: null, title: 'The tour in one page', done: true,
     text: () => `<p>The prompt at the start became rules, and the rules run the system:</p><p>${chip('process')} People act on tasks. Rules pick the next team, create its task, and a timer watches the deadlines.</p>
-      <p>${chip('transaction')} <b>Five rules, stated once.</b> They cover every change: enter, edit, move to another customer, delete, ship, and an Order from a web shop.</p><div class="see"><b>What would you review?</b> The requirements are too little: AI fills the gaps with guesses. Code is too much: about 220 lines for these five. <b>Rules are just right.</b> In one test, we also observed AI-written code miss two of those changes. <a href="https://github.com/ApiLogicServer/basic_demo/blob/main/logic/procedural/declarative-vs-procedural-comparison.md" target="_blank" rel="noopener">See the A/B test</a></div><p><b>And the proof:</b> the <a href="https://github.com/ApiLogicServer/ApiLogicServer-src/blob/main/api_logic_server_cli/prototypes/manager/samples/basic_demo_process/docs/requirements/Requirements%20Traceability%20Report.md" target="_blank" rel="noopener">Requirements Traceability Report</a> shows each requirement, its rules, and the tests that ran them.</p><p>${chip('integration')} Other apps get the same rules through the API. (For apps that exchange <b>messages</b>, see the demo_eai sample.)</p>
+      <p>${chip('transaction')} <b>Five rules, stated once.</b> They cover every change: enter, edit, move to another customer, delete, ship, and an Order from a web shop.</p><div class="see"><b>What would you review?</b> The requirements are too little: AI fills the gaps with guesses. Code is too much, and tangled: about 220 lines for these five. <b>Rules are just right.</b> In one test, we also observed AI-written code miss two of those changes. <a href="https://github.com/ApiLogicServer/basic_demo/blob/main/logic/procedural/declarative-vs-procedural-comparison.md" target="_blank" rel="noopener">See the A/B test</a></div><p><b>And the proof:</b> the <a href="https://github.com/ApiLogicServer/ApiLogicServer-src/blob/main/api_logic_server_cli/prototypes/manager/samples/basic_demo_process/docs/requirements/Requirements%20Traceability%20Report.md" target="_blank" rel="noopener">Requirements Traceability Report</a> shows each requirement, its rules, and the tests that ran them.</p><p>${chip('integration')} Other apps get the same rules through the API. (For apps that exchange <b>messages</b>, see the demo_eai sample.)</p>
       <p>The app is live: try anything you like on the left.</p>`,
     next: 'Start again', leave: async () => { Object.assign(S, { beat: -1, from: null, order: null, status: null, task: null, ship: null, base: null }) } },
 ];
@@ -344,7 +352,7 @@ function draw() {
   else if (b.act && !S.done) { add(S.busy ? S.doing || 'Working…' : b.act, () => run(async () => { await b.do(); await until('the result', async () => { await look(); return b.isDone() }); S.done = true }), true); if (b.extra && !S.note) add(b.extra, () => run(b.try)) }
   else { if (b.extra && !b.act && !S.note) add(b.extra, () => run(b.try)); if (b.more && !S.busy) add(b.more, () => next(true)); add(S.busy ? S.doing || 'Working…' : b.next || 'Next', next, true) }
   if (S.from) add('Back to the tour', () => { Object.assign(S, S.from, { from: null }); draw() }, true), bar.firstChild.className = '';
-  else if (S.beat > 0 && S.beat < BEATS.length - 1 && !S.busy && !S.back) { add('Got it, skip to the summary', summary); bar.lastChild.className = 'quiet' }
+  else if (S.beat > 0 && S.beat < BEATS.length - 1 && !S.busy && !S.back) { add('Got it, skip to the summary', summary); bar.lastChild.className = 'quiet'; if (S.beat > 1) { add('Start over', () => location.reload()); bar.lastChild.className = 'quiet' } }
 }
 function summary() {                                 // jump to the last page; 'Back to the tour' returns to this one, as it was
   S.from = { beat: S.beat, done: S.done, note: S.note }; Object.assign(S, { beat: BEATS.length - 1, done: true, note: '' }); draw();

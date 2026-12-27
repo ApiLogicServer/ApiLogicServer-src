@@ -19,7 +19,11 @@ This page is the detailed version: all nine steps, with the refusals.
 in turn (to switch: click the user name, upper right, then **Logout**). The queues are the pages **Sys Task Order Approval** (approvals) and
 **Sys Task Order Fulfillment** (shipping), in the left menu (long names are cut
 short there: "Sys Task Order A…", "Sys Task Order F…"); each task also shows on its Order (tabs at the bottom).
-The seed data has Orders waiting in each queue (Orders 6-11); ids below are those of a freshly seeded database.
+The seed data has Orders waiting in each queue (Orders 6-11).
+
+**The Order and task numbers below assume fresh data.** If you have taken the tour, or done these steps before, reset the
+data first: see *To start over*, at the end.
+
 (Tasks 1 and 2 have a Respond By in 2036, so that only task 3 is late, whenever you run this.)
 
 **Or let the AI guide you:** in the IDE's AI chat, say "guide me through the walkthrough". It gives you one step at a time, checks that it worked, and waits for your questions.

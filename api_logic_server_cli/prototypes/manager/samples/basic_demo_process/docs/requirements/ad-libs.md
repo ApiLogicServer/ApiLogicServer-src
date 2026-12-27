@@ -169,7 +169,7 @@ Loop 3:
 ---
 
 ### 🟡 FYI
-- `logic/logic_discovery/order_to_cash/place_order/check_credit.py:28` — "less than the credit limit" built as `<=` (the standing convention: at the limit is within it)
+- `logic/logic_discovery/order_to_cash/place_order/check_credit.py:28` — a balance equal to the credit limit is allowed (`<=`). The requirement first said "less than the credit limit"; it was reworded to "does not exceed" on 12/26/2026 to match
 - `logic/logic_discovery/order_to_cash/order_fulfillment.py:61` — "over 1,000" is strict (`amount_total > approval_threshold`), the threshold a `sys_config` value
 - `logic/logic_discovery/order_to_cash/order_fulfillment.py:72` — date_shipped is today's date when the Order becomes Shipped (a formula set on that change)
 - `logic/logic_discovery/order_to_cash/order_approval.py:68` — the task keeps the Order's amount when created (`created_amount_total`, Rule.copy) and when decided (`decided_amount_total`)
