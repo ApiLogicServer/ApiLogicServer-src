@@ -120,4 +120,4 @@ For more on Governance, [click here](https://apilogicserver.github.io/Docs/IDE-H
 
 ---
 
-Ready to try it? Return to the Manager and open **🚀 First Time Here?** Take the Live Tour, then build a system yourself.
+Ready to try it? Return to the Manager and open **🚀 First Time Here?** Run the Live Demo, then build a system yourself.

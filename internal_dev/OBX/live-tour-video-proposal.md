@@ -1,8 +1,10 @@
-# Proposal: Live Tour videos
+# Proposal: Live Demo videos
+
+*(Dec 26 2026: the Live Tour is now the Live Demo, and is much shorter, about 3 minutes; the timings below are for the earlier, longer version.)*
 
 **Status:** proposed 12/26/2026. Nothing here is built yet.
 
-**In short:** make two videos from the Live Tour (`samples/basic_demo_process`, `/tour`).
+**In short:** make two videos from the Live Demo (`samples/basic_demo_process`, `/tour`).
 
 | | Pause and read | Short cut |
 |---|---|---|

@@ -47,7 +47,7 @@ flowchart TD
 
 ## Try it
 
-**Take the tour first:** start the server on our sample, `samples/basic_demo_process`, then click **Take the tour** on the page that opens (http://localhost:5656; in Codespaces: **Ports** tab, port 5656, click the globe). A project you build yourself has no tour. In one window: the live app, the workflow map (with where the Order is now), and a guide. It starts with the prompt, and shows the rules behind each result on a database diagram. Six stops, at your pace; no logging in and out.
+**Run the Live Demo first:** start the server on our sample, `samples/basic_demo_process`, then click **Run the Live Demo** on the page that opens (http://localhost:5656; in Codespaces: **Ports** tab, port 5656, click the globe). A project you build yourself does not have it. In one window: the live app, the workflow map (with where the Order is now), and a guide. It starts with the prompt, shows the rules it became, and follows one Order until it ships. About 3 minutes; no logging in and out.
 
 **Who's who.** Passwords are all `p`. Security is SQL (users are rows in the authentication database).
 

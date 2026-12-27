@@ -1,4 +1,4 @@
-Copied verbatim from samples/requirements/basic_demo_process/create_script.md. This sample was built from an earlier version of the prompt, in two files, with the same requirements. The requirements alone: [requirements_as_given.md](basic_demo_process/requirements_as_given.md); the per-requirement excerpts are in order_to_cash/.
+Copied verbatim from samples/requirements/basic_demo_process/create_script.md. This sample was built from an earlier version of the prompt, in two files; App Integration was added on 12/26/2026, and implemented then. The requirements alone: [requirements_as_given.md](basic_demo_process/requirements_as_given.md); the per-requirement excerpts are in order_to_cash/.
 
 ```text
 # Create basic_demo_process: Order to Cash
@@ -29,6 +29,10 @@ Create project `basic_demo_process` from `samples/dbs/basic_demo.sqlite`, add se
 2. An Order ready to ship (submitted, and approved if it needed approval) goes to the warehouse team.
 3. Ship sets date_shipped.
 4. An Order not yet shipped can be cancelled.
+
+**App Integration:**
+
+1. When an Order ships, tell the shipping company: send the Order's id to the Kafka topic `order_shipped`.
 
 **Users** (password p): sam (sales, places Orders); joe and ann (sales managers); pat (sales director); wes and kim (warehouse).
 

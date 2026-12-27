@@ -1,5 +1,5 @@
 ## Ad-Libs Report
-**8 items need your review. 15 FYIs — standard patterns, no action needed.**
+**8 items need your review. 17 FYIs — standard patterns, no action needed.**
 
 Built by Claude Code (claude-opus-5-5), from `samples/requirements/basic_demo_process/create_script.txt`;
 requirements: [basic_demo_process/requirements_as_given.md](basic_demo_process/requirements_as_given.md) (verbatim; the per-requirement excerpts are in order_to_cash/).
@@ -15,7 +15,7 @@ requirements: [basic_demo_process/requirements_as_given.md](basic_demo_process/r
    tables + transition tables (Order, approval task, fulfillment task); no Allocate, no Request Pattern.
 3. **Create db** — DDL (`database/ddl_order_to_cash.sql`) + rebuild-from-database: 15 tables (6 + 9 new).
 4. **Run impl-req** — 3 `Rule.state`, 2 sums, 1 count, 1 copy (+1 snapshot copy), 18 formulas (13 set on an action),
-   1 `Rule.required`, 17 constraints, 5 row events, 1 `DeadlineTimer`.
+   1 `Rule.required`, 17 constraints, 5 row events, 1 `DeadlineTimer`. Added 12/26/2026: 1 after-flush event (App Integration).
 5. **Test data / testing** — seed by `database/test_data/seed_order_to_cash.py` through the API as each user (Orders in
    every queue, one approval past its deadline); every path checked by API calls before tests were created.
 
@@ -59,11 +59,13 @@ Patterns recognized *(from `logic_patterns.md`; only patterns the requirement di
 | Order Approval 1, 3 | "to respond within 2 days"; "If it is not decided in time, it is escalated" | Deadline → `respond_by` + `DeadlineTimer` `approval_escalation` | 🟡 clear |
 | Order Approval 1, 3 | "over 1,000"; "2 days"; "2 more days" | Constants → `sys_config` columns | 🟡 clear |
 | Order Fulfillment 2 | "goes to the warehouse team" | Task → `sys_task_order_fulfillment` (claim, then ship) | 🔴 judgment call: rejected a plain Ship button on the Order (States only); "goes to the ... team" is a queue |
+| App Integration 1 | "send the Order's id to the Kafka topic" | Integration → `Rule.after_flush_row_event` with a `when_condition` | 🟡 clear |
 | Order Approval 2 | "Approve lets it ship" | States routing → Submit routes to Awaiting Approval (condition needs_approval) or Ready to Ship | 🟡 clear |
 
 Why not rules *(one row per requirement built with no Rule.*: only services, functions or events)*:
 
-None — every requirement has rules. The events (`order_approval.py:27` `_create_approval_task`, `order_approval.py:37`
+*App Integration* is one event (`app_integration.py`, `_send_order_shipped`): sending a message is an action, not a
+derived value. The rule decides when it is sent. Every other requirement has rules. Their events (`order_approval.py:27` `_create_approval_task`, `order_approval.py:37`
 `_request_order_decision`, `order_fulfillment.py:26` `_create_fulfillment_task`, `order_fulfillment.py:35`
 `_request_order_ship`, `order_fulfillment.py:44` `_withdraw_open_tasks`) only insert a task row or request an action on
 another row; what those rows get is decided by their own rules. *Users* is security data (`security/declare_security.py`),
@@ -180,6 +182,8 @@ Loop 3:
 - `database/customize_models.py` — buttons as API methods: `POST /api/Order/<id>/submit|cancel`, `POST /api/SysTaskOrderApproval/<id>/claim|release|approve|reject`, `POST /api/SysTaskOrderFulfillment/<id>/claim|release|ship`; `ui/admin/admin.yaml` shows them by state
 - `database/authentication_db.sqlite` — roles sales_manager, sales_director, warehouse added; users joe, ann, pat, wes, kim added; sam given the sales role, and its display name set to `sam` (it was "Sam name") so tasks record "sam"
 - `security/declare_security.py` — the four roles read, insert and update; the rules decide who may act
+- `logic/logic_discovery/order_to_cash/app_integration.py` — sent once, when the Order becomes Shipped; later changes to a Shipped Order send nothing
+- `logic/logic_discovery/order_to_cash/app_integration.py` — with no Kafka configured, the message is logged, not sent, and the Order still ships. Set `KAFKA_SERVER` in `config/default.env` to send it. If the broker is down, it is not retried
 - `docs/requirements/basic_demo_process/requirements_as_given.md` — the spec, verbatim; the requirements the report reads are the excerpts in `docs/requirements/order_to_cash/*/requirements.md`. The Check Credit excerpt (and `check_credit.py`'s docstring) is headed "On Placing Orders, Check Credit" instead of "**Check Credit**, on placing orders:", the form the report parses; *Users* and *Sample data* have no excerpt (security data, seed)
 - `security/declare_security.py` — Grant: sales may delete Items (to remove one while editing an Order); no other deletes
 - `database/test_data/seed_order_to_cash.py` — the seed runs through the API as each user; `database/db_seeded.sqlite` is that state, to start the walkthrough over

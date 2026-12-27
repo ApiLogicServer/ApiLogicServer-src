@@ -22,7 +22,7 @@ version: 1.0 from docsite, for readme 2/16/2026
 
     Status: Primary tutorial
 
-# Product Tour (Start Here)
+# Hands-on Tutorial (Start Here)
 
 This illustrates basic [GenAI-Logic](https://www.genai-logic.com/product/key-features) operation: 
 
@@ -85,7 +85,7 @@ genai-logic create --project_name=basic_demo --db_url=sqlite:///samples/dbs/basi
 ### GenAI: New Database
 
 Alternatively, you can create a project *and a new database* from a prompt, using GenAI.
-> ***Don't*** do this if you are executing the basic Product Tour.
+> ***Don't*** do this if you are doing the Hands-on Tutorial.
 
 There are 3 ways to use GenAI:
 

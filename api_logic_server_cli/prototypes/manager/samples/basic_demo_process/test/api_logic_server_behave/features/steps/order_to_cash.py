@@ -1,5 +1,5 @@
 """
-Steps for the Order to Cash features: Check Credit, Order Approval, Order Fulfillment.
+Steps for the Order to Cash features: Check Credit, Order Approval, Order Fulfillment, App Integration.
 
 Each scenario creates its own Customer and Orders (repeatable). Users log in as themselves (SQL security, password p).
 Buttons are the action methods: POST /api/<Class>/<id>/<action>. The escalation deadline is tested with the timer
@@ -263,6 +263,11 @@ def step_set_date_shipped(context, user, value):
     context.response = patch(user, "Order", context.order_id, {"date_shipped": value})
 
 
+@when('{user} changes the Order notes')
+def step_change_notes(context, user):
+    context.response = patch(user, "Order", context.order_id, {"notes": "behave test: notes changed"})
+
+
 @when("the approval's Respond By passes and the escalation timer runs")
 def step_timer(context):
     context.timer_response = requests.post(f"{HOST}/timers/debug/approval_escalation?key={approval_task(context)['id']}",
@@ -436,6 +441,28 @@ def step_respond_by(context, days):
 def step_logic_log(context, text):
     log_file = logic_log_file(context.scenario_name)
     assert test_utils.does_file_contain(text, log_file), f"Logic Log missing '{text}' in {log_file}"
+
+
+def messages_sent(context) -> int:
+    """ order_shipped messages for this Order in the scenario's logic log. The rule logs each one whether or not a Kafka
+    broker answers, so this checks what is sent, and how often; not that a broker delivered it """
+    time.sleep(0.5)
+    log_file = Path(logic_log_file(context.scenario_name))
+    text = log_file.read_text(encoding="utf-8") if log_file.is_file() else ""
+    assert text, f"no logic log: {log_file}"
+    return len(re.findall(rf"publish_kafka_message: topic='order_shipped', key=\{{'id': {context.order_id}\}}", text))
+
+
+@then('the Order id is sent to order_shipped once')
+def step_sent_once(context):
+    count = messages_sent(context)
+    assert count == 1, f"order_shipped sent {count} times, expected once"
+
+
+@then('nothing is sent to order_shipped')
+def step_not_sent(context):
+    count = messages_sent(context)
+    assert count == 0, f"order_shipped sent {count} times, expected none"
 
 
 @when('{user} logs in with password p')

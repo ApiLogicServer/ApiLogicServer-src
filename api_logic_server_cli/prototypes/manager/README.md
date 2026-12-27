@@ -66,16 +66,16 @@ CODESPACES-ONLY-END -->
 ## 🚀 First Time Here?
 <!-- CODESPACES-INSERT-POINT: create_codespaces_mgr.py injects browser note here — do not rename this heading -->
 
-### 1. See it: the Live Tour
+### 1. See it: the Live Demo
 
-Nothing to build. In one window: a live system, a map of the work, and a guide.
+About 3 minutes, and nothing to build. In one window: a live system, a map of the work, and a guide.
 
 1. Start the server: **Cmd/Ctrl+Shift+P**, "Debug: Select and Start Debugging", "API Logic Server Run", then choose `samples/basic_demo_process`
-2. On the page that opens, click **Take the tour**
+2. On the page that opens, click **Run the Live Demo**
 
 *No page? Open [localhost:5656](http://localhost:5656). In Codespaces: **Ports** tab, port 5656, click the globe.*
 
-You'll see the prompt, the rules it became, and an Order moving from sales, to approval, to the warehouse.
+You'll see the prompt, the rules it became, and an Order moving from sales, to approval, to the warehouse. When it ships, a message goes to another system.
 
 **Then see the proof.** Open this system's [Requirements Traceability Report](samples/basic_demo_process/docs/requirements/Requirements%20Traceability%20Report.md): each requirement, the rules that implement it, and the tests that ran them.
 
@@ -91,28 +91,49 @@ It's not just theory. In one test, we observed AI-written code miss two kinds of
 
 &nbsp;
 
-### 2. Build it (about 15 minutes, mostly waiting)
+### 2. Explore it, with your AI partner
 
-The tour is our sample. Now have your own AI assistant build **the same system, from the same prompt**:
+The system from the Live Demo is still running. *(Stopped it? Start `samples/basic_demo_process` again, and click **Open the Admin App**.)*
 
-1. Stop the tour's server (your build will need the same port)
-2. Open [create_script.md](samples/requirements/basic_demo_process/create_script.md). **Read it first:** it's about a page, and it's everything the AI gets from you
-3. Paste its contents into your AI assistant
-4. Stay nearby: it may ask to run commands
+**You're not on your own.** Ask your AI assistant anything, about this system or the product:
 
-From that page, you get:
+- "Guide me through the basic_demo_process walkthrough"
+- "What are rules?"
+- "What happens if an Order is over the credit limit?"
+- "Show me how to put a breakpoint on a rule"
 
-- A running system: database, API, Admin App and security
-- Two team processes, with approvals, queues and a deadline timer
-- The logic as **rules** you can read
-- Tests, already run, and your own **Requirements Traceability Report**
-- A list of the **assumptions the AI made**, for you to review
+You'll see:
 
-**While it runs,** read our copy of the report, linked above. Yours will cover the same requirements.
+- Team queues: claim a task, then approve, reject or ship
+- Two processes on one Order: approval, then fulfillment
+- A timer that escalates approvals nobody decides in time
+- A message to another system when the Order ships
 
-**When it's done,** start the server and choose `basic_demo_process`. The tour is only in our sample, so follow the walkthrough your build wrote: `basic_demo_process/docs/requirements/order_to_cash/walkthrough.md`.
+*Prefer to read? Here is the [Walkthrough](samples/basic_demo_process/docs/requirements/order_to_cash/walkthrough.md).*
 
-**Only have a few minutes?** Build just the credit check instead: five requirements, five rules.
+&nbsp;
+
+### 3. Make it yours
+
+**Here's exactly how it was built:** [one page](samples/requirements/basic_demo_process/create_script.md). It's everything the AI was given.
+
+**Build your own copy** (15 minutes or more, mostly waiting):
+
+1. Stop the sample's server (your build will need the same port)
+2. Paste that page into your AI assistant
+3. Stay nearby: it may ask to run commands
+
+You get the running system, its rules, tests already run, your own **Requirements Traceability Report**, and a list of the **assumptions the AI made**, for you to review. Then start the server, choose `basic_demo_process`, and follow the walkthrough your build wrote. (The Live Demo is only in our sample.)
+
+**Or start from your own database:**
+
+```
+Create project my_project from <your database>
+```
+
+Then give it your requirements. None written yet? Ask it to interview you.
+
+**Only have a few minutes?** Build just the credit check: five requirements, five rules.
 
 <details markdown>
 <summary>Show me the short build</summary>
@@ -203,18 +224,6 @@ Key take-aways:
 * That's 5 rules — not ~220 lines of code — governing this transaction across four tables. **Not what you'd get if you'd asked AI alone.**
 
 </details>
-
-&nbsp;
-
-### 3. Make it yours
-
-Say this to your AI assistant, with your own database:
-
-```
-Create project my_project from <your database>
-```
-
-Then give it your requirements. None written yet? Ask it to interview you.
 
 &nbsp;
 
@@ -975,14 +984,14 @@ Full case: [Governance by Architecture, Not Discipline](https://apilogicserver.g
 &nbsp;
 
 <details markdown>
-<summary>&emsp;&emsp;<strong>Guided tour</strong> — the full 30-45 min build, past what "Build it" showed</summary>
+<summary>&emsp;&emsp;<strong>Hands-on Tutorial</strong> — create a project, then add security, Python and debugging (30-45 min)</summary>
 
-<br>**Create basic_demo** (auto-opens with guided tour option):
+<br>**Create basic_demo** (auto-opens, ready for the tutorial):
 ```bash
 genai-logic create --project_name=basic_demo --db_url=sqlite:///samples/dbs/basic_demo.sqlite
 ```
 
-**Inside the project:** Say to your AI assistant: *"Guide me through basic_demo"* (30-45 min hands-on tour).
+**Inside the project:** Say to your AI assistant: *"Guide me through basic_demo"* (30-45 min).
 
 > Teaches API creation, declarative rules, security, and Python customization. Fail-safe — scripts ensure no coding errors.
 
@@ -1066,7 +1075,7 @@ Each of these builds a complete system from a single prompt or command — 💬 
 | Use Case | 💬 Say to your AI, or › run | What You'll Learn |
 |----------|---------|-------------------|
 | **[AI Rules](samples/basic_demo_ai_rules-supplier/readme.md)**<br> demo_ai_rules_supplier | 💬 paste [samples/requirements/demo_ai_rules_supplier/create_script.txt](samples/requirements/demo_ai_rules_supplier/create_script.txt) | - Use AI Rules (req pattern) to choose Optimal Supplier, per world conditions |
-| **[Multi-User Process](https://apilogicserver.github.io/Docs/Sample-Basic-Process)**<br> basic_demo_process | 💬 paste [samples/requirements/basic_demo_process/create_script.md](samples/requirements/basic_demo_process/create_script.md) | - Team queues: claim a task, then approve, reject or ship<br>- Two processes on one Order (approval, then fulfillment)<br>- A timer escalates approvals nobody decides in time<br>- **Take the tour:** see [the Live Tour](#1-see-it-the-live-tour), above<br>- Or read the [Walkthrough](samples/basic_demo_process/docs/requirements/order_to_cash/walkthrough.md) |
+| **[Multi-User Process](https://apilogicserver.github.io/Docs/Sample-Basic-Process)**<br> basic_demo_process | 💬 paste [samples/requirements/basic_demo_process/create_script.md](samples/requirements/basic_demo_process/create_script.md) | - Team queues: claim a task, then approve, reject or ship<br>- Two processes on one Order (approval, then fulfillment)<br>- A timer escalates approvals nobody decides in time<br>- A message to another system when the Order ships<br>- **Run the [Live Demo](#1-see-it-the-live-demo),** above<br>- Or read the [Walkthrough](samples/basic_demo_process/docs/requirements/order_to_cash/walkthrough.md) |
 | **[Governed MCP Server](https://apilogicserver.github.io/Docs/Sample-Basic-Demo-MCP-Send-Email)** <br>demo_mcp_send_email | 💬 `implement reqs samples/prompts/demo_mcp_send_email` | Executable Requirements (fast path) or manual steps<br>- Bus Users compose new service to send email to overdue customers, subject to email opt-out rules<br>- Create custom API with NL<br>- Create an email service (req pattern) |
 | **[Vibe Dev Backend](https://apilogicserver.github.io/Docs/Sample-Basic-Demo-Vibe)** <br> demo_vibe | › genai-logic create --project_name=demo_vibe --db_url=sqlite:///samples/dbs/basic_demo.sqlite | - UI elements, eg, Cards, Maps, Trees... |
 | **[Requirements From Interview](https://apilogicserver.github.io/Docs/Sample-Basic-Demo-RFI/)** <br> basic_demo_rfi | 💬 paste [samples/prompts/basic_demo_rfi.prompt](samples/prompts/basic_demo_rfi.prompt) | - Most of this prompt is fully specified (AI builds those parts directly, no questions asked)<br>- And requests interview ("Also, interview me to work out this general intent: ...")... AI interviews you on that part only, confirms before building<br>- [Real transcript included](samples/reqmts_from_interview/basic_demo_rfi/docs/requirements/transacript_reconstructed.md) |

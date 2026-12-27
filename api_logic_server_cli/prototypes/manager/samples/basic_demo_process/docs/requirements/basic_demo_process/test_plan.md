@@ -1,7 +1,7 @@
 # Test plan: basic_demo_process (Order to Cash)
 
 One row per rule (testing.md, COVERAGE MATRIX). Features are named by the requirement headings: **Check Credit**,
-**Order Approval**, **Order Fulfillment** (requirements.md has no `Feature:` lines). Every scenario creates its own
+**Order Approval**, **Order Fulfillment**, **App Integration** (requirements.md has no `Feature:` lines). Every scenario creates its own
 Customer and Order (repeatable). Users log in as themselves (password p). Timers: the escalation is run with the timer
 debug service (`POST /timers/debug/approval_escalation?key=<task>`), never by waiting.
 
@@ -62,6 +62,14 @@ Products (checked in the database): Gadget 150, Widget 90, Doodad 110, Egyptian 
 | `claim_by_team` (constraint) | sales cannot claim a fulfillment task | Sales cannot claim a warehouse task |
 | `act_by_holder` (constraint) | another warehouse user cannot ship a claimed task | Only the holder can ship |
 | `SysTaskOrderFulfillment.ship_order` (event: requests the Order's ship) | task Shipped: Order Shipped | Warehouse ships an Order |
+
+## App Integration (`order_to_cash/app_integration.py`)
+
+| Rule | Scenarios planned | Scenario written |
+|---|---|---|
+| `Order.send_order_shipped` (event, after flush: Kafka topic `order_shipped`) | fires once on Shipped; does not fire before that, or on Cancel; does not fire again while Shipped | Shipping an Order tells the shipping company; No message before the Order ships; A cancelled Order sends no message; Changing a Shipped Order sends no second message |
+
+These check the logic log: the message and how often it is sent, with or without a broker. They do not check delivery.
 
 ## Users (`security/declare_security.py`, `database/authentication_db.sqlite`)
 

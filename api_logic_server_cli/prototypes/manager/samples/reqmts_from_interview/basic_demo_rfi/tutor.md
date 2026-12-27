@@ -4,9 +4,10 @@ description: Message in a bottle for AI assistants - how to conduct hands-on gui
 source: org_git/ApiLogicServer-src/api_logic_server_cli/prototypes/basic_demo/tutor.md
 propagation: created basic_demo projects get it from this prototype. Identical copies are committed in prototypes/manager/samples/ (basic_demo_existing_db, basic_demo_logic_gov, basic_demo_rule_reuse, native_ai_a_b_tests/basic_demo_genai_logic, reqmts_from_interview/basic_demo_rfi); copy this file over them after editing.
 usage: AI reads this when user says "Guide me through basic_demo"
-version: 3.14
-last_updated: 2026-12-06
+version: 3.15
+last_updated: 2026-12-26
 changelog:
+  - 3.15 (Dec 26 2026) - Users now see this called the Hands-on Tutorial (was guided tour): the guide's spoken lines say 'tutorial'. The activation phrases are unchanged.
   - 3.14 (Dec 6 2026) - Sections 4 and 5: the "in your own project" examples use a requirements file and 'implement reqs' (discount, b2b_order), as Section 2 and Part E do. Tutor walked live end to end with Val (3.7 to 3.13 came from that walk).
   - 3.13 (Dec 6 2026) - Section 4 breakpoint: point the user to the Debug Console's Logic Phase lines, which show every rule that has already run in the transaction (how you got here).
   - 3.12 (Dec 6 2026) - Section 3 Part E: three ways to add logic, best first - a requirements file + 'implement reqs' (recommended: the requirement stays with the project, ad-libs, change by editing and re-running, tests and report trace to it), typing into the AI assistant (works, but lives only in the chat), IDE code completion.
@@ -225,7 +226,7 @@ Open that in your browser - you'll see the admin app.
 (If VS Code's built-in browser opened it and shows an error or a blank page, refresh it:
 it can open before the server is ready.)
 
-Type 'go' to continue the guided tour, or 'no' if you'd prefer to explore on your own."
+Type 'go' to continue the tutorial, or 'no' if you'd prefer to explore on your own."
 ```
 
 **⚠️ CRITICAL: DO NOT SKIP THIS SECTION - Admin App and API exploration are essential to the tour**
@@ -1104,7 +1105,7 @@ but this shows why automatic chaining isn't just convenient - it's CORRECT."
 
 ### **The Transition:**
 ```
-"Okay - you just walked through the complete tour. We're about 35 minutes in.
+"Okay - you just completed the whole tutorial. We're about 35 minutes in.
 
 Now - parked questions. What do you want to dig into?
 - How engine discovers dependencies?
@@ -1391,7 +1392,7 @@ Build the habit of pattern-first thinking.
 
 ## What's Next: Explore AI-Assisted Development (Vibe)
 
-**You've completed the guided tour!** You've learned:
+**You've completed the Hands-on Tutorial!** You've learned:
 - How rules work (automatic chaining, multi-table logic)
 - Pattern-based thinking (Chain Up, Counts, Copy, Formula)
 - Debugging with logic log and breakpoints

@@ -3,7 +3,7 @@
 Several people act in turn: sales places Orders, sales managers approve the big ones, the sales director gets the
 late ones, and the warehouse ships. Each team works from a queue: one person **claims** a task, then acts on it.
 
-**Take the tour first:** start the server, then click **Take the tour** on the page that opens (http://localhost:5656; in Codespaces: **Ports** tab, port 5656, click the globe). In one window: the live app, the workflow map (with where the Order is now), and a guide. It starts with the prompt, and shows the rules behind each result on a database diagram. Six stops, at your pace; no logging in and out.
+**Run the Live Demo first:** start the server, then click **Run the Live Demo** on the page that opens (http://localhost:5656; in Codespaces: **Ports** tab, port 5656, click the globe). In one window: the live app, the workflow map (with where the Order is now), and a guide. It starts with the prompt, shows the rules it became, and follows one Order until it ships. About 3 minutes; no logging in and out.
 This page is the detailed version: all nine steps, with the refusals.
 
 **Who's who.** Passwords are all `p`.
@@ -21,7 +21,7 @@ in turn (to switch: click the user name, upper right, then **Logout**). The queu
 short there: "Sys Task Order A…", "Sys Task Order F…"); each task also shows on its Order (tabs at the bottom).
 The seed data has Orders waiting in each queue (Orders 6-11).
 
-**The Order and task numbers below assume fresh data.** If you have taken the tour, or done these steps before, reset the
+**The Order and task numbers below assume fresh data.** If you have run the Live Demo, or done these steps before, reset the
 data first: see *To start over*, at the end.
 
 (Tasks 1 and 2 have a Respond By in 2036, so that only task 3 is late, whenever you run this.)
@@ -53,6 +53,12 @@ come back to it later.
         Started  submit  Awaiting Approval  needs_approval
         Started  submit  Ready to Ship
         ```
+    - **Look inside: put a breakpoint on a rule** (optional, for developers). A rule is Python, so your debugger works on it.
+      Before you add the Item, with the server running under the debugger (F5), open
+      [check_credit.py](../../../logic/logic_discovery/order_to_cash/place_order/check_credit.py) and click in the margin beside
+      the Item amount rule, `row.quantity * row.unit_price`. Add the Item: it stops there, and in the Debug Console `row.quantity`
+      is 10 and `row.unit_price` is 150. The console's Logic Phase lines show each rule that ran, in order. Remove the
+      breakpoint, and press F5 to continue. (The Hands-on Tutorial, `basic_demo`, has more on debugging.)
     - *Refused:* Submit on an Order with no Items: "Order ... has no Items: add one before Submit".
     - *Refused:* creating a task directly (Sys Task Order Approval, **Add**, Order 11, **checkmark**): "An approval task is
       created when its Order is submitted, not directly".
@@ -112,6 +118,9 @@ come back to it later.
     - You'll see, on this page: Task Status Shipped, Decided By wes.
     - Then click the Order link (**9**): the panel shows Shipped, Date Shipped today. Click **Charlie** in the panel: the
       balance dropped from 520 to 220 (a shipped Order does not count).
+    - Shipping also told another system: in the server's console log, find `order_shipped`. The message is the Order's key,
+      `{"id": 9}`. It says "Kafka not enabled": with no Kafka here, it was logged, not sent. To send it, set
+      `KAFKA_SERVER` in `config/default.env`. You can customize the message to carry more than the key.
     - *Refused:* before wes ships, **kim** presses Ship on task 1: "Task 1: only the person who claimed it can act on it".
 
 8. **Warehouse queue: wes hands one back.** Task 2 (Order 10) is his in the seed: press **Release** (Queued again,
