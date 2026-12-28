@@ -1,0 +1,1 @@
+import{n,r,t}from"./dist-CgbC_zVb.js";import{n as e}from"./markdown-CcI8BZzR.js";var i=i=>{let a=new r({extensions:[n.configure({underline:!1}),t],content:i,contentType:`html`}),o=e(a.getMarkdown());return a.destroy(),o};export{i as htmlToMarkdown};

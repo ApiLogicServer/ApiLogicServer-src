@@ -2,8 +2,9 @@
 title: Admin App (SRA) Test Plan
 Description: Manual browser test of a safrs-react-admin build, before it goes into gold
 Source: ApiLogicServer-src/prototypes/manager/system/ApiLogicServer-Internal-Dev/sra-test-plan.md
-version: 1.2
+version: 1.3
 changelog:
+  - 1.3 (Dec 27 2026) - nw's tour moved to ui/admin/help/*.md, which SRA does not show. Read it from the files. To test gla, see genai-logic-admin's README, "Test".
   - 1.2 (Dec 14 2026) - The tours are the test script. nw's tour (prototypes/nw/ui/admin/admin.yaml) gained Themes, the
     parent total refreshing, and Actions (Make Ready); basic_demo_states' admin.yaml gained an Order tour (buttons follow
     the state, a rule's message on a refused action). Part 2 now runs the shipped states sample, not a hand-edited copy.
@@ -24,6 +25,11 @@ How SRA gets into GenAI-Logic: `dev-architecture.md`, "How the Admin App (SRA) g
 `admin.yaml`) tells a user what to do, what to observe, and why: an action, an expected result and a reason, which is a
 test. Part 1 follows the nw tour, Part 2 the basic_demo_states tour (action buttons, Keycloak). Part 3 is what no user
 would do (bad YAML, switching projects). Run them on scratch copies, never on `samples/`.
+
+**For nw, read the tour from its files** (Dec 27 2026): `prototypes/nw/ui/admin/help/*.md`. nw's `admin.yaml` no longer has
+`info_list` or `info_show`, and SRA does not show help files, so rows 3 and 4 below do not apply. basic_demo_states' tour is still in its `admin.yaml`.
+
+**To test gla (the default Admin App), do not use this plan.** Its tests are automated: genai-logic-admin's README, "Test".
 
 **When SRA gains a feature, add a tour entry** (in the existing do / observe / because style) to the sample that has it,
 then a row here. Gold: `prototypes/nw/ui/admin/admin.yaml` and

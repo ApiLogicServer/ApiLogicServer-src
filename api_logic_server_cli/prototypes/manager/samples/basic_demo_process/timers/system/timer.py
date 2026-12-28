@@ -36,7 +36,7 @@ def parse_every(every: str) -> int:
 
 class Timer:
 
-    def __init__(self, name: str, every: str, calls=None, description: str = None):
+    def __init__(self, name: str, every: str, calls=None, description: str = None, quiet: bool = False):
         if name in registry:
             raise ValueError(f"Timer '{name}' is declared twice")
         self.name = name
@@ -44,6 +44,7 @@ class Timer:
         self.every_seconds = parse_every(every)
         self.calls = calls
         self.description = description      # what it does, in business terms (from the requirement); shown in the log
+        self.quiet = quiet                  # log a run only if it did something (its function returned a summary)
         self.last_run: datetime.datetime = None
         registry[name] = self
 
@@ -57,4 +58,4 @@ class Timer:
         """ Call the function in one transaction; returns the summary for the run log. """
         result = self.calls(session)
         session.commit()
-        return str(result) if result is not None else "done"
+        return str(result) if result is not None else (None if self.quiet else "done")

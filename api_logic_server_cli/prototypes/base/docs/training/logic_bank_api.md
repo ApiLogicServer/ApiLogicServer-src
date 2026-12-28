@@ -1,9 +1,10 @@
 ---
 # LogicBank API Reference
-# Version: 1.0.64
-# Last Updated: December 24, 2026
+# Version: 1.0.65
+# Last Updated: December 27, 2026
 # Description: The Logic Rosetta Stone: simplified API for creating declarative business logic rules
 # Changelog:
+#   1.0.65 (Dec 27 2026) - after_flush_row_event: Kafka messages use deferred send ("deferred": True, a sys_outbox table).
 #   1.0.64 (Dec 24 2026) - LogicBank 1.36.05: collect=True withdraws a failure that a later pass satisfies, so "at least one Item" is a
 #            Rule.constraint(collect=True), checked before commit events (replaces 1.0.59's check inside the event). LATEST CHILD: the child
 #            pushes its values to the parent. A named intermediate value is a column with a formula, not a helper function.
@@ -1037,21 +1038,23 @@ class Rule:
             Response:
                 Rule.after_flush_row_event(on_class=Order, calling=kafka_producer.send_row_to_kafka,
                                when_condition=lambda row: row.date_shipped is not None,
-                               with_args={"topic": "order_shipping"})
+                               with_args={"topic": "order_shipping", "deferred": True}, name="shipping_publish")
             Prompt (the message has a shape, message_formats/order_shipping.json, with a publish mapper):
                 Send the Order to Kafka topic 'order_shipping' when the date_shipped is set, shaped as order_shipping.json
             Response (no wrapper function: the mapper goes in with_args):
                 Rule.after_flush_row_event(on_class=models.Order, calling=kafka_producer.send_row_to_kafka,
                                when_condition=lambda row: row.date_shipped is not None,
-                               with_args={"topic": "order_shipping", "mapper": order_shipping}, name="shipping_publish")
-                # order_shipping: the module in integration/kafka/kafka_publish_discovery/ (projects created before
-                # Dec 2026: send_row_to_kafka takes no mapper; copy kafka_producer.py from the installed package)
+                               with_args={"topic": "order_shipping", "mapper": order_shipping, "deferred": True}, name="shipping_publish")
+                # order_shipping: the module in integration/kafka/kafka_publish_discovery/
             Prompt:
                 Send the Product to Kafka topic 'ready_to_ship' if the is_complete is True
             Response:
                 Rule.after_flush_row_event(on_class=Product, calling=kafka_producer.send_row_to_kafka,
                                if_condition=lambda row: row.is_complete is True,
-                               with_args={"topic": "ready_to_ship"})   # every commit while complete
+                               with_args={"topic": "ready_to_ship", "deferred": True}, name="ready_publish")   # every commit while complete
+            DEFERRED SEND ("deferred": True) is the default for a published message, asked for or not: this event runs
+            before the commit, so an immediate send is lost if Kafka is down, and is out even if the commit fails. Needs a
+            sys_outbox table; see integration/kafka/outbox.py and STEP 2.6 of .github/copilot-instructions.md.
 
         Args:
             on_class: The model class to watch for changes
@@ -1059,7 +1062,7 @@ class Rule:
             if_condition: Lambda function; execute calling on every commit while it is True
             when_condition: Lambda function; execute calling only when it was False (or the row is new) and is now True
             with_args: Dictionary with parameters like {"topic": "topic_name"}; for send_row_to_kafka, optionally
-                       "mapper" (a kafka_publish_discovery module) for a shaped message
+                       "mapper" (a kafka_publish_discovery module) for a shaped message, and "deferred": True
             name: the rule's name, unique on the class (eg, "shipping_publish"); always pass it - see RULE NAMES
         """
 

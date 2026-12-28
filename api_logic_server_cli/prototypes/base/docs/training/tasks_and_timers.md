@@ -1,6 +1,7 @@
 ---
 title: Tasks and Timers - approvals, team queues, and deadlines
-version: 1.6 (Dec 23 2026) - New section 6, "Guide me through the walkthrough": the AI conducts walkthrough.md one step per turn (you are here, how, what you'll see), stops for questions and "next", and checks each step in the database before moving on.
+version: 1.7 (Dec 27 2026) - Guards 8-11, built even when the requirements do not mention them, each logged as an ad-lib: locked after Submit, not your own request, the task's record kept, only an admin changes the controls. From a tester of basic_demo_process: an Order submitted at 300 and raised to 1,350 shipped with no approval; anyone could raise the threshold, rewrite a decision, or approve their own Order. The prompt said nothing about these, and users should not have to know to ask.
+  1.6 (Dec 23 2026) - New section 6, "Guide me through the walkthrough": the AI conducts walkthrough.md one step per turn (you are here, how, what you'll see), stops for questions and "next", and checks each step in the database before moving on.
   1.5 (Dec 23 2026) - Section 5, the walkthrough: orientation first (who's who, start, an orientation line, the steps beside a diagram of the hand-offs), one item followed through, each step's How / You'll see / Refused, and the routed action, the claim and the timer explained where they first happen. From refining the basic_demo_process walkthrough with a first-time reader.
   1.4 (Dec 23 2026) - Section 1, "Guards: the closing check": seven guards every task table needs, each a one-line constraint, run as a check before the build is done (a blind basic_demo_process rebuild had six of seven: a client could POST a stray approval task). "Only the holder" reads logic_row.old_row.claimed_by (Release clears it before the check runs).
   1.3: DeadlineTimer example: description= (business terms, shown in the log), required in generated timers. 1.2: New section 5, "Walkthrough": the build writes docs/requirements/<process>/walkthrough.md
@@ -85,11 +86,40 @@ check is by what the constraint does):
 | 5 | Escalation only by the timer | the task | `when_condition` escalate: `timer_context.get() is not None` (`escalate_by_timer`), if there is escalation |
 | 6 | Withdraw only by the subject's cancel | the task | `when_condition` withdraw: `logic_row.nest_level > 0` (`withdraw_on_cancel`), if the subject can be cancelled |
 | 7 | The subject's decision is made on the task, not by a PATCH of the subject | the subject | `when_condition` the subject's decision actions: `logic_row.nest_level > 0` (`decided_on_task`) |
+| 8 | What was submitted cannot change afterwards: the values the decision depends on (the ones snapshotted), and the subject's parents (eg its customer) | the subject | `logic_row.is_inserted() or logic_row.old_row.order_status == 'Started' or not logic_row.are_attributes_changed([models.Order.amount_total, models.Order.customer_id])` (`locked_after_submit`). One constraint on the total covers every path: a changed quantity, an added, deleted or moved Item |
+| 9 | You cannot approve your own request | the approval task | `when_condition` claim: `row.created_by != Security.current_user_name()` (`not_own_request`). Approval and review tasks only, not work tasks (eg fulfillment) |
+| 10 | The task's record is kept: who asked and for what, who decided, when and why | the task | Three constraints, each `logic_row.is_inserted() or ...`: `created_*`, `reason` and the subject's key never change (`request_record_kept`; without it, editing `created_by` gets around #9); `decided_*` change only when `row.task_action` is a decision (`decision_by_action`); `decision_comment` changes only when `logic_row.old_row.task_status == 'Claimed'` and `logic_row.old_row.claimed_by == Security.current_user_name()` (`comment_by_holder`) |
+| 11 | Only an admin changes the controls | `sys_config`, each state and transition table, and each limit the rules check (eg `Customer.credit_limit`) | `by_admin()`, below. For a limit column: `by_admin() or not (logic_row.is_inserted() or logic_row.are_attributes_changed([models.Customer.credit_limit]))`, so the rules can still adjust the row's other columns (eg `balance`) (`controls_by_admin`) |
+
+```python
+from flask import has_request_context
+
+def by_admin() -> bool:
+    """ an admin is signed in, or there is no request (our own code: a seed script, a timer, a consumer) """
+    return not has_request_context() or any(Security.current_user_has_role(r) for r in ADMIN_ROLES)
+```
+
+`ADMIN_ROLES`: read the project's admin role(s) from `security/declare_security.py` and its users, never assume the
+name. In the default SQL users, `admin` has the role `sa`, not `admin`. Write #11 as one constraint per table, with
+`models.<Class>` written out. Use rules for it, not only grants: a user's roles add up, so one leftover broad role
+(sam has `manager` in basic_demo) gets around a tighter grant.
+
+**Build 8-11 even when the requirements do not mention them.** The person writing an approval requirement rarely
+thinks of these, and a gap here means unapproved work goes out. This is the one exception to "never ad-lib business
+logic" (implement_requirements.md, rule 8): these protect the process, they do not decide the business.
+
+- **If the requirements say otherwise, they win** (eg "managers may approve their own orders under 500"; "a change after
+  approval goes back for approval").
+- **Log each one in ad-libs.md:** what was assumed, and how to change it. #8 and #9 are 🔴 (companies differ), #10 and
+  #11 are 🟡.
+- **No security in the project:** #9, #10 (the comment) and #11 need a signed-in user, as #2 and #3 do. Leave them out, with one 🔴
+  ad-lib naming what is not protected.
 
 **Run it before the build is done**, as a check against the finished logic files, not from memory: for each
 `sys_task_` table, list the constraint (file:line) for each guard. A guard with no constraint is written now; one
-left out on purpose is a 🔴 ad-lib with the reason. Add a scenario for #1 (a direct POST of a task is rejected) and
-#7 (a PATCH of the subject's decision is rejected).
+left out on purpose is a 🔴 ad-lib with the reason. Add a scenario for #1 (a direct POST of a task is rejected),
+#7 (a PATCH of the subject's decision is rejected), and each of #8-#11 (try to get around it, and check the refusal).
+Tests that create a row with a limit (eg a Customer) sign in as an admin for that step.
 REAL CASE (basic_demo_process blind rebuild, Dec 2026): guards 2-7 were built, under other names; #1 was not, so any
 client could POST an approval task for an Order that was never submitted. All 41 scenarios passed.
 

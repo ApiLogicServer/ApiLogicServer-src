@@ -19,8 +19,10 @@ from integration.kafka import kafka_producer
 def _send_order_shipped(row: models.Order, old_row: models.Order, logic_row):
     """Order event (after flush): an Order that becomes Shipped is announced on the Kafka topic order_shipped. The message
     is the Order's key, {"id": 12}: the receiver reads the rest through the API. To send more, pass a mapper
-    (integration/kafka/kafka_publish_discovery/). With no Kafka configured, the message is logged, not sent."""
-    kafka_producer.publish_kafka_message(topic="order_shipped", logic_row=logic_row)
+    (integration/kafka/kafka_publish_discovery/). deferred=True: the message is saved in
+    sys_outbox with the Order, sent right after the commit, and retried until it is sent (integration/kafka/outbox.py).
+    With no Kafka configured, the message is logged, not sent."""
+    kafka_producer.publish_kafka_message(topic="order_shipped", logic_row=logic_row, deferred=True)
 
 
 def declare_logic():

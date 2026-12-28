@@ -12,6 +12,7 @@ from pathlib import Path
 import os, inspect, re, mimetypes
 from safrs import ValidationError
 from api.system.api_utils import safe_log
+from api.system.rule_notes import add_rule_notes
 
 admin_logger = logging.getLogger(__name__)  # log levels: critical < error < warning(20) < info(30) < debug
 
@@ -164,6 +165,8 @@ def admin_events(flask_app: Flask, args: Args, validation_error: ValidationError
             safe_path = safe_join('ui/admin', path)
             if safe_path is None:
                 abort(404)
+            if 'suggestions' in [each.lower() for each in Path(os.path.normpath(path)).parts]:
+                abort(404)  # not for everyone: api/api_discovery/page_help.py serves them, to signed-in users
             with open(safe_path, "r", encoding='utf-8') as f:  # path is admin.yaml for default url/app
                 content = f.read()
 
@@ -199,6 +202,10 @@ def admin_events(flask_app: Flask, args: Args, validation_error: ValidationError
                     content = content.replace("'{system-default}'", Config.SECURITY_PROVIDER.auth_config)
                 else:
                     sys.exit(f"ERROR[admin_loader]: unknown security type: {Config.SECURITY_PROVIDER}")         
+
+            if path.endswith('.yaml'):
+                # what the rules say: a tip on each derived column, and which fields are for one type only
+                content = add_rule_notes(content, for_sra=get_admin_app() in ('sra', 'ui/safrs-react-admin'))
 
             admin_logger.debug(f'loading ui/admin/admin.yaml')
             mem = io.BytesIO(str.encode(content))

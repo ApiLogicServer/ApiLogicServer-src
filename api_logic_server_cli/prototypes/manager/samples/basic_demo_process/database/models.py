@@ -280,6 +280,27 @@ class Item(Base):  # type: ignore
 
 
 
+class SysOutbox(Base):  # type: ignore
+    __tablename__ = 'sys_outbox'
+    _s_collection_name = 'SysOutbox'  # type: ignore
+
+    id = Column(Integer, primary_key=True)
+    topic = Column(Text, nullable=False)
+    message_key = Column(Text)
+    payload = Column(Text, nullable=False)
+    status = Column(Text, server_default=text("'Pending'"), nullable=False)
+    created_on = Column(DateTime, nullable=False)
+    claimed_on = Column(DateTime)
+    sent_on = Column(DateTime)
+    attempts = Column(Integer, server_default=text("0"), nullable=False)
+    last_error = Column(Text)
+
+    # parent relationships (access parent)
+
+    # child relationships (access children)
+
+
+
 class SysTaskOrderApproval(Base):  # type: ignore
     __tablename__ = 'sys_task_order_approval'
     _s_collection_name = 'SysTaskOrderApproval'  # type: ignore

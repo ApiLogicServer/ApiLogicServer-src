@@ -107,3 +107,16 @@ CREATE TABLE sys_task_order_fulfillment (
     created_on DATETIME,
     decided_by TEXT,
     decided_on DATETIME);
+
+-- App Integration: messages saved with the data, sent after the commit (deferred=True; integration/kafka/outbox.py)
+CREATE TABLE sys_outbox (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    topic TEXT NOT NULL,
+    message_key TEXT,
+    payload TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'Pending',   -- Pending, Sent, or Not Configured (no Kafka when it was saved: never sent)
+    created_on DATETIME NOT NULL,
+    claimed_on DATETIME,
+    sent_on DATETIME,
+    attempts INTEGER NOT NULL DEFAULT 0,
+    last_error TEXT);

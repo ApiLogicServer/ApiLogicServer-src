@@ -1,6 +1,7 @@
 ---
 title: Admin App Tour - write it from the requirements
-version: 1.0 (Dec 14 2026) - first version; tried on samples/data_modeling/demo_form_validation
+version: 1.1 (Dec 27 2026) - with ui/admin/help/readme.md in the project, write Markdown files, not admin.yaml
+  1.0 (Dec 14 2026) - first version; tried on samples/data_modeling/demo_form_validation
 used_by: .github/copilot-instructions.md, trigger "write the admin tour" (read only then)
 ---
 
@@ -11,6 +12,11 @@ The Admin App shows each page's info text (`info_list` on the list page, `info_s
 to show a user what the system does: on each page, what to try, what they will see, and which rule did it.
 
 Run this only when asked ("write the admin tour"). It is for samples and demos: a user's real UI will not have it.
+
+**If the project has `ui/admin/help/readme.md`, write `ui/admin/help/<Table>.md` instead** (Markdown, sections `# List page` and
+`# Record page`; format in that readme). "What to write" below is unchanged; skip "Format (the YAML trap)". A help file replaces
+`info_list` and `info_show` for its table, so cover both pages. If a help file already exists, people may have edited it: add to it,
+never overwrite it. Use only bold, italic, bullets and links, so it can be edited in the app.
 
 ## What to read first
 

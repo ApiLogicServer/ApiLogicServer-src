@@ -331,7 +331,7 @@ def deliver_message(context, account, mode='auto'):
   into `behave.log` ("Behave run time: N s"); the report shows it in At a Glance.
 
 - **The report reads `logs/delivery_modes.json`** and labels the Kafka rows "simulated (no broker)" or "live", and a skipped live-only scenario shows as skipped, not passed. Do not hide a skip: skipped means "not verified".
-- **Outbound (publish) messages** are checked from the server log (`publish_kafka_message` logs the message JSON whether or not a broker answers), or read back from the topic when live. The log check proves the message content, not delivery.
+- **Outbound (publish) messages** are checked from the server log (`publish_kafka_message` logs the message JSON whether or not a broker answers), or read back from the topic when live. The log check proves the message content, not delivery. With deferred send, `sys_outbox` shows it: `status` Sent or Pending (Not Configured when there is no Kafka), with `last_error`; `POST /timers/run/outbox_retry` retries now (messages over a minute old).
 
 ## Step 1e: Timers (deadlines)
 

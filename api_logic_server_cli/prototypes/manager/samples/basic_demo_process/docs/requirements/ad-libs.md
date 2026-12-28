@@ -183,7 +183,8 @@ Loop 3:
 - `database/authentication_db.sqlite` — roles sales_manager, sales_director, warehouse added; users joe, ann, pat, wes, kim added; sam given the sales role, and its display name set to `sam` (it was "Sam name") so tasks record "sam"
 - `security/declare_security.py` — the four roles read, insert and update; the rules decide who may act
 - `logic/logic_discovery/order_to_cash/app_integration.py` — sent once, when the Order becomes Shipped; later changes to a Shipped Order send nothing
-- `logic/logic_discovery/order_to_cash/app_integration.py` — with no Kafka configured, the message is logged, not sent, and the Order still ships. Set `KAFKA_SERVER` in `config/default.env` to send it. If the broker is down, it is not retried
+- `logic/logic_discovery/order_to_cash/app_integration.py` — with no Kafka configured, the message is logged, not sent, and the Order still ships. Set `KAFKA_SERVER` in `config/default.env` to send later ones
+- `logic/logic_discovery/order_to_cash/app_integration.py` — deferred send (`deferred=True`): the message is saved in `sys_outbox` with the Order, sent after the commit, and retried by the `outbox_retry` timer if Kafka is down. It can arrive twice, so the receiver must accept a duplicate
 - `docs/requirements/basic_demo_process/requirements_as_given.md` — the spec, verbatim; the requirements the report reads are the excerpts in `docs/requirements/order_to_cash/*/requirements.md`. The Check Credit excerpt (and `check_credit.py`'s docstring) is headed "On Placing Orders, Check Credit" instead of "**Check Credit**, on placing orders:", the form the report parses; *Users* and *Sample data* have no excerpt (security data, seed)
 - `security/declare_security.py` — Grant: sales may delete Items (to remove one while editing an Order); no other deletes
 - `database/test_data/seed_order_to_cash.py` — the seed runs through the API as each user; `database/db_seeded.sqlite` is that state, to start the walkthrough over

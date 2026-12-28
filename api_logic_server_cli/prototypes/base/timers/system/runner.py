@@ -50,12 +50,22 @@ def run_timer(timer, trigger: str) -> str:
         run_id += f"/{socket.gethostname()}"
     token = timer_context.set({"user": "timer", "run": run_id})
     started = time.time()
-    timer_logger.info(f"\nTimer {run_id}: started (by {trigger})")
-    if timer.description:
-        timer_logger.info(f"  {timer.description}")
+    quiet = getattr(timer, "quiet", False)
+
+    def log_start():
+        timer_logger.info(f"\nTimer {run_id}: started (by {trigger})")
+        if timer.description:
+            timer_logger.info(f"  {timer.description}")
+
+    if not quiet:
+        log_start()
     session = safrs.DB.session
     try:
         summary = timer.run(session, timer_logger)
+        if quiet:
+            if summary is None:
+                return "nothing to do"
+            log_start()
         timer_logger.info(f"Timer {run_id}: {summary} ({time.time() - started:.2f}s)")
         return summary
     except Exception as e:
@@ -147,6 +157,11 @@ def start(flask_app: Flask):
         timer_logger.info("\nTimers: off (TIMER_MODE=off)")
         return
     files = discover_timers()
+    try:                                         # retries deferred Kafka messages, if the project has a sys_outbox table
+        from integration.kafka import outbox
+        outbox.declare_timers()
+    except ImportError:
+        pass                                     # project without integration/kafka/outbox.py
     timer_logger.info(f"\nTimers: mode {mode}, {len(registry)} timer(s) from {files}")
     for name, timer in registry.items():
         if timer.description:

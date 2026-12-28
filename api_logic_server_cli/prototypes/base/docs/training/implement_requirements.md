@@ -1525,4 +1525,7 @@ Create a fully functional application and database
 8. **Business Logic Patterns:**
    - NEVER ad-lib business logic or missing conditions that are not explicitly defined in the spec.
      (This is why a missing domain-floor constraint such as `quantity > 0` is asked about, not added: list it as 🔴.)
+   - ONE EXCEPTION: a task table's guards (tasks_and_timers.md, section 1, "Guards: the closing check"), eg locked after
+     Submit, not your own request. Build them even if the spec is silent, and log each as an ad-lib as that section says.
+     They protect the process; they do not decide the business.
    - For derived flags or totals (like `clvs_eligible`), ALWAYS use declarative `Rule.formula` or `Rule.count` derivations instead of imperative `Rule.row_event` loops. `row_event` is for side effects (like sending an email or matching a record), NOT formulas.

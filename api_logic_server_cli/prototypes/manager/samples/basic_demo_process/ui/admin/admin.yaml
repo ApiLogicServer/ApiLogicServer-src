@@ -346,6 +346,28 @@ resources:
       resource: SysOrderStatusState
     type: SysOrderStatusTransition
     user_key: id
+  SysOutbox:
+    attributes:
+    - label: ' id*'
+      name: id
+      search: true
+      sort: true
+    - name: topic
+      required: true
+    - name: status
+      required: true
+    - name: sent_on
+    - name: attempts
+      required: true
+    - name: last_error
+    - name: message_key
+    - name: payload
+      required: true
+    - name: created_on
+      required: true
+    - name: claimed_on
+    type: SysOutbox
+    user_key: id
   SysTaskOrderApproval:
     attributes:
     - label: ' id*'
