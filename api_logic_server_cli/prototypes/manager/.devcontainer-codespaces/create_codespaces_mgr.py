@@ -31,6 +31,8 @@ What the sync does:
        - .vscode/settings.json -> python.defaultInterpreterPath -> /usr/local/bin/python
        - .vscode/launch.json  -> replaced with Codespaces-trimmed 2-config version
        - samples/*/. vscode/settings.json -> same interpreter patch
+       - samples with a database/db_seeded.sqlite -> published with that original data, not rows
+         left from running the sample here (local-mgr's own copy is not touched)
        - broken-link check: every [text](link) in synced *.md is verified against the
          just-synced target tree (i.e. what a Codespaces user actually has, not
          local-mgr's own samples/, which may differ — see local-mgr-is-user-truth).
@@ -311,7 +313,8 @@ The thinking
   - The order, for a new version (push_image.py is in org_git/ApiLogicServer-src/docker):
       BLT, commit and push  ->  push_image.py beta     ->  --push  ->  test a Codespace on dev
                             ->  push_image.py release  ->  --release
-  - It copies this Manager, so run the BLT first. README changes belong in org_git/Docs/docs/Manager-readme.md.
+  - It copies this Manager, so run the BLT first. A sample with a db_seeded.sqlite is published with that original data;
+    any other sample you have run goes out with the data you left in it. README changes belong in org_git/Docs/docs/Manager-readme.md.
 """
 
 
@@ -519,6 +522,12 @@ def main():
     for f in sorted((target / "samples").glob("**/.vscode/settings.json")):   # recursive: samples are grouped one folder deeper
         if patch_interpreter(f):
             print(f"  ✅ {f.parent.parent.relative_to(target / 'samples')}")
+
+    # samples/**/database/db_seeded.sqlite — publish the original data, not rows left from running the sample here
+    print("Step 2g2: Restoring samples' original data (target only)...")
+    for f in sorted((target / "samples").glob("**/database/db_seeded.sqlite")):
+        shutil.copy2(f, f.with_name("db.sqlite"))
+        print(f"  ✅ {f.parent.parent.relative_to(target / 'samples')}")
 
     if not push and not release:
         print()
