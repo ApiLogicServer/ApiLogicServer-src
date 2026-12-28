@@ -152,7 +152,7 @@ class AdminCreator(object):
         if self.do_process_resource(resource.name):
             new_resource = DotMap()
             self.num_pages_generated += 1
-            new_resource.type = str(resource_name)  # this is the name of the resource
+            new_resource.type = str(resource.name)  # the class name (safrs _s_type), even for add-db: required to insert / update
             new_resource.user_key = str(self.mod_gen.favorite_attribute_name(resource))
 
             if resource.table_name in self.mod_gen.project.table_descriptions:

@@ -7,7 +7,7 @@ docs/requirements/order_to_cash/walkthrough.md. The page is ui/tour/index.html; 
 Admin App and the API.
 
 The server's own address, http://localhost:5656, opens a start page (ui/tour/start.html): run the demo, or open the
-Admin App. The Admin App's address, /admin-app/index.html, still goes straight there.
+Admin App. The Admin App's address, /admin/admin, still goes straight there.
 
 /tour/source gives the page the project's own prompt and rules, so what it shows is what runs (and whether Kafka is
 configured, so the demo can say if the message was sent or only logged).

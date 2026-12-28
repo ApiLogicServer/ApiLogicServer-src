@@ -39,8 +39,8 @@ come back to it later.
 1. **Order: sam submits a big Order.**
 
     - How: as **sam**, open **Order**, press **Add**. A new row opens at the top of the list: Customer Alice, notes
-      "walkthrough", then click the **checkmark** at the right end of the row (scroll right if you don't see it). Click the
-      new Order (12) to open it. On its Item tab, press **Add Item**: Product Gadget, Quantity 10, **checkmark**. Then
+      "walkthrough", then press **Save and open** at the right end of the row. The new Order (12)
+      opens. On its Item tab, press **Add Item**: Product Gadget, Quantity 10, **checkmark**. Then
       press **Submit**.
     - You'll see: Order 12, Awaiting Approval (1,500 is over 1,000), and on its Sys Task Order Approval tab a new task 4:
       Queued, Assigned Role sales_manager, Respond By two days from now.

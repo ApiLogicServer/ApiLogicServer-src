@@ -21,7 +21,7 @@ resources:
       - role_name
       name: UserRoleList
       resource: authentication-UserRole
-    type: authentication-Role
+    type: Role
     user_key: name
   authentication-User:
     attributes:
@@ -46,7 +46,7 @@ resources:
       - user_id
       name: UserRoleList
       resource: authentication-UserRole
-    type: authentication-User
+    type: User
     user_key: name
   authentication-UserRole:
     attributes:
@@ -71,7 +71,7 @@ resources:
       - user_id
       name: user
       resource: authentication-User
-    type: authentication-UserRole
+    type: UserRole
     user_key: role_name
 settings:
   HomeJS: http://localhost:5656/admin-app/home.js

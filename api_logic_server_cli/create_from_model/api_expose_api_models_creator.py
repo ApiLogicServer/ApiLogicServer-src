@@ -58,6 +58,9 @@ def create_expose_api_models(model_creation_services: create_from_model.ModelCre
             create_utils.replace_string_in_file(search_for='database.authentication_models',
                                                 replace_with='database.database_discovery.authentication_models',
                                                 in_file=dest)
+            create_utils.replace_string_in_file(search_for='ADMIN_ONLY = False',  # only sa sees / changes users and roles
+                                                replace_with='ADMIN_ONLY = True',
+                                                in_file=dest)
 
 
 

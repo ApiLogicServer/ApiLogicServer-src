@@ -24,7 +24,7 @@ resources:
       - owner_id
       name: owner
       resource: authentication-User
-    type: authentication-Api
+    type: Api
     user_key: name
   authentication-Role:
     attributes:
@@ -39,7 +39,7 @@ resources:
       - role_name
       name: UserRoleList
       resource: authentication-UserRole
-    type: authentication-Role
+    type: Role
     user_key: name
   authentication-User:
     attributes:
@@ -64,7 +64,7 @@ resources:
       - user_id
       name: UserRoleList
       resource: authentication-UserRole
-    type: authentication-User
+    type: User
     user_key: name
   authentication-UserRole:
     attributes:
@@ -89,7 +89,7 @@ resources:
       - user_id
       name: user
       resource: authentication-User
-    type: authentication-UserRole
+    type: UserRole
     user_key: role_name
 settings:
   HomeJS: /admin-app/home.js

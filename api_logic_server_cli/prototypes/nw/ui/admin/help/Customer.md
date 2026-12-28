@@ -20,8 +20,8 @@ This Customer's Orders are listed below. Click one to open it.
 **Add an Order**
 
 - Press **Add Order**. The Customer is already filled in
-- Choose an Employee, and click the checkmark at the end of the row
-- Click the new Order to open it. Its Order Date is set, by a rule
+- Choose an Employee, and press **Save and open** at the end of the row. The new Order opens
+- Its Order Date is set, by a rule
 - Press **Add Order Detail**, choose a Product, enter a Quantity, and click the checkmark
 - Look at the Order's **Amount Total**: the rules computed it
 

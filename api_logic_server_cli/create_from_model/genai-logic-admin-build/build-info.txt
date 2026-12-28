@@ -1,2 +1,2 @@
-genai-logic-admin 9c41b19 (2026-12-27), version 0.1.2, copied 2026-12-27
+genai-logic-admin e1c7d4a (2026-12-28), version 0.1.3, copied 2026-12-28
 Source: https://github.com/ApiLogicServer/genai-logic-admin

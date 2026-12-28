@@ -540,6 +540,60 @@ def login(user: str='aneu'):
     header = {'Authorization': 'Bearer {}'.format(f'{token}')}
     return header
 
+def multi_database_access_tests(headers: dict, base: str = 'http://localhost:5656/api'):
+    """
+    Added databases (add-db, add-auth) require sign-in; only an administrator (sa) can use the user tables;
+    password hashes are never returned; the type in the admin yaml can insert.  Requires a running MultiDB.
+
+    Args:
+        headers (dict): sign-in header for aneu, an ordinary user (not sa)
+    """
+
+    def check(expected: int, method: str, path: str, header: dict = None, data: dict = None):
+        r = requests.request(method, f'{base}/{path}', headers=header, json=None if data is None else {"data": data})
+        assert r.status_code == expected, f"MultiDB access: {method} {path} returned {r.status_code}, expected {expected}: {r.text[:300]}"
+        return r
+
+    user_tables = ['authentication-User', 'authentication-Role', 'authentication-UserRole', 'authentication-Api']
+    grant_sa = {"type": "UserRole", "attributes": {"user_id": "aneu", "role_name": "sa"}}
+    new_user = {"type": "User", "id": "blt_user", "attributes": {"id": "blt_user", "name": "BLT", "password_hash": "blt_secret"}}
+    new_todo = {"type": "Todo", "attributes": {"task": "BLT", "category": "BLT"}}
+
+    # signed out: nothing
+    for each_path in user_tables + ['Todo-Todo', 'Todo-Todo/1', 'authentication-User/admin/UserRoleList']:
+        check(401, 'GET', each_path)
+    check(401, 'POST', 'authentication-UserRole', data=grant_sa)
+    check(401, 'POST', 'Todo-Todo', data=new_todo)
+    check(401, 'DELETE', 'Todo-Todo/1')
+
+    # ordinary user: not the user tables
+    for each_path in user_tables + ['authentication-User/admin/UserRoleList']:
+        check(403, 'GET', each_path, headers)
+    check(403, 'POST', 'authentication-UserRole', headers, grant_sa)
+    check(403, 'PATCH', 'authentication-User/aneu', headers, {"type": "User", "id": "aneu", "attributes": {"password_hash": "x"}})
+    check(403, 'DELETE', 'authentication-User/admin', headers)
+
+    # administrator: reads, adds, signs in as the new user, deletes; never sees a password hash
+    admin = login(user='admin')
+    for each_path in user_tables + ['authentication-User/admin?include=UserRoleList', 'authentication-UserRole?include=user',
+                                    'authentication-User?fields[User]=id,password_hash']:
+        assert 'password_hash' not in json.dumps(check(200, 'GET', each_path, admin).json().get('data')) + \
+            json.dumps(check(200, 'GET', each_path, admin).json().get('included')), f"MultiDB access: password_hash returned by {each_path}"
+    r = check(201, 'POST', 'authentication-User', admin, new_user)
+    assert 'blt_secret' not in r.text, "MultiDB access: password_hash returned by insert"
+    r = requests.post(f'{base}/auth/login', json={"username": "blt_user", "password": "blt_secret"})
+    assert r.status_code == 200, "MultiDB access: new user cannot sign in"
+    check(204, 'DELETE', 'authentication-User/blt_user', admin)
+
+    # second database: insert with the type from its admin yaml
+    yaml_path = get_servers_build_and_test_path().joinpath('genai-logic/tests/MultiDB/ui/admin/Todo_admin.yaml')
+    if yaml_path.is_file():
+        with open(yaml_path, 'r') as yaml_file:
+            assert '    type: Todo\n' in yaml_file.read(), "MultiDB access: Todo_admin.yaml has the wrong type (cannot insert)"
+    r = check(201, 'POST', 'Todo-Todo', admin, new_todo)
+    check(204, 'DELETE', f"Todo-Todo/{r.json()['data']['id']}", admin)
+    print("\nMultiDB access tests: passed")
+
 def multi_database_tests():
     """
     NW-, plus todo and security
@@ -586,6 +640,8 @@ def multi_database_tests():
     response_text = r.text
     result_data = json.loads(response_text) 
     assert len(result_data["data"]) > 0, "MultiDB: Did not find 1 expected TODO result row"
+
+    multi_database_access_tests(headers)
 
     stop_server(msg="MultiDB\n")
 
