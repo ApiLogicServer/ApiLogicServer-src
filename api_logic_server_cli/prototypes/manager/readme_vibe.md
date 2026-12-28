@@ -167,7 +167,7 @@ The app above is suitable for collaborative iteration to nail down the requireme
 
 **Create a custom react app - customize in your IDE directly or with Vibe:**
 ```bash title="Create a custom react app - customize in your IDE directly or with Vibe"
-Create a new react app using genai-add-app, 
+Create a new react app named my-app-name from ui/admin/admin.yaml, 
 wait for it to complete, 
 then update the Product list to provide users an option to see results in a list or in cards.
 

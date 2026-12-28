@@ -25,7 +25,7 @@ harder to isolate than catching them in `admin.yaml` first.
 
 ## Command — ask your AI assistant directly
 
-**Default method.** No OpenAI key, no separate API call — your AI assistant
+No OpenAI key, no separate API call — your AI assistant
 (Copilot/Claude, already in this session) generates the app directly, using
 `docs/training/admin_app_2_functionality.prompt.md` for the per-resource
 pattern and reporting requirements:
@@ -53,23 +53,6 @@ timing, then a total summary).
 
 The generated app is pre-wired to this project's JSON:API (data provider,
 auth, record context) and shaped by the current `ui/admin/admin.yaml`.
-
-<details markdown>
-<summary>Fallback: CLI generator (requires an OpenAI key)</summary>
-
-Only use this if no AI assistant is available in your environment. It calls
-OpenAI's API directly (one call per resource file, to avoid token overflow)
-instead of using your assistant's own session:
-
-```bash
-source ../venv/bin/activate
-genai-logic genai-add-app --app-name=my-app-name --vibe
-```
-
-Requires an OpenAI key set in `.env`. Produces the same output shape as the
-default method above.
-
-</details>
 
 ## Requirements
 

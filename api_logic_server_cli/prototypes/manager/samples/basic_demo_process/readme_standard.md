@@ -32,19 +32,20 @@
 
 ```mermaid
 flowchart TD
-    Customer -->|balance = sum, within credit limit| Order
-    Order -->|amount_total = sum| Item
-    Order -->|over 1,000: Submit| A[Approval task<br>sales managers]
-    A -->|Approve| W[Fulfillment task<br>warehouse]
-    A -->|Reject: Cancelled| Order
-    Order -->|1,000 or less: Submit| W
-    W -->|Ship: date_shipped| Order
-    T((timer)) -->|Respond By passed:<br>to the sales director| A
+    O[Order<br>sam] -->|Submit, over 1,000| A[Approval task<br>sales managers]
+    O -->|Submit| W[Fulfillment task<br>warehouse]
+    A -->|Approve| W
+    A -->|Reject| X([Cancelled])
+    T((timer)) -->|Respond By passed| D[Approval task<br>sales director]
+    D -->|Approve| W
+    W -->|Ship| S([Shipped<br>order_shipped])
 ```
 
 </div>
 
-**What it is:** Orders that several people work on in turn. Sales (sam) places an Order and submits it; the Customer's balance (unshipped, not cancelled Orders) must stay within the credit limit, and an Order must have an Item. An Order over 1,000 goes to the sales managers' queue: one claims it, then approves it (on to the warehouse) or rejects it with a reason (the Order is cancelled). If it is not decided within 2 days, a timer escalates it to the sales director. Orders ready to ship go to the warehouse queue, where one person claims and ships them (date_shipped is set). Try it: [docs/requirements/order_to_cash/walkthrough.md](docs/requirements/order_to_cash/walkthrough.md).
+**What it is:** an Order to Cash system. Customers' balances (unshipped, not cancelled Orders) must stay within their credit limit, with Order and Item totals derived from Product prices. A submitted Order over 1,000 goes to a sales managers' approval queue (escalated to the sales director by a timer when not decided in 2 days); an Order ready to ship goes to the warehouse queue, and shipping it sends the Order's id to the Kafka topic `order_shipped`. Guards keep the process honest: a submitted Order is locked, nobody approves their own request, each task keeps its record, and only an admin changes the settings and credit limits.
+
+**Try it:** [docs/requirements/order_to_cash/walkthrough.md](docs/requirements/order_to_cash/walkthrough.md) (log in as each user, and see the queues work).
 
 **How it's created:** created by `genai-logic create` from the database; see [project_creation_report.md](docs/requirements/project_creation_report.md).
 

@@ -1,7 +1,7 @@
 # Process controls: built in, not asked for
 
 **Date:** 2026-12-27
-**Status:** The training is updated. **The Docs section below is on hold** until a fresh build passes.
+**Status:** The fresh build passed on 2026-12-27, and is now the sample. The Docs section is in `Logic-Type-Process.md`, to be pushed with the release.
 
 A colleague tested `basic_demo_process` and found four problems. One was in the engine: two people could claim the same task (fixed in LogicBank 1.36.06). The other three were things the prompt never mentioned. Users should not have to know to ask, so:
 
@@ -9,12 +9,11 @@ A colleague tested `basic_demo_process` and found four problems. One was in the 
 - **The AI builds the controls in,** and lists each one in `ad-libs.md`: `tasks_and_timers.md` 1.7, guards 8-11.
 - **Each control gets a test** that tries to get around it.
 
-## To do
+## Done
 
-1. Build `basic_demo_process` from the **unchanged** prompt, in a fresh AI session. Also check that it creates the `order_shipped` message rule.
-2. Try the four attacks on it, and run its tests.
-3. Update the sample: rules, tests, ad-libs, and the walkthrough if a step changes. Run the Live Demo again.
-4. **Publish the Docs section below.** Page: Process (Tasks), `Logic-Type-Process.md`, after the table in "What's guaranteed".
+- The fresh build added guards 8-11 and `order_shipped` with no change to the prompt, and refused the four attacks.
+- It showed two gaps in the wording of the guards, fixed in `tasks_and_timers.md` 1.8: Items could be swapped if the total stayed the same, and someone could approve an Order they had entered if another person submitted it.
+- It was not a fully blind test: the session had read a memory about these attacks.
 
 ## Docs section, ready to paste
 

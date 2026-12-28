@@ -40,7 +40,7 @@
 **🎯 What's Automatically Created:**
 - ✅ **Admin Web App** - Multi-page React app at `http://localhost:5656`
     * Customize at `ui/admin/admin.yaml`
-    * You can also create a fully customizabe react app: `gail genai-add-app --app-name=react-app --vibe`
+    * You can also create a fully customizable React app: ask your AI assistant to `Create a new react app named my-app-name from ui/admin/admin.yaml` (see `ui/app_readme.md`)
 - ✅ **JSON:API Endpoints** - REST API for all database tables at `/api/*`
 - ✅ **Swagger Documentation** - Interactive API docs at `/api`
 - ✅ **Business Logic Engine** - Declarative rules in `logic/declare_logic.py`

@@ -1,7 +1,7 @@
 ---
 title: Sample_Basic_Process
 do_process_code_block_titles: True
-version: 1.01 (12/23/2026) - Try it first (see Docs Sample-Basic-Process)
+version: 1.01 (12/23/2026) - Try it first: the walkthrough diagram beside the steps, who's who, each step's how, the timer explained
          1.00 (12/23/2026) - first version, from the build of samples/requirements/basic_demo_process/create_script.txt
 source: docs/Sample-Basic-Process
 Propagation: see api_logic_server_cli/clone_and_overlay_prototypes/create_readme.py (Manager-readme front matter: basic_demo_process)
@@ -48,6 +48,8 @@ flowchart TD
 ## Try it
 
 **Run the Live Demo first:** start the server on our sample, `samples/basic_demo_process`, then click **Run the Live Demo** on the page that opens (http://localhost:5656; in Codespaces: **Ports** tab, port 5656, click the globe). A project you build yourself does not have it. In one window: the live app, the workflow map (with where the Order is now), and a guide. It starts with the prompt, shows the rules it became, and follows one Order until it ships. About 3 minutes; no logging in and out.
+
+**Can't run it yet?** See the [tour in pictures](https://apilogicserver.github.io/Docs/Sample-Basic-Process-Tour).
 
 **Who's who.** Passwords are all `p`. Security is SQL (users are rows in the authentication database).
 

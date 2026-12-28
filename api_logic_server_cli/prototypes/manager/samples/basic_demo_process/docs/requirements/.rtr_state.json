@@ -1,22 +1,18 @@
 {
   "App Integration": {
-    "logic": "cde04731f3bb2586",
-    "requirement": "28ec908709a079f1"
+    "logic": "f040de56fa08b4d6",
+    "requirement": "82f5f12b62a4b4a1"
   },
   "Check Credit": {
-    "logic": "593456d0bd263710",
-    "requirement": "c6375738991e8546"
+    "logic": "aa3d1879c65f368e",
+    "requirement": "0eeb79807c89b743"
   },
   "Order Approval": {
-    "logic": "199a7efa2bc8f0f1",
-    "requirement": "ef050e549308cd15"
+    "logic": "79f0e255357ecc19",
+    "requirement": "524224cfd5cbeb86"
   },
   "Order Fulfillment": {
-    "logic": "463620f691c155b6",
-    "requirement": "42caef7b1702d3fb"
-  },
-  "Users": {
-    "logic": "abba9a036e43cbd8",
-    "requirement": "71203fe80aa0ea37"
+    "logic": "5fd2f36969b981a9",
+    "requirement": "f8708549f9682fd2"
   }
 }

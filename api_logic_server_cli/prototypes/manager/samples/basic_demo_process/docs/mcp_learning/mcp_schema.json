@@ -109,8 +109,8 @@
             ]
         },
         {
-            "name": "SysOrderStatusState",
-            "path": "/SysOrderStatusState",
+            "name": "SysOrderState",
+            "path": "/SysOrderState",
             "methods": [
                 "GET",
                 "PATCH",
@@ -177,6 +177,46 @@
             ]
         },
         {
+            "name": "SysApprovalTaskState",
+            "path": "/SysApprovalTaskState",
+            "methods": [
+                "GET",
+                "PATCH",
+                "POST",
+                "DELETE"
+            ],
+            "fields": [
+                "name"
+            ],
+            "filterable": [
+                "name"
+            ]
+        },
+        {
+            "name": "SysApprovalTaskTransition",
+            "path": "/SysApprovalTaskTransition",
+            "methods": [
+                "GET",
+                "PATCH",
+                "POST",
+                "DELETE"
+            ],
+            "fields": [
+                "id",
+                "from_state",
+                "action",
+                "to_state",
+                "condition"
+            ],
+            "filterable": [
+                "id",
+                "from_state",
+                "action",
+                "to_state",
+                "condition"
+            ]
+        },
+        {
             "name": "SysConfig",
             "path": "/SysConfig",
             "methods": [
@@ -191,7 +231,7 @@
                 "approval_threshold",
                 "approval_respond_days",
                 "escalation_respond_days",
-                "approval_role",
+                "approver_role",
                 "escalation_role",
                 "fulfillment_role"
             ],
@@ -201,14 +241,14 @@
                 "approval_threshold",
                 "approval_respond_days",
                 "escalation_respond_days",
-                "approval_role",
+                "approver_role",
                 "escalation_role",
                 "fulfillment_role"
             ]
         },
         {
-            "name": "SysOrderApprovalState",
-            "path": "/SysOrderApprovalState",
+            "name": "SysFulfillmentTaskState",
+            "path": "/SysFulfillmentTaskState",
             "methods": [
                 "GET",
                 "PATCH",
@@ -223,48 +263,8 @@
             ]
         },
         {
-            "name": "SysOrderApprovalTransition",
-            "path": "/SysOrderApprovalTransition",
-            "methods": [
-                "GET",
-                "PATCH",
-                "POST",
-                "DELETE"
-            ],
-            "fields": [
-                "id",
-                "from_state",
-                "action",
-                "to_state",
-                "condition"
-            ],
-            "filterable": [
-                "id",
-                "from_state",
-                "action",
-                "to_state",
-                "condition"
-            ]
-        },
-        {
-            "name": "SysOrderFulfillmentState",
-            "path": "/SysOrderFulfillmentState",
-            "methods": [
-                "GET",
-                "PATCH",
-                "POST",
-                "DELETE"
-            ],
-            "fields": [
-                "name"
-            ],
-            "filterable": [
-                "name"
-            ]
-        },
-        {
-            "name": "SysOrderFulfillmentTransition",
-            "path": "/SysOrderFulfillmentTransition",
+            "name": "SysFulfillmentTaskTransition",
+            "path": "/SysFulfillmentTaskTransition",
             "methods": [
                 "GET",
                 "PATCH",
@@ -287,8 +287,8 @@
             ]
         },
         {
-            "name": "SysOrderStatusTransition",
-            "path": "/SysOrderStatusTransition",
+            "name": "SysOrderTransition",
+            "path": "/SysOrderTransition",
             "methods": [
                 "GET",
                 "PATCH",
@@ -308,6 +308,40 @@
                 "action",
                 "to_state",
                 "condition"
+            ]
+        },
+        {
+            "name": "SysOutbox",
+            "path": "/SysOutbox",
+            "methods": [
+                "GET",
+                "PATCH",
+                "POST",
+                "DELETE"
+            ],
+            "fields": [
+                "id",
+                "topic",
+                "message_key",
+                "payload",
+                "status",
+                "created_on",
+                "claimed_on",
+                "sent_on",
+                "attempts",
+                "last_error"
+            ],
+            "filterable": [
+                "id",
+                "topic",
+                "message_key",
+                "payload",
+                "status",
+                "created_on",
+                "claimed_on",
+                "sent_on",
+                "attempts",
+                "last_error"
             ]
         },
         {
@@ -328,9 +362,9 @@
                 "claimed_on",
                 "respond_by",
                 "escalated_on",
-                "reason",
                 "created_by",
                 "created_on",
+                "reason",
                 "created_amount_total",
                 "decided_by",
                 "decided_on",
@@ -346,9 +380,9 @@
                 "claimed_on",
                 "respond_by",
                 "escalated_on",
-                "reason",
                 "created_by",
                 "created_on",
+                "reason",
                 "created_amount_total",
                 "decided_by",
                 "decided_on",
@@ -372,11 +406,13 @@
                 "assigned_role",
                 "claimed_by",
                 "claimed_on",
-                "reason",
                 "created_by",
                 "created_on",
+                "reason",
+                "created_amount_total",
                 "decided_by",
-                "decided_on"
+                "decided_on",
+                "decision_comment"
             ],
             "filterable": [
                 "id",
@@ -385,11 +421,13 @@
                 "assigned_role",
                 "claimed_by",
                 "claimed_on",
-                "reason",
                 "created_by",
                 "created_on",
+                "reason",
+                "created_amount_total",
                 "decided_by",
-                "decided_on"
+                "decided_on",
+                "decision_comment"
             ]
         }
     ]

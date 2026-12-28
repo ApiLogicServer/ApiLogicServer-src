@@ -4,7 +4,7 @@ Several people act in turn: sales places Orders, sales managers approve the big 
 late ones, and the warehouse ships. Each team works from a queue: one person **claims** a task, then acts on it.
 
 **Run the Live Demo first:** start the server, then click **Run the Live Demo** on the page that opens (http://localhost:5656; in Codespaces: **Ports** tab, port 5656, click the globe). In one window: the live app, the workflow map (with where the Order is now), and a guide. It starts with the prompt, shows the rules it became, and follows one Order until it ships. About 3 minutes; no logging in and out.
-This page is the detailed version: all nine steps, with the refusals.
+This page is the detailed version: all ten steps, with the refusals.
 
 **Who's who.** Passwords are all `p`.
 
@@ -44,7 +44,7 @@ come back to it later.
       press **Submit**.
     - You'll see: Order 12, Awaiting Approval (1,500 is over 1,000), and on its Sys Task Order Approval tab a new task 4:
       Queued, Assigned Role sales_manager, Respond By two days from now.
-    - **Submit routes the work.** Two arrows leave the Order box: they are rows of **Sys Order Status Transition**. The
+    - **Submit routes the work.** Two arrows leave the Order box: they are rows of **Sys Order Transition**. The
       rows route the action (over 1,000 goes to approval, else straight to the warehouse), and allow it only from the
       current state (Submit only from Started).
 
@@ -59,9 +59,9 @@ come back to it later.
       the Item amount rule, `row.quantity * row.unit_price`. Add the Item: it stops there, and in the Debug Console `row.quantity`
       is 10 and `row.unit_price` is 150. The console's Logic Phase lines show each rule that ran, in order. Remove the
       breakpoint, and press F5 to continue. (The Hands-on Tutorial, `basic_demo`, has more on debugging.)
-    - *Refused:* Submit on an Order with no Items: "Order ... has no Items: add one before Submit".
-    - *Refused:* creating a task directly (Sys Task Order Approval, **Add**, Order 11, **checkmark**): "An approval task is
-      created when its Order is submitted, not directly".
+    - *Refused:* Submit on an Order with no Items: "Order ... needs at least one Item to be submitted".
+    - *Refused:* creating a task directly (Sys Task Order Approval, **Add**, Order 11, **checkmark**): "Approval tasks
+      are created by the rules (an Order submitted over the threshold), not directly".
 
 2. **Approval queue: joe claims sam's task.** The queue is shared by all the sales managers; claiming is how one of
    them takes a task to work on. It is his until he decides or releases it.
@@ -82,7 +82,7 @@ come back to it later.
     - *Refused:* approving an Order without its task. The Order has no Approve button, but the API takes the action:
       as joe, `curl -X PATCH "http://localhost:5656/api/Order/7/" -H "Authorization: Bearer <token>"
       -H "Content-Type: application/vnd.api+json" -d '{"data": {"type": "Order", "id": "7", "attributes": {"order_action": "approve"}}}'`:
-      "Order 7: Approve and Reject are done on its approval task, by a sales manager".
+      "Order 7: approve is done on its task, not on the Order".
 
 4. **Approval queue: joe rejects one.** Task 2 (Order 7, Bob, 1,200) is already his in the seed.
 
@@ -91,7 +91,7 @@ come back to it later.
     - You'll see, on this page: Task Status Rejected, Decided By joe.
     - Then click the Order link (**7**): the panel shows the Order is Cancelled. The balance is on the Customer, not
       the Order: click **Bob** (in the panel, or on the Order page) to see it is 0 (a cancelled Order does not count).
-    - *Refused:* Reject with no reason: "Reject requires a reason: enter the Decision Comment first".
+    - *Refused:* Reject with no reason: "Reject requires a reason (decision_comment)".
 
 5. **Director: the timer.** Nobody pressed a button here: the system did.
 
@@ -118,10 +118,10 @@ come back to it later.
     - You'll see, on this page: Task Status Shipped, Decided By wes.
     - Then click the Order link (**9**): the panel shows Shipped, Date Shipped today. Click **Charlie** in the panel: the
       balance dropped from 520 to 220 (a shipped Order does not count).
-    - Shipping also told another system: in the server's console log, find `order_shipped`. The message is the Order's key,
-      `{"id": 9}`. It says "Kafka not enabled": with no Kafka here, it was logged, not sent. To send it, set
-      `KAFKA_SERVER` in `config/default.env`. You can customize the message to carry more than the key.
-    - *Refused:* before wes ships, **kim** presses Ship on task 1: "Task 1: only the person who claimed it can act on it".
+    - Shipping also told another system: open **Sys Outbox** (left menu). The message is the Order's key, `{"id": 9}`, on
+      the topic `order_shipped`. Its status is Not Configured: with no Kafka here, it was logged, not sent. To send new
+      ones, set `KAFKA_SERVER` in `config/default.env`. You can customize the message to carry more than the key.
+    - *Refused:* before wes ships, **kim** presses Ship on task 1: "Task 1: only the person who claimed it can ship it".
 
 8. **Warehouse queue: wes hands one back.** Task 2 (Order 10) is his in the seed: press **Release** (Queued again,
    Claimed By empty). Log in as **kim**: **Claim**, then **Ship**. Order 10 is Shipped.
@@ -135,6 +135,18 @@ come back to it later.
       **Diana**: the balance is 0.
     - *Refused:* a Shipped Order (Order 9) has no Cancel button. (The API refuses it too: "Order: action cancel is not
       allowed in order_status Shipped".)
+
+10. **Try to get around it.** The requirements didn't ask for these controls; they were built in, and listed as
+    assumptions in [ad-libs.md](../ad-libs.md).
+
+    - **What was submitted can't change.** As **sam**, open Order 12 and change its Item to 20 Gadgets: "Order 12 is Ready
+      to Ship: ... cannot change". Swapping it for other goods at the same total is refused too.
+    - **You can't approve your own request.** As **joe**, add an Order for Bob with 7 Gadgets, and **Submit** it. Then open
+      its approval task and press **Claim**: "you cannot approve your own request". **ann** can claim it.
+    - **The record is kept.** As anyone, change Decided By on task 4: "the decision (who, when, what) is set only by Approve
+      or Reject".
+    - **Only an admin changes the controls.** As **sam**, change the Approval Threshold in **Sys Config**: "Only an admin
+      changes the process controls". As **admin**, it is allowed.
 
 </div>
 

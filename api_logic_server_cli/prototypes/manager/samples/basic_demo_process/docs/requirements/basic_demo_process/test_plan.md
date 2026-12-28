@@ -1,84 +1,39 @@
 # Test plan: basic_demo_process (Order to Cash)
 
-One row per rule (testing.md, COVERAGE MATRIX). Features are named by the requirement headings: **Check Credit**,
-**Order Approval**, **Order Fulfillment**, **App Integration** (requirements.md has no `Feature:` lines). Every scenario creates its own
-Customer and Order (repeatable). Users log in as themselves (password p). Timers: the escalation is run with the timer
-debug service (`POST /timers/debug/approval_escalation?key=<task>`), never by waiting.
+One row per rule (docs/training/testing.md, COVERAGE MATRIX). Features are named by their requirement ("using default
+names"): Check Credit, Order Approval, Order Fulfillment, App Integration. Each scenario creates its own Customer and
+Orders (repeatable); the escalation uses the timer debug service (no waiting).
 
-Products (checked in the database): Gadget 150, Widget 90, Doodad 110, Egyptian Cotton Sheets 200.
+| # | Rule | Scenarios planned | Scenario (close-out) |
+|---|---|---|---|
+| 1 | Customer.credit_limit_check | accepted; accepted at the boundary; rejected on create; rejected on a change | Order within the credit limit is accepted · Order exactly at the credit limit is accepted · Order over the credit limit is refused · Raising a quantity over the credit limit is refused |
+| 2 | Customer.balance (sum, where unshipped and not Cancelled) | create; change; delete; move to another Customer; leaves the where (ship); leaves the where (cancel) | Order within the credit limit is accepted · Changing a quantity adjusts the totals · Deleting an Item adjusts the totals · Moving an Order to another Customer adjusts both balances · Shipping an Order takes it out of the balance · Cancelling an Order takes it out of the balance |
+| 3 | Order.amount_total (sum) | create; change; delete; move an Item to another Order | Order within the credit limit is accepted · Changing a quantity adjusts the totals · Deleting an Item adjusts the totals · Moving an Item to another Order adjusts both Orders |
+| 4 | Item.amount (formula) | change quantity; change unit_price (by product) | Changing a quantity adjusts the totals · Changing the Product re-copies the price |
+| 5 | Item.unit_price (copy) | create; change the Product | Order within the credit limit is accepted · Changing the Product re-copies the price |
+| 6 | Item.unit_price_from_product (constraint) | rejected on a change | Changing the price directly is refused |
+| 7 | Order.order_status (Rule.state) | new is Started; submit under the threshold; submit at the threshold; submit over it; approve; reject; ship; cancel from each open state; an action from the wrong state | A new Order is Started · Submit under the threshold goes to the warehouse · Submit at exactly the threshold goes to the warehouse · Submit over the threshold goes for approval · Approve lets it ship · Reject with a reason cancels the Order · The warehouse ships the Order · Cancelling an Order takes it out of the balance · Cancelling a Awaiting Approval Order withdraws its task · Cancelling a Ready to Ship Order withdraws its warehouse task · A shipped Order cannot be cancelled |
+| 8 | Order.item_count (count) | create; delete | Item count follows the Items |
+| 9 | Order.at_least_one_item (constraint) | rejected (empty submit); accepted (with an Item) | Submitting an empty Order is refused · Submit under the threshold goes to the warehouse |
+| 10 | Order.locked_after_submit, Item.items_locked_after_submit (guard 8) | change a quantity after Submit; swap the Product for the same total; change the Customer after Submit; delete after Submit; delete while Started | A submitted Order's Items cannot change · A submitted Order's Items cannot be swapped for the same total · A submitted Order's Customer cannot change · A submitted Order cannot be deleted · A Started Order can be deleted |
+| 11 | Order.decided_on_task (guard 7) | PATCH approve on the Order; PATCH ship on the Order | Approving on the Order is refused · Shipping on the Order is refused |
+| 12 | Order.send_to_warehouse (event) | Ready to Ship creates a warehouse task | Submit under the threshold goes to the warehouse · Approve lets it ship |
+| 13 | Order.date_shipped (formula, on Shipped) | set by Ship | The warehouse ships the Order |
+| 14 | Order.date_shipped_by_ship (constraint) | PATCH date_shipped refused | Setting date_shipped directly is refused |
+| 15 | Order.withdraw_open_tasks (event) | cancel withdraws the approval task; cancel withdraws the warehouse task | Cancelling a Awaiting Approval Order withdraws its task · Cancelling a Ready to Ship Order withdraws its warehouse task |
+| 16 | SysTaskOrderFulfillment.task_status (Rule.state) | claim; release; ship | The warehouse ships the Order · Releasing a warehouse task puts it back in the queue |
+| 17 | SysTaskOrderFulfillment formulas (assigned_role, created_by, created_on, created_amount_total, claimed_by, claimed_on, decided_by, decided_on) | set on insert; claim; release; ship | Submit under the threshold goes to the warehouse · The warehouse ships the Order · Releasing a warehouse task puts it back in the queue |
+| 18 | SysTaskOrderFulfillment.ship_the_order (event) | Ship requests the Order's ship | The warehouse ships the Order |
+| 19 | SysTaskOrderFulfillment guards 1-4, 6, 10 | direct POST; claim by another team; ship by a non-holder; PATCH the holder; PATCH withdraw; PATCH the record; PATCH the decision; comment by a non-holder | A warehouse task cannot be posted directly · Only the warehouse can claim a warehouse task · Only the holder can ship · The holder cannot be changed directly · A warehouse task cannot be withdrawn directly · A warehouse task's record is kept · Who shipped cannot be set directly · Only the holder writes the comment |
+| 20 | Order.request_approval (event) | over the threshold creates an approval task for the sales managers, respond in 2 days | Submit over the threshold goes for approval |
+| 21 | SysTaskOrderApproval.task_status (Rule.state) | claim; approve; reject; escalate; withdraw | Approve lets it ship · Reject with a reason cancels the Order · A late approval is escalated to the sales director · Cancelling a Awaiting Approval Order withdraws its task |
+| 22 | SysTaskOrderApproval formulas (assigned_role, respond_by, escalated_on, created_*, claimed_*, decided_*) | set on insert; claim; decide; escalate | Submit over the threshold goes for approval · Approve lets it ship · A late approval is escalated to the sales director |
+| 23 | SysTaskOrderApproval.reject_needs_reason (required) | reject with no reason refused; with a reason accepted | Reject without a reason is refused · Reject with a reason cancels the Order |
+| 24 | SysTaskOrderApproval.decide_the_order (event) | approve -> Ready to Ship; reject -> Cancelled | Approve lets it ship · Reject with a reason cancels the Order |
+| 25 | SysTaskOrderApproval guards 1-7, 9, 10 | direct POST; claim by another team; own request; own Order, submitted by someone else; decide by a non-holder; PATCH the holder; PATCH escalate; PATCH withdraw; PATCH the record; PATCH the decision; comment by a non-holder | An approval task cannot be posted directly · Only the sales managers can claim an approval · You cannot approve your own request · You cannot approve an Order you placed, even if someone else submitted it · Only the holder can approve · The deadline cannot be changed directly · Escalation is only by the timer · An approval task cannot be withdrawn directly · An approval task's record is kept · Who decided cannot be set directly · Only the holder writes the comment on an approval |
+| 26 | DeadlineTimer approval_escalation | escalates once (second call refused); the director decides | A late approval is escalated to the sales director |
+| 27 | controls_by_admin, credit_limit_by_admin (guard 11) | sales changes a setting; a transition; a credit limit; an admin changes a credit limit | Only an admin changes the settings · Only an admin changes the transitions · Only an admin changes a credit limit · An admin changes a credit limit |
+| 28 | Order.shipping_publish (after-flush event, deferred) | fires on ship, the id only; does not fire on submit; does not fire again on a later change | Shipping an Order sends its id to order_shipped · Submitting an Order sends no message · Changing a shipped Order sends no second message |
 
-## Check Credit (`order_to_cash/place_order/check_credit.py`)
-
-| Rule | Scenarios planned | Scenario written |
-|---|---|---|
-| `Customer.credit_limit_check` (constraint, `<=`) | accepted; accepted at the boundary (balance = limit); rejected on create; rejected on a change | Order within the credit limit is accepted; Order exactly at the credit limit is accepted; Order over the credit limit is rejected; Raising a quantity over the credit limit is rejected |
-| `Customer.balance` (sum, where unshipped and not Cancelled) | create a child; change its value; delete it; move it to another Customer; leaves the where (shipped; cancelled) | Order within the credit limit is accepted; Changing a quantity adjusts the balance; Deleting an Item reduces the balance; Moving an Order to another Customer adjusts both balances; Order Fulfillment: Warehouse ships an Order; Order Fulfillment: Cancelling a Started Order |
-| `Order.amount_total` (sum) | create; change; delete; move an Item to another Order | Order within the credit limit is accepted; Changing a quantity adjusts the balance; Deleting an Item reduces the balance; Moving an Item to another Order adjusts both Orders |
-| `Item.amount` (formula: quantity * unit_price) | change quantity; change unit_price (through the product) | Changing a quantity adjusts the balance; Changing the Product re-copies the price |
-| `Item.unit_price` (copy from Product) | create (copied); change the Product (re-copied) | Order within the credit limit is accepted; Changing the Product re-copies the price |
-
-## Order Approval (`order_to_cash/order_approval.py`, `timers/order_to_cash/approval_escalation.py`)
-
-| Rule | Scenarios planned | Scenario written |
-|---|---|---|
-| `Order.to_approval_queue` (event: inserts the approval task) | fires over the threshold; does not fire at the threshold | Submitting an Order over 1,000 sends it for approval; Submitting an Order of exactly 1,000 needs no approval |
-| `needs_approval` (routing condition of the Order's Rule.state) | over 1,000 routed to Awaiting Approval; 1,000 routed to Ready to Ship | Submitting an Order over 1,000 sends it for approval; Submitting an Order of exactly 1,000 needs no approval |
-| `SysTaskOrderApproval.task_status` (Rule.state) | claim from Queued; second claim rejected; release; approve; reject; escalate; withdraw | Sales manager claims, and a second claim is rejected; Holder releases the task; Sales manager approves; Sales manager rejects with a reason; Approval not decided in time is escalated; Order Fulfillment: Cancelling an Order awaiting approval |
-| `assigned_role` (formula on insert or escalate) | sales_manager on insert; sales_director on escalate | Submitting an Order over 1,000 sends it for approval; Approval not decided in time is escalated |
-| `respond_by` (formula on insert or escalate) | 2 days on insert; 2 more days on escalate | Submitting an Order over 1,000 sends it for approval; Approval not decided in time is escalated |
-| `escalated_on` (formula on escalate) | set by the timer | Approval not decided in time is escalated |
-| `created_by`, `created_on` (formulas on insert) | sam, now | Submitting an Order over 1,000 sends it for approval |
-| `created_amount_total` (copy from Order) | the amount when created | Submitting an Order over 1,000 sends it for approval |
-| `claimed_by`, `claimed_on` (formulas on claim / release / escalate) | set on claim; cleared on release; cleared on escalate | Sales manager claims, and a second claim is rejected; Holder releases the task; Approval not decided in time is escalated |
-| `decided_by`, `decided_on`, `decided_amount_total` (formulas on approve / reject) | recorded on approve | Sales manager approves |
-| `reject_needs_reason` (Rule.required) | rejected without a comment; accepted with one | Reject without a reason is refused; Sales manager rejects with a reason |
-| `created_by_rule` (constraint) | a task POSTed directly is rejected | An approval task cannot be created directly |
-| `claim_by_team` (constraint) | another team's claim rejected; director's claim after escalation accepted, manager's rejected | Warehouse cannot claim an approval; Approval not decided in time is escalated |
-| `act_by_holder` (constraint) | another manager's approve rejected | Only the holder can approve |
-| `escalate_by_timer` (constraint) | a user's escalate rejected | A user cannot escalate |
-| `withdraw_on_cancel` (constraint) | a user's withdraw rejected | A user cannot withdraw an approval task |
-| `holder_by_action` (constraint) | PATCH of claimed_by rejected | Claimed By cannot be set by hand |
-| `SysTaskOrderApproval.decide_order` (event: requests approve / reject) | approve: Order Ready to Ship; reject: Order Cancelled | Sales manager approves; Sales manager rejects with a reason |
-| `Order.decided_on_task` (constraint) | approve on the Order itself rejected | An Order cannot be approved directly |
-| DeadlineTimer `approval_escalation` | escalates once; second run refused (409) | Approval not decided in time is escalated |
-
-## Order Fulfillment (`order_to_cash/order_fulfillment.py`)
-
-| Rule | Scenarios planned | Scenario written |
-|---|---|---|
-| `Order.order_status` (Rule.state) | new Order Started; submit; cancel from Started, Awaiting Approval, Ready to Ship; cancel a Shipped Order rejected; setting the state directly rejected | A new Order is Started; Submitting an Order of exactly 1,000 needs no approval; Cancelling a Started Order; Cancelling an Order awaiting approval; Cancelling an Order ready to ship; A Shipped Order cannot be cancelled; The status cannot be set directly |
-| `Order.item_count` (count) | create; delete; move an Item to another Order | Order within the credit limit is accepted; Submit without an Item is rejected; Moving an Item to another Order adjusts both Orders |
-| `Order.submit_needs_items` (constraint on submit) | rejected with no Item; accepted with one | Submit without an Item is rejected; Submitting an Order of exactly 1,000 needs no approval |
-| `Order.to_warehouse_queue` (event: inserts the fulfillment task) | fires on Ready to Ship (direct, and after approval) | Submitting an Order of exactly 1,000 needs no approval; Sales manager approves |
-| `Order.date_shipped` (formula on Shipped) | set to today on ship | Warehouse ships an Order |
-| `Order.ship_on_task` (constraint) | ship on the Order itself rejected | An Order cannot be shipped directly |
-| `Order.date_shipped_by_ship` (constraint) | PATCH of date_shipped rejected | date_shipped cannot be set by hand |
-| `Order.withdraw_open_tasks` (event) | cancel withdraws the open approval task; the open fulfillment task | Cancelling an Order awaiting approval; Cancelling an Order ready to ship |
-| `SysTaskOrderFulfillment.task_status` (Rule.state) | claim; ship; release | Warehouse ships an Order; Warehouse releases a claimed task |
-| `assigned_role`, `created_by`, `created_on` (formulas on insert) | warehouse | Submitting an Order of exactly 1,000 needs no approval |
-| `claimed_by`, `claimed_on` (formulas on claim / release) | set; cleared | Warehouse ships an Order; Warehouse releases a claimed task |
-| `decided_by`, `decided_on` (formulas on ship) | recorded | Warehouse ships an Order |
-| `created_by_rule`, `withdraw_on_cancel`, `holder_by_action` (constraints) | same shapes as the approval task's, which are tested there | NOT covered here: the same one-line constraints are tested on the approval task |
-| `claim_by_team` (constraint) | sales cannot claim a fulfillment task | Sales cannot claim a warehouse task |
-| `act_by_holder` (constraint) | another warehouse user cannot ship a claimed task | Only the holder can ship |
-| `SysTaskOrderFulfillment.ship_order` (event: requests the Order's ship) | task Shipped: Order Shipped | Warehouse ships an Order |
-
-## App Integration (`order_to_cash/app_integration.py`)
-
-| Rule | Scenarios planned | Scenario written |
-|---|---|---|
-| `Order.send_order_shipped` (event, after flush: Kafka topic `order_shipped`) | fires once on Shipped; does not fire before that, or on Cancel; does not fire again while Shipped | Shipping an Order tells the shipping company; No message before the Order ships; A cancelled Order sends no message; Changing a Shipped Order sends no second message |
-
-These check the logic log: the message and how often it is sent, with or without a broker. They do not check delivery.
-
-## Users (`security/declare_security.py`, `database/authentication_db.sqlite`)
-
-| Rule | Scenarios planned | Scenario written |
-|---|---|---|
-| The six people log in (password p) | one per user | Each person in the process logs in |
-| Their roles | covered where a role matters: the wrong team cannot claim, only the holder acts | Sales cannot claim a warehouse task; Only the holder can ship (and the approval task's) |
-
-## Close-out
-
-NOT covered: the fulfillment task's `created_by_rule`, `withdraw_on_cancel` and `holder_by_action` (same constraints as
-the approval task's, which are covered). Every other rule has at least one scenario.
+**NOT covered:** live Kafka delivery (no broker in this run: the message is checked in sys_outbox, status "Not Configured"); the
+timer's own hourly schedule (the debug service runs it on one row).

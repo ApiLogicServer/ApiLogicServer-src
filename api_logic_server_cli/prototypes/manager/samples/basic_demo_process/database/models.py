@@ -10,7 +10,7 @@ from sqlalchemy.ext.declarative import declarative_base
 # Alter this file per your database maintenance policy
 #    See https://apilogicserver.github.io/Docs/Project-Rebuild/#rebuilding
 #
-# Created:  December 23, 2026 14:56:25
+# Created:  December 27, 2026 22:26:15
 # Database: sqlite:////Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/basic_demo_process/database/db.sqlite
 # Dialect:  sqlite
 #
@@ -97,16 +97,32 @@ class Supplier(Base):  # type: ignore
 
 
 
+class SysApprovalTaskState(Base):  # type: ignore
+    __tablename__ = 'sys_approval_task_state'
+    _s_collection_name = 'SysApprovalTaskState'  # type: ignore
+
+    name = Column(Text, primary_key=True)
+    allow_client_generated_ids = True
+
+    # parent relationships (access parent)
+
+    # child relationships (access children)
+    SysApprovalTaskTransitionList : Mapped[List["SysApprovalTaskTransition"]] = relationship(foreign_keys='[SysApprovalTaskTransition.from_state]', back_populates="sys_approval_task_state")
+    SysApprovalTaskTransitionList1 : Mapped[List["SysApprovalTaskTransition"]] = relationship(foreign_keys='[SysApprovalTaskTransition.to_state]', back_populates="sys_approval_task_state1")
+    SysTaskOrderApprovalList : Mapped[List["SysTaskOrderApproval"]] = relationship(back_populates="sys_approval_task_state")
+
+
+
 class SysConfig(Base):  # type: ignore
     __tablename__ = 'sys_config'
     _s_collection_name = 'SysConfig'  # type: ignore
 
     id = Column(Integer, primary_key=True)
-    name = Column(Text, server_default=text("'system'"))
+    name = Column(Text)
     approval_threshold = Column(Numeric(15, 2), server_default=text("1000"))
     approval_respond_days = Column(Integer, server_default=text("2"))
     escalation_respond_days = Column(Integer, server_default=text("2"))
-    approval_role = Column(Text, server_default=text("'sales_manager'"))
+    approver_role = Column(Text, server_default=text("'sales_manager'"))
     escalation_role = Column(Text, server_default=text("'sales_director'"))
     fulfillment_role = Column(Text, server_default=text("'warehouse'"))
 
@@ -116,9 +132,9 @@ class SysConfig(Base):  # type: ignore
 
 
 
-class SysOrderApprovalState(Base):  # type: ignore
-    __tablename__ = 'sys_order_approval_state'
-    _s_collection_name = 'SysOrderApprovalState'  # type: ignore
+class SysFulfillmentTaskState(Base):  # type: ignore
+    __tablename__ = 'sys_fulfillment_task_state'
+    _s_collection_name = 'SysFulfillmentTaskState'  # type: ignore
 
     name = Column(Text, primary_key=True)
     allow_client_generated_ids = True
@@ -126,31 +142,15 @@ class SysOrderApprovalState(Base):  # type: ignore
     # parent relationships (access parent)
 
     # child relationships (access children)
-    SysOrderApprovalTransitionList : Mapped[List["SysOrderApprovalTransition"]] = relationship(foreign_keys='[SysOrderApprovalTransition.from_state]', back_populates="sys_order_approval_state")
-    SysOrderApprovalTransitionList1 : Mapped[List["SysOrderApprovalTransition"]] = relationship(foreign_keys='[SysOrderApprovalTransition.to_state]', back_populates="sys_order_approval_state1")
-    SysTaskOrderApprovalList : Mapped[List["SysTaskOrderApproval"]] = relationship(back_populates="sys_order_approval_state")
+    SysFulfillmentTaskTransitionList : Mapped[List["SysFulfillmentTaskTransition"]] = relationship(foreign_keys='[SysFulfillmentTaskTransition.from_state]', back_populates="sys_fulfillment_task_state")
+    SysFulfillmentTaskTransitionList1 : Mapped[List["SysFulfillmentTaskTransition"]] = relationship(foreign_keys='[SysFulfillmentTaskTransition.to_state]', back_populates="sys_fulfillment_task_state1")
+    SysTaskOrderFulfillmentList : Mapped[List["SysTaskOrderFulfillment"]] = relationship(back_populates="sys_fulfillment_task_state")
 
 
 
-class SysOrderFulfillmentState(Base):  # type: ignore
-    __tablename__ = 'sys_order_fulfillment_state'
-    _s_collection_name = 'SysOrderFulfillmentState'  # type: ignore
-
-    name = Column(Text, primary_key=True)
-    allow_client_generated_ids = True
-
-    # parent relationships (access parent)
-
-    # child relationships (access children)
-    SysOrderFulfillmentTransitionList : Mapped[List["SysOrderFulfillmentTransition"]] = relationship(foreign_keys='[SysOrderFulfillmentTransition.from_state]', back_populates="sys_order_fulfillment_state")
-    SysOrderFulfillmentTransitionList1 : Mapped[List["SysOrderFulfillmentTransition"]] = relationship(foreign_keys='[SysOrderFulfillmentTransition.to_state]', back_populates="sys_order_fulfillment_state1")
-    SysTaskOrderFulfillmentList : Mapped[List["SysTaskOrderFulfillment"]] = relationship(back_populates="sys_order_fulfillment_state")
-
-
-
-class SysOrderStatusState(Base):  # type: ignore
-    __tablename__ = 'sys_order_status_state'
-    _s_collection_name = 'SysOrderStatusState'  # type: ignore
+class SysOrderState(Base):  # type: ignore
+    __tablename__ = 'sys_order_state'
+    _s_collection_name = 'SysOrderState'  # type: ignore
 
     name = Column(Text, primary_key=True)
     allow_client_generated_ids = True
@@ -158,9 +158,30 @@ class SysOrderStatusState(Base):  # type: ignore
     # parent relationships (access parent)
 
     # child relationships (access children)
-    OrderList : Mapped[List["Order"]] = relationship(back_populates="sys_order_status_state")
-    SysOrderStatusTransitionList : Mapped[List["SysOrderStatusTransition"]] = relationship(foreign_keys='[SysOrderStatusTransition.from_state]', back_populates="sys_order_status_state")
-    SysOrderStatusTransitionList1 : Mapped[List["SysOrderStatusTransition"]] = relationship(foreign_keys='[SysOrderStatusTransition.to_state]', back_populates="sys_order_status_state1")
+    OrderList : Mapped[List["Order"]] = relationship(back_populates="sys_order_state")
+    SysOrderTransitionList : Mapped[List["SysOrderTransition"]] = relationship(foreign_keys='[SysOrderTransition.from_state]', back_populates="sys_order_state")
+    SysOrderTransitionList1 : Mapped[List["SysOrderTransition"]] = relationship(foreign_keys='[SysOrderTransition.to_state]', back_populates="sys_order_state1")
+
+
+
+class SysOutbox(Base):  # type: ignore
+    __tablename__ = 'sys_outbox'
+    _s_collection_name = 'SysOutbox'  # type: ignore
+
+    id = Column(Integer, primary_key=True)
+    topic = Column(Text, nullable=False)
+    message_key = Column(Text)
+    payload = Column(Text, nullable=False)
+    status = Column(Text, server_default=text("'Pending'"), nullable=False)
+    created_on = Column(DateTime, nullable=False)
+    claimed_on = Column(DateTime)
+    sent_on = Column(DateTime)
+    attempts = Column(Integer, server_default=text("0"), nullable=False)
+    last_error = Column(Text)
+
+    # parent relationships (access parent)
+
+    # child relationships (access children)
 
 
 
@@ -174,12 +195,13 @@ class Order(Base):  # type: ignore
     CreatedOn = Column(Date)
     date_shipped = Column(Date)
     amount_total : DECIMAL = Column(DECIMAL)
-    order_status = Column(ForeignKey('sys_order_status_state.name'), server_default=text("'Started'"))
+    order_status = Column(ForeignKey('sys_order_state.name'), server_default=text("'Started'"))
     item_count = Column(Integer, server_default=text("0"))
+    created_by : str = Column(String)
 
     # parent relationships (access parent)
     customer : Mapped["Customer"] = relationship(back_populates=("OrderList"))
-    sys_order_status_state : Mapped["SysOrderStatusState"] = relationship(back_populates=("OrderList"))
+    sys_order_state : Mapped["SysOrderState"] = relationship(back_populates=("OrderList"))
 
     # child relationships (access children)
     ItemList : Mapped[List["Item"]] = relationship(back_populates="order")
@@ -207,55 +229,55 @@ class ProductSupplier(Base):  # type: ignore
 
 
 
-class SysOrderApprovalTransition(Base):  # type: ignore
-    __tablename__ = 'sys_order_approval_transition'
-    _s_collection_name = 'SysOrderApprovalTransition'  # type: ignore
+class SysApprovalTaskTransition(Base):  # type: ignore
+    __tablename__ = 'sys_approval_task_transition'
+    _s_collection_name = 'SysApprovalTaskTransition'  # type: ignore
 
     id = Column(Integer, primary_key=True)
-    from_state = Column(ForeignKey('sys_order_approval_state.name'))
+    from_state = Column(ForeignKey('sys_approval_task_state.name'))
     action = Column(Text)
-    to_state = Column(ForeignKey('sys_order_approval_state.name'), nullable=False)
+    to_state = Column(ForeignKey('sys_approval_task_state.name'), nullable=False)
     condition = Column(Text)
 
     # parent relationships (access parent)
-    sys_order_approval_state : Mapped["SysOrderApprovalState"] = relationship(foreign_keys='[SysOrderApprovalTransition.from_state]', back_populates=("SysOrderApprovalTransitionList"))
-    sys_order_approval_state1 : Mapped["SysOrderApprovalState"] = relationship(foreign_keys='[SysOrderApprovalTransition.to_state]', back_populates=("SysOrderApprovalTransitionList1"))
+    sys_approval_task_state : Mapped["SysApprovalTaskState"] = relationship(foreign_keys='[SysApprovalTaskTransition.from_state]', back_populates=("SysApprovalTaskTransitionList"))
+    sys_approval_task_state1 : Mapped["SysApprovalTaskState"] = relationship(foreign_keys='[SysApprovalTaskTransition.to_state]', back_populates=("SysApprovalTaskTransitionList1"))
 
     # child relationships (access children)
 
 
 
-class SysOrderFulfillmentTransition(Base):  # type: ignore
-    __tablename__ = 'sys_order_fulfillment_transition'
-    _s_collection_name = 'SysOrderFulfillmentTransition'  # type: ignore
+class SysFulfillmentTaskTransition(Base):  # type: ignore
+    __tablename__ = 'sys_fulfillment_task_transition'
+    _s_collection_name = 'SysFulfillmentTaskTransition'  # type: ignore
 
     id = Column(Integer, primary_key=True)
-    from_state = Column(ForeignKey('sys_order_fulfillment_state.name'))
+    from_state = Column(ForeignKey('sys_fulfillment_task_state.name'))
     action = Column(Text)
-    to_state = Column(ForeignKey('sys_order_fulfillment_state.name'), nullable=False)
+    to_state = Column(ForeignKey('sys_fulfillment_task_state.name'), nullable=False)
     condition = Column(Text)
 
     # parent relationships (access parent)
-    sys_order_fulfillment_state : Mapped["SysOrderFulfillmentState"] = relationship(foreign_keys='[SysOrderFulfillmentTransition.from_state]', back_populates=("SysOrderFulfillmentTransitionList"))
-    sys_order_fulfillment_state1 : Mapped["SysOrderFulfillmentState"] = relationship(foreign_keys='[SysOrderFulfillmentTransition.to_state]', back_populates=("SysOrderFulfillmentTransitionList1"))
+    sys_fulfillment_task_state : Mapped["SysFulfillmentTaskState"] = relationship(foreign_keys='[SysFulfillmentTaskTransition.from_state]', back_populates=("SysFulfillmentTaskTransitionList"))
+    sys_fulfillment_task_state1 : Mapped["SysFulfillmentTaskState"] = relationship(foreign_keys='[SysFulfillmentTaskTransition.to_state]', back_populates=("SysFulfillmentTaskTransitionList1"))
 
     # child relationships (access children)
 
 
 
-class SysOrderStatusTransition(Base):  # type: ignore
-    __tablename__ = 'sys_order_status_transition'
-    _s_collection_name = 'SysOrderStatusTransition'  # type: ignore
+class SysOrderTransition(Base):  # type: ignore
+    __tablename__ = 'sys_order_transition'
+    _s_collection_name = 'SysOrderTransition'  # type: ignore
 
     id = Column(Integer, primary_key=True)
-    from_state = Column(ForeignKey('sys_order_status_state.name'))
+    from_state = Column(ForeignKey('sys_order_state.name'))
     action = Column(Text)
-    to_state = Column(ForeignKey('sys_order_status_state.name'), nullable=False)
+    to_state = Column(ForeignKey('sys_order_state.name'), nullable=False)
     condition = Column(Text)
 
     # parent relationships (access parent)
-    sys_order_status_state : Mapped["SysOrderStatusState"] = relationship(foreign_keys='[SysOrderStatusTransition.from_state]', back_populates=("SysOrderStatusTransitionList"))
-    sys_order_status_state1 : Mapped["SysOrderStatusState"] = relationship(foreign_keys='[SysOrderStatusTransition.to_state]', back_populates=("SysOrderStatusTransitionList1"))
+    sys_order_state : Mapped["SysOrderState"] = relationship(foreign_keys='[SysOrderTransition.from_state]', back_populates=("SysOrderTransitionList"))
+    sys_order_state1 : Mapped["SysOrderState"] = relationship(foreign_keys='[SysOrderTransition.to_state]', back_populates=("SysOrderTransitionList1"))
 
     # child relationships (access children)
 
@@ -280,42 +302,21 @@ class Item(Base):  # type: ignore
 
 
 
-class SysOutbox(Base):  # type: ignore
-    __tablename__ = 'sys_outbox'
-    _s_collection_name = 'SysOutbox'  # type: ignore
-
-    id = Column(Integer, primary_key=True)
-    topic = Column(Text, nullable=False)
-    message_key = Column(Text)
-    payload = Column(Text, nullable=False)
-    status = Column(Text, server_default=text("'Pending'"), nullable=False)
-    created_on = Column(DateTime, nullable=False)
-    claimed_on = Column(DateTime)
-    sent_on = Column(DateTime)
-    attempts = Column(Integer, server_default=text("0"), nullable=False)
-    last_error = Column(Text)
-
-    # parent relationships (access parent)
-
-    # child relationships (access children)
-
-
-
 class SysTaskOrderApproval(Base):  # type: ignore
     __tablename__ = 'sys_task_order_approval'
     _s_collection_name = 'SysTaskOrderApproval'  # type: ignore
 
     id = Column(Integer, primary_key=True)
     order_id = Column(ForeignKey('order.id'), nullable=False)
-    task_status = Column(ForeignKey('sys_order_approval_state.name'), server_default=text("'Queued'"))
+    task_status = Column(ForeignKey('sys_approval_task_state.name'), server_default=text("'Queued'"))
     assigned_role = Column(Text)
     claimed_by = Column(Text)
     claimed_on = Column(DateTime)
     respond_by = Column(DateTime)
     escalated_on = Column(DateTime)
-    reason = Column(Text)
     created_by = Column(Text)
     created_on = Column(DateTime)
+    reason = Column(Text)
     created_amount_total = Column(Numeric(15, 2))
     decided_by = Column(Text)
     decided_on = Column(DateTime)
@@ -324,7 +325,7 @@ class SysTaskOrderApproval(Base):  # type: ignore
 
     # parent relationships (access parent)
     order : Mapped["Order"] = relationship(back_populates=("SysTaskOrderApprovalList"))
-    sys_order_approval_state : Mapped["SysOrderApprovalState"] = relationship(back_populates=("SysTaskOrderApprovalList"))
+    sys_approval_task_state : Mapped["SysApprovalTaskState"] = relationship(back_populates=("SysTaskOrderApprovalList"))
 
     # child relationships (access children)
 
@@ -336,18 +337,20 @@ class SysTaskOrderFulfillment(Base):  # type: ignore
 
     id = Column(Integer, primary_key=True)
     order_id = Column(ForeignKey('order.id'), nullable=False)
-    task_status = Column(ForeignKey('sys_order_fulfillment_state.name'), server_default=text("'Queued'"))
+    task_status = Column(ForeignKey('sys_fulfillment_task_state.name'), server_default=text("'Queued'"))
     assigned_role = Column(Text)
     claimed_by = Column(Text)
     claimed_on = Column(DateTime)
-    reason = Column(Text)
     created_by = Column(Text)
     created_on = Column(DateTime)
+    reason = Column(Text)
+    created_amount_total = Column(Numeric(15, 2))
     decided_by = Column(Text)
     decided_on = Column(DateTime)
+    decision_comment = Column(Text)
 
     # parent relationships (access parent)
     order : Mapped["Order"] = relationship(back_populates=("SysTaskOrderFulfillmentList"))
-    sys_order_fulfillment_state : Mapped["SysOrderFulfillmentState"] = relationship(back_populates=("SysTaskOrderFulfillmentList"))
+    sys_fulfillment_task_state : Mapped["SysFulfillmentTaskState"] = relationship(back_populates=("SysTaskOrderFulfillmentList"))
 
     # child relationships (access children)

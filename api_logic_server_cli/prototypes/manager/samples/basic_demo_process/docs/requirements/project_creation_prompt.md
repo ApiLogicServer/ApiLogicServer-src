@@ -1,4 +1,4 @@
-Copied verbatim from samples/requirements/basic_demo_process/create_script.md. This sample was built from an earlier version of the prompt, in two files; App Integration was added on 12/26/2026, and implemented then. The requirements alone: [requirements_as_given.md](basic_demo_process/requirements_as_given.md); the per-requirement excerpts are in order_to_cash/.
+Copied verbatim from samples/requirements/basic_demo_process/create_script.md:
 
 ```text
 # Create basic_demo_process: Order to Cash

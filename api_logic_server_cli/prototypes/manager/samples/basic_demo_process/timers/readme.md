@@ -76,6 +76,10 @@ fine, eg `order_to_cash/past_due.py`). Every `.py` here is loaded, except `syste
    locked before its action is requested; a row another run holds, or that no longer qualifies, is skipped.
 5. **Run ids include the host** (`past_due_orders@2026-12-23T02:00:00/<pod>`), so you can tell replicas apart in the logs.
 
+6. **Deferred Kafka messages** (a project with a `sys_outbox` table) have a timer you did not write: `outbox_retry`, every
+   minute. With `external`, schedule it too. With `off`, a message that fails to send is not retried. It logs only the runs
+   that found something to send.
+
 **Testing a deadline (debug services)** - no waiting: back-date one row and run its timer on it. Development only
 (`APILOGICPROJECT_TIMER_DEBUG = true` in `config/default.env`), DeadlineTimers only:
 

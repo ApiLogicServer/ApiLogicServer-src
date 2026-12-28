@@ -1388,7 +1388,9 @@ Create a fully functional application and database
    | "It settles later in the transaction" (counts change during row logic) | Ordering is the engine's job: a formula re-derives when what it reads changes. |
    | "It inserts rows" (an activity, a notice, a log entry) | Posting: the event inserts only its own values; formulas on the target table derive the rest (logic_bank_patterns.md PATTERN 3c). |
    | "Only on this action, not every writer" | `when_condition` on the action. |
+   | "It builds a list of reasons or messages" | A formula per reason and one that joins them, if the row carries them; else a constraint per reason with `collect=True`. |
    | "The source is a chosen child, not a parent" | Derive the chosen row's key (a formula or early event), then `Rule.copy` from it. |
+   | "It is request mapping, in the API" | True for copying a field to a column. Not for a decision a rule could make from the stored data: a row that exists only under a condition (logic_patterns.md, Conditional row), a column set from a count or another row. Those belong in `logic/`, where every caller gets them. What only the request knows stays in the service (eg marking a row deleted because the form no longer lists it); what follows from it is logic. |
 
    *If every requirement has a rule: "None".*
 
@@ -1523,4 +1525,7 @@ Create a fully functional application and database
 8. **Business Logic Patterns:**
    - NEVER ad-lib business logic or missing conditions that are not explicitly defined in the spec.
      (This is why a missing domain-floor constraint such as `quantity > 0` is asked about, not added: list it as 🔴.)
+   - ONE EXCEPTION: a task table's guards (tasks_and_timers.md, section 1, "Guards: the closing check"), eg locked after
+     Submit, not your own request. Build them even if the spec is silent, and log each as an ad-lib as that section says.
+     They protect the process; they do not decide the business.
    - For derived flags or totals (like `clvs_eligible`), ALWAYS use declarative `Rule.formula` or `Rule.count` derivations instead of imperative `Rule.row_event` loops. `row_event` is for side effects (like sending an email or matching a record), NOT formulas.

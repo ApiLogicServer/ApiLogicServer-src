@@ -1,0 +1,19 @@
+   Only an admin changes a credit limit  - 2026-12-27 22:54:29,116 - logic_logger - INFO
+
+Logic Phase:		ROW LOGIC		(session=0x10f99a690, at=22:54:29.117, user=admin, request=POST /api/Customer/) (sqlalchemy before_flush)			 - 2026-12-27 22:54:29,117 - logic_logger - INFO
+..Customer[None] {Insert - client} id: None, name: Customer 225429116594, balance: 0, credit_limit: 1000, email: None, email_opt_out: None  row: 0x10fcef750  session: 0x10f99a690  ins_upd_dlt: ins, initial: ins - 2026-12-27 22:54:29,117 - logic_logger - INFO
+..Customer[None] {server aggregate_defaults: balance } id: None, name: Customer 225429116594, balance: 0, credit_limit: 1000, email: None, email_opt_out: None  row: 0x10fcef750  session: 0x10f99a690  ins_upd_dlt: ins, initial: ins - 2026-12-27 22:54:29,117 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10f99a690, at=22:54:29.117, user=admin, request=POST /api/Customer/)   										 - 2026-12-27 22:54:29,117 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10f99a690, at=22:54:29.118, user=admin, request=POST /api/Customer/)   										 - 2026-12-27 22:54:29,118 - logic_logger - INFO
+
+These Rules Fired (see Logic Phases, above, for actual order):		## - 2026-12-27 22:54:29,118 - logic_logger - INFO
+
+Logic Phase:		COMPLETE			(session=0x10f99a690, at=22:54:29.118, user=admin, request=POST /api/Customer/)       	 - 2026-12-27 22:54:29,118 - logic_logger - INFO
+
+Logic Phase:		ROW LOGIC		(session=0x10f99a580, at=22:54:29.120, user=sam, request=PATCH /api/Customer/39/) (sqlalchemy before_flush)			 - 2026-12-27 22:54:29,120 - logic_logger - INFO
+..Customer[39] {Update - client} id: 39, name: Customer 225429116594, balance: 0E-10, credit_limit:  [1000.0000000000-->] 999999, email: None, email_opt_out: None  row: 0x10fcc80d0  session: 0x10f99a580  ins_upd_dlt: upd, initial: upd - 2026-12-27 22:54:29,120 - logic_logger - INFO
+..Customer[39] {Constraint Failure (Customer.credit_limit_by_admin): Only an admin sets a Customer's credit limit} id: 39, name: Customer 225429116594, balance: 0E-10, credit_limit:  [1000.0000000000-->] 999999, email: None, email_opt_out: None  row: 0x10fcc80d0  session: 0x10f99a580  ins_upd_dlt: upd, initial: upd - 2026-12-27 22:54:29,121 - logic_logger - INFO
+
+These Rules Fired (see Logic Phases, above, for actual order):		## - 2026-12-27 22:54:29,121 - logic_logger - INFO
+  Customer		## - 2026-12-27 22:54:29,121 - logic_logger - INFO
+    1. Constraint Customer.credit_limit_by_admin 		## - 2026-12-27 22:54:29,121 - logic_logger - INFO

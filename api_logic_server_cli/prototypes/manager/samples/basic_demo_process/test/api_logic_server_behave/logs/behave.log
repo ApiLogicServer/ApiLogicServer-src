@@ -1,0 +1,566 @@
+Feature: About Sample # features/about.feature:6
+
+  Scenario: Transaction Processing                           # features/about.feature:8
+    Given Sample Database                                    # features/steps/about.py:8
+    When Transactions are submitted                          # features/steps/about.py:12
+    Then Enforce business policies with Logic (rules + code) # features/steps/about.py:16
+
+Feature: App Integration # features/app_integration.feature:1
+
+  Scenario: Shipping an Order sends its id to order_shipped  # features/app_integration.feature:3
+    Given the Order to Cash process                          # features/steps/order_to_cash.py:93
+    And a new Customer with credit limit 5000                # features/steps/order_to_cash.py:105
+    And sam places an Order of 2 Widget                      # features/steps/order_to_cash.py:115
+    And sam submits the Order                                # features/steps/order_to_cash.py:126
+    And wes presses claim on the fulfillment task            # features/steps/order_to_cash.py:136
+    When wes presses ship on the fulfillment task            # features/steps/order_to_cash.py:136
+    Then the order_shipped messages for the Order number 1   # features/steps/order_to_cash.py:335
+    And the order_shipped message is the Order id only       # features/steps/order_to_cash.py:341
+
+  Scenario: Submitting an Order sends no message           # features/app_integration.feature:13
+    Given the Order to Cash process                        # features/steps/order_to_cash.py:93
+    And a new Customer with credit limit 5000              # features/steps/order_to_cash.py:105
+    And sam places an Order of 2 Widget                    # features/steps/order_to_cash.py:115
+    When sam submits the Order                             # features/steps/order_to_cash.py:126
+    Then the order_shipped messages for the Order number 0 # features/steps/order_to_cash.py:335
+
+  Scenario: Changing a shipped Order sends no second message      # features/app_integration.feature:20
+    Given the Order to Cash process                               # features/steps/order_to_cash.py:93
+    And a new Customer with credit limit 5000                     # features/steps/order_to_cash.py:105
+    And sam places an Order of 2 Widget                           # features/steps/order_to_cash.py:115
+    And sam submits the Order                                     # features/steps/order_to_cash.py:126
+    And wes presses claim on the fulfillment task                 # features/steps/order_to_cash.py:136
+    And wes presses ship on the fulfillment task                  # features/steps/order_to_cash.py:136
+    When sam sets the Order notes to "delivered to the back door" # features/steps/order_to_cash.py:152
+    Then the request is accepted                                  # features/steps/order_to_cash.py:234
+    And the order_shipped messages for the Order number 1         # features/steps/order_to_cash.py:335
+
+Feature: Check Credit # features/check_credit.feature:1
+
+  Scenario: Order within the credit limit is accepted  # features/check_credit.feature:3
+    Given the Order to Cash process                    # features/steps/order_to_cash.py:93
+    And a new Customer with credit limit 1000          # features/steps/order_to_cash.py:105
+    When sam places an Order of 5 Widget               # features/steps/order_to_cash.py:115
+    Then the request is accepted                       # features/steps/order_to_cash.py:234
+    And the Item unit_price is 90                      # features/steps/order_to_cash.py:289
+    And the Item amount is 450                         # features/steps/order_to_cash.py:294
+    And the Order amount_total is 450                  # features/steps/order_to_cash.py:267
+    And the Customer balance is 450                    # features/steps/order_to_cash.py:256
+
+  Scenario: Order exactly at the credit limit is accepted  # features/check_credit.feature:13
+    Given the Order to Cash process                        # features/steps/order_to_cash.py:93
+    And a new Customer with credit limit 900               # features/steps/order_to_cash.py:105
+    When sam places an Order of 10 Widget                  # features/steps/order_to_cash.py:115
+    Then the request is accepted                           # features/steps/order_to_cash.py:234
+    And the Customer balance is 900                        # features/steps/order_to_cash.py:256
+
+  Scenario: Order over the credit limit is refused          # features/check_credit.feature:20
+    Given the Order to Cash process                         # features/steps/order_to_cash.py:93
+    And a new Customer with credit limit 500                # features/steps/order_to_cash.py:105
+    And sam places an empty Order                           # features/steps/order_to_cash.py:110
+    When sam adds 6 Widget to the Order                     # features/steps/order_to_cash.py:121
+    Then the request is refused with "exceeds credit limit" # features/steps/order_to_cash.py:239
+    And the Customer balance is 0                           # features/steps/order_to_cash.py:256
+
+  Scenario: Raising a quantity over the credit limit is refused  # features/check_credit.feature:28
+    Given the Order to Cash process                              # features/steps/order_to_cash.py:93
+    And a new Customer with credit limit 500                     # features/steps/order_to_cash.py:105
+    And sam places an Order of 5 Widget                          # features/steps/order_to_cash.py:115
+    When sam changes the Item quantity to 6                      # features/steps/order_to_cash.py:167
+    Then the request is refused with "exceeds credit limit"      # features/steps/order_to_cash.py:239
+    And the Customer balance is 450                              # features/steps/order_to_cash.py:256
+
+  Scenario: Changing a quantity adjusts the totals  # features/check_credit.feature:36
+    Given the Order to Cash process                 # features/steps/order_to_cash.py:93
+    And a new Customer with credit limit 5000       # features/steps/order_to_cash.py:105
+    And sam places an Order of 2 Gadget             # features/steps/order_to_cash.py:115
+    When sam changes the Item quantity to 3         # features/steps/order_to_cash.py:167
+    Then the request is accepted                    # features/steps/order_to_cash.py:234
+    And the Item amount is 450                      # features/steps/order_to_cash.py:294
+    And the Order amount_total is 450               # features/steps/order_to_cash.py:267
+    And the Customer balance is 450                 # features/steps/order_to_cash.py:256
+
+  Scenario: Deleting an Item adjusts the totals  # features/check_credit.feature:46
+    Given the Order to Cash process              # features/steps/order_to_cash.py:93
+    And a new Customer with credit limit 5000    # features/steps/order_to_cash.py:105
+    And sam places an Order of 2 Gadget          # features/steps/order_to_cash.py:115
+    And sam adds 1 Widget to the Order           # features/steps/order_to_cash.py:121
+    When sam deletes the Item                    # features/steps/order_to_cash.py:187
+    Then the request is accepted                 # features/steps/order_to_cash.py:234
+    And the Order amount_total is 300            # features/steps/order_to_cash.py:267
+    And the Customer balance is 300              # features/steps/order_to_cash.py:256
+
+  Scenario: Moving an Order to another Customer adjusts both balances  # features/check_credit.feature:56
+    Given the Order to Cash process                                    # features/steps/order_to_cash.py:93
+    And a new Customer with credit limit 5000                          # features/steps/order_to_cash.py:105
+    And a second new Customer with credit limit 5000                   # features/steps/order_to_cash.py:100
+    And sam places an Order of 2 Gadget                                # features/steps/order_to_cash.py:115
+    When sam moves the Order to the second Customer                    # features/steps/order_to_cash.py:197
+    Then the request is accepted                                       # features/steps/order_to_cash.py:234
+    And the Customer balance is 0                                      # features/steps/order_to_cash.py:256
+    And the second Customer balance is 300                             # features/steps/order_to_cash.py:251
+
+  Scenario: Moving an Item to another Order adjusts both Orders  # features/check_credit.feature:66
+    Given the Order to Cash process                              # features/steps/order_to_cash.py:93
+    And a new Customer with credit limit 5000                    # features/steps/order_to_cash.py:105
+    And sam places an Order of 2 Gadget                          # features/steps/order_to_cash.py:115
+    When sam moves the Item to a new Order                       # features/steps/order_to_cash.py:202
+    Then the request is accepted                                 # features/steps/order_to_cash.py:234
+    And the Order amount_total is 0                              # features/steps/order_to_cash.py:267
+    And the new Order amount_total is 300                        # features/steps/order_to_cash.py:262
+    And the Customer balance is 300                              # features/steps/order_to_cash.py:256
+
+  Scenario: Changing the Product re-copies the price  # features/check_credit.feature:76
+    Given the Order to Cash process                   # features/steps/order_to_cash.py:93
+    And a new Customer with credit limit 5000         # features/steps/order_to_cash.py:105
+    And sam places an Order of 2 Widget               # features/steps/order_to_cash.py:115
+    When sam changes the Item product to Gadget       # features/steps/order_to_cash.py:182
+    Then the request is accepted                      # features/steps/order_to_cash.py:234
+    And the Item unit_price is 150                    # features/steps/order_to_cash.py:289
+    And the Item amount is 300                        # features/steps/order_to_cash.py:294
+    And the Customer balance is 300                   # features/steps/order_to_cash.py:256
+
+  Scenario: Changing the price directly is refused                       # features/check_credit.feature:86
+    Given the Order to Cash process                                      # features/steps/order_to_cash.py:93
+    And a new Customer with credit limit 5000                            # features/steps/order_to_cash.py:105
+    And sam places an Order of 2 Widget                                  # features/steps/order_to_cash.py:115
+    When sam changes the Item unit_price to 1                            # features/steps/order_to_cash.py:177
+    Then the request is refused with "unit_price comes from the Product" # features/steps/order_to_cash.py:239
+    And the Item amount is 180                                           # features/steps/order_to_cash.py:294
+
+  Scenario: Shipping an Order takes it out of the balance  # features/check_credit.feature:94
+    Given the Order to Cash process                        # features/steps/order_to_cash.py:93
+    And a new Customer with credit limit 5000              # features/steps/order_to_cash.py:105
+    And sam places an Order of 2 Gadget                    # features/steps/order_to_cash.py:115
+    And sam submits the Order                              # features/steps/order_to_cash.py:126
+    And wes presses claim on the fulfillment task          # features/steps/order_to_cash.py:136
+    When wes presses ship on the fulfillment task          # features/steps/order_to_cash.py:136
+    Then the request is accepted                           # features/steps/order_to_cash.py:234
+    And the Customer balance is 0                          # features/steps/order_to_cash.py:256
+
+  Scenario: Cancelling an Order takes it out of the balance  # features/check_credit.feature:104
+    Given the Order to Cash process                          # features/steps/order_to_cash.py:93
+    And a new Customer with credit limit 5000                # features/steps/order_to_cash.py:105
+    And sam places an Order of 2 Gadget                      # features/steps/order_to_cash.py:115
+    When sam presses cancel on the Order                     # features/steps/order_to_cash.py:131
+    Then the request is accepted                             # features/steps/order_to_cash.py:234
+    And the Order status is "Cancelled"                      # features/steps/order_to_cash.py:278
+    And the Customer balance is 0                            # features/steps/order_to_cash.py:256
+
+Feature: Order Approval # features/order_approval.feature:1
+
+  Scenario: Submit over the threshold goes for approval        # features/order_approval.feature:3
+    Given the Order to Cash process                            # features/steps/order_to_cash.py:93
+    And a new Customer with credit limit 5000                  # features/steps/order_to_cash.py:105
+    And sam places an Order of 8 Gadget                        # features/steps/order_to_cash.py:115
+    When sam submits the Order                                 # features/steps/order_to_cash.py:126
+    Then the request is accepted                               # features/steps/order_to_cash.py:234
+    And the Order status is "Awaiting Approval"                # features/steps/order_to_cash.py:278
+    And the approval task is "Queued" for role "sales_manager" # features/steps/order_to_cash.py:305
+    And the approval task respond_by is 2 days from now        # features/steps/order_to_cash.py:311
+    And the approval task created_by is "sam"                  # features/steps/order_to_cash.py:318
+    And the Order has no fulfillment task                      # features/steps/order_to_cash.py:300
+
+  Scenario: Approve lets it ship                                 # features/order_approval.feature:15
+    Given the Order to Cash process                              # features/steps/order_to_cash.py:93
+    And a new Customer with credit limit 5000                    # features/steps/order_to_cash.py:105
+    And sam places an Order of 8 Gadget                          # features/steps/order_to_cash.py:115
+    And sam submits the Order                                    # features/steps/order_to_cash.py:126
+    And joe presses claim on the approval task                   # features/steps/order_to_cash.py:136
+    When joe presses approve on the approval task                # features/steps/order_to_cash.py:136
+    Then the request is accepted                                 # features/steps/order_to_cash.py:234
+    And the approval task is "Approved" for role "sales_manager" # features/steps/order_to_cash.py:305
+    And the approval task decided_by is "joe"                    # features/steps/order_to_cash.py:318
+    And the Order status is "Ready to Ship"                      # features/steps/order_to_cash.py:278
+    And the fulfillment task is "Queued" for role "warehouse"    # features/steps/order_to_cash.py:305
+
+  Scenario: Reject without a reason is refused                  # features/order_approval.feature:28
+    Given the Order to Cash process                             # features/steps/order_to_cash.py:93
+    And a new Customer with credit limit 5000                   # features/steps/order_to_cash.py:105
+    And sam places an Order of 8 Gadget                         # features/steps/order_to_cash.py:115
+    And sam submits the Order                                   # features/steps/order_to_cash.py:126
+    And joe presses claim on the approval task                  # features/steps/order_to_cash.py:136
+    When joe presses reject on the approval task                # features/steps/order_to_cash.py:136
+    Then the request is refused with "Reject requires a reason" # features/steps/order_to_cash.py:239
+    And the Order status is "Awaiting Approval"                 # features/steps/order_to_cash.py:278
+
+  Scenario: Reject with a reason cancels the Order                                    # features/order_approval.feature:38
+    Given the Order to Cash process                                                   # features/steps/order_to_cash.py:93
+    And a new Customer with credit limit 5000                                         # features/steps/order_to_cash.py:105
+    And sam places an Order of 8 Gadget                                               # features/steps/order_to_cash.py:115
+    And sam submits the Order                                                         # features/steps/order_to_cash.py:126
+    And joe presses claim on the approval task                                        # features/steps/order_to_cash.py:136
+    And joe sets the approval task decision_comment to "too large for a new customer" # features/steps/order_to_cash.py:147
+    When joe presses reject on the approval task                                      # features/steps/order_to_cash.py:136
+    Then the request is accepted                                                      # features/steps/order_to_cash.py:234
+    And the approval task is "Rejected" for role "sales_manager"                      # features/steps/order_to_cash.py:305
+    And the Order status is "Cancelled"                                               # features/steps/order_to_cash.py:278
+    And the Customer balance is 0                                                     # features/steps/order_to_cash.py:256
+    And the Order has no fulfillment task                                             # features/steps/order_to_cash.py:300
+
+  Scenario: A late approval is escalated to the sales director   # features/order_approval.feature:52
+    Given the Order to Cash process                              # features/steps/order_to_cash.py:93
+    And a new Customer with credit limit 5000                    # features/steps/order_to_cash.py:105
+    And sam places an Order of 8 Gadget                          # features/steps/order_to_cash.py:115
+    And sam submits the Order                                    # features/steps/order_to_cash.py:126
+    And joe presses claim on the approval task                   # features/steps/order_to_cash.py:136
+    When the approval deadline passes                            # features/steps/order_to_cash.py:208
+    Then the approval task is "Queued" for role "sales_director" # features/steps/order_to_cash.py:305
+    And the approval task claimed_by is "None"                   # features/steps/order_to_cash.py:318
+    And the approval task respond_by is 2 days from now          # features/steps/order_to_cash.py:311
+    And the timer cannot escalate the approval task again        # features/steps/order_to_cash.py:324
+    And joe cannot claim the approval task                       # features/steps/order_to_cash.py:141
+    And pat presses claim on the approval task                   # features/steps/order_to_cash.py:136
+    And pat presses approve on the approval task                 # features/steps/order_to_cash.py:136
+    And the Order status is "Ready to Ship"                      # features/steps/order_to_cash.py:278
+
+  Scenario: Cancelling a Awaiting Approval Order withdraws its task  # features/order_approval.feature:68
+    Given the Order to Cash process                                  # features/steps/order_to_cash.py:93
+    And a new Customer with credit limit 5000                        # features/steps/order_to_cash.py:105
+    And sam places an Order of 8 Gadget                              # features/steps/order_to_cash.py:115
+    And sam submits the Order                                        # features/steps/order_to_cash.py:126
+    When sam presses cancel on the Order                             # features/steps/order_to_cash.py:131
+    Then the Order status is "Cancelled"                             # features/steps/order_to_cash.py:278
+    And the approval task is "Withdrawn" for role "sales_manager"    # features/steps/order_to_cash.py:305
+
+  Scenario: An approval task cannot be posted directly      # features/order_approval.feature:77
+    Given the Order to Cash process                         # features/steps/order_to_cash.py:93
+    And a new Customer with credit limit 5000               # features/steps/order_to_cash.py:105
+    And sam places an Order of 8 Gadget                     # features/steps/order_to_cash.py:115
+    When joe posts an approval task for the Order           # features/steps/order_to_cash.py:157
+    Then the request is refused with "created by the rules" # features/steps/order_to_cash.py:239
+
+  Scenario: Only the sales managers can claim an approval            # features/order_approval.feature:84
+    Given the Order to Cash process                                  # features/steps/order_to_cash.py:93
+    And a new Customer with credit limit 5000                        # features/steps/order_to_cash.py:105
+    And sam places an Order of 8 Gadget                              # features/steps/order_to_cash.py:115
+    And sam submits the Order                                        # features/steps/order_to_cash.py:126
+    When wes presses claim on the approval task                      # features/steps/order_to_cash.py:136
+    Then the request is refused with "is for the sales_manager team" # features/steps/order_to_cash.py:239
+
+  Scenario: You cannot approve your own request                            # features/order_approval.feature:92
+    Given the Order to Cash process                                        # features/steps/order_to_cash.py:93
+    And a new Customer with credit limit 5000                              # features/steps/order_to_cash.py:105
+    And joe places an Order of 8 Gadget                                    # features/steps/order_to_cash.py:115
+    And joe submits the Order                                              # features/steps/order_to_cash.py:126
+    When joe presses claim on the approval task                            # features/steps/order_to_cash.py:136
+    Then the request is refused with "you cannot approve your own request" # features/steps/order_to_cash.py:239
+
+  Scenario: You cannot approve an Order you placed, even if someone else submitted it  # features/order_approval.feature:100
+    Given the Order to Cash process                                                    # features/steps/order_to_cash.py:93
+    And a new Customer with credit limit 5000                                          # features/steps/order_to_cash.py:105
+    And joe places an Order of 8 Gadget                                                # features/steps/order_to_cash.py:115
+    And sam submits the Order                                                          # features/steps/order_to_cash.py:126
+    When joe presses claim on the approval task                                        # features/steps/order_to_cash.py:136
+    Then the request is refused with "you cannot approve your own request"             # features/steps/order_to_cash.py:239
+
+  Scenario: Only the holder can approve                               # features/order_approval.feature:108
+    Given the Order to Cash process                                   # features/steps/order_to_cash.py:93
+    And a new Customer with credit limit 5000                         # features/steps/order_to_cash.py:105
+    And sam places an Order of 8 Gadget                               # features/steps/order_to_cash.py:115
+    And sam submits the Order                                         # features/steps/order_to_cash.py:126
+    And joe presses claim on the approval task                        # features/steps/order_to_cash.py:136
+    When ann presses approve on the approval task                     # features/steps/order_to_cash.py:136
+    Then the request is refused with "only the person who claimed it" # features/steps/order_to_cash.py:239
+    And the Order status is "Awaiting Approval"                       # features/steps/order_to_cash.py:278
+
+  Scenario: The deadline cannot be changed directly                                           # features/order_approval.feature:118
+    Given the Order to Cash process                                                           # features/steps/order_to_cash.py:93
+    And a new Customer with credit limit 5000                                                 # features/steps/order_to_cash.py:105
+    And sam places an Order of 8 Gadget                                                       # features/steps/order_to_cash.py:115
+    And sam submits the Order                                                                 # features/steps/order_to_cash.py:126
+    When joe sets the approval task respond_by to "2030-01-01 00:00:00"                       # features/steps/order_to_cash.py:147
+    Then the request is refused with "change only by Claim, Release and the escalation timer" # features/steps/order_to_cash.py:239
+
+  Scenario: Escalation is only by the timer                            # features/order_approval.feature:126
+    Given the Order to Cash process                                    # features/steps/order_to_cash.py:93
+    And a new Customer with credit limit 5000                          # features/steps/order_to_cash.py:105
+    And sam places an Order of 8 Gadget                                # features/steps/order_to_cash.py:115
+    And sam submits the Order                                          # features/steps/order_to_cash.py:126
+    When joe sets the approval task task_action to "escalate"          # features/steps/order_to_cash.py:147
+    Then the request is refused with "escalation is done by the timer" # features/steps/order_to_cash.py:239
+
+  Scenario: An approval task cannot be withdrawn directly           # features/order_approval.feature:134
+    Given the Order to Cash process                                 # features/steps/order_to_cash.py:93
+    And a new Customer with credit limit 5000                       # features/steps/order_to_cash.py:105
+    And sam places an Order of 8 Gadget                             # features/steps/order_to_cash.py:115
+    And sam submits the Order                                       # features/steps/order_to_cash.py:126
+    When joe sets the approval task task_action to "withdraw"       # features/steps/order_to_cash.py:147
+    Then the request is refused with "withdrawn only by cancelling" # features/steps/order_to_cash.py:239
+
+  Scenario: An approval task's record is kept           # features/order_approval.feature:142
+    Given the Order to Cash process                     # features/steps/order_to_cash.py:93
+    And a new Customer with credit limit 5000           # features/steps/order_to_cash.py:105
+    And sam places an Order of 8 Gadget                 # features/steps/order_to_cash.py:115
+    And sam submits the Order                           # features/steps/order_to_cash.py:126
+    When joe sets the approval task created_by to "joe" # features/steps/order_to_cash.py:147
+    Then the request is refused with "record"           # features/steps/order_to_cash.py:239
+
+  Scenario: Who decided cannot be set directly                       # features/order_approval.feature:150
+    Given the Order to Cash process                                  # features/steps/order_to_cash.py:93
+    And a new Customer with credit limit 5000                        # features/steps/order_to_cash.py:105
+    And sam places an Order of 8 Gadget                              # features/steps/order_to_cash.py:115
+    And sam submits the Order                                        # features/steps/order_to_cash.py:126
+    When joe sets the approval task decided_by to "joe"              # features/steps/order_to_cash.py:147
+    Then the request is refused with "set only by Approve or Reject" # features/steps/order_to_cash.py:239
+
+  Scenario: Only the holder writes the comment on an approval        # features/order_approval.feature:158
+    Given the Order to Cash process                                  # features/steps/order_to_cash.py:93
+    And a new Customer with credit limit 5000                        # features/steps/order_to_cash.py:105
+    And sam places an Order of 8 Gadget                              # features/steps/order_to_cash.py:115
+    And sam submits the Order                                        # features/steps/order_to_cash.py:126
+    And joe presses claim on the approval task                       # features/steps/order_to_cash.py:136
+    When ann sets the approval task decision_comment to "approve it" # features/steps/order_to_cash.py:147
+    Then the request is refused with "only the person holding it"    # features/steps/order_to_cash.py:239
+
+  Scenario: Only an admin changes the settings       # features/order_approval.feature:167
+    Given the Order to Cash process                  # features/steps/order_to_cash.py:93
+    When joe sets the approval_threshold to 999999   # features/steps/order_to_cash.py:216
+    Then the request is refused with "Only an admin" # features/steps/order_to_cash.py:239
+
+  Scenario: Only an admin changes the transitions                   # features/order_approval.feature:172
+    Given the Order to Cash process                                 # features/steps/order_to_cash.py:93
+    When joe sets the condition of the submit transition to "never" # features/steps/order_to_cash.py:221
+    Then the request is refused with "Only an admin"                # features/steps/order_to_cash.py:239
+
+  Scenario: Only an admin changes a credit limit                                    # features/order_approval.feature:177
+    Given the Order to Cash process                                                 # features/steps/order_to_cash.py:93
+    And a new Customer with credit limit 1000                                       # features/steps/order_to_cash.py:105
+    When sam sets the Customer credit limit to 999999                               # features/steps/order_to_cash.py:227
+    Then the request is refused with "Only an admin sets a Customer's credit limit" # features/steps/order_to_cash.py:239
+
+  Scenario: An admin changes a credit limit           # features/order_approval.feature:183
+    Given the Order to Cash process                   # features/steps/order_to_cash.py:93
+    And a new Customer with credit limit 1000         # features/steps/order_to_cash.py:105
+    When admin sets the Customer credit limit to 2000 # features/steps/order_to_cash.py:227
+    Then the request is accepted                      # features/steps/order_to_cash.py:234
+
+Feature: Order Fulfillment # features/order_fulfillment.feature:1
+
+  Scenario: A new Order is Started            # features/order_fulfillment.feature:3
+    Given the Order to Cash process           # features/steps/order_to_cash.py:93
+    And a new Customer with credit limit 5000 # features/steps/order_to_cash.py:105
+    When sam places an Order of 1 Widget      # features/steps/order_to_cash.py:115
+    Then the Order status is "Started"        # features/steps/order_to_cash.py:278
+    And the Order has no fulfillment task     # features/steps/order_to_cash.py:300
+
+  Scenario: Item count follows the Items      # features/order_fulfillment.feature:10
+    Given the Order to Cash process           # features/steps/order_to_cash.py:93
+    And a new Customer with credit limit 5000 # features/steps/order_to_cash.py:105
+    And sam places an Order of 1 Widget       # features/steps/order_to_cash.py:115
+    And sam adds 1 Gadget to the Order        # features/steps/order_to_cash.py:121
+    And the Order item_count is 2             # features/steps/order_to_cash.py:273
+    When sam deletes the Item                 # features/steps/order_to_cash.py:187
+    Then the Order item_count is 1            # features/steps/order_to_cash.py:273
+
+  Scenario: Submitting an empty Order is refused               # features/order_fulfillment.feature:19
+    Given the Order to Cash process                            # features/steps/order_to_cash.py:93
+    And a new Customer with credit limit 5000                  # features/steps/order_to_cash.py:105
+    And sam places an empty Order                              # features/steps/order_to_cash.py:110
+    When sam submits the Order                                 # features/steps/order_to_cash.py:126
+    Then the request is refused with "needs at least one Item" # features/steps/order_to_cash.py:239
+    And the Order status is "Started"                          # features/steps/order_to_cash.py:278
+
+  Scenario: Submit under the threshold goes to the warehouse  # features/order_fulfillment.feature:27
+    Given the Order to Cash process                           # features/steps/order_to_cash.py:93
+    And a new Customer with credit limit 5000                 # features/steps/order_to_cash.py:105
+    And sam places an Order of 2 Widget                       # features/steps/order_to_cash.py:115
+    When sam submits the Order                                # features/steps/order_to_cash.py:126
+    Then the request is accepted                              # features/steps/order_to_cash.py:234
+    And the Order status is "Ready to Ship"                   # features/steps/order_to_cash.py:278
+    And the Order has no approval task                        # features/steps/order_to_cash.py:300
+    And the fulfillment task is "Queued" for role "warehouse" # features/steps/order_to_cash.py:305
+    And the fulfillment task created_by is "sam"              # features/steps/order_to_cash.py:318
+
+  Scenario: Submit at exactly the threshold goes to the warehouse  # features/order_fulfillment.feature:38
+    Given the Order to Cash process                                # features/steps/order_to_cash.py:93
+    And a new Customer with credit limit 5000                      # features/steps/order_to_cash.py:105
+    And sam places an Order of 5 Egyptian Cotton Sheets            # features/steps/order_to_cash.py:115
+    When sam submits the Order                                     # features/steps/order_to_cash.py:126
+    Then the Order amount_total is 1000                            # features/steps/order_to_cash.py:267
+    And the Order status is "Ready to Ship"                        # features/steps/order_to_cash.py:278
+    And the Order has no approval task                             # features/steps/order_to_cash.py:300
+
+  Scenario: The warehouse ships the Order                      # features/order_fulfillment.feature:47
+    Given the Order to Cash process                            # features/steps/order_to_cash.py:93
+    And a new Customer with credit limit 5000                  # features/steps/order_to_cash.py:105
+    And sam places an Order of 2 Widget                        # features/steps/order_to_cash.py:115
+    And sam submits the Order                                  # features/steps/order_to_cash.py:126
+    And wes presses claim on the fulfillment task              # features/steps/order_to_cash.py:136
+    When wes presses ship on the fulfillment task              # features/steps/order_to_cash.py:136
+    Then the request is accepted                               # features/steps/order_to_cash.py:234
+    And the fulfillment task is "Shipped" for role "warehouse" # features/steps/order_to_cash.py:305
+    And the fulfillment task decided_by is "wes"               # features/steps/order_to_cash.py:318
+    And the Order status is "Shipped"                          # features/steps/order_to_cash.py:278
+    And the Order date_shipped is today                        # features/steps/order_to_cash.py:284
+
+  Scenario: Releasing a warehouse task puts it back in the queue  # features/order_fulfillment.feature:60
+    Given the Order to Cash process                               # features/steps/order_to_cash.py:93
+    And a new Customer with credit limit 5000                     # features/steps/order_to_cash.py:105
+    And sam places an Order of 2 Widget                           # features/steps/order_to_cash.py:115
+    And sam submits the Order                                     # features/steps/order_to_cash.py:126
+    And wes presses claim on the fulfillment task                 # features/steps/order_to_cash.py:136
+    And the fulfillment task claimed_by is "wes"                  # features/steps/order_to_cash.py:318
+    When wes presses release on the fulfillment task              # features/steps/order_to_cash.py:136
+    Then the fulfillment task is "Queued" for role "warehouse"    # features/steps/order_to_cash.py:305
+    And the fulfillment task claimed_by is "None"                 # features/steps/order_to_cash.py:318
+
+  Scenario: Cancelling a Ready to Ship Order withdraws its warehouse task  # features/order_fulfillment.feature:71
+    Given the Order to Cash process                                        # features/steps/order_to_cash.py:93
+    And a new Customer with credit limit 5000                              # features/steps/order_to_cash.py:105
+    And sam places an Order of 2 Widget                                    # features/steps/order_to_cash.py:115
+    And sam submits the Order                                              # features/steps/order_to_cash.py:126
+    When sam presses cancel on the Order                                   # features/steps/order_to_cash.py:131
+    Then the Order status is "Cancelled"                                   # features/steps/order_to_cash.py:278
+    And the fulfillment task is "Withdrawn" for role "warehouse"           # features/steps/order_to_cash.py:305
+
+  Scenario: A shipped Order cannot be cancelled   # features/order_fulfillment.feature:80
+    Given the Order to Cash process               # features/steps/order_to_cash.py:93
+    And a new Customer with credit limit 5000     # features/steps/order_to_cash.py:105
+    And sam places an Order of 2 Widget           # features/steps/order_to_cash.py:115
+    And sam submits the Order                     # features/steps/order_to_cash.py:126
+    And wes presses claim on the fulfillment task # features/steps/order_to_cash.py:136
+    And wes presses ship on the fulfillment task  # features/steps/order_to_cash.py:136
+    When sam presses cancel on the Order          # features/steps/order_to_cash.py:131
+    Then the request is refused                   # features/steps/order_to_cash.py:246
+    And the Order status is "Shipped"             # features/steps/order_to_cash.py:278
+
+  Scenario: A submitted Order's Items cannot change  # features/order_fulfillment.feature:91
+    Given the Order to Cash process                  # features/steps/order_to_cash.py:93
+    And a new Customer with credit limit 5000        # features/steps/order_to_cash.py:105
+    And sam places an Order of 2 Widget              # features/steps/order_to_cash.py:115
+    And sam submits the Order                        # features/steps/order_to_cash.py:126
+    When sam changes the Item quantity to 3          # features/steps/order_to_cash.py:167
+    Then the request is refused with "cannot change" # features/steps/order_to_cash.py:239
+    And the Order amount_total is 180                # features/steps/order_to_cash.py:267
+
+  Scenario: A submitted Order's Items cannot be swapped for the same total  # features/order_fulfillment.feature:100
+    Given the Order to Cash process                                         # features/steps/order_to_cash.py:93
+    And a new Customer with credit limit 5000                               # features/steps/order_to_cash.py:105
+    And sam places an Order of 3 Gadget                                     # features/steps/order_to_cash.py:115
+    And sam submits the Order                                               # features/steps/order_to_cash.py:126
+    When sam swaps the Item for 5 Widget                                    # features/steps/order_to_cash.py:172
+    Then the request is refused with "its Items cannot change"              # features/steps/order_to_cash.py:239
+    And the Order amount_total is 450                                       # features/steps/order_to_cash.py:267
+
+  Scenario: A submitted Order's Customer cannot change  # features/order_fulfillment.feature:109
+    Given the Order to Cash process                     # features/steps/order_to_cash.py:93
+    And a new Customer with credit limit 5000           # features/steps/order_to_cash.py:105
+    And a second new Customer with credit limit 5000    # features/steps/order_to_cash.py:100
+    And sam places an Order of 2 Widget                 # features/steps/order_to_cash.py:115
+    And sam submits the Order                           # features/steps/order_to_cash.py:126
+    When sam moves the Order to the second Customer     # features/steps/order_to_cash.py:197
+    Then the request is refused with "cannot change"    # features/steps/order_to_cash.py:239
+    And the second Customer balance is 0                # features/steps/order_to_cash.py:251
+
+  Scenario: A submitted Order cannot be deleted      # features/order_fulfillment.feature:119
+    Given the Order to Cash process                  # features/steps/order_to_cash.py:93
+    And a new Customer with credit limit 5000        # features/steps/order_to_cash.py:105
+    And sam places an Order of 2 Widget              # features/steps/order_to_cash.py:115
+    And sam submits the Order                        # features/steps/order_to_cash.py:126
+    When sam deletes the Order                       # features/steps/order_to_cash.py:192
+    Then the request is refused with "cannot change" # features/steps/order_to_cash.py:239
+
+  Scenario: A Started Order can be deleted    # features/order_fulfillment.feature:127
+    Given the Order to Cash process           # features/steps/order_to_cash.py:93
+    And a new Customer with credit limit 5000 # features/steps/order_to_cash.py:105
+    And sam places an empty Order             # features/steps/order_to_cash.py:110
+    When sam deletes the Order                # features/steps/order_to_cash.py:192
+    Then the request is accepted              # features/steps/order_to_cash.py:234
+
+  Scenario: Approving on the Order is refused              # features/order_fulfillment.feature:134
+    Given the Order to Cash process                        # features/steps/order_to_cash.py:93
+    And a new Customer with credit limit 5000              # features/steps/order_to_cash.py:105
+    And sam places an Order of 8 Gadget                    # features/steps/order_to_cash.py:115
+    And sam submits the Order                              # features/steps/order_to_cash.py:126
+    When sam sets the Order order_action to "approve"      # features/steps/order_to_cash.py:152
+    Then the request is refused with "is done on its task" # features/steps/order_to_cash.py:239
+    And the Order status is "Awaiting Approval"            # features/steps/order_to_cash.py:278
+
+  Scenario: Shipping on the Order is refused               # features/order_fulfillment.feature:143
+    Given the Order to Cash process                        # features/steps/order_to_cash.py:93
+    And a new Customer with credit limit 5000              # features/steps/order_to_cash.py:105
+    And sam places an Order of 2 Widget                    # features/steps/order_to_cash.py:115
+    And sam submits the Order                              # features/steps/order_to_cash.py:126
+    When wes sets the Order order_action to "ship"         # features/steps/order_to_cash.py:152
+    Then the request is refused with "is done on its task" # features/steps/order_to_cash.py:239
+    And the Order status is "Ready to Ship"                # features/steps/order_to_cash.py:278
+
+  Scenario: Setting date_shipped directly is refused     # features/order_fulfillment.feature:152
+    Given the Order to Cash process                      # features/steps/order_to_cash.py:93
+    And a new Customer with credit limit 5000            # features/steps/order_to_cash.py:105
+    And sam places an Order of 2 Widget                  # features/steps/order_to_cash.py:115
+    When sam sets the Order date_shipped to "2026-12-01" # features/steps/order_to_cash.py:152
+    Then the request is refused with "set only by Ship"  # features/steps/order_to_cash.py:239
+    And the Customer balance is 180                      # features/steps/order_to_cash.py:256
+
+  Scenario: A warehouse task cannot be posted directly      # features/order_fulfillment.feature:160
+    Given the Order to Cash process                         # features/steps/order_to_cash.py:93
+    And a new Customer with credit limit 5000               # features/steps/order_to_cash.py:105
+    And sam places an Order of 2 Widget                     # features/steps/order_to_cash.py:115
+    When wes posts a fulfillment task for the Order         # features/steps/order_to_cash.py:162
+    Then the request is refused with "created by the rules" # features/steps/order_to_cash.py:239
+
+  Scenario: Only the warehouse can claim a warehouse task        # features/order_fulfillment.feature:167
+    Given the Order to Cash process                              # features/steps/order_to_cash.py:93
+    And a new Customer with credit limit 5000                    # features/steps/order_to_cash.py:105
+    And sam places an Order of 2 Widget                          # features/steps/order_to_cash.py:115
+    And sam submits the Order                                    # features/steps/order_to_cash.py:126
+    When sam presses claim on the fulfillment task               # features/steps/order_to_cash.py:136
+    Then the request is refused with "is for the warehouse team" # features/steps/order_to_cash.py:239
+
+  Scenario: Only the holder can ship                                  # features/order_fulfillment.feature:175
+    Given the Order to Cash process                                   # features/steps/order_to_cash.py:93
+    And a new Customer with credit limit 5000                         # features/steps/order_to_cash.py:105
+    And sam places an Order of 2 Widget                               # features/steps/order_to_cash.py:115
+    And sam submits the Order                                         # features/steps/order_to_cash.py:126
+    And wes presses claim on the fulfillment task                     # features/steps/order_to_cash.py:136
+    When kim presses ship on the fulfillment task                     # features/steps/order_to_cash.py:136
+    Then the request is refused with "only the person who claimed it" # features/steps/order_to_cash.py:239
+    And the Order status is "Ready to Ship"                           # features/steps/order_to_cash.py:278
+
+  Scenario: The holder cannot be changed directly                       # features/order_fulfillment.feature:185
+    Given the Order to Cash process                                     # features/steps/order_to_cash.py:93
+    And a new Customer with credit limit 5000                           # features/steps/order_to_cash.py:105
+    And sam places an Order of 2 Widget                                 # features/steps/order_to_cash.py:115
+    And sam submits the Order                                           # features/steps/order_to_cash.py:126
+    And wes presses claim on the fulfillment task                       # features/steps/order_to_cash.py:136
+    When kim sets the fulfillment task claimed_by to "kim"              # features/steps/order_to_cash.py:147
+    Then the request is refused with "change only by Claim and Release" # features/steps/order_to_cash.py:239
+
+  Scenario: A warehouse task cannot be withdrawn directly           # features/order_fulfillment.feature:194
+    Given the Order to Cash process                                 # features/steps/order_to_cash.py:93
+    And a new Customer with credit limit 5000                       # features/steps/order_to_cash.py:105
+    And sam places an Order of 2 Widget                             # features/steps/order_to_cash.py:115
+    And sam submits the Order                                       # features/steps/order_to_cash.py:126
+    When wes sets the fulfillment task task_action to "withdraw"    # features/steps/order_to_cash.py:147
+    Then the request is refused with "withdrawn only by cancelling" # features/steps/order_to_cash.py:239
+
+  Scenario: A warehouse task's record is kept              # features/order_fulfillment.feature:202
+    Given the Order to Cash process                        # features/steps/order_to_cash.py:93
+    And a new Customer with credit limit 5000              # features/steps/order_to_cash.py:105
+    And sam places an Order of 2 Widget                    # features/steps/order_to_cash.py:115
+    And sam submits the Order                              # features/steps/order_to_cash.py:126
+    When wes sets the fulfillment task created_by to "wes" # features/steps/order_to_cash.py:147
+    Then the request is refused with "record"              # features/steps/order_to_cash.py:239
+
+  Scenario: Who shipped cannot be set directly             # features/order_fulfillment.feature:210
+    Given the Order to Cash process                        # features/steps/order_to_cash.py:93
+    And a new Customer with credit limit 5000              # features/steps/order_to_cash.py:105
+    And sam places an Order of 2 Widget                    # features/steps/order_to_cash.py:115
+    And sam submits the Order                              # features/steps/order_to_cash.py:126
+    When wes sets the fulfillment task decided_by to "wes" # features/steps/order_to_cash.py:147
+    Then the request is refused with "set only by Ship"    # features/steps/order_to_cash.py:239
+
+  Scenario: Only the holder writes the comment                        # features/order_fulfillment.feature:218
+    Given the Order to Cash process                                   # features/steps/order_to_cash.py:93
+    And a new Customer with credit limit 5000                         # features/steps/order_to_cash.py:105
+    And sam places an Order of 2 Widget                               # features/steps/order_to_cash.py:115
+    And sam submits the Order                                         # features/steps/order_to_cash.py:126
+    And wes presses claim on the fulfillment task                     # features/steps/order_to_cash.py:136
+    When kim sets the fulfillment task decision_comment to "mine now" # features/steps/order_to_cash.py:147
+    Then the request is refused with "only the person holding it"     # features/steps/order_to_cash.py:239
+
+&nbsp;&nbsp;
+samples/basic_demo_process/test/api_logic_server_behave/behave_run.py completed at December 27, 2026 22:54:29
+Behave run time: 2.149 s

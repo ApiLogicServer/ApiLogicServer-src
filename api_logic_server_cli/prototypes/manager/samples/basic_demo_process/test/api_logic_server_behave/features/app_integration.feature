@@ -1,30 +1,29 @@
 Feature: App Integration
 
-  Scenario: Shipping an Order tells the shipping company
-    Given an Order of 2 Gadget ready to ship
-    And wes presses claim on the fulfillment task
-    When wes presses ship on the fulfillment task
-    Then the request succeeds
-    And the Order status is "Shipped"
-    And the Order id is sent to order_shipped once
+  Scenario: Shipping an Order sends its id to order_shipped
+    Given the Order to Cash process
+      And a new Customer with credit limit 5000
+      And sam places an Order of 2 Widget
+      And sam submits the Order
+      And wes presses claim on the fulfillment task
+     When wes presses ship on the fulfillment task
+     Then the order_shipped messages for the Order number 1
+      And the order_shipped message is the Order id only
 
-  Scenario: No message before the Order ships
-    Given an Order of 2 Gadget ready to ship
-    When wes presses claim on the fulfillment task
-    Then the request succeeds
-    And nothing is sent to order_shipped
+  Scenario: Submitting an Order sends no message
+    Given the Order to Cash process
+      And a new Customer with credit limit 5000
+      And sam places an Order of 2 Widget
+     When sam submits the Order
+     Then the order_shipped messages for the Order number 0
 
-  Scenario: A cancelled Order sends no message
-    Given an Order of 2 Gadget ready to ship
-    When sam presses cancel on the Order
-    Then the request succeeds
-    And the Order status is "Cancelled"
-    And nothing is sent to order_shipped
-
-  Scenario: Changing a Shipped Order sends no second message
-    Given an Order of 2 Gadget ready to ship
-    And wes presses claim on the fulfillment task
-    And wes presses ship on the fulfillment task
-    When sam changes the Order notes
-    Then the request succeeds
-    And the Order id is sent to order_shipped once
+  Scenario: Changing a shipped Order sends no second message
+    Given the Order to Cash process
+      And a new Customer with credit limit 5000
+      And sam places an Order of 2 Widget
+      And sam submits the Order
+      And wes presses claim on the fulfillment task
+      And wes presses ship on the fulfillment task
+     When sam sets the Order notes to "delivered to the back door"
+     Then the request is accepted
+      And the order_shipped messages for the Order number 1

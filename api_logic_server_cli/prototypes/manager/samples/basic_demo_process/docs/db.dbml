@@ -38,7 +38,7 @@ Table Product {
     unit_price DECIMAL 
     }
 
-Table SysOrderStatusState {
+Table SysOrderState {
     name TEXT [primary key]
     }
 
@@ -60,22 +60,34 @@ Table Supplier {
     region VARCHAR 
     }
 
+Table SysApprovalTaskState {
+    name TEXT [primary key]
+    }
+
+Table SysApprovalTaskTransition {
+    id INTEGER [primary key]
+    from_state TEXT 
+    action TEXT 
+    to_state TEXT 
+    condition TEXT 
+    }
+
 Table SysConfig {
     id INTEGER [primary key]
     name TEXT 
     approval_threshold NUMERIC(15, 2) 
     approval_respond_days INTEGER 
     escalation_respond_days INTEGER 
-    approval_role TEXT 
+    approver_role TEXT 
     escalation_role TEXT 
     fulfillment_role TEXT 
     }
 
-Table SysOrderApprovalState {
+Table SysFulfillmentTaskState {
     name TEXT [primary key]
     }
 
-Table SysOrderApprovalTransition {
+Table SysFulfillmentTaskTransition {
     id INTEGER [primary key]
     from_state TEXT 
     action TEXT 
@@ -83,11 +95,7 @@ Table SysOrderApprovalTransition {
     condition TEXT 
     }
 
-Table SysOrderFulfillmentState {
-    name TEXT [primary key]
-    }
-
-Table SysOrderFulfillmentTransition {
+Table SysOrderTransition {
     id INTEGER [primary key]
     from_state TEXT 
     action TEXT 
@@ -95,12 +103,17 @@ Table SysOrderFulfillmentTransition {
     condition TEXT 
     }
 
-Table SysOrderStatusTransition {
+Table SysOutbox {
     id INTEGER [primary key]
-    from_state TEXT 
-    action TEXT 
-    to_state TEXT 
-    condition TEXT 
+    topic TEXT 
+    message_key TEXT 
+    payload TEXT 
+    status TEXT 
+    created_on DATETIME 
+    claimed_on DATETIME 
+    sent_on DATETIME 
+    attempts INTEGER 
+    last_error TEXT 
     }
 
 Table SysTaskOrderApproval {
@@ -112,9 +125,9 @@ Table SysTaskOrderApproval {
     claimed_on DATETIME 
     respond_by DATETIME 
     escalated_on DATETIME 
-    reason TEXT 
     created_by TEXT 
     created_on DATETIME 
+    reason TEXT 
     created_amount_total NUMERIC(15, 2) 
     decided_by TEXT 
     decided_on DATETIME 
@@ -129,11 +142,13 @@ Table SysTaskOrderFulfillment {
     assigned_role TEXT 
     claimed_by TEXT 
     claimed_on DATETIME 
-    reason TEXT 
     created_by TEXT 
     created_on DATETIME 
+    reason TEXT 
+    created_amount_total NUMERIC(15, 2) 
     decided_by TEXT 
     decided_on DATETIME 
+    decision_comment TEXT 
     }
 
 
@@ -142,16 +157,16 @@ Table SysTaskOrderFulfillment {
     Ref: Item.(order_id) > Order.(id)
     Ref: Item.(product_id) > Product.(id)
     Ref: Order.(customer_id) > Customer.(id)
-    Ref: Order.(order_status) > SysOrderStatusState.(name)
+    Ref: Order.(order_status) > SysOrderState.(name)
     Ref: ProductSupplier.(product_id) > Product.(id)
     Ref: ProductSupplier.(supplier_id) > Supplier.(id)
-    Ref: SysOrderApprovalTransition.(from_state) > SysOrderApprovalState.(name)
-    Ref: SysOrderApprovalTransition.(to_state) > SysOrderApprovalState.(name)
-    Ref: SysOrderFulfillmentTransition.(from_state) > SysOrderFulfillmentState.(name)
-    Ref: SysOrderFulfillmentTransition.(to_state) > SysOrderFulfillmentState.(name)
-    Ref: SysOrderStatusTransition.(from_state) > SysOrderStatusState.(name)
-    Ref: SysOrderStatusTransition.(to_state) > SysOrderStatusState.(name)
+    Ref: SysApprovalTaskTransition.(from_state) > SysApprovalTaskState.(name)
+    Ref: SysApprovalTaskTransition.(to_state) > SysApprovalTaskState.(name)
+    Ref: SysFulfillmentTaskTransition.(from_state) > SysFulfillmentTaskState.(name)
+    Ref: SysFulfillmentTaskTransition.(to_state) > SysFulfillmentTaskState.(name)
+    Ref: SysOrderTransition.(from_state) > SysOrderState.(name)
+    Ref: SysOrderTransition.(to_state) > SysOrderState.(name)
     Ref: SysTaskOrderApproval.(order_id) > Order.(id)
-    Ref: SysTaskOrderApproval.(task_status) > SysOrderApprovalState.(name)
+    Ref: SysTaskOrderApproval.(task_status) > SysApprovalTaskState.(name)
     Ref: SysTaskOrderFulfillment.(order_id) > Order.(id)
-    Ref: SysTaskOrderFulfillment.(task_status) > SysOrderFulfillmentState.(name)
+    Ref: SysTaskOrderFulfillment.(task_status) > SysFulfillmentTaskState.(name)

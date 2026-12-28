@@ -1,13 +1,13 @@
 about:
-  date: December 23, 2026 14:56:25
+  date: December 27, 2026 22:26:15
   recent_changes: works with modified safrs-react-admin
   version: 0.0.0
 api_root: '{http_type}://{swagger_host}:{port}/{api}'
 authentication: '{system-default}'
 info:
   number_relationships: 16
-  number_tables: 15
-info_toggle_checked: true
+  number_tables: 16
+info_toggle_checked: false
 resources:
   Customer:
     attributes:
@@ -60,6 +60,13 @@ resources:
     type: Item
     user_key: id
   Order:
+    actions:
+    - name: submit
+      label: Submit
+      show_when: 'record["order_status"] == "Started"'
+    - name: cancel
+      label: Cancel
+      show_when: '["Started", "Awaiting Approval", "Ready to Ship"].includes(record["order_status"])'
     attributes:
     - label: ' id*'
       name: id
@@ -74,6 +81,7 @@ resources:
     - name: amount_total
       type: DECIMAL
     - name: item_count
+    - name: created_by
     - name: date_shipped
       type: DATE
     tab_groups:
@@ -100,15 +108,8 @@ resources:
     - direction: toone
       fks:
       - order_status
-      name: sys_order_status_state
-      resource: SysOrderStatusState
-    actions:
-    - name: submit                 # POST /api/Order/<id>/submit; Rule.state changes the state
-      label: Submit
-      show_when: 'record["order_status"] == "Started"'
-    - name: cancel
-      label: Cancel
-      show_when: '["Started", "Awaiting Approval", "Ready to Ship"].includes(record["order_status"])'
+      name: sys_order_state
+      resource: SysOrderState
     type: Order
     user_key: id
   Product:
@@ -178,6 +179,57 @@ resources:
       resource: ProductSupplier
     type: Supplier
     user_key: name
+  SysApprovalTaskState:
+    attributes:
+    - label: ' name*'
+      name: name
+      required: true
+      search: true
+      sort: true
+    tab_groups:
+    - direction: tomany
+      fks:
+      - from_state
+      name: SysApprovalTaskTransitionList
+      resource: SysApprovalTaskTransition
+    - direction: tomany
+      fks:
+      - to_state
+      name: SysApprovalTaskTransitionList1
+      resource: SysApprovalTaskTransition
+    - direction: tomany
+      fks:
+      - task_status
+      name: SysTaskOrderApprovalList
+      resource: SysTaskOrderApproval
+    type: SysApprovalTaskState
+    user_key: name
+  SysApprovalTaskTransition:
+    attributes:
+    - label: ' id*'
+      name: id
+      search: true
+      sort: true
+    - name: from_state
+      label: from state
+    - name: to_state
+      label: to state
+      required: true
+    - name: action
+    - name: condition
+    tab_groups:
+    - direction: toone
+      fks:
+      - from_state
+      name: sys_approval_task_state
+      resource: SysApprovalTaskState
+    - direction: toone
+      fks:
+      - to_state
+      name: sys_approval_task_state1
+      resource: SysApprovalTaskState
+    type: SysApprovalTaskTransition
+    user_key: id
   SysConfig:
     attributes:
     - label: ' name*'
@@ -186,14 +238,14 @@ resources:
       sort: true
     - name: approval_respond_days
     - name: escalation_respond_days
-    - name: approval_role
+    - name: approver_role
     - name: escalation_role
     - name: fulfillment_role
     - name: id
     - name: approval_threshold
     type: SysConfig
     user_key: name
-  SysOrderApprovalState:
+  SysFulfillmentTaskState:
     attributes:
     - label: ' name*'
       name: name
@@ -204,72 +256,21 @@ resources:
     - direction: tomany
       fks:
       - from_state
-      name: SysOrderApprovalTransitionList
-      resource: SysOrderApprovalTransition
+      name: SysFulfillmentTaskTransitionList
+      resource: SysFulfillmentTaskTransition
     - direction: tomany
       fks:
       - to_state
-      name: SysOrderApprovalTransitionList1
-      resource: SysOrderApprovalTransition
-    - direction: tomany
-      fks:
-      - task_status
-      name: SysTaskOrderApprovalList
-      resource: SysTaskOrderApproval
-    type: SysOrderApprovalState
-    user_key: name
-  SysOrderApprovalTransition:
-    attributes:
-    - label: ' id*'
-      name: id
-      search: true
-      sort: true
-    - name: from_state
-      label: from state
-    - name: to_state
-      label: to state
-      required: true
-    - name: action
-    - name: condition
-    tab_groups:
-    - direction: toone
-      fks:
-      - from_state
-      name: sys_order_approval_state
-      resource: SysOrderApprovalState
-    - direction: toone
-      fks:
-      - to_state
-      name: sys_order_approval_state1
-      resource: SysOrderApprovalState
-    type: SysOrderApprovalTransition
-    user_key: id
-  SysOrderFulfillmentState:
-    attributes:
-    - label: ' name*'
-      name: name
-      required: true
-      search: true
-      sort: true
-    tab_groups:
-    - direction: tomany
-      fks:
-      - from_state
-      name: SysOrderFulfillmentTransitionList
-      resource: SysOrderFulfillmentTransition
-    - direction: tomany
-      fks:
-      - to_state
-      name: SysOrderFulfillmentTransitionList1
-      resource: SysOrderFulfillmentTransition
+      name: SysFulfillmentTaskTransitionList1
+      resource: SysFulfillmentTaskTransition
     - direction: tomany
       fks:
       - task_status
       name: SysTaskOrderFulfillmentList
       resource: SysTaskOrderFulfillment
-    type: SysOrderFulfillmentState
+    type: SysFulfillmentTaskState
     user_key: name
-  SysOrderFulfillmentTransition:
+  SysFulfillmentTaskTransition:
     attributes:
     - label: ' id*'
       name: id
@@ -286,16 +287,16 @@ resources:
     - direction: toone
       fks:
       - from_state
-      name: sys_order_fulfillment_state
-      resource: SysOrderFulfillmentState
+      name: sys_fulfillment_task_state
+      resource: SysFulfillmentTaskState
     - direction: toone
       fks:
       - to_state
-      name: sys_order_fulfillment_state1
-      resource: SysOrderFulfillmentState
-    type: SysOrderFulfillmentTransition
+      name: sys_fulfillment_task_state1
+      resource: SysFulfillmentTaskState
+    type: SysFulfillmentTaskTransition
     user_key: id
-  SysOrderStatusState:
+  SysOrderState:
     attributes:
     - label: ' name*'
       name: name
@@ -311,16 +312,16 @@ resources:
     - direction: tomany
       fks:
       - from_state
-      name: SysOrderStatusTransitionList
-      resource: SysOrderStatusTransition
+      name: SysOrderTransitionList
+      resource: SysOrderTransition
     - direction: tomany
       fks:
       - to_state
-      name: SysOrderStatusTransitionList1
-      resource: SysOrderStatusTransition
-    type: SysOrderStatusState
+      name: SysOrderTransitionList1
+      resource: SysOrderTransition
+    type: SysOrderState
     user_key: name
-  SysOrderStatusTransition:
+  SysOrderTransition:
     attributes:
     - label: ' id*'
       name: id
@@ -337,14 +338,14 @@ resources:
     - direction: toone
       fks:
       - from_state
-      name: sys_order_status_state
-      resource: SysOrderStatusState
+      name: sys_order_state
+      resource: SysOrderState
     - direction: toone
       fks:
       - to_state
-      name: sys_order_status_state1
-      resource: SysOrderStatusState
-    type: SysOrderStatusTransition
+      name: sys_order_state1
+      resource: SysOrderState
+    type: SysOrderTransition
     user_key: id
   SysOutbox:
     attributes:
@@ -354,21 +355,37 @@ resources:
       sort: true
     - name: topic
       required: true
-    - name: status
-      required: true
-    - name: sent_on
-    - name: attempts
-      required: true
-    - name: last_error
     - name: message_key
-    - name: payload
+    - name: status
       required: true
     - name: created_on
       required: true
+      type: DATETIME
     - name: claimed_on
+      type: DATETIME
+    - name: sent_on
+      type: DATETIME
+    - name: attempts
+      required: true
+    - name: last_error
+    - name: payload
+      required: true
     type: SysOutbox
     user_key: id
   SysTaskOrderApproval:
+    actions:
+    - name: claim
+      label: Claim
+      show_when: 'record["task_status"] == "Queued"'
+    - name: release
+      label: Release
+      show_when: 'record["task_status"] == "Claimed"'
+    - name: approve
+      label: Approve
+      show_when: 'record["task_status"] == "Claimed"'
+    - name: reject
+      label: Reject
+      show_when: 'record["task_status"] == "Claimed"'
     attributes:
     - label: ' id*'
       name: id
@@ -385,10 +402,10 @@ resources:
       type: DATETIME
     - name: escalated_on
       type: DATETIME
-    - name: reason
     - name: created_by
     - name: created_on
       type: DATETIME
+    - name: reason
     - name: created_amount_total
     - name: decided_by
     - name: decided_on
@@ -404,8 +421,11 @@ resources:
     - direction: toone
       fks:
       - task_status
-      name: sys_order_approval_state
-      resource: SysOrderApprovalState
+      name: sys_approval_task_state
+      resource: SysApprovalTaskState
+    type: SysTaskOrderApproval
+    user_key: id
+  SysTaskOrderFulfillment:
     actions:
     - name: claim
       label: Claim
@@ -413,15 +433,9 @@ resources:
     - name: release
       label: Release
       show_when: 'record["task_status"] == "Claimed"'
-    - name: approve
-      label: Approve
+    - name: ship
+      label: Ship
       show_when: 'record["task_status"] == "Claimed"'
-    - name: reject                 # enter the Decision Comment first: Reject requires a reason
-      label: Reject
-      show_when: 'record["task_status"] == "Claimed"'
-    type: SysTaskOrderApproval
-    user_key: id
-  SysTaskOrderFulfillment:
     attributes:
     - label: ' id*'
       name: id
@@ -434,13 +448,15 @@ resources:
     - name: claimed_by
     - name: claimed_on
       type: DATETIME
-    - name: reason
     - name: created_by
     - name: created_on
       type: DATETIME
+    - name: reason
+    - name: created_amount_total
     - name: decided_by
     - name: decided_on
       type: DATETIME
+    - name: decision_comment
     tab_groups:
     - direction: toone
       fks:
@@ -450,18 +466,8 @@ resources:
     - direction: toone
       fks:
       - task_status
-      name: sys_order_fulfillment_state
-      resource: SysOrderFulfillmentState
-    actions:
-    - name: claim
-      label: Claim
-      show_when: 'record["task_status"] == "Queued"'
-    - name: release
-      label: Release
-      show_when: 'record["task_status"] == "Claimed"'
-    - name: ship
-      label: Ship
-      show_when: 'record["task_status"] == "Claimed"'
+      name: sys_fulfillment_task_state
+      resource: SysFulfillmentTaskState
     type: SysTaskOrderFulfillment
     user_key: id
 settings:

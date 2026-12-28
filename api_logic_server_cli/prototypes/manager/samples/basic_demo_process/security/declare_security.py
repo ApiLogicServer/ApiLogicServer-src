@@ -1,9 +1,3 @@
-"""
-Feature: Users
-
-**Users** (password p): sam (sales, places Orders); joe and ann (sales managers);
-pat (sales director); wes and kim (warehouse).
-"""
 from security.system.authorization import Grant, Security, Security, DefaultRolePermission, GlobalFilter
 import logging
 from database import models
@@ -39,13 +33,13 @@ class Roles():
     read_only = "readonly"
     admin = "CS_ADMIN"
     public="public"             # p1/p (no roles, but gets public)
-    sales = "sales"                     # basic_demo_process: sam places Orders
-    sales_manager = "sales_manager"     # joe, ann: approve Orders over the threshold
-    sales_director = "sales_director"   # pat: approvals escalated
-    warehouse = "warehouse"             # wes, kim: ship Orders
     sa="sa"
     default_roles_kcals = "default-roles-kcals"
     uma_authorization = "uma_authorization"
+    sales = "sales"                         # sam: places Orders
+    sales_manager = "sales_manager"         # joe, ann: approve Orders over the threshold
+    sales_director = "sales_director"       # pat: escalated approvals
+    warehouse = "warehouse"                 # wes, kim: ship Orders
     
 DefaultRolePermission(to_role=Roles.sa, can_read=True, can_update=True, can_insert=True, can_delete=True)
 DefaultRolePermission(to_role=Roles.tenant, can_read=True, can_delete=True)
@@ -58,16 +52,10 @@ DefaultRolePermission(to_role=Roles.public, can_read=True, can_insert=False,can_
 DefaultRolePermission(to_role=Roles.default_roles_kcals, can_read=True, can_insert=True,can_update=True, can_delete=False)
 DefaultRolePermission(to_role=Roles.uma_authorization, can_read=True, can_insert=True,can_update=True, can_delete=False)
 
-"""
-**Process: Order to Cash**
-
-**Users** (password p): sam (sales, places Orders); joe and ann (sales managers);
-pat (sales director); wes and kim (warehouse).
-"""
-# The users and their roles are rows of database/authentication_db.sqlite (User, UserRole); roles named in SysConfig
-# (approval_role, escalation_role, fulfillment_role) decide whose queue a task is in.
-# basic_demo_process (Order to Cash): the people in the process read everything and act through updates; the rules
-# decide who may do what (claim by team, act by holder) - see logic/logic_discovery/order_to_cash/
-for _role in (Roles.sales, Roles.sales_manager, Roles.sales_director, Roles.warehouse):
-    DefaultRolePermission(to_role=_role, can_read=True, can_insert=True, can_update=True, can_delete=False)
-Grant(on_entity=models.Item, to_role=Roles.sales, can_read=True, can_insert=True, can_update=True, can_delete=True)  # sales removes Items while editing an Order
+# Order to Cash process roles (Users: docs/requirements/basic_demo_process/requirements_as_given.md).
+# Insert and update are needed for what the rules do on their behalf (a decision inserts the next task);
+# who may do WHAT is decided by the rules (logic/logic_discovery/order_to_cash/), not by these grants.
+DefaultRolePermission(to_role=Roles.sales, can_read=True, can_insert=True, can_update=True, can_delete=True)
+DefaultRolePermission(to_role=Roles.sales_manager, can_read=True, can_insert=True, can_update=True, can_delete=False)
+DefaultRolePermission(to_role=Roles.sales_director, can_read=True, can_insert=True, can_update=True, can_delete=False)
+DefaultRolePermission(to_role=Roles.warehouse, can_read=True, can_insert=True, can_update=True, can_delete=False)

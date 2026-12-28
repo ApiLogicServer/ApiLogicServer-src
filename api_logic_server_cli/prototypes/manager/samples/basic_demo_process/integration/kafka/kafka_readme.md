@@ -10,6 +10,16 @@ To see a Sample Integration, [click here](https://apilogicserver.github.io/Docs/
 
 Use AI to describe the Kafka integration you want. The prompt can be plain text or Gherkin-style; this readme takes no position on format.
 
+## Sending: deferred by default
+
+A message your rules send is **saved with the data, then sent after the commit** (`deferred=True`, the `sys_outbox` table):
+
+- **Kafka is down:** the message waits, and a timer (`outbox_retry`) sends it when Kafka is back.
+- **The transaction fails:** there is no message.
+- **A message can arrive twice** (the server stopped at the wrong moment), so receivers must accept a duplicate.
+
+To see what is waiting, look at **SysOutbox** in the Admin App. How it works: `integration/kafka/outbox.py`.
+
 ## What you don't have to ask for
 
 Three things below are built into every Kafka subscriber this platform generates —

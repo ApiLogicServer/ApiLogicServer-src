@@ -1,0 +1,9 @@
+   Only an admin changes the transitions  - 2026-12-27 22:54:29,109 - logic_logger - INFO
+
+Logic Phase:		ROW LOGIC		(session=0x10f99a7a0, at=22:54:29.113, user=joe, request=PATCH /api/SysOrderTransition/2/) (sqlalchemy before_flush)			 - 2026-12-27 22:54:29,113 - logic_logger - INFO
+..SysOrderTransition[2] {Update - client} id: 2, from_state: Started, action: submit, to_state: Awaiting Approval, condition:  [needs_approval-->] never  row: 0x10fb1e0d0  session: 0x10f99a7a0  ins_upd_dlt: upd, initial: upd - 2026-12-27 22:54:29,113 - logic_logger - INFO
+..SysOrderTransition[2] {Constraint Failure (SysOrderTransition.controls_by_admin): Only an admin changes the process controls (settings, states, transitions)} id: 2, from_state: Started, action: submit, to_state: Awaiting Approval, condition:  [needs_approval-->] never  row: 0x10fb1e0d0  session: 0x10f99a7a0  ins_upd_dlt: upd, initial: upd - 2026-12-27 22:54:29,114 - logic_logger - INFO
+
+These Rules Fired (see Logic Phases, above, for actual order):		## - 2026-12-27 22:54:29,114 - logic_logger - INFO
+  SysOrderTransition		## - 2026-12-27 22:54:29,114 - logic_logger - INFO
+    1. Constraint SysOrderTransition.controls_by_admin 		## - 2026-12-27 22:54:29,114 - logic_logger - INFO

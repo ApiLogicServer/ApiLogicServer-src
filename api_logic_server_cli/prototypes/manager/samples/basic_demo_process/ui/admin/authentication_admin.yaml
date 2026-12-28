@@ -1,5 +1,5 @@
 about:
-  date: December 23, 2026 14:54:07
+  date: December 27, 2026 22:20:56
   recent_changes: works with modified safrs-react-admin
   version: 0.0.0
 api_root: '{http_type}://{swagger_host}:{port}/{api}'
@@ -95,7 +95,8 @@ settings:
   HomeJS: /admin-app/home.js
   max_list_columns: 8
   style_guide:
-    admin_theme: forest
+    admin_app: gla
+    admin_theme: violet
     applicationLocales:
     - en
     - es

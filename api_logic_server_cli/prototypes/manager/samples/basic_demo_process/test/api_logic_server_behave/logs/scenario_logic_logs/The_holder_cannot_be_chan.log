@@ -1,0 +1,140 @@
+   The holder cannot be changed directly  - 2026-12-27 22:54:29,750 - logic_logger - INFO
+
+Logic Phase:		ROW LOGIC		(session=0x10f99a8b0, at=22:54:29.751, user=admin, request=POST /api/Customer/) (sqlalchemy before_flush)			 - 2026-12-27 22:54:29,751 - logic_logger - INFO
+..Customer[None] {Insert - client} id: None, name: Customer 225429750526, balance: 0, credit_limit: 5000, email: None, email_opt_out: None  row: 0x10fa42d50  session: 0x10f99a8b0  ins_upd_dlt: ins, initial: ins - 2026-12-27 22:54:29,751 - logic_logger - INFO
+..Customer[None] {server aggregate_defaults: balance } id: None, name: Customer 225429750526, balance: 0, credit_limit: 5000, email: None, email_opt_out: None  row: 0x10fa42d50  session: 0x10f99a8b0  ins_upd_dlt: ins, initial: ins - 2026-12-27 22:54:29,751 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10f99a8b0, at=22:54:29.751, user=admin, request=POST /api/Customer/)   										 - 2026-12-27 22:54:29,751 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10f99a8b0, at=22:54:29.752, user=admin, request=POST /api/Customer/)   										 - 2026-12-27 22:54:29,752 - logic_logger - INFO
+
+These Rules Fired (see Logic Phases, above, for actual order):		## - 2026-12-27 22:54:29,752 - logic_logger - INFO
+
+Logic Phase:		COMPLETE			(session=0x10f99a8b0, at=22:54:29.752, user=admin, request=POST /api/Customer/)       	 - 2026-12-27 22:54:29,752 - logic_logger - INFO
+
+Logic Phase:		ROW LOGIC		(session=0x10f99b240, at=22:54:29.754, user=sam, request=POST /api/Order/) (sqlalchemy before_flush)			 - 2026-12-27 22:54:29,754 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 62, CreatedOn: None, date_shipped: None, amount_total: None, order_status: None, item_count: None, created_by: None  row: 0x10fc5c050  session: 0x10f99b240  ins_upd_dlt: ins, initial: ins - 2026-12-27 22:54:29,754 - logic_logger - INFO
+..Order[None] {server_defaults: order_status item_count } id: None, notes: behave test, customer_id: 62, CreatedOn: None, date_shipped: None, amount_total: None, order_status: Started, item_count: 0, created_by: None  row: 0x10fc5c050  session: 0x10f99b240  ins_upd_dlt: ins, initial: ins - 2026-12-27 22:54:29,754 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total item_count } id: None, notes: behave test, customer_id: 62, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0, created_by: None  row: 0x10fc5c050  session: 0x10f99b240  ins_upd_dlt: ins, initial: ins - 2026-12-27 22:54:29,754 - logic_logger - INFO
+..Order[None] {Formula created_by} id: None, notes: behave test, customer_id: 62, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0, created_by: sam  row: 0x10fc5c050  session: 0x10f99b240  ins_upd_dlt: ins, initial: ins - 2026-12-27 22:54:29,755 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10f99b240, at=22:54:29.755, user=sam, request=POST /api/Order/)   										 - 2026-12-27 22:54:29,755 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10f99b240, at=22:54:29.755, user=sam, request=POST /api/Order/)   										 - 2026-12-27 22:54:29,755 - logic_logger - INFO
+..Order[65] {AfterFlush Event} id: 65, notes: behave test, customer_id: 62, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0, created_by: sam  row: 0x10fc5c050  session: 0x10f99b240  ins_upd_dlt: ins, initial: ins - 2026-12-27 22:54:29,755 - logic_logger - INFO
+..Order[65] {AfterFlush Event} id: 65, notes: behave test, customer_id: 62, CreatedOn: None, date_shipped: None, amount_total: 0, order_status: Started, item_count: 0, created_by: sam  row: 0x10fc5c050  session: 0x10f99b240  ins_upd_dlt: ins, initial: ins - 2026-12-27 22:54:29,755 - logic_logger - INFO
+
+These Rules Fired (see Logic Phases, above, for actual order):		## - 2026-12-27 22:54:29,755 - logic_logger - INFO
+  Customer		## - 2026-12-27 22:54:29,755 - logic_logger - INFO
+    1. Derive <class 'database.models.Customer'>.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None and row.order_status != 'Cancelled') - <function declare_logic.<locals>.<lambda> at 0x10eae7600>)		## - 2026-12-27 22:54:29,755 - logic_logger - INFO
+  Order		## - 2026-12-27 22:54:29,755 - logic_logger - INFO
+    2. Derive <class 'database.models.Order'>.created_by as Formula (set on when_condition) (1): Rule.formula(derive=models.Order.created_by, as_e [...]		## - 2026-12-27 22:54:29,756 - logic_logger - INFO
+    3. RowEvent Order.send_row_to_kafka() name: shipping_publish 		## - 2026-12-27 22:54:29,756 - logic_logger - INFO
+    4. Derive <class 'database.models.Order'>.date_shipped as Formula (set on when_condition) (2): Rule.formula(derive=models.Order.date_shipped, as [...]		## - 2026-12-27 22:54:29,756 - logic_logger - INFO
+
+Logic Phase:		COMPLETE			(session=0x10f99b240, at=22:54:29.756, user=sam, request=POST /api/Order/)       	 - 2026-12-27 22:54:29,756 - logic_logger - INFO
+
+Logic Phase:		ROW LOGIC		(session=0x10f998af0, at=22:54:29.761, user=sam, request=POST /api/Item/) (sqlalchemy before_flush)			 - 2026-12-27 22:54:29,761 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 65, product_id: 2, quantity: 2, amount: None, unit_price: None  row: 0x10fa426d0  session: 0x10f998af0  ins_upd_dlt: ins, initial: ins - 2026-12-27 22:54:29,761 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 65, product_id: 2, quantity: 2, amount: None, unit_price: 90.0000000000  row: 0x10fa426d0  session: 0x10f998af0  ins_upd_dlt: ins, initial: ins - 2026-12-27 22:54:29,761 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 65, product_id: 2, quantity: 2, amount: 180.0000000000, unit_price: 90.0000000000  row: 0x10fa426d0  session: 0x10f998af0  ins_upd_dlt: ins, initial: ins - 2026-12-27 22:54:29,761 - logic_logger - INFO
+....Order[65] {Update - Adjusting order: item_count, amount_total} id: 65, notes: behave test, customer_id: 62, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 180.0000000000, order_status: Started, item_count:  [0-->] 1, created_by: sam  row: 0x10fcfbbb0  session: 0x10f998af0  ins_upd_dlt: upd, initial: upd - 2026-12-27 22:54:29,761 - logic_logger - INFO
+......Customer[62] {Update - Adjusting customer: balance} id: 62, name: Customer 225429750526, balance:  [0E-10-->] 180.0000000000, credit_limit: 5000.0000000000, email: None, email_opt_out: None  row: 0x10fd2b150  session: 0x10f998af0  ins_upd_dlt: upd, initial: upd - 2026-12-27 22:54:29,762 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10f998af0, at=22:54:29.763, user=sam, request=POST /api/Item/)   										 - 2026-12-27 22:54:29,763 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10f998af0, at=22:54:29.763, user=sam, request=POST /api/Item/)   										 - 2026-12-27 22:54:29,763 - logic_logger - INFO
+....Order[65] {AfterFlush Event} id: 65, notes: behave test, customer_id: 62, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 180.0000000000, order_status: Started, item_count:  [0-->] 1, created_by: sam  row: 0x10fcfbbb0  session: 0x10f998af0  ins_upd_dlt: upd, initial: upd - 2026-12-27 22:54:29,763 - logic_logger - INFO
+....Order[65] {AfterFlush Event} id: 65, notes: behave test, customer_id: 62, CreatedOn: None, date_shipped: None, amount_total:  [0E-10-->] 180.0000000000, order_status: Started, item_count:  [0-->] 1, created_by: sam  row: 0x10fcfbbb0  session: 0x10f998af0  ins_upd_dlt: upd, initial: upd - 2026-12-27 22:54:29,763 - logic_logger - INFO
+
+These Rules Fired (see Logic Phases, above, for actual order):		## - 2026-12-27 22:54:29,764 - logic_logger - INFO
+  Customer		## - 2026-12-27 22:54:29,764 - logic_logger - INFO
+    1. Derive <class 'database.models.Customer'>.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None and row.order_status != 'Cancelled') - <function declare_logic.<locals>.<lambda> at 0x10eae7600>)		## - 2026-12-27 22:54:29,764 - logic_logger - INFO
+  Item		## - 2026-12-27 22:54:29,764 - logic_logger - INFO
+    2. Derive <class 'database.models.Item'>.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]		## - 2026-12-27 22:54:29,764 - logic_logger - INFO
+    3. Derive <class 'database.models.Item'>.unit_price as Copy(product.unit_price)		## - 2026-12-27 22:54:29,764 - logic_logger - INFO
+  Order		## - 2026-12-27 22:54:29,764 - logic_logger - INFO
+    4. Derive <class 'database.models.Order'>.created_by as Formula (set on when_condition) (1): Rule.formula(derive=models.Order.created_by, as_e [...]		## - 2026-12-27 22:54:29,764 - logic_logger - INFO
+    5. RowEvent Order.send_row_to_kafka() name: shipping_publish 		## - 2026-12-27 22:54:29,764 - logic_logger - INFO
+    6. Derive <class 'database.models.Order'>.item_count as Count(<class 'database.models.Item'> Where  - None)		## - 2026-12-27 22:54:29,764 - logic_logger - INFO
+    7. Derive <class 'database.models.Order'>.amount_total as Sum(Item.amount Where  - None)		## - 2026-12-27 22:54:29,764 - logic_logger - INFO
+    8. Derive <class 'database.models.Order'>.date_shipped as Formula (set on when_condition) (2): Rule.formula(derive=models.Order.date_shipped, as [...]		## - 2026-12-27 22:54:29,764 - logic_logger - INFO
+
+Logic Phase:		COMPLETE			(session=0x10f998af0, at=22:54:29.764, user=sam, request=POST /api/Item/)       	 - 2026-12-27 22:54:29,764 - logic_logger - INFO
+
+Logic Phase:		ROW LOGIC		(session=0x10f99bce0, at=22:54:29.767, user=sam, request=POST /api/Order/65/submit) (sqlalchemy before_flush)			 - 2026-12-27 22:54:29,767 - logic_logger - INFO
+..Order[65] {Update - client} id: 65, notes: behave test, customer_id: 62, CreatedOn: None, date_shipped: None, amount_total: 180.0000000000, order_status: Started, item_count: 1, created_by: sam  row: 0x10fcf85f0  session: 0x10f99bce0  ins_upd_dlt: upd, initial: upd - 2026-12-27 22:54:29,767 - logic_logger - INFO
+..Order[65] {State order_status: Started --submit--> Ready to Ship} id: 65, notes: behave test, customer_id: 62, CreatedOn: None, date_shipped: None, amount_total: 180.0000000000, order_status:  [Started-->] Ready to Ship, item_count: 1, created_by: sam  row: 0x10fcf85f0  session: 0x10f99bce0  ins_upd_dlt: upd, initial: upd - 2026-12-27 22:54:29,767 - logic_logger - INFO
+....Item[63] {Update - Cascading order.order_status (,...)} id: 63, order_id: 65, product_id: 2, quantity: 2, amount: 180.0000000000, unit_price: 90.0000000000  row: 0x10fb1fed0  session: 0x10f99bce0  ins_upd_dlt: upd, initial: upd - 2026-12-27 22:54:29,768 - logic_logger - INFO
+....Item[63] {Prune Formula: amount [['quantity', 'unit_price']]} id: 63, order_id: 65, product_id: 2, quantity: 2, amount: 180.0000000000, unit_price: 90.0000000000  row: 0x10fb1fed0  session: 0x10f99bce0  ins_upd_dlt: upd, initial: upd - 2026-12-27 22:54:29,769 - logic_logger - INFO
+....SysTaskOrderFulfillment[None] {server_defaults: task_status } id: None, order_id: None, task_status: Queued, assigned_role: None, claimed_by: None, claimed_on: None, created_by: None, created_on: None, reason: None, created_amount_total: None, decided_by: None, decided_on: None, decision_comment: None  row: 0x10fcbe690  session: 0x10f99bce0  ins_upd_dlt: ins, initial: ins - 2026-12-27 22:54:29,769 - logic_logger - INFO
+....SysTaskOrderFulfillment[None] {Insert - ready to ship} id: None, order_id: None, task_status: Queued, assigned_role: None, claimed_by: None, claimed_on: None, created_by: None, created_on: None, reason: Order 65 is ready to ship, created_amount_total: None, decided_by: None, decided_on: None, decision_comment: None  row: 0x10fcbe690  session: 0x10f99bce0  ins_upd_dlt: ins, initial: ins - 2026-12-27 22:54:29,769 - logic_logger - INFO
+....SysTaskOrderFulfillment[None] {copy_rules for role: order - created_amount_total} id: None, order_id: None, task_status: Queued, assigned_role: None, claimed_by: None, claimed_on: None, created_by: None, created_on: None, reason: Order 65 is ready to ship, created_amount_total: 180.0000000000, decided_by: None, decided_on: None, decision_comment: None  row: 0x10fcbe690  session: 0x10f99bce0  ins_upd_dlt: ins, initial: ins - 2026-12-27 22:54:29,769 - logic_logger - INFO
+....SysTaskOrderFulfillment[None] {Formula assigned_role} id: None, order_id: None, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, created_by: None, created_on: None, reason: Order 65 is ready to ship, created_amount_total: 180.0000000000, decided_by: None, decided_on: None, decision_comment: None  row: 0x10fcbe690  session: 0x10f99bce0  ins_upd_dlt: ins, initial: ins - 2026-12-27 22:54:29,769 - logic_logger - INFO
+....SysTaskOrderFulfillment[None] {Formula created_by} id: None, order_id: None, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, created_by: sam, created_on: None, reason: Order 65 is ready to ship, created_amount_total: 180.0000000000, decided_by: None, decided_on: None, decision_comment: None  row: 0x10fcbe690  session: 0x10f99bce0  ins_upd_dlt: ins, initial: ins - 2026-12-27 22:54:29,769 - logic_logger - INFO
+....SysTaskOrderFulfillment[None] {Formula created_on} id: None, order_id: None, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, created_by: sam, created_on: 2026-12-27 22:54:29.769945, reason: Order 65 is ready to ship, created_amount_total: 180.0000000000, decided_by: None, decided_on: None, decision_comment: None  row: 0x10fcbe690  session: 0x10f99bce0  ins_upd_dlt: ins, initial: ins - 2026-12-27 22:54:29,769 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10f99bce0, at=22:54:29.770, user=sam, request=POST /api/Order/65/submit)   										 - 2026-12-27 22:54:29,770 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10f99bce0, at=22:54:29.770, user=sam, request=POST /api/Order/65/submit)   										 - 2026-12-27 22:54:29,770 - logic_logger - INFO
+..Order[65] {AfterFlush Event} id: 65, notes: behave test, customer_id: 62, CreatedOn: None, date_shipped: None, amount_total: 180.0000000000, order_status:  [Started-->] Ready to Ship, item_count: 1, created_by: sam  row: 0x10fcf85f0  session: 0x10f99bce0  ins_upd_dlt: upd, initial: upd - 2026-12-27 22:54:29,770 - logic_logger - INFO
+..Order[65] {AfterFlush Event} id: 65, notes: behave test, customer_id: 62, CreatedOn: None, date_shipped: None, amount_total: 180.0000000000, order_status:  [Started-->] Ready to Ship, item_count: 1, created_by: sam  row: 0x10fcf85f0  session: 0x10f99bce0  ins_upd_dlt: upd, initial: upd - 2026-12-27 22:54:29,770 - logic_logger - INFO
+....SysTaskOrderFulfillment[22] {AfterFlush Event} id: 22, order_id: 65, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, created_by: sam, created_on: 2026-12-27 22:54:29.769945, reason: Order 65 is ready to ship, created_amount_total: 180.0000000000, decided_by: None, decided_on: None, decision_comment: None  row: 0x10fcbe690  session: 0x10f99bce0  ins_upd_dlt: ins, initial: ins - 2026-12-27 22:54:29,770 - logic_logger - INFO
+
+These Rules Fired (see Logic Phases, above, for actual order):		## - 2026-12-27 22:54:29,770 - logic_logger - INFO
+  Customer		## - 2026-12-27 22:54:29,770 - logic_logger - INFO
+    1. Derive <class 'database.models.Customer'>.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None and row.order_status != 'Cancelled') - <function declare_logic.<locals>.<lambda> at 0x10eae7600>)		## - 2026-12-27 22:54:29,770 - logic_logger - INFO
+  Order		## - 2026-12-27 22:54:29,770 - logic_logger - INFO
+    2. Derive <class 'database.models.Order'>.created_by as Formula (set on when_condition) (1): Rule.formula(derive=models.Order.created_by, as_e [...]		## - 2026-12-27 22:54:29,770 - logic_logger - INFO
+    3. RowEvent Order.send_row_to_kafka() name: shipping_publish 		## - 2026-12-27 22:54:29,770 - logic_logger - INFO
+    4. Derive <class 'database.models.Order'>.item_count as Count(<class 'database.models.Item'> Where  - None)		## - 2026-12-27 22:54:29,770 - logic_logger - INFO
+    5. Derive <class 'database.models.Order'>.amount_total as Sum(Item.amount Where  - None)		## - 2026-12-27 22:54:29,770 - logic_logger - INFO
+    6. State Rule Order.order_status (action: order_action)		## - 2026-12-27 22:54:29,770 - logic_logger - INFO
+    7. RowEvent Order._send_to_warehouse() name: send_to_warehouse 		## - 2026-12-27 22:54:29,770 - logic_logger - INFO
+    8. Derive <class 'database.models.Order'>.date_shipped as Formula (set on when_condition) (2): Rule.formula(derive=models.Order.date_shipped, as [...]		## - 2026-12-27 22:54:29,771 - logic_logger - INFO
+  SysTaskOrderFulfillment		## - 2026-12-27 22:54:29,771 - logic_logger - INFO
+    9. Derive <class 'database.models.SysTaskOrderFulfillment'>.created_by as Formula (set on when_condition) (2): inserting = lambda row, logic_row: logic_row.is_i [...]		## - 2026-12-27 22:54:29,771 - logic_logger - INFO
+    10. Derive <class 'database.models.SysTaskOrderFulfillment'>.claimed_on as Formula (set on when_condition) (5): holding = lambda row: row.task_action in ('claim' [...]		## - 2026-12-27 22:54:29,771 - logic_logger - INFO
+    11. Derive <class 'database.models.SysTaskOrderFulfillment'>.decided_by as Formula (set on when_condition) (6): shipping = lambda row: row.task_action == 'ship'
+ [...]		## - 2026-12-27 22:54:29,771 - logic_logger - INFO
+    12. Derive <class 'database.models.SysTaskOrderFulfillment'>.claimed_by as Formula (set on when_condition) (4): holding = lambda row: row.task_action in ('claim' [...]		## - 2026-12-27 22:54:29,771 - logic_logger - INFO
+    13. Derive <class 'database.models.SysTaskOrderFulfillment'>.created_on as Formula (set on when_condition) (3): inserting = lambda row, logic_row: logic_row.is_i [...]		## - 2026-12-27 22:54:29,771 - logic_logger - INFO
+    14. Derive <class 'database.models.SysTaskOrderFulfillment'>.assigned_role as Formula (set on when_condition) (1): inserting = lambda row, logic_row: logic_row.is_i [...]		## - 2026-12-27 22:54:29,771 - logic_logger - INFO
+    15. Derive <class 'database.models.SysTaskOrderFulfillment'>.created_amount_total as Copy(order.amount_total)		## - 2026-12-27 22:54:29,771 - logic_logger - INFO
+    16. Derive <class 'database.models.SysTaskOrderFulfillment'>.decided_on as Formula (set on when_condition) (7): shipping = lambda row: row.task_action == 'ship'
+ [...]		## - 2026-12-27 22:54:29,771 - logic_logger - INFO
+
+Logic Phase:		COMPLETE			(session=0x10f99bce0, at=22:54:29.771, user=sam, request=POST /api/Order/65/submit)       	 - 2026-12-27 22:54:29,771 - logic_logger - INFO
+
+Logic Phase:		ROW LOGIC		(session=0x10f99b8a0, at=22:54:29.776, user=wes, request=POST /api/SysTaskOrderFulfillment/22/claim) (sqlalchemy before_flush)			 - 2026-12-27 22:54:29,776 - logic_logger - INFO
+..SysTaskOrderFulfillment[22] {Update - client} id: 22, order_id: 65, task_status: Queued, assigned_role: warehouse, claimed_by: None, claimed_on: None, created_by: sam, created_on: 2026-12-27 22:54:29.769945, reason: Order 65 is ready to ship, created_amount_total: 180.00, decided_by: None, decided_on: None, decision_comment: None  row: 0x10fd78710  session: 0x10f99b8a0  ins_upd_dlt: upd, initial: upd - 2026-12-27 22:54:29,776 - logic_logger - INFO
+..SysTaskOrderFulfillment[22] {State task_status: Queued --claim--> Claimed} id: 22, order_id: 65, task_status:  [Queued-->] Claimed, assigned_role: warehouse, claimed_by: None, claimed_on: None, created_by: sam, created_on: 2026-12-27 22:54:29.769945, reason: Order 65 is ready to ship, created_amount_total: 180.00, decided_by: None, decided_on: None, decision_comment: None  row: 0x10fd78710  session: 0x10f99b8a0  ins_upd_dlt: upd, initial: upd - 2026-12-27 22:54:29,777 - logic_logger - INFO
+..SysTaskOrderFulfillment[22] {Formula claimed_by} id: 22, order_id: 65, task_status:  [Queued-->] Claimed, assigned_role: warehouse, claimed_by:  [None-->] wes, claimed_on: None, created_by: sam, created_on: 2026-12-27 22:54:29.769945, reason: Order 65 is ready to ship, created_amount_total: 180.00, decided_by: None, decided_on: None, decision_comment: None  row: 0x10fd78710  session: 0x10f99b8a0  ins_upd_dlt: upd, initial: upd - 2026-12-27 22:54:29,777 - logic_logger - INFO
+..SysTaskOrderFulfillment[22] {Formula claimed_on} id: 22, order_id: 65, task_status:  [Queued-->] Claimed, assigned_role: warehouse, claimed_by:  [None-->] wes, claimed_on:  [None-->] 2026-12-27 22:54:29.777269, created_by: sam, created_on: 2026-12-27 22:54:29.769945, reason: Order 65 is ready to ship, created_amount_total: 180.00, decided_by: None, decided_on: None, decision_comment: None  row: 0x10fd78710  session: 0x10f99b8a0  ins_upd_dlt: upd, initial: upd - 2026-12-27 22:54:29,777 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10f99b8a0, at=22:54:29.777, user=wes, request=POST /api/SysTaskOrderFulfillment/22/claim)   										 - 2026-12-27 22:54:29,777 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10f99b8a0, at=22:54:29.777, user=wes, request=POST /api/SysTaskOrderFulfillment/22/claim)   										 - 2026-12-27 22:54:29,777 - logic_logger - INFO
+..SysTaskOrderFulfillment[22] {AfterFlush Event} id: 22, order_id: 65, task_status:  [Queued-->] Claimed, assigned_role: warehouse, claimed_by:  [None-->] wes, claimed_on:  [None-->] 2026-12-27 22:54:29.777269, created_by: sam, created_on: 2026-12-27 22:54:29.769945, reason: Order 65 is ready to ship, created_amount_total: 180.00, decided_by: None, decided_on: None, decision_comment: None  row: 0x10fd78710  session: 0x10f99b8a0  ins_upd_dlt: upd, initial: upd - 2026-12-27 22:54:29,777 - logic_logger - INFO
+
+These Rules Fired (see Logic Phases, above, for actual order):		## - 2026-12-27 22:54:29,777 - logic_logger - INFO
+  SysTaskOrderFulfillment		## - 2026-12-27 22:54:29,777 - logic_logger - INFO
+    1. Derive <class 'database.models.SysTaskOrderFulfillment'>.created_by as Formula (set on when_condition) (2): inserting = lambda row, logic_row: logic_row.is_i [...]		## - 2026-12-27 22:54:29,777 - logic_logger - INFO
+    2. Derive <class 'database.models.SysTaskOrderFulfillment'>.claimed_on as Formula (set on when_condition) (5): holding = lambda row: row.task_action in ('claim' [...]		## - 2026-12-27 22:54:29,777 - logic_logger - INFO
+    3. Derive <class 'database.models.SysTaskOrderFulfillment'>.decided_by as Formula (set on when_condition) (6): shipping = lambda row: row.task_action == 'ship'
+ [...]		## - 2026-12-27 22:54:29,777 - logic_logger - INFO
+    4. Derive <class 'database.models.SysTaskOrderFulfillment'>.claimed_by as Formula (set on when_condition) (4): holding = lambda row: row.task_action in ('claim' [...]		## - 2026-12-27 22:54:29,777 - logic_logger - INFO
+    5. Derive <class 'database.models.SysTaskOrderFulfillment'>.created_on as Formula (set on when_condition) (3): inserting = lambda row, logic_row: logic_row.is_i [...]		## - 2026-12-27 22:54:29,778 - logic_logger - INFO
+    6. Derive <class 'database.models.SysTaskOrderFulfillment'>.assigned_role as Formula (set on when_condition) (1): inserting = lambda row, logic_row: logic_row.is_i [...]		## - 2026-12-27 22:54:29,778 - logic_logger - INFO
+    7. State Rule SysTaskOrderFulfillment.task_status (action: task_action)		## - 2026-12-27 22:54:29,778 - logic_logger - INFO
+    8. Derive <class 'database.models.SysTaskOrderFulfillment'>.decided_on as Formula (set on when_condition) (7): shipping = lambda row: row.task_action == 'ship'
+ [...]		## - 2026-12-27 22:54:29,778 - logic_logger - INFO
+
+Logic Phase:		COMPLETE			(session=0x10f99b8a0, at=22:54:29.778, user=wes, request=POST /api/SysTaskOrderFulfillment/22/claim)       	 - 2026-12-27 22:54:29,778 - logic_logger - INFO
+
+Logic Phase:		ROW LOGIC		(session=0x10f999e10, at=22:54:29.783, user=kim, request=PATCH /api/SysTaskOrderFulfillment/22/) (sqlalchemy before_flush)			 - 2026-12-27 22:54:29,783 - logic_logger - INFO
+..SysTaskOrderFulfillment[22] {Update - client} id: 22, order_id: 65, task_status: Claimed, assigned_role: warehouse, claimed_by:  [wes-->] kim, claimed_on: 2026-12-27 22:54:29.777269, created_by: sam, created_on: 2026-12-27 22:54:29.769945, reason: Order 65 is ready to ship, created_amount_total: 180.00, decided_by: None, decided_on: None, decision_comment: None  row: 0x10fcbca10  session: 0x10f999e10  ins_upd_dlt: upd, initial: upd - 2026-12-27 22:54:29,783 - logic_logger - INFO
+..SysTaskOrderFulfillment[22] {Constraint Failure (SysTaskOrderFulfillment.holder_by_action): Task 22: who holds it and its team change only by Claim and Release} id: 22, order_id: 65, task_status: Claimed, assigned_role: warehouse, claimed_by:  [wes-->] kim, claimed_on: 2026-12-27 22:54:29.777269, created_by: sam, created_on: 2026-12-27 22:54:29.769945, reason: Order 65 is ready to ship, created_amount_total: 180.00, decided_by: None, decided_on: None, decision_comment: None  row: 0x10fcbca10  session: 0x10f999e10  ins_upd_dlt: upd, initial: upd - 2026-12-27 22:54:29,783 - logic_logger - INFO
+
+These Rules Fired (see Logic Phases, above, for actual order):		## - 2026-12-27 22:54:29,783 - logic_logger - INFO
+  SysTaskOrderFulfillment		## - 2026-12-27 22:54:29,783 - logic_logger - INFO
+    1. Derive <class 'database.models.SysTaskOrderFulfillment'>.created_by as Formula (set on when_condition) (2): inserting = lambda row, logic_row: logic_row.is_i [...]		## - 2026-12-27 22:54:29,783 - logic_logger - INFO
+    2. Derive <class 'database.models.SysTaskOrderFulfillment'>.claimed_on as Formula (set on when_condition) (5): holding = lambda row: row.task_action in ('claim' [...]		## - 2026-12-27 22:54:29,783 - logic_logger - INFO
+    3. Derive <class 'database.models.SysTaskOrderFulfillment'>.decided_by as Formula (set on when_condition) (6): shipping = lambda row: row.task_action == 'ship'
+ [...]		## - 2026-12-27 22:54:29,783 - logic_logger - INFO
+    4. Derive <class 'database.models.SysTaskOrderFulfillment'>.claimed_by as Formula (set on when_condition) (4): holding = lambda row: row.task_action in ('claim' [...]		## - 2026-12-27 22:54:29,783 - logic_logger - INFO
+    5. Constraint SysTaskOrderFulfillment.holder_by_action 		## - 2026-12-27 22:54:29,783 - logic_logger - INFO
+    6. Derive <class 'database.models.SysTaskOrderFulfillment'>.created_on as Formula (set on when_condition) (3): inserting = lambda row, logic_row: logic_row.is_i [...]		## - 2026-12-27 22:54:29,783 - logic_logger - INFO
+    7. Derive <class 'database.models.SysTaskOrderFulfillment'>.assigned_role as Formula (set on when_condition) (1): inserting = lambda row, logic_row: logic_row.is_i [...]		## - 2026-12-27 22:54:29,783 - logic_logger - INFO
+    8. Derive <class 'database.models.SysTaskOrderFulfillment'>.decided_on as Formula (set on when_condition) (7): shipping = lambda row: row.task_action == 'ship'
+ [...]		## - 2026-12-27 22:54:29,783 - logic_logger - INFO

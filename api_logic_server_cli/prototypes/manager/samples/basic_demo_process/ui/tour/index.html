@@ -235,7 +235,7 @@ const begin = async () => {                          // a fresh start: cancel wh
 const again = async () => { Object.assign(S, { beat: -1, from: null, order: null, status: null, task: null, ship: null }) };
 const COMPARE = `<div class="compare"><div><b>In code</b>Each change is another case to write and test</div><div><b>In GenAI-Logic</b>The same five rules govern every path, automatically and consistently</div></div>`;      // step 2: in view before and after the changes
 const CREDIT_TABLES = { db: ['tProduct', 'tItem', 'tOrder', 'tCustomer'], arrows: ['copy', 'sumitem', 'sumorder'] };
-const message = () => rules('One more rule: tell the shipping company (app_integration.py)', [['When an Order becomes Shipped, send its id to the Kafka topic order_shipped', 'app_integration', 'calling=_send_order_shipped']])
+const message = () => rules('One more rule: tell the shipping company (app_integration.py)', [['When an Order becomes Shipped, send its id to the Kafka topic order_shipped', 'app_integration', 'calling=kafka_producer.send_row_to_kafka']])
   + `<div class="rule"><b>The message</b><code>order_shipped: {"id": ${S.order}}</code></div><p>${SRC.kafka ? 'Kafka is configured here, so it was sent.' : 'There is no Kafka here, so it was <b>logged, not sent</b>. Set <code>KAFKA_SERVER</code>, and it is sent.'} You can customize the format to carry more than the id.</p>`;
 
 /* the pages: the key ideas, one per page, in about 3 minutes. The detail is in walkthrough.md */

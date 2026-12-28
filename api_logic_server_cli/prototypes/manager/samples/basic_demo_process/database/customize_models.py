@@ -58,18 +58,17 @@ if hasattr(models, 'SysConfig'):
     models.SysConfig.current = staticmethod(_sys_config_current)
 
 
-# ---------------------------------------------------------------------------------------------------------------------
-# Order to Cash: actions (the buttons) for Rule.state - see logic/logic_discovery/order_to_cash/
-#   Each state column has a transient action attribute (order_action, task_action), exposed as a writable API attribute
-#   (PATCH), and one POST method per action: POST /api/Order/<id>/submit, POST /api/SysTaskOrderApproval/<id>/claim, ...
-# ---------------------------------------------------------------------------------------------------------------------
+# ---------------------------------------------------------------------------------------------------------
+# Order to Cash: the actions (buttons) of Rule.state (docs/training/logic_bank_api.md, "Work in Progress, then Actions").
+# Each action attribute is what a button sets: not a column. LogicBank's Rule.state reads it, and clears it after the flush.
+# ---------------------------------------------------------------------------------------------------------
 import safrs as _safrs
-from safrs import jsonapi_rpc as _jsonapi_rpc
-from sqlalchemy.orm.attributes import flag_modified as _flag_modified
+from safrs import jsonapi_rpc
+from sqlalchemy.orm.attributes import flag_modified
 
 
 def _action_attribute(on_class, action: str, state_column: str):
-    """Action attribute: what a button sets, as a writable API attribute (PATCH); Rule.state reads it."""
+    """Action attribute: what a button sets, as a writable API attribute (PATCH {"<action>": "submit"})."""
     private = f"_{action}"
 
     def getter(self):
@@ -78,32 +77,34 @@ def _action_attribute(on_class, action: str, state_column: str):
     def setter(self, value):
         self.__dict__[private] = value or None
         if value:
-            _flag_modified(self, state_column)          # an action alone is an UPDATE, so the rules run
+            flag_modified(self, state_column)          # an action alone is an UPDATE, so the rules run
 
     setattr(on_class, action, jsonapi_attr(getter).setter(setter))
 
 
 def _action_method(on_class, method_name: str, attribute: str):
     """Action method factory: the button, as an API operation (POST /api/<Class>/<id>/<method_name>)."""
-    @_jsonapi_rpc(http_methods=["POST"])
-    def action(self, *args, **kwargs):
+    @jsonapi_rpc(http_methods=["POST"])
+    def action_method(self, *args, **kwargs):
         setattr(self, attribute, method_name)
         _safrs.DB.session.commit()
         return {"result": f"{method_name}: done"}
-    action.__name__ = method_name
-    action.__doc__ = f"{on_class.__name__} action {method_name}: sets {on_class.__name__}.{attribute}; Rule.state changes the state."
-    setattr(on_class, method_name, action)
+    action_method.__name__ = method_name
+    action_method.__doc__ = f"{on_class.__name__} action {method_name}: sets {on_class.__name__}.{attribute}; Rule.state changes the state."
+    setattr(on_class, method_name, action_method)
 
 
-if hasattr(models, 'SysTaskOrderApproval'):
+if hasattr(models, 'Order') and hasattr(models.Order, 'order_status'):
     _action_attribute(models.Order, "order_action", "order_status")
-    for _name in ("submit", "cancel"):                       # approve, reject and ship come from the tasks, not the Order
+    for _name in ("submit", "cancel"):      # approve, reject and ship are requested by the tasks (no Order button)
         _action_method(models.Order, _name, "order_action")
 
+if hasattr(models, 'SysTaskOrderApproval'):
     _action_attribute(models.SysTaskOrderApproval, "task_action", "task_status")
     for _name in ("claim", "release", "approve", "reject"):
         _action_method(models.SysTaskOrderApproval, _name, "task_action")
 
+if hasattr(models, 'SysTaskOrderFulfillment'):
     _action_attribute(models.SysTaskOrderFulfillment, "task_action", "task_status")
     for _name in ("claim", "release", "ship"):
         _action_method(models.SysTaskOrderFulfillment, _name, "task_action")

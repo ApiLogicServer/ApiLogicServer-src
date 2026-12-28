@@ -1,0 +1,95 @@
+
+The following rules have been activated
+ - 2026-12-27 22:54:27,938 - logic_logger - DEBUG
+Rule Bank[0x10e863380] (loaded 2026-12-27 22:54:26.923043)		##   - 2026-12-27 22:54:27,939 - logic_logger - INFO
+Mapped Class[Order] rules:		##   - 2026-12-27 22:54:27,939 - logic_logger - INFO
+  RowEvent Order.send_row_to_kafka() name: shipping_publish 		##   - 2026-12-27 22:54:27,939 - logic_logger - INFO
+  RowEvent Order._request_approval() name: request_approval 		##   - 2026-12-27 22:54:27,939 - logic_logger - INFO
+  State Rule Order.order_status (action: order_action)		##   - 2026-12-27 22:54:27,939 - logic_logger - INFO
+  RowEvent Order._clear_action() name: order_status_action_clear 		##   - 2026-12-27 22:54:27,939 - logic_logger - INFO
+  Derive <class 'database.models.Order'>.item_count as Count(<class 'database.models.Item'> Where  - None)		##   - 2026-12-27 22:54:27,939 - logic_logger - INFO
+  Constraint Order.at_least_one_item 		##   - 2026-12-27 22:54:27,939 - logic_logger - INFO
+  Constraint Order.locked_after_submit 		##   - 2026-12-27 22:54:27,939 - logic_logger - INFO
+  Derive <class 'database.models.Order'>.created_by as Formula (set on when_condition) (1): Rule.formula(derive=models.Order.created_by, as_e [...]		##   - 2026-12-27 22:54:27,939 - logic_logger - INFO
+  Constraint Order.created_by_kept 		##   - 2026-12-27 22:54:27,939 - logic_logger - INFO
+  Constraint Order.decided_on_task 		##   - 2026-12-27 22:54:27,939 - logic_logger - INFO
+  RowEvent Order._send_to_warehouse() name: send_to_warehouse 		##   - 2026-12-27 22:54:27,939 - logic_logger - INFO
+  Derive <class 'database.models.Order'>.date_shipped as Formula (set on when_condition) (2): Rule.formula(derive=models.Order.date_shipped, as [...]		##   - 2026-12-27 22:54:27,939 - logic_logger - INFO
+  Constraint Order.date_shipped_by_ship 		##   - 2026-12-27 22:54:27,939 - logic_logger - INFO
+  RowEvent Order._withdraw_open_tasks() name: withdraw_open_tasks 		##   - 2026-12-27 22:54:27,939 - logic_logger - INFO
+  Derive <class 'database.models.Order'>.amount_total as Sum(Item.amount Where  - None)		##   - 2026-12-27 22:54:27,939 - logic_logger - INFO
+Mapped Class[SysTaskOrderApproval] rules:		##   - 2026-12-27 22:54:27,939 - logic_logger - INFO
+  State Rule SysTaskOrderApproval.task_status (action: task_action)		##   - 2026-12-27 22:54:27,939 - logic_logger - INFO
+  RowEvent SysTaskOrderApproval._clear_action() name: task_status_action_clear 		##   - 2026-12-27 22:54:27,939 - logic_logger - INFO
+  Derive <class 'database.models.SysTaskOrderApproval'>.assigned_role as Formula (set on when_condition) (1): routing = lambda row, logic_row: logic_row.is_ins [...]		##   - 2026-12-27 22:54:27,939 - logic_logger - INFO
+  Derive <class 'database.models.SysTaskOrderApproval'>.respond_by as Formula (set on when_condition) (2): routing = lambda row, logic_row: logic_row.is_ins [...]		##   - 2026-12-27 22:54:27,939 - logic_logger - INFO
+  Derive <class 'database.models.SysTaskOrderApproval'>.escalated_on as Formula (set on when_condition) (3): escalating = lambda row: row.task_action == 'esca [...]		##   - 2026-12-27 22:54:27,939 - logic_logger - INFO
+  Derive <class 'database.models.SysTaskOrderApproval'>.created_by as Formula (set on when_condition) (4): inserting = lambda row, logic_row: logic_row.is_i [...]		##   - 2026-12-27 22:54:27,939 - logic_logger - INFO
+  Derive <class 'database.models.SysTaskOrderApproval'>.created_on as Formula (set on when_condition) (5): inserting = lambda row, logic_row: logic_row.is_i [...]		##   - 2026-12-27 22:54:27,939 - logic_logger - INFO
+  Derive <class 'database.models.SysTaskOrderApproval'>.created_amount_total as Copy(order.amount_total)		##   - 2026-12-27 22:54:27,939 - logic_logger - INFO
+  Derive <class 'database.models.SysTaskOrderApproval'>.claimed_by as Formula (set on when_condition) (6): holding = lambda row: row.task_action in ('claim' [...]		##   - 2026-12-27 22:54:27,939 - logic_logger - INFO
+  Derive <class 'database.models.SysTaskOrderApproval'>.claimed_on as Formula (set on when_condition) (7): holding = lambda row: row.task_action in ('claim' [...]		##   - 2026-12-27 22:54:27,939 - logic_logger - INFO
+  Derive <class 'database.models.SysTaskOrderApproval'>.decided_by as Formula (set on when_condition) (8): deciding = lambda row: row.task_action in ('appro [...]		##   - 2026-12-27 22:54:27,939 - logic_logger - INFO
+  Derive <class 'database.models.SysTaskOrderApproval'>.decided_on as Formula (set on when_condition) (9): deciding = lambda row: row.task_action in ('appro [...]		##   - 2026-12-27 22:54:27,939 - logic_logger - INFO
+  Derive <class 'database.models.SysTaskOrderApproval'>.decided_amount_total as Formula (set on when_condition) (10): deciding = lambda row: row.task_action in ('appro [...]		##   - 2026-12-27 22:54:27,939 - logic_logger - INFO
+  Required SysTaskOrderApproval.reject_needs_reason decision_comment		##   - 2026-12-27 22:54:27,939 - logic_logger - INFO
+  RowEvent SysTaskOrderApproval._decide_the_order() name: decide_the_order 		##   - 2026-12-27 22:54:27,939 - logic_logger - INFO
+  Constraint SysTaskOrderApproval.created_by_rule 		##   - 2026-12-27 22:54:27,939 - logic_logger - INFO
+  Constraint SysTaskOrderApproval.claim_by_team 		##   - 2026-12-27 22:54:27,939 - logic_logger - INFO
+  Constraint SysTaskOrderApproval.not_own_request 		##   - 2026-12-27 22:54:27,939 - logic_logger - INFO
+  Constraint SysTaskOrderApproval.act_by_holder 		##   - 2026-12-27 22:54:27,939 - logic_logger - INFO
+  Constraint SysTaskOrderApproval.holder_by_action 		##   - 2026-12-27 22:54:27,939 - logic_logger - INFO
+  Constraint SysTaskOrderApproval.escalate_by_timer 		##   - 2026-12-27 22:54:27,939 - logic_logger - INFO
+  Constraint SysTaskOrderApproval.withdraw_on_cancel 		##   - 2026-12-27 22:54:27,939 - logic_logger - INFO
+  Constraint SysTaskOrderApproval.request_record_kept 		##   - 2026-12-27 22:54:27,939 - logic_logger - INFO
+  Constraint SysTaskOrderApproval.decision_by_action 		##   - 2026-12-27 22:54:27,939 - logic_logger - INFO
+  Constraint SysTaskOrderApproval.comment_by_holder 		##   - 2026-12-27 22:54:27,939 - logic_logger - INFO
+Mapped Class[Item] rules:		##   - 2026-12-27 22:54:27,939 - logic_logger - INFO
+  Constraint Item.items_locked_after_submit 		##   - 2026-12-27 22:54:27,939 - logic_logger - INFO
+  Derive <class 'database.models.Item'>.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]		##   - 2026-12-27 22:54:27,939 - logic_logger - INFO
+  Derive <class 'database.models.Item'>.unit_price as Copy(product.unit_price)		##   - 2026-12-27 22:54:27,939 - logic_logger - INFO
+  Constraint Item.unit_price_from_product 		##   - 2026-12-27 22:54:27,939 - logic_logger - INFO
+Mapped Class[SysTaskOrderFulfillment] rules:		##   - 2026-12-27 22:54:27,939 - logic_logger - INFO
+  State Rule SysTaskOrderFulfillment.task_status (action: task_action)		##   - 2026-12-27 22:54:27,939 - logic_logger - INFO
+  RowEvent SysTaskOrderFulfillment._clear_action() name: task_status_action_clear 		##   - 2026-12-27 22:54:27,939 - logic_logger - INFO
+  Derive <class 'database.models.SysTaskOrderFulfillment'>.assigned_role as Formula (set on when_condition) (1): inserting = lambda row, logic_row: logic_row.is_i [...]		##   - 2026-12-27 22:54:27,940 - logic_logger - INFO
+  Derive <class 'database.models.SysTaskOrderFulfillment'>.created_by as Formula (set on when_condition) (2): inserting = lambda row, logic_row: logic_row.is_i [...]		##   - 2026-12-27 22:54:27,940 - logic_logger - INFO
+  Derive <class 'database.models.SysTaskOrderFulfillment'>.created_on as Formula (set on when_condition) (3): inserting = lambda row, logic_row: logic_row.is_i [...]		##   - 2026-12-27 22:54:27,940 - logic_logger - INFO
+  Derive <class 'database.models.SysTaskOrderFulfillment'>.created_amount_total as Copy(order.amount_total)		##   - 2026-12-27 22:54:27,940 - logic_logger - INFO
+  Derive <class 'database.models.SysTaskOrderFulfillment'>.claimed_by as Formula (set on when_condition) (4): holding = lambda row: row.task_action in ('claim' [...]		##   - 2026-12-27 22:54:27,940 - logic_logger - INFO
+  Derive <class 'database.models.SysTaskOrderFulfillment'>.claimed_on as Formula (set on when_condition) (5): holding = lambda row: row.task_action in ('claim' [...]		##   - 2026-12-27 22:54:27,940 - logic_logger - INFO
+  Derive <class 'database.models.SysTaskOrderFulfillment'>.decided_by as Formula (set on when_condition) (6): shipping = lambda row: row.task_action == 'ship'		##   - 2026-12-27 22:54:27,940 - logic_logger - INFO
+ [...]		##   - 2026-12-27 22:54:27,940 - logic_logger - INFO
+  Derive <class 'database.models.SysTaskOrderFulfillment'>.decided_on as Formula (set on when_condition) (7): shipping = lambda row: row.task_action == 'ship'		##   - 2026-12-27 22:54:27,940 - logic_logger - INFO
+ [...]		##   - 2026-12-27 22:54:27,940 - logic_logger - INFO
+  RowEvent SysTaskOrderFulfillment._ship_the_order() name: ship_the_order 		##   - 2026-12-27 22:54:27,940 - logic_logger - INFO
+  Constraint SysTaskOrderFulfillment.created_by_rule 		##   - 2026-12-27 22:54:27,940 - logic_logger - INFO
+  Constraint SysTaskOrderFulfillment.claim_by_team 		##   - 2026-12-27 22:54:27,940 - logic_logger - INFO
+  Constraint SysTaskOrderFulfillment.act_by_holder 		##   - 2026-12-27 22:54:27,940 - logic_logger - INFO
+  Constraint SysTaskOrderFulfillment.holder_by_action 		##   - 2026-12-27 22:54:27,940 - logic_logger - INFO
+  Constraint SysTaskOrderFulfillment.withdraw_on_cancel 		##   - 2026-12-27 22:54:27,940 - logic_logger - INFO
+  Constraint SysTaskOrderFulfillment.request_record_kept 		##   - 2026-12-27 22:54:27,940 - logic_logger - INFO
+  Constraint SysTaskOrderFulfillment.decision_by_action 		##   - 2026-12-27 22:54:27,940 - logic_logger - INFO
+  Constraint SysTaskOrderFulfillment.comment_by_holder 		##   - 2026-12-27 22:54:27,940 - logic_logger - INFO
+Mapped Class[Customer] rules:		##   - 2026-12-27 22:54:27,940 - logic_logger - INFO
+  Constraint Customer.credit_limit_check 		##   - 2026-12-27 22:54:27,940 - logic_logger - INFO
+  Derive <class 'database.models.Customer'>.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None and row.order_status != 'Cancelled') - <function declare_logic.<locals>.<lambda> at 0x10eae7600>)		##   - 2026-12-27 22:54:27,940 - logic_logger - INFO
+  Constraint Customer.credit_limit_by_admin 		##   - 2026-12-27 22:54:27,940 - logic_logger - INFO
+Mapped Class[SysConfig] rules:		##   - 2026-12-27 22:54:27,940 - logic_logger - INFO
+  Constraint SysConfig.controls_by_admin 		##   - 2026-12-27 22:54:27,940 - logic_logger - INFO
+Mapped Class[SysOrderState] rules:		##   - 2026-12-27 22:54:27,940 - logic_logger - INFO
+  Constraint SysOrderState.controls_by_admin 		##   - 2026-12-27 22:54:27,940 - logic_logger - INFO
+Mapped Class[SysOrderTransition] rules:		##   - 2026-12-27 22:54:27,940 - logic_logger - INFO
+  Constraint SysOrderTransition.controls_by_admin 		##   - 2026-12-27 22:54:27,940 - logic_logger - INFO
+Mapped Class[SysApprovalTaskState] rules:		##   - 2026-12-27 22:54:27,940 - logic_logger - INFO
+  Constraint SysApprovalTaskState.controls_by_admin 		##   - 2026-12-27 22:54:27,940 - logic_logger - INFO
+Mapped Class[SysApprovalTaskTransition] rules:		##   - 2026-12-27 22:54:27,940 - logic_logger - INFO
+  Constraint SysApprovalTaskTransition.controls_by_admin 		##   - 2026-12-27 22:54:27,940 - logic_logger - INFO
+Mapped Class[SysFulfillmentTaskState] rules:		##   - 2026-12-27 22:54:27,940 - logic_logger - INFO
+  Constraint SysFulfillmentTaskState.controls_by_admin 		##   - 2026-12-27 22:54:27,940 - logic_logger - INFO
+Mapped Class[SysFulfillmentTaskTransition] rules:		##   - 2026-12-27 22:54:27,940 - logic_logger - INFO
+  Constraint SysFulfillmentTaskTransition.controls_by_admin 		##   - 2026-12-27 22:54:27,940 - logic_logger - INFO
+Mapped Class[SysOutbox] rules:		##   - 2026-12-27 22:54:27,940 - logic_logger - INFO
+  Constraint SysOutbox.outbox_by_rules_only 		##   - 2026-12-27 22:54:27,940 - logic_logger - INFO
+Logic Bank - 90 rules loaded - 2026-12-27 22:54:27,940 - logic_logger - INFO
+Logic Bank - 90 rules loaded - 2026-12-27 22:54:27,940 - logic_logger - INFO
