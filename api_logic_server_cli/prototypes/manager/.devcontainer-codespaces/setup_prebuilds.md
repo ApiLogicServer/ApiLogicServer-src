@@ -8,13 +8,24 @@
   This is what visitors get when they click "Open in GitHub Codespaces" from the homepage
   or `https://github.com/codespaces/new/ApiLogicServer/codespaces_mgr` — both default to `main`.
 
+Each branch uses its own Docker image. The script sets it, in `.devcontainer/For_VSCode.dockerfile`:
+
+| Branch | Image | Put on Docker Hub by |
+|---|---|---|
+| `dev` | `api_logic_server_x:<version>` (the beta) | `python3 docker/push_image.py beta` |
+| `main` | `api_logic_server:<version>` (the release) | `python3 docker/push_image.py release` |
+
+Neither uses `latest`, so releasing cs-mgr does not require moving it. (`push_image.py` is in `org_git/ApiLogicServer-src`.)
+
 ## The script: `.devcontainer-codespaces/create_codespaces_mgr.py`
 
 ```bash
 python3 .devcontainer-codespaces/create_codespaces_mgr.py /path/to/org_git/codespaces_mgr [--dry-run|--push|--release]
 ```
 
-- **(no flag)** — sync files into target, leave staged for manual review. Doesn't commit/push.
+Run it with no arguments to see the options, the thinking, and which image each branch uses now.
+
+- **(folder only, no flag)** — sync files into target, leave staged for manual review. Doesn't commit/push.
 - **`--dry-run`** — show what would be copied, no changes.
 - **`--push`** — sync, commit, push to `dev`. The normal day-to-day command after any edit
   (README wording, sample fix, CE update). Always runs the full sync (copies `samples/`,
@@ -23,8 +34,10 @@ python3 .devcontainer-codespaces/create_codespaces_mgr.py /path/to/org_git/codes
 - **`--release`** — does everything `--push` does, then: merges `dev` → `main`, tags `main`
   with the current gold-source product version, bumps `.devcontainer/devcontainer.json`
   (triggers the prebuild refresh — see below), pushes `main` + the tag, and leaves the repo
-  checked out on `dev`. Refuses to run if the gold version hasn't changed since the last
-  release tag (that means you forgot to bump it upstream).
+  checked out on `dev`. If that version is already tagged, it releases the content changes
+  without a new tag.
+
+`--push` and `--release` stop, before changing anything, if the image they need is not on Docker Hub.
 
 The version `--release` tags with always comes from gold source:
 `org_git/ApiLogicServer-src/api_logic_server_cli/api_logic_server.py` (`__version__ = "..."`)

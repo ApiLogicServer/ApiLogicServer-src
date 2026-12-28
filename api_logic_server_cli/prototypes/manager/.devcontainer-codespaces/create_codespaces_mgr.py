@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """
 Recreate the codespaces_mgr checkout from this local-mgr + Codespaces-only overrides.
+Run it with no arguments to see the options, the thinking, and what each branch uses now.
 
 Usage (from this Manager root):
     python3 .devcontainer-codespaces/create_codespaces_mgr.py /path/to/org_git/codespaces_mgr [--dry-run|--push|--release]
@@ -12,6 +13,11 @@ Usage (from this Manager root):
                 gold-source product version, bump .devcontainer/devcontainer.json (triggers
                 the repo's "Configuration change" prebuild refresh), push main + tag,
                 and leave the target checked out on `dev`.
+
+Each branch uses its own Docker image (.devcontainer/For_VSCode.dockerfile, set by this script):
+    dev  -> apilogicserver/api_logic_server_x:<version>   the beta, to test
+    main -> apilogicserver/api_logic_server:<version>     the release (never :latest)
+--push and --release first check that the image is on Docker Hub. docker/push_image.py puts it there.
 
 What the sync does:
     1. Copy a scoped subset of local-mgr -> target (see SYNC_PATHS below).
@@ -38,21 +44,15 @@ codespaces_mgr) rather than from any README front matter, since that's the file 
 actually bumps for a real release:
     org_git/ApiLogicServer-src/api_logic_server_cli/api_logic_server.py  (__version__ = "...")
 
-CAUTION — this script does NOT cover the whole CE delivery path into a live Codespace:
-    .devcontainer/For_VSCode.dockerfile -> FROM apilogicserver/api_logic_server (Docker Hub)
-This base image bakes in api_logic_server_cli/prototypes/ via `COPY . .` straight from
-org_git/ApiLogicServer-src at image-build time (see docker/api_logic_server.Dockerfile),
-built/pushed manually with `docker buildx build --push ...` — NOT by BLT, NOT by this
-script. So a Codespace gets CE from two independent places that can disagree:
-  - committed samples/*/.github/copilot-instructions.md in this repo  -> refreshed by --release/--push
-  - CE baked into the apilogicserver/api_logic_server image (used if the user runs
-    `genai-logic create` live inside the Codespace) -> stale until that image is rebuilt+pushed
-A gold-source CE edit (prototypes/base or prototypes/manager) needs: BLT (refresh local
-venv + regenerate samples) AND a manual docker buildx rebuild+push of the base image,
-before a fresh Codespace is guaranteed to see it everywhere.
+CAUTION: a Codespace gets CE from two places, and they can disagree:
+  - samples/*/.github/copilot-instructions.md in this repo         -> refreshed by --push / --release
+  - the Docker image (used by `genai-logic create` in a Codespace) -> built from org_git/ApiLogicServer-src
+    by docker/push_image.py, not by BLT, and not by this script
+So a gold-source CE edit needs a BLT, then a new beta image, then --push.
 """
 
 import sys
+import json
 import re
 import shutil
 import subprocess
@@ -248,12 +248,106 @@ def patch_interpreter(path: Path):
     return False
 
 
+# ── Docker images: dev uses the beta, main the numbered release ──────────────
+
+BETA_IMAGE    = "apilogicserver/api_logic_server_x"
+RELEASE_IMAGE = "apilogicserver/api_logic_server"
+DOCKERFILE    = ".devcontainer/For_VSCode.dockerfile"
+
+
+def image_date(image: str, tag: str):
+    """The day this image was pushed to Docker Hub, or None if there is no such tag."""
+    try:
+        with urllib.request.urlopen(f"https://hub.docker.com/v2/repositories/{image}/tags/{tag}", timeout=20) as reply:
+            return json.load(reply)["last_updated"][:10]
+    except urllib.error.HTTPError as e:
+        if e.code == 404:
+            return None
+        raise
+
+
+def require_image(image: str, version: str, step: str):
+    if not image_date(image, version):
+        raise SystemExit(
+            f"ERROR: {image}:{version} is not on Docker Hub, so Codespaces could not start. Nothing was changed.\n"
+            f"       In org_git/ApiLogicServer-src, run first: python3 docker/push_image.py {step}"
+        )
+
+
+def set_image(target: Path, image: str, version: str):
+    path = target / DOCKERFILE
+    text, count = re.subn(r"^FROM .*$", f"FROM {image}:{version}", path.read_text(), flags=re.MULTILINE)
+    if count != 1:
+        raise SystemExit(f"ERROR: expected one FROM line in {path}, found {count}")
+    path.write_text(text)
+    print(f"  ✅ {DOCKERFILE} uses {image}:{version}")
+
+
+# ── no arguments: the options, the thinking, the current state ───────────────
+
+FLAGS = ("--dry-run", "--push", "--release")
+
+HELP = """
+Update codespaces_mgr (the GitHub repo that Codespaces opens) from this Manager. Source version: {version}
+
+  python3 .devcontainer-codespaces/create_codespaces_mgr.py {target} <option>
+
+  Option       What it does                                            When
+  -----------  ------------------------------------------------------  ------------------------------
+  --push       Updates dev, which uses api_logic_server_x (the beta)   To test in Codespaces
+  --release    Same, then updates main, which uses the release image   The test passed
+  --dry-run    Shows what would be copied                              To look first
+  (none)       Copies the files, with no commit or push                To review the changes yourself
+
+Now
+  dev    uses {dev}
+  main   uses {main}
+  Docker Hub:  beta {version}: {beta}   release {version}: {release}
+
+The thinking
+  - Users get main. dev is where you test: the new samples, on the new product.
+  - Each branch names a numbered image, so releasing here does not need :latest, which production systems may use.
+  - The images come first: this stops if the one it needs is not on Docker Hub.
+  - The order, for a new version (push_image.py is in org_git/ApiLogicServer-src/docker):
+      BLT, commit and push  ->  push_image.py beta     ->  --push  ->  test a Codespace on dev
+                            ->  push_image.py release  ->  --release
+  - It copies this Manager, so run the BLT first. README changes belong in org_git/Docs/docs/Manager-readme.md.
+"""
+
+
+def show_options():
+    target = next((a / "org_git/codespaces_mgr" for a in SRC_ROOT.parents if (a / "org_git/codespaces_mgr/.git").exists()), None)
+    if target is None:
+        raise SystemExit("Usage: create_codespaces_mgr.py /path/to/org_git/codespaces_mgr [--dry-run|--push|--release]")
+
+    def git_out(*args):
+        return subprocess.run(["git", *args], cwd=target, capture_output=True, text=True).stdout
+
+    def branch_image(branch):
+        found = re.search(r"^FROM (.*)$", git_out("show", f"origin/{branch}:{DOCKERFILE}"), re.MULTILINE)
+        image = found.group(1).strip() if found else "?"
+        return image if ":" in image else f"{image}:latest"
+
+    def pushed(image):
+        date = image_date(image, version)
+        return f"yes, pushed {date}" if date else "not yet"
+
+    version = find_gold_version(target)
+    git_out("fetch", "-q")
+    print(HELP.format(version=version, target=target, dev=branch_image("dev"), main=branch_image("main"),
+                      beta=pushed(BETA_IMAGE), release=pushed(RELEASE_IMAGE)))
+
+
 # ── main ─────────────────────────────────────────────────────────────────────
 
 def main():
     if len(sys.argv) < 2:
-        print("Usage: create_codespaces_mgr.py /path/to/org_git/codespaces_mgr [--dry-run|--push|--release]")
-        sys.exit(1)
+        show_options()
+        return
+    unknown = [each for each in sys.argv[2:] if each not in FLAGS]
+    if sys.argv[1].startswith("-") or unknown:
+        show_options()
+        raise SystemExit(f"Not an option: {' '.join(unknown)}" if unknown else "Give the codespaces_mgr folder first, as shown above")
 
     target  = Path(sys.argv[1]).resolve()
     dry_run = "--dry-run" in sys.argv
@@ -273,7 +367,11 @@ def main():
               f"       Run `genai-logic start --clean` in the local Manager to expand samples, then re-run.")
         sys.exit(1)
 
+    gold_version = find_gold_version(target)
     if push or release:
+        require_image(BETA_IMAGE, gold_version, "beta")
+        if release:
+            require_image(RELEASE_IMAGE, gold_version, "release")
         status = run_git(["status", "--porcelain"], cwd=target).stdout
         if status.strip():
             raise SystemExit(
@@ -312,6 +410,7 @@ def main():
         shutil.rmtree(dc_dst)
     dc_src.rename(dc_dst)
     print("  ✅ .devcontainer/")
+    set_image(target, BETA_IMAGE, gold_version)     # dev; --release sets main's own, after the merge
 
     # CLAUDE.md — prepend Codespaces venv warning after title line
     print("Step 2b: Applying CLAUDE.md override...")
@@ -449,7 +548,6 @@ def main():
     if not status.strip():
         print("  (nothing changed — dev already up to date with local-mgr)")
     else:
-        gold_version = find_gold_version(target)
         run_git(["commit", "-m", f"Sync from local-mgr (gold v{gold_version})"], cwd=target)
         run_git(["push", "origin", "dev"], cwd=target)
         print("  ✅ pushed to dev")
@@ -462,7 +560,6 @@ def main():
     # ── Step 4: release — merge to main, tag, bump prebuild trigger ─────────
     print()
     print("Step 4: Releasing — merging dev -> main...")
-    gold_version = find_gold_version(target)
     existing_tags = run_git(["tag", "-l"], cwd=target).stdout.split()
     tag_already_exists = gold_version in existing_tags
     if tag_already_exists:
@@ -491,7 +588,8 @@ def main():
     text = bump_re.sub("", text)
     text = f"// prebuild trigger bump: release {gold_version}\n" + text
     devcontainer_json.write_text(text)
-    run_git(["add", ".devcontainer/devcontainer.json"], cwd=target)
+    set_image(target, RELEASE_IMAGE, gold_version)
+    run_git(["add", ".devcontainer/devcontainer.json", DOCKERFILE], cwd=target)
     run_git(["commit", "-m", f"Release {gold_version}: bump devcontainer.json to refresh prebuild"], cwd=target)
 
     run_git(["push", "origin", "main"], cwd=target)
@@ -501,6 +599,8 @@ def main():
 
     run_git(["checkout", "dev"], cwd=target)
     run_git(["merge", "main", "--no-edit"], cwd=target)
+    set_image(target, BETA_IMAGE, gold_version)     # the merge brought main's image to dev: put dev's back
+    run_git(["commit", "-m", f"dev uses the beta image ({gold_version})", DOCKERFILE], cwd=target)
     run_git(["push", "origin", "dev"], cwd=target)
 
     print()

@@ -1,9 +1,6 @@
 
-# GA release -- DELETE BUILD DIRS FIRST
-
-# docker buildx build --push -f docker/api_logic_server.Dockerfile --tag apilogicserver/api_logic_server:17.05.56 -o type=image --platform=linux/arm64,linux/amd64 .
-# docker buildx build --push -f docker/api_logic_server.Dockerfile --tag apilogicserver/api_logic_server:latest -o type=image --platform=linux/arm64,linux/amd64 .
-# docker pull apilogicserver/api_logic_server:latest
+# To publish this image (beta, release, latest): python3 docker/push_image.py
+#   It reads the version from the source, so there is no version to change here. Its first lines say how to use it.
 
 # Note (Nov 2026): api_logic_server_cli/api_logic_server_info.yaml is gitignored, and is written only when
 #   `create` runs from this source tree (BLT's creates write it to the venv). A fresh clone (dev install) has none,
@@ -11,11 +8,6 @@
 #   `touch api_logic_server_cli/api_logic_server_info.yaml` before the chmod, so the file always exists; the chmod
 #   remains so the non-root container user can write it at runtime. Where the file does exist, the image also copies the
 #   developer's last-created project path.
-
-# Beta - test codespaces with tutorial, API_Fiddle (change .devcontainer.json -> apilogicserver/api_logic_server_x)
-# docker buildx build --push -f docker/api_logic_server.Dockerfile --tag apilogicserver/api_logic_server_x:11.01.15 -o type=image --platform=linux/arm64,linux/amd64 .
-# docker buildx build --push -f docker/api_logic_server.Dockerfile --tag apilogicserver/api_logic_server_x:latest -o type=image --platform=linux/arm64,linux/amd64 .
-# Z - docker buildx build --push -f docker/api_logic_server.Dockerfile --tag apilogicserver/api_logic_server_x:9.05.00 -o type=image --platform=linux/arm64,linux/amd64 .
 
 # Internal - verify what is done with build_and_test
 # docker build -f docker/api_logic_server.Dockerfile -t apilogicserver/api_logic_server_local --rm .
@@ -55,8 +47,6 @@ FROM python:3.12.8-slim-bookworm
 
 ARG TARGETOS
 ARG TARGETARCH
-# LABEL ApiLogicServer-10.03.45 ${TARGETARCH}
-LABEL product="ApiLogicServer-17.05.66" targetarch=${TARGETARCH}
 USER root
 
 RUN apt-get clean
@@ -115,5 +105,9 @@ ENV PATH=/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:
 ENV PYTHONPATH=/home/api_logic_server
 # EXPOSE 5656
 # EXPOSE 5002
+
+# last, so a new version does not rebuild the steps above. Set by push_image.py; "local" when BLT builds it
+ARG VERSION=local
+LABEL product="ApiLogicServer-${VERSION}" targetarch=${TARGETARCH}
 
 CMD ["bash"]
