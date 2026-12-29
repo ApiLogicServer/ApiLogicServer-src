@@ -12,10 +12,10 @@ ApiLogicServer CLI: given a database url, create [and run] customizable ApiLogic
 Called from api_logic_server_cli.py, by instantiating the ProjectRun object.
 '''
 
-__version__ = "17.07.11"  # last public release: 17.07.07
+__version__ = "17.07.12"  # last public release: 17.07.07
 recent_changes = \
     f'\n\nRecent Changes:\n' +\
-    "\t12/28/2026 - 17.07.11  Save/Show, Multi-db/app fixes, cards always  \n"\
+    "\t12/29/2026 - 17.07.12  Save/Show, Multi-db/app fixes, cards always  \n"\
     "\t12/27/2026 - 17.07.10  minor fixes and improvements  \n"\
     "\t12/27/2026 - 17.07.09  dynamic gla help, external workflow improvements  \n"\
     "\t12/26/2026 - 17.07.08  gla (genai-logic-admin), logic tour, minor fixes and improvements.  \n"\
