@@ -54,6 +54,8 @@ RUN echo 'Acquire::http::Pipeline-Depth 0;\nAcquire::http::No-Cache true;\nAcqui
 RUN apt-get update
 RUN apt-get install -y curl
 RUN apt-get install -y git
+# ps, pkill and lsof: to find and stop a running server (in Codespaces there is no other way)
+RUN apt-get install -y procps lsof
 
 RUN apt-get update
 RUN apt-get install -y curl gnupg

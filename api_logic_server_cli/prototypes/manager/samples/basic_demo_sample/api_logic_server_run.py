@@ -118,6 +118,10 @@ app_logger.debug(f"\nCLI args: \n{args}")                       # api_logic_serv
 flask_app.config.from_prefixed_env(prefix="APILOGICPROJECT")    # env overrides (e.g., docker)
 app_logger.debug(f"\nENV args: \n{args}\n\n")
 
+if __name__ == "__main__":
+    from config import server_port
+    server_port.take_port(args.port, project_dir)         # F5 stops another project's server; otherwise say what is running
+
 server_setup.validate_db_uri(flask_app)
 
 server_setup.api_logic_server_setup(flask_app, args)

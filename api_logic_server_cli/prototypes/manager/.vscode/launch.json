@@ -10,6 +10,7 @@
             "request": "launch",
             "cwd": "${workspaceFolder}/${input:runProjectName}",
             "env": {
+                "APILOGICPROJECT_STOP_OTHER": "True",
                 "PYTHONHASHSEED": "0",
                 "APILOGICSERVER_DEBUG": "False",
                 "OPT_LOCKING": "optional"},

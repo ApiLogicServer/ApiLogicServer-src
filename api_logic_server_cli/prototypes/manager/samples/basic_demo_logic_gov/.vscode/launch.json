@@ -10,6 +10,7 @@
             "python": "${command:python.interpreterPath}",
             "cwd": "${workspaceFolder}",
             "env": {
+                "APILOGICPROJECT_STOP_OTHER": "True",
                 "PYTHONPATH": "", 
                 "PYTHONHASHSEED": "0", 
                 "APILOGICPROJECT_LOGGING_CONFIG": "config/logging.yml",
@@ -29,6 +30,7 @@
             "python": "${command:python.interpreterPath}",
             "cwd": "${workspaceFolder}",
             "env": {
+                "APILOGICPROJECT_STOP_OTHER": "True",
                 "PYTHONPATH": "", 
                 "EXPERIMENT": "",
                 "PYTHONHASHSEED": "0", 
@@ -52,6 +54,7 @@
             "program": "api_logic_server_run.py",
             "redirectOutput": true,
             "env": {
+                "APILOGICPROJECT_STOP_OTHER": "True",
                 "PYTHONPATH": "", 
                 "APILOGICPROJECT_VERBOSE": "True",
                 "PYTHONHASHSEED": "0", 
@@ -71,6 +74,7 @@
             "redirectOutput": true,
             "cwd": "${workspaceFolder}",
             "env": {
+                "APILOGICPROJECT_STOP_OTHER": "True",
                 "PYTHONPATH": "", 
                 "SECURITY_ENABLED": "False", 
                 "PYTHONHASHSEED": "0", 
@@ -89,6 +93,7 @@
             "redirectOutput": true,
             "cwd": "${workspaceFolder}",
             "env": {
+                "APILOGICPROJECT_STOP_OTHER": "True",
                 "PYTHONPATH": "", 
                 "SECURITY_ENABLED": "False", 
                 "PYTHONHASHSEED": "0", 

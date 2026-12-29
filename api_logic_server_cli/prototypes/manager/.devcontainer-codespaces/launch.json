@@ -2,7 +2,7 @@
     // Codespaces launch configs — trimmed to what works in the single-workspace layout.
     // Two configs only:
     //   1. "API Logic Server Run" — F5 default; prompts for project folder name
-    //      e.g. type "samples/basic_demo_sample" at the prompt
+    //      e.g. type "samples/basic_demo_process" at the prompt
     //   2. "Python: Current File" — open any api_logic_server_run.py in Explorer, hit F5
     "version": "0.2.0",
     "configurations": [
@@ -12,6 +12,7 @@
             "request": "launch",
             "cwd": "${workspaceFolder}/${input:runProjectName}",
             "env": {
+                "APILOGICPROJECT_STOP_OTHER": "True",
                 "PYTHONHASHSEED": "0",
                 "APILOGICSERVER_DEBUG": "False",
                 "OPT_LOCKING": "optional"},
@@ -22,8 +23,10 @@
             "console": "integratedTerminal",
             "internalConsoleOptions": "openOnSessionStart",
             "serverReadyAction": {
-                "action": "openIntegratedBrowser",
-                "pattern": "http://localhost:(\\d+)"
+                // Codespaces: the server prints its github.dev address, not localhost, so look for Flask's own message
+                "action": "openExternally",
+                "pattern": "Running on http://127\\.0\\.0\\.1:(\\d+)",
+                "uriFormat": "http://localhost:%s"
             }
         },
         {
@@ -31,6 +34,7 @@
             "type": "debugpy",
             "request": "launch",
             "program": "${file}",
+            "env": {"APILOGICPROJECT_STOP_OTHER": "True"},
             "cwd": "${fileDirname}",
             "python": "/usr/local/bin/python",
             "redirectOutput": true,
@@ -42,8 +46,8 @@
         {
             "id": "runProjectName",
             "type": "promptString",
-            "description": "Project folder to run (e.g. samples/basic_demo_sample)",
-            "default": "samples/basic_demo_sample"
+            "description": "Project folder to run (e.g. samples/basic_demo_process)",
+            "default": "samples/basic_demo_process"
         }
     ]
 }

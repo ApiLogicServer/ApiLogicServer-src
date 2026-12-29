@@ -1,0 +1,15 @@
+{
+    // Cmd/Ctrl+Shift+P, "Tasks: Run Task"
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Stop the server",
+            "detail": "Stops the project server on port 5656, whoever started it",
+            "type": "process",
+            "command": "${command:python.interpreterPath}",
+            "args": ["config/server_port.py", "stop"],
+            "presentation": {"reveal": "always", "panel": "shared", "clear": true},
+            "problemMatcher": []
+        }
+    ]
+}
