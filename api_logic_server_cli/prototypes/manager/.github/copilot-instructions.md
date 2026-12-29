@@ -23,8 +23,9 @@ Source: ApiLogicServer-src/prototypes/manager/.github/copilot-instructions.md
 Propagation: BLT process → Manager workspace
 Usage: AI assistants read this when user opens Manager workspace
 User Activation: Say "What can I do here?" or "Help me get started"
-version: 2.58
+version: 2.59
 changelog:
+  - 2.59 (Dec 28 2026) - Start a server with F5 (confirmed in a new Codespace: it asks for the folder); Cmd/Ctrl+Shift+P is the fallback. Same in welcome.md and the README.
   - 2.58 (Dec 23 2026) - New trigger "guide me through the <project> walkthrough": the AI conducts a project's walkthrough.md from the Manager, one step per turn, checking each step (tasks_and_timers.md 1.6, section 6). The Manager README's process row now names it as the way to try the sample.
   - 2.57 (Dec 23 2026) - Method 4 STEP 5c3: a build with tasks or timers writes docs/requirements/<process>/walkthrough.md (project CE 3.99, tasks_and_timers.md 1.2, section 5).
   - 2.56 (Dec 21 2026) - New trigger "review the modernization of <project>": an on-demand check of a modernization build's self-report (Modernization Report, ad-libs.md) against the code, guided by system/modernization/review.md. Writes an appendix to ad-libs.md (missed rules, file:line, questions for the user, guidance gaps) and changes nothing else. Run it in a new conversation. From a customs run whose three missed rules were all listed in ad-libs with reasons that did not hold.
@@ -427,7 +428,7 @@ and ask if there is more than one)
 **ACTION**: Say which project (Active Project rule). Read `<project>/docs/training/tasks_and_timers.md`, section 6, and conduct
 `<project>/docs/requirements/<process>/walkthrough.md` exactly as it says: one step per turn, then stop for questions or
 "next", and check each step in `<project>/database/db.sqlite` (SELECT only) before moving on. The person starts the server
-(Cmd/Ctrl+Shift+P, "Debug: Select and Start Debugging", "API Logic Server Run", then the project name); never start or stop
+(F5, then the project name; if F5 does not ask for it: Cmd/Ctrl+Shift+P, "Debug: Select and Start Debugging", "API Logic Server Run"); never start or stop
 it for them. A `samples/` project is read-only reference content, but walking it is reading it: the walkthrough's own reset
 (copy `database/db_seeded.sqlite` over `database/db.sqlite`) is the only change to suggest.
 
@@ -888,9 +889,8 @@ STEP 6: Start the server YOURSELF to confirm it runs — do NOT tell the user to
    a plain run sidesteps this entirely — no debug-config resolution involved.
    Then tell the user:
    "Your project is in <name>/. To work on it further, open it as a workspace. To run it
-   with the debugger (breakpoints, step-through), use Cmd/Ctrl+Shift+P → 'Debug: Select and
-   Start Debugging' → 'API Logic Server Run...' the first time — after that, F5 will work
-   directly."
+   with the debugger (breakpoints, step-through), press F5 and enter <name>. If F5 does not
+   ask for it, use Cmd/Ctrl+Shift+P → 'Debug: Select and Start Debugging' → 'API Logic Server Run...'."
 ```
 
 **✅ What this achieves:** User gives you a prompt → you create, scaffold, and implement the full system without them ever switching workspaces.

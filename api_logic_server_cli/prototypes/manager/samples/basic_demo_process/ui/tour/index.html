@@ -84,6 +84,7 @@ async function until(what, fn, ms = 12000) {
   for (const end = Date.now() + ms; Date.now() < end; await sleep(120)) { try { const r = await fn(); if (r) return r } catch (e) {} }
   throw Error('I could not find ' + what + ' in the app');
 }
+const SLOW = 60000;                                  // opening the app: a new Codespace needs well over 12 seconds the first time
 const shown = el => el && el.getClientRects().length > 0;
 const button = name => [...doc().querySelectorAll('button')].find(b => shown(b) && !b.disabled && (b.textContent.trim() === name || b.getAttribute('aria-label') === name));
 function ring(el) {
@@ -116,19 +117,19 @@ async function token(user) {
   const r = await fetch('/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: user, password: 'p' }) });
   if (!r.ok) throw Error(`Could not log in as ${user}`); return (await r.json()).access_token;
 }
-async function open() {                              // at page load: learn the key while the app is hidden, then sign in as sam
+async function openApp() {                              // at page load: learn the key while the app is hidden, then sign in as sam
   S.doing = 'Opening the app…'; draw();
-  await until('the Admin App', () => win().location.pathname.includes('admin-app') && doc().readyState === 'complete');
+  await until('the Admin App', () => win().location.pathname.includes('admin-app') && doc().readyState === 'complete', SLOW);
   const proto = win().Storage.prototype, real = proto.getItem;
   proto.getItem = function (k) { if (String(k).startsWith(LOGIN)) KEY = k; return real.apply(this, arguments) };
-  await until('its login', async () => { if (!KEY) { win().location.hash = '#/Order'; await sleep(200); win().location.hash = '#/' } return KEY });
+  await until('its login', async () => { if (!KEY) { win().location.hash = '#/Order'; await sleep(200); win().location.hash = '#/' } return KEY }, SLOW);
   await go('sam', '#/');
 }
 async function go(user, hash) {                      // be this person, on this page
   if (login()?.user !== user || frame.hidden) {
     S.doing = `Logging in as ${user}…`; draw(); localStorage.setItem(KEY, JSON.stringify({ token: await token(user), user }));
     const loaded = new Promise(r => frame.addEventListener('load', r, { once: true })); win().location.reload(); await loaded; frame.hidden = false;
-    await until('the app, logged in', () => doc().querySelector('[role=menuitem]') && !doc().querySelector('input[type=password]'));
+    await until('the app, logged in', () => doc().querySelector('[role=menuitem]') && !doc().querySelector('input[type=password]'), SLOW);
   }
   S.doing = ''; draw(); win().location.hash = '#/'; await sleep(150); win().location.hash = hash; await sleep(900);
   if (button('Close menu')) { button('Close menu').click(); await sleep(400) }      // more room for the page
@@ -277,7 +278,7 @@ const BEATS = [
   { stop: 'The end', box: null, title: "That's the idea", done: true, next: 'Start again', leave: again,
     text: () => `<div class="see"><b>You read the rules. The engine guarantees them.</b></div><p>It all came from <b>one prompt</b>: a page of Executable Requirements.</p><p>Rules covered the <b>transactions</b>, the <b>process</b> and the <b>integration</b>.</p>
       <p><b>Why not AI alone?</b> We gave AI the same five requirements, without rules:</p><ul><li><b>Read:</b> ~220 lines of <b>tangled</b> code, where you unravel the order and dependencies. Or five rules.</li><li><b>Trust:</b> it missed two kinds of change, and the tests missed them too</li><li><b>Maintain:</b> every new path is more code to write, check <b>and untangle</b>. The rules already cover it.</li></ul>
-      <p><b>Want the proof?</b></p><ul><li>The AI also wrote the tests, ran them, and created this <a href="https://github.com/ApiLogicServer/ApiLogicServer-src/blob/main/api_logic_server_cli/prototypes/manager/samples/basic_demo_process/docs/requirements/Requirements%20Traceability%20Report.md" target="_blank" rel="noopener">Requirements Traceability Report</a></li><li><a href="https://github.com/ApiLogicServer/basic_demo/blob/main/logic/procedural/declarative-vs-procedural-comparison.md" target="_blank" rel="noopener">The AI-alone test: both versions, side by side</a></li></ul>
+      <p><b>Want the proof?</b></p><ul><li>The AI also wrote the tests, ran them, and created this <a href="https://github.com/ApiLogicServer/ApiLogicServer-src/blob/main/api_logic_server_cli/prototypes/manager/samples/basic_demo_process/docs/requirements/Requirements%20Traceability%20Report.md" target="_blank" rel="noopener" data-file="docs/requirements/Requirements Traceability Report.md">Requirements Traceability Report</a></li><li><a href="https://github.com/ApiLogicServer/basic_demo/blob/main/logic/procedural/declarative-vs-procedural-comparison.md" target="_blank" rel="noopener" data-file="logic/procedural/declarative-vs-procedural-comparison.md">The AI-alone test: both versions, side by side</a></li></ul>
       <p><b>Next: ask your AI partner.</b> This system is still running.</p><ul><li>"What are rules?"</li><li>"What happens if an Order is over the credit limit?"</li><li>"Guide me through the basic_demo_process walkthrough"</li></ul>` },
 ];
 
@@ -298,7 +299,7 @@ function draw() {
   document.querySelectorAll('.arrow').forEach(e => e.classList.toggle('on', !!b.arrows?.includes(e.id)));
   $('token').style.opacity = at ? 1 : 0; if (at) { $('token').style.transform = `translate(${AT[at][0]}px,${AT[at][1]}px)`; $('token').querySelector('text').textContent = 'Order ' + S.order }
   const who = login()?.user; const kind = b.kind || (/^Stop/.test(b.stop) ? 'process' : ''); $('where').innerHTML = (kind ? chip(kind) + ' ' : '') + b.stop + (S.beat > 1 && who ? ` · logged in as ${who}` : ''); $('title').textContent = b.title;
-  $('text').innerHTML = b.text() + (S.note ? `<div class="note">${S.note}</div>` : '') + (S.done && b.see ? `<div class="see">${b.see()}</div>` : '');
+  $('text').innerHTML = (S.note ? `<div class="note">${S.note}</div>` : '') + b.text() + (S.done && b.see ? `<div class="see">${b.see()}</div>` : '');
   const bar = $('bar'); bar.innerHTML = ''; const add = (t, f, main) => { const e = document.createElement('button'); e.textContent = t; e.disabled = S.busy; e.className = main ? 'main' : ''; e.onclick = f; bar.append(e) };
   if (b.act && !S.done) { add(S.busy ? S.doing || 'Working…' : b.act, () => run(async () => { await b.do(); await until('the result', async () => { await look(); return b.isDone() }); S.done = true }), true); }
   else add(S.busy ? S.doing || 'Working…' : b.next || 'Next', next, true);
@@ -314,5 +315,12 @@ async function run(f) {
   S.busy = false; S.doing = ''; draw();
 }
 const next = () => run(async () => { S.note = ''; const b = BEATS[S.beat]; await b.leave?.(); S.beat++; S.done = !!BEATS[S.beat].done; draw(); await BEATS[S.beat].enter?.() });
-window.tour = S; fetch('/tour/source').then(r => r.json()).then(j => { SRC = j; run(open) });
+$('text').addEventListener('click', e => {           // Simple Browser (VS Code, Codespaces) blocks new tabs: say where to find the page
+  const a = e.target.closest('a[target=_blank]'); if (!a) return; e.preventDefault();
+  const w = window.open(a.href, '_blank'); if (w) { w.opener = null; return }
+  if (a.nextElementSibling?.className === 'note') return;
+  const n = document.createElement('div'); n.className = 'note'; n.style.overflowWrap = 'anywhere'; const b = document.createElement('b');
+  n.append("Links can't open from here. " + (a.dataset.file ? 'In the Explorer, in this project, open ' : 'Copy this into a browser: '), b); b.textContent = a.dataset.file || a.href; a.after(n);
+});
+window.tour = S; fetch('/tour/source').then(r => r.json()).then(j => { SRC = j; run(openApp) });
 </script></body></html>

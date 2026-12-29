@@ -8,7 +8,7 @@ Your workspace for creating and managing GenAI-Logic projects.
 
 ## 🎯 New Here? Start with the Live Demo (about 3 minutes)
 
-Start the server (**Cmd/Ctrl+Shift+P**, "Debug: Select and Start Debugging", "API Logic Server Run"), choose `samples/basic_demo_process`, and click **Run the Live Demo**.
+Press **F5**, enter `samples/basic_demo_process`, and click **Run the Live Demo**.
 
 Then ask me anything about it, or say "guide me through the basic_demo_process walkthrough".
 

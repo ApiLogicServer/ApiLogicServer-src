@@ -35,7 +35,8 @@
 	
 	"portsAttributes": {
 		"5656": {
-			"label": "AdminApp"
+			"label": "AdminApp",
+			"onAutoForward": "openPreview"   // open in Simple Browser, beside the chat (Dec 2026)
 		}
 	},
 

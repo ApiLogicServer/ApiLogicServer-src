@@ -21,13 +21,8 @@
             "python": "/usr/local/bin/python",
             "redirectOutput": true,
             "console": "integratedTerminal",
-            "internalConsoleOptions": "openOnSessionStart",
-            "serverReadyAction": {
-                // Codespaces: the server prints its github.dev address, not localhost, so look for Flask's own message
-                "action": "openExternally",
-                "pattern": "Running on http://127\\.0\\.0\\.1:(\\d+)",
-                "uriFormat": "http://localhost:%s"
-            }
+            "internalConsoleOptions": "openOnSessionStart"
+            // no serverReadyAction: devcontainer.json (portsAttributes, openPreview) opens the page, in Simple Browser
         },
         {
             "name": "Python: Current File",
