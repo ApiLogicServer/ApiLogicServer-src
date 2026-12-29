@@ -119,6 +119,7 @@ async function token(user) {
 }
 async function openApp() {                              // at page load: learn the key while the app is hidden, then sign in as sam
   S.doing = 'Opening the app…'; draw();
+  setTimeout(() => { if (S.doing === 'Opening the app…') { S.doing = 'Still opening: the first time can take a minute…'; draw() } }, 4000);
   await until('the Admin App', () => win().location.pathname.includes('admin-app') && doc().readyState === 'complete', SLOW);
   const proto = win().Storage.prototype, real = proto.getItem;
   proto.getItem = function (k) { if (String(k).startsWith(LOGIN)) KEY = k; return real.apply(this, arguments) };
