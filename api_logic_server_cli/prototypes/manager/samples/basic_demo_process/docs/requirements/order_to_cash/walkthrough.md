@@ -79,6 +79,9 @@ come back to it later.
     - You'll see, on this page: Task Status Approved, Decided By joe, Decided Amount Total 1,500.
     - Then click the Order link (**12**) on the task. A panel shows the Order is Ready to Ship. Press **Open** in the panel
       for the full Order page: its Sys Task Order Fulfillment tab has a new warehouse task 3, Queued.
+    - **What stops sam from raising it now?** joe approved 1,500. As **sam**, open that Order and change its Item from 10 to 15.
+      *Refused:* "Order 12 is Ready to Ship: what was submitted (customer, items, total) cannot change" (your Order's number).
+      Adding an Item, or moving the Order to Bob, is refused too: two rules, one for the Order and one for its Items (`order_fulfillment.py`).
     - *Refused:* approving an Order without its task. The Order has no Approve button, but the API takes the action:
       as joe, `curl -X PATCH "http://localhost:5656/api/Order/7/" -H "Authorization: Bearer <token>"
       -H "Content-Type: application/vnd.api+json" -d '{"data": {"type": "Order", "id": "7", "attributes": {"order_action": "approve"}}}'`:

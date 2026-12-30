@@ -144,8 +144,8 @@
         {
             "id": "runProjectName",
             "type": "promptString",
-            "description": "Project Name (folder) to run",
-            "default": "basic_demo"
+            "description": "Project folder to run (e.g. samples/basic_demo_process)",
+            "default": "samples/basic_demo_process"
         },
         {
             "id": "inputDBURL",
