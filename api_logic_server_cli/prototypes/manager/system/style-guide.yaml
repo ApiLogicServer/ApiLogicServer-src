@@ -6,7 +6,7 @@ pick_style : list
 style : light 
 admin_theme: violet  # Admin App color theme, for new projects: forest, violet, indigo, nano, radiant or house. A theme the user picks in the app wins.
 admin_app: gla  # Admin App, for new projects: gla (genai-logic-admin), sra (safrs-react-admin, the earlier one), or the full path of a build folder. To change one project: its ui/admin/admin.yaml, settings, style_guide.
-questions: full speed ahead  # Method 4 builds: full speed ahead (ask nothing, list the guesses), key decisions (ask only what shapes the tables), or interview. A prompt's own words win.
+questions: full speed ahead  # Method 4 builds: full speed ahead (ask nothing, list the guesses), key decisions (ask first what shapes the process, then the tables), or interview. A prompt's own words win.
 currency_symbol: '$' # "€" 
 currency_symbol_position: left 
 thousand_separator: ',' 

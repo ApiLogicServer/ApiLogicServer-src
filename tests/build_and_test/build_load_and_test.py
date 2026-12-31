@@ -1365,13 +1365,19 @@ print(f'  Creates other projects')
 print(f'  Creates Docker projects ')
 print('\n')
 
-# Ask before a 10+ minute run, whenever a person is at a terminal: VS Code sometimes resets the current run config, and
-# its Run button or F5 can start this file with no arguments (it used to ask only when launched with 'confirm').
-# Unattended runs pass 'no-confirm'. The old 'confirm' argument is still accepted, and changes nothing.
-if sys.stdin.isatty() and 'no-confirm' not in sys.argv:
-    # input string
-    result = input('Press Enter to continue (or Ctl-c) > ')
-    if result == "x":
+# ALWAYS ask before running: the run replaces install_api_logic_server_path, including the Manager, which may hold work.
+# Only 'no-confirm' skips the question (unattended runs). The old 'confirm' argument is still accepted, and changes nothing.
+# Do NOT test sys.stdin.isatty() here: under the VS Code debugger stdin is often not a tty even in the integrated terminal,
+# and a Dec 2026 version that asked only "if isatty()" skipped the question silently and went on to rebuild the Manager.
+# If no answer can be read (no usable stdin), STOP: never treat "could not ask" as "yes".
+if 'no-confirm' not in sys.argv:
+    print(f'  This REPLACES {install_api_logic_server_path} (the Manager and its projects, including any work in them).')
+    try:
+        result = input('Press Enter to continue (x or Ctl-c to cancel) > ')
+    except EOFError:
+        print('\n..no answer could be read (no terminal input); stopping. Run in a terminal, or pass no-confirm.\n')
+        exit(1)
+    if result.strip().lower() == "x":
         print('..cancelled\n')
         exit(0)
 

@@ -1,6 +1,7 @@
 ---
 title: Tasks and Timers - approvals, team queues, and deadlines
-version: 1.8 (Dec 27 2026) - Guard 8 also locks the child rows (`items_locked_after_submit`): the total alone let 3 Gadgets become 5 Widgets, 450 either way. Guard 9 also covers who placed the subject, not only who submitted it. Error messages: plain names, no `models.`. Do not alias model classes in a logic file (the traceability report cannot match the rules, and one build's late search-and-replace put `models.` in every message). All from the first fresh build with 1.7.
+version: 1.9 (Dec 31 2026) - Section 1: "only the <role> can approve" is a Task, even with no queue named: the test is who presses the button, not whether the word "queue" appears. From a blind CRM build that found the old wording unclear.
+  1.8 (Dec 27 2026) - Guard 8 also locks the child rows (`items_locked_after_submit`): the total alone let 3 Gadgets become 5 Widgets, 450 either way. Guard 9 also covers who placed the subject, not only who submitted it. Error messages: plain names, no `models.`. Do not alias model classes in a logic file (the traceability report cannot match the rules, and one build's late search-and-replace put `models.` in every message). All from the first fresh build with 1.7.
   1.7 (Dec 27 2026) - Guards 8-11, built even when the requirements do not mention them, each logged as an ad-lib: locked after Submit, not your own request, the task's record kept, only an admin changes the controls. From a tester of basic_demo_process: an Order submitted at 300 and raised to 1,350 shipped with no approval; anyone could raise the threshold, rewrite a decision, or approve their own Order. The prompt said nothing about these, and users should not have to know to ask.
   1.6 (Dec 23 2026) - New section 6, "Guide me through the walkthrough": the AI conducts walkthrough.md one step per turn (you are here, how, what you'll see), stops for questions and "next", and checks each step in the database before moving on.
   1.5 (Dec 23 2026) - Section 5, the walkthrough: orientation first (who's who, start, an orientation line, the steps beside a diagram of the hand-offs), one item followed through, each step's How / You'll see / Refused, and the routed action, the claim and the timer explained where they first happen. From refining the basic_demo_process walkthrough with a first-time reader.
@@ -35,6 +36,18 @@ work goes to **someone other than the person editing the row**, or to a **team**
 
 Plain States is enough when the same person or role just presses a button on the row itself ("Submit", "Ship").
 Use a Task when the requirement implies a queue, an assignee, a decision record, or escalation.
+
+**The test is who presses the button.** If a decision on the row is reserved for a **different role** from the one
+that works the row ("Approve, by the approver role only", "only finance can release it", "a manager signs off"), it is
+a Task, even when the requirement names no queue or deadline: the approvers need to find what is waiting for them, and
+the decision needs its own record (who, when, the comment). Same role, own row ("the rep marks it Won"): plain States.
+
+| Requirement | Task or States |
+|---|---|
+| "The rep marks the opportunity Won" | States: same person, own row |
+| "Approve, by the approver role only" | Task: a different role decides |
+| "Goes to the warehouse team to ship" | Task: a team works from a queue |
+| "Submit sends it for approval; escalate after 2 days" | Task, with a deadline |
 
 ### Schema (Phase 1, on the DDL list)
 

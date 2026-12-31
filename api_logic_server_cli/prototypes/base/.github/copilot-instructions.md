@@ -517,7 +517,7 @@ There are two ways to add to GenAI-Logic, and the terms are easy to confuse:
 | | What it means | Examples |
 |---|---|---|
 | **Customization** | Adding your code to **a project** | Python events in `logic/logic_discovery/`, custom endpoints in `api/api_discovery/`, security grants, Kafka and MCP integration, `admin.yaml`, `database/customize_models.py` |
-| **Extensibility** | Extending **the automation itself**, for every project | **New rule types** (Allocate is built this way), your organization's **project template** (`--from_git`), **training-file overlays** for every new project, **extra build steps** (`--extended_builder`) |
+| **Extensibility** | Extending **the automation itself**, for every project | **New rule types** (Allocate is built this way), your organization's **project template** (`--from_git`), **context file overlays** for every new project, **extra build steps** (`--extended_builder`) |
 
 &nbsp;
 
@@ -2591,7 +2591,7 @@ The `docs/context/` folder contains ONLY universal, framework-level context file
 
 **WHY:** This folder's content is designed to be reusable across ANY ApiLogicServer project using GenAI. Project-specific content should live in:
 - Logic implementation → `logic/logic_discovery/`
-- Project docs → `docs/` (outside training/)
+- Project docs → `docs/` (outside context/)
 - Copilot instructions → `.github/copilot-instructions.md`
 
 See `docs/context/README.md` for complete organization rules.

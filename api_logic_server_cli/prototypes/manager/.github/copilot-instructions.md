@@ -298,7 +298,7 @@ There are two ways to add to GenAI-Logic, and the terms are easy to confuse:
 | | What it means | Examples |
 |---|---|---|
 | **Customization** | Adding your code to **a project** | Python events in `logic/logic_discovery/`, custom endpoints in `api/api_discovery/`, security grants, Kafka and MCP integration, `admin.yaml`, `database/customize_models.py` |
-| **Extensibility** | Extending **the automation itself**, for every project | **New rule types** (Allocate is built this way), your organization's **project template** (`--from_git`, or `system/config/default_from_git.txt`), **training-file overlays** (`system/project_context_engineering/`), **extra build steps** (`--extended_builder`) |
+| **Extensibility** | Extending **the automation itself**, for every project | **New rule types** (Allocate is built this way), your organization's **project template** (`--from_git`, or `system/config/default_from_git.txt`), **context file overlays** (`system/project_context_engineering/`), **extra build steps** (`--extended_builder`) |
 
 &nbsp;
 
@@ -878,7 +878,7 @@ STEP 5: ⛔ MANDATORY PROVENANCE — before telling the user the project is done
       visible, not new overhead of its own. If you don't already know a file's
       approximate size from having read it, omit the size rather than checking.
       Purpose: diagnosing excessive CE-reading cost across runs (e.g. comparing
-      whether a small build triggered the same full training-file set as a large
+      whether a small build triggered the same full context file set as a large
       one) — not a token/cost/time metric, which this assistant has no reliable
       access to; do not estimate or invent those numbers.
 

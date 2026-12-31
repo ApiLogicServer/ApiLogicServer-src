@@ -1,9 +1,12 @@
 ---
 # LogicBank API Reference
-# Version: 1.0.65
-# Last Updated: December 27, 2026
+# Version: 1.0.66
+# Last Updated: December 31, 2026
 # Description: The Logic Rosetta Stone: simplified API for creating declarative business logic rules
 # Changelog:
+#   1.0.66 (Dec 31 2026) - Directory Structure: requirements files are FLAT, named after the logic file (as the samples
+#            and the report have them); 1.0.50's "mirror the logic path" is withdrawn. The report reads use case and
+#            process from the logic folders. A blind CRM build found the two statements contradicting each other.
 #   1.0.65 (Dec 27 2026) - after_flush_row_event: Kafka messages use deferred send ("deferred": True, a sys_outbox table).
 #   1.0.64 (Dec 24 2026) - LogicBank 1.36.05: collect=True withdraws a failure that a later pass satisfies, so "at least one Item" is a
 #            Rule.constraint(collect=True), checked before commit events (replaces 1.0.59's check inside the event). LATEST CHILD: the child
@@ -304,9 +307,11 @@ Result: logic/logic_discovery/place_order/check_credit.py
 Trace:  Use Case Name → File Path → Rules → Logic Report
 ```
 
-**Requirements files mirror the logic path**, process included: `logic/logic_discovery/order_to_cash/place_order/` has its
-requirements in `docs/requirements/order_to_cash/place_order/requirements.md`. The Requirements Traceability Report reads the
-levels from these folders.
+**Requirements files are flat, named after the logic file** (see the paragraph after the examples). The process and use
+case levels come from the logic folders: the Requirements Traceability Report reads them from
+`logic/logic_discovery/order_to_cash/place_order/check_credit.py`, so `docs/requirements/check_credit/requirements.md`
+needs no folders of its own. A process folder, `docs/requirements/<process>/`, holds only process-level files (for
+example its `walkthrough.md`), never a `requirements.md`.
 
 **Examples:**
 ```

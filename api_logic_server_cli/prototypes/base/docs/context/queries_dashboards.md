@@ -1,6 +1,6 @@
 ---
 title: Queries and Dashboards
-version: 1.9 (Dec 2026) — home.js now has a `const dashboard = ''` slot between the summary and the links: set it, change nothing else (the old 'insert before the Welcome h2' applies only to older home.js). 1.8 (Nov 2026) — per-period totals: backfill the day key for existing rows; remove the child-to-totals toone tab group (404 on a null key). 1.7 (Nov 2026) — home.js and /dashboard iframes use relative URLs (src="/dashboard", src="/chart_graphics/<name>") (was http://localhost:5656/dashboard, which broke on Codespaces, containers and deployed servers). 1.6 (Nov 2026) — per-period totals maintained by rules (insert_parent + stamped day key); quiet days shown as zero; charts no longer cached (the template froze them at server start). 1.5 (Jul 2026) — Added link to published user-facing demo (Admin-Customization#ai-assistant), which documents this exact capability with the same sales-by-region/sales-by-category example this file was tested against
+version: 2.0 (Dec 31 2026) — the dashboard is not filtered by security: its iframe sends no login token, so its routes run with no user, and Grants (row filters) do not apply. Say so, and keep row-level data off it. 1.9 (Dec 2026) — home.js now has a `const dashboard = ''` slot between the summary and the links: set it, change nothing else (the old 'insert before the Welcome h2' applies only to older home.js). 1.8 (Nov 2026) — per-period totals: backfill the day key for existing rows; remove the child-to-totals toone tab group (404 on a null key). 1.7 (Nov 2026) — home.js and /dashboard iframes use relative URLs (src="/dashboard", src="/chart_graphics/<name>") (was http://localhost:5656/dashboard, which broke on Codespaces, containers and deployed servers). 1.6 (Nov 2026) — per-period totals maintained by rules (insert_parent + stamped day key); quiet days shown as zero; charts no longer cached (the template froze them at server start). 1.5 (Jul 2026) — Added link to published user-facing demo (Admin-Customization#ai-assistant), which documents this exact capability with the same sales-by-region/sales-by-category example this file was tested against
 usage: AI reads this when user asks for a dashboard, chart, graph, or a saved/reusable query
 overhead: zero until invoked — file is read on demand only
 ---
@@ -246,6 +246,17 @@ the project's own server, so a relative URL reaches whatever host and port the p
 browser asks its own localhost, and the chart frame is blank. The same holds for the chart iframes `/dashboard` returns: `src="/chart_graphics/<name>"`, not
 `request.host_url`, which behind a proxy (Codespaces) can come out as `http://` on an `https://` page, and the browser
 blocks it as mixed content.
+
+⚠️ **Security does not apply to the dashboard.** The iframe loads `/dashboard` with no login token, so its routes
+run with no user, and the project's Grants (row filters such as "sales see only their own opportunities") do not
+filter its queries: every user sees the same totals, over all rows. So:
+- Show aggregates (counts and totals by status, by month), not rows or names a role should not see.
+- If a requirement restricts what a role sees, list "the dashboard shows totals for all users" as a 🔴 item in
+  ad-libs.md, so the person decides.
+- Do not add the token to the iframe URL, and do not turn off security to make a chart work.
+
+REAL CASE (analysis_tech_crm blind build, Dec 2026): sales users saw only their own opportunities in the Admin App,
+while the pipeline dashboard on the same page showed everyone's.
 
 **Verify:** restart the server, open the Admin App home page — the iframe should load
 `/dashboard`, which loads `/chart_graphics/<name>` for each chart, and show an actual

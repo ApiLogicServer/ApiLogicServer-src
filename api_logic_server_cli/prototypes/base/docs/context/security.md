@@ -3,11 +3,12 @@ title: Security - Role-Based Access Control
 description: Translate NL security requirements into declare_security.py declarations
 source: Generic training for ApiLogicServer projects
 usage: AI assistants read this before implementing security declarations
-version: 1.2
-date: Dec 11, 2026
+version: 1.3
+date: Dec 31, 2026
 related:
   - logic_bank_patterns.md (analogous pattern for logic declarations)
 changelog:
+  - 1.3 (Dec 31, 2026): Grant defaults every permission to True, and permissions are OR'd with DefaultRolePermission: a Grant written only to filter rows also grants insert, update and delete. Section 3 now says so, with an example. From a blind CRM build whose "sales cannot delete" test found a sales user deleting an opportunity.
   - 1.2 (Dec 11, 2026): Roles inside business rules: call `Security.current_user_has_role()` directly (it returns False with no user; it used to raise, so every rule wrapped it in a per-project helper). New `Security.current_user_name()` for who-did-it columns. From basic_demo_states.
   - 1.1 (Oct 29, 2026): New section "Roles inside business rules": `Security.current_user_has_role(name)` in a rule or event (a role may exceed a limit, approve, bypass). It existed in every generated project but no doc mentioned it for business rules; a blind run found it only by reading security/system/authorization.py. Includes the no-user case (the call raises).
   - 1.0 (Apr 21, 2026): Initial - roles, DefaultRolePermission, Grant, GlobalFilter
@@ -139,8 +140,28 @@ Grant(  on_entity = models.Order,
 | "tenants see only their own orders" | `Grant(on_entity=models.Order, to_role=Roles.tenant, filter=lambda: models.Order.customer_id == Security.current_user_id())` |
 | "managers see all rows" | No Grant needed — DefaultRolePermission with no filter gives full row access |
 
+⚠️ **A Grant also grants permissions, all True by default.** `Grant(...)` has `can_read`, `can_insert`, `can_update`
+and `can_delete`, each defaulting to **True**, and each is OR'd with the role's `DefaultRolePermission`. So a Grant
+written only to filter rows **silently turns on insert, update and delete** for that role on that table, overriding a
+`DefaultRolePermission(..., can_delete=False)`. Whenever the role has any restriction, state the permissions on the
+Grant too:
+
+```python
+DefaultRolePermission(to_role=Roles.sales, can_read=True, can_insert=True, can_update=True, can_delete=False)
+Grant(  on_entity = models.Opportunity,
+        to_role   = Roles.sales,
+        filter    = lambda: models.Opportunity.captured_by == Security.current_user_name(),
+        filter_debug = "sales: own opportunities",
+        can_read=True, can_insert=True, can_update=True, can_delete=False)   # repeat the role's limits
+```
+
+REAL CASE (analysis_tech_crm blind build, Dec 2026): the requirement said sales cannot delete; the DefaultRolePermission
+said so, and the row filter Grant on Opportunity (no permissions given) let a sales user delete their own opportunity.
+Its "sales cannot delete" test caught it. Test each "cannot" with a login, not just the declaration.
+
 **Key rules:**
 - `filter` must be a **lambda** returning a SQLAlchemy expression
+- A Grant's `can_*` permissions default to **True** and are OR'd with the role's defaults: state them (see above)
 - Always include `filter_debug` — it appears in logs for diagnosing access issues
 - Filters on related entities are applied automatically via SQLAlchemy joins
 - `sa` (super-admin) role bypasses all grants — no Grant needed

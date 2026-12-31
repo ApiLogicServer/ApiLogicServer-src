@@ -2113,7 +2113,7 @@ The `docs/context/` folder contains ONLY universal, framework-level training mat
 
 **WHY:** This folder's content is designed to be reusable across ANY ApiLogicServer project using GenAI. Project-specific content should live in:
 - Logic implementation → `logic/logic_discovery/`
-- Project docs → `docs/` (outside training/)
+- Project docs → `docs/` (outside context/)
 - Copilot instructions → `.github/copilot-instructions.md`
 
 See `docs/context/README.md` for complete organization rules.

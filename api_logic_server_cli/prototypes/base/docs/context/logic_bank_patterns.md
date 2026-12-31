@@ -3,12 +3,13 @@ title: LogicBank Patterns - The Hitchhiker's Guide
 description: General patterns for working with LogicBank rules (deterministic and probabilistic)
 source: Generic training for ApiLogicServer projects with GenAI integration
 usage: AI assistants read this for general LogicBank patterns across ALL rule types
-version: 1.8
+version: 1.9
 date: Dec 21, 2026
 related: 
   - logic_bank_api.md (deterministic rule API)
   - probabilistic_logic.md (AI/probabilistic rule API)
 changelog:
+  - 1.9 (Dec 31, 2026): `link()` sets the relationship, not the foreign key column: the key is filled at flush, so the new row's own formulas and events see `<parent>_id` as None. Read the parent through the relationship, or set the key when the parent already has one. Twice an approval email's subject read "Opportunity None" (analysis_tech_crm builds, Dec 2026).
   - 1.8 (Dec 21, 2026): PATTERN 3c, posting: the formulas are the posted table's constructor. Writers that need different values set a type or reason column and the formulas branch on it: one set of formulas, not one posting function per writer.
   - 1.7 (Dec 21, 2026): PATTERN 3c: posting an activity / journal / log row is the same pattern. The event inserts the row
     with only its own values (type, the parent, the reason); formulas on the posted table derive the rest (when, who,
@@ -430,6 +431,14 @@ Rule.commit_row_event(on_class=models.CustomerCompany, calling=audit_credit_limi
 Rule.formula(derive=models.CreditLimitChange.changed_by, as_expression=lambda row: Security.current_user_name())
 Rule.formula(derive=models.CreditLimitChange.changed_on, as_expression=lambda row: datetime.datetime.now())
 ```
+
+⚠️ **`link()` sets the relationship, not the foreign key column.** After `audit.link(to_parent=logic_row)`,
+`audit.row.customer_company` is the parent, but `audit.row.customer_company_id` stays **None** until the flush. So a
+formula or event on the new row that reads the `_id` column (a subject line, a lookup by key) sees None. In the new
+row's own rules, read the parent through the relationship (`row.customer_company.name`, `row.customer_company.id`);
+or, when the parent already has a key, also set it: `audit.row.customer_company_id = row.id`. REAL CASE (two
+analysis_tech_crm builds, Dec 2026): an approval email's subject was built from `row.opportunity_id`, and read
+"Opportunity None".
 
 The same shape records a **decision**: an event that does `new_logic_row(...)`, sets the columns and `insert()`s.
 Put it in its own event on the row, with a guard that detects the decision itself (for example, "now over the limit,
