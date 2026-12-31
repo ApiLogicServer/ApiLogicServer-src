@@ -79,5 +79,5 @@ chart still renders.
 2. Add it to `CHARTS`: `CHARTS = {..., 'returns': returns_query}`.
 3. Restart the server. `/dashboard` frames it beside the others; `home.js` does not change.
 
-Or ask your AI assistant ("add a chart of ... to the dashboard"). It follows `docs/training/queries_dashboards.md`,
+Or ask your AI assistant ("add a chart of ... to the dashboard"). It follows `docs/context/queries_dashboards.md`,
 which covers both the totals (rules) and this wiring.

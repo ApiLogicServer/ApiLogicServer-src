@@ -74,7 +74,7 @@ AI tie-in: identify_project_for_charge is imported here and declared FIRST as an
 early_row_event on Charge so it runs before the Allocate extension.  This ensures
 project_id is set before the recipients function queries funding lines.
 
-See: docs/training/allocate.md — Variant C (Cascade) for full pattern reference.
+See: docs/context/allocate.md — Variant C (Cascade) for full pattern reference.
 
 version: 1.0
 date: March 12, 2026

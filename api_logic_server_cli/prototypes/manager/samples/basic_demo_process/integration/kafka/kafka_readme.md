@@ -31,7 +31,7 @@ not find them mentioned in the example prompt below, and that's deliberate:
    transaction (Tx 2). A single-transaction consumer that parses inline is never
    generated, whether or not your prompt mentions "2-message pattern" — it's the
    platform's mandatory design, not an option you opt into. See
-   `docs/training/eai_subscribe.md` § Critical Design Decision.
+   `docs/context/eai_subscribe.md` § Critical Design Decision.
 2. **Failures are never silent.** If Tx 2 fails (a bad lookup, a rejected business
    rule), the blob row is left with `is_processed = False` **and** an `error_text`
    column recording *why* — queryable directly (`SELECT id, error_text FROM

@@ -8,10 +8,10 @@
   // Fairness: same database, same requirements, same security, same Kafka      
   verification, same kinds of tests, same closing summary.                      
   // Not used here: the genai-logic CLI, LogicBank rules, the project CE        
-  (.github, docs/training), Admin App generation, the traceability report,      
+  (.github, docs/context), Admin App generation, the traceability report,      
   logic diagrams.                                                               
   Build this WITHOUT GenAI-Logic: do not run genai-logic, and do not read or    
-  follow .github/copilot-instructions.md, docs/training, or any other samples/  
+  follow .github/copilot-instructions.md, docs/context, or any other samples/  
   project. Use only Python, Flask, SQLAlchemy, confluent-kafka, and behave (all 
   installed). Time each step below with date +%H:%M:%S, and tell me the total   
   at the end.                                                                   

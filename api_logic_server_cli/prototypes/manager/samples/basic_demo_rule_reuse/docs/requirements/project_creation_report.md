@@ -13,7 +13,7 @@ This project's scaffold:
 
 - **Base template:** `/Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/venv/lib/python3.13/site-packages/api_logic_server_cli/prototypes/base` (always the foundation - every project starts here)
 - **Overlay:** none - this project is the unmodified base template
-- **Overlay (Project Context Engineering):** `/Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/system/project_context_engineering` (training file additions/overrides copied into `docs/training/` - see this project's `docs/training/$readme.md` for the exact overlay timestamp/version)
+- **Overlay (Project Context Engineering):** `/Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/system/project_context_engineering` (context file additions/overrides copied into `docs/context/` - see this project's `docs/context/$readme.md` for the exact overlay timestamp/version)
 
 The scaffold provides, out of the box:
 
@@ -53,8 +53,8 @@ You can still add business logic at any time - say **"implement requirements"** 
 - **Schema decisions:** none — `Order.notes` and every derived column already exist; no DDL, no rebuild.
 - **Logic:** `logic/logic_discovery/place_order/check_credit.py`, `place_order/app_integration.py`, `move_order/check_credit.py` (placeholder: `Uses:` only)
 
-### CE/Training Files Read
+### CE/Context Files Read
 1. `.github/copilot-instructions.md` (Manager) — session start
 2. `.github/copilot-instructions.md` (project) — Executable Requirements section only, ~45 KB of ~250 KB
-3. `docs/training/logic_bank_api.md` — loaded via project CLAUDE.md, ~113 KB
-4. `docs/training/implement_requirements.md` — ad-libs template section only
+3. `docs/context/logic_bank_api.md` — loaded via project CLAUDE.md, ~113 KB
+4. `docs/context/implement_requirements.md` — ad-libs template section only

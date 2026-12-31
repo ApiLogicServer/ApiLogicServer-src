@@ -251,7 +251,7 @@ The server is automatically mcp-enabled, but we also require a user-interface to
 
 &nbsp;
 
-We use the **Request Pattern** to send emails, via Copilot (in conjunction with substantial Context Engineering in your project at `.github/copilot-instructions.md` and `docs/training`):
+We use the **Request Pattern** to send emails, via Copilot (in conjunction with substantial Context Engineering in your project at `.github/copilot-instructions.md` and `docs/context`):
 
 <br>
 

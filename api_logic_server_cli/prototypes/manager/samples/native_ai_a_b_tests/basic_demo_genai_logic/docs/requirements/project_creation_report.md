@@ -15,7 +15,7 @@ This project was created by `genai-logic create`, following the Manager CE's Met
 ## Creation Steps
 
 1. `genai-logic create --project-name=basic_demo_genai_logic --db_url=sqlite:///samples/dbs/basic_demo.sqlite`
-2. Read project CE (`.github/copilot-instructions.md`) and `docs/training/logic_bank_api.md` (via CLAUDE.md `@` includes)
+2. Read project CE (`.github/copilot-instructions.md`) and `docs/context/logic_bank_api.md` (via CLAUDE.md `@` includes)
 3. Wrote `logic/logic_discovery/place_order/check_credit.py` (5 rules — see Use Cases below)
 4. Backfilled pre-existing `customer.balance` rows via one-time SQL, since the seed data's
    balances reflected an unrelated prior formula (unshipped-orders-only) rather than this
@@ -33,7 +33,7 @@ This project's scaffold:
 
 - **Base template:** `/Users/val/dev/ApiLogicServer/ApiLogicServer-dev/build_and_test/genai-logic/venv/lib/python3.13/site-packages/api_logic_server_cli/prototypes/base` (always the foundation - every project starts here)
 - **Overlay:** none - this project is the unmodified base template
-- **Overlay (Project Context Engineering):** `/Users/val/dev/ApiLogicServer/ApiLogicServer-dev/build_and_test/genai-logic/system/project_context_engineering` (training file additions/overrides copied into `docs/training/` - see this project's `docs/training/$readme.md` for the exact overlay timestamp/version)
+- **Overlay (Project Context Engineering):** `/Users/val/dev/ApiLogicServer/ApiLogicServer-dev/build_and_test/genai-logic/system/project_context_engineering` (context file additions/overrides copied into `docs/context/` - see this project's `docs/context/$readme.md` for the exact overlay timestamp/version)
 
 The scaffold provides, out of the box:
 
@@ -73,8 +73,8 @@ You can still add business logic at any time - say **"implement requirements"** 
 
 *(each `impl req` run appends a link here to its `docs/requirements/<use_case>/ad-libs.md`)*
 
-## CE/Training Files Read
+## CE/Context Files Read
 
 - `.github/copilot-instructions.md` (project CE) — read at STEP 3, ~68 KB (Manager CE + project CE concatenated via file)
-- `docs/training/logic_bank_api.md` — read at STEP 3 (via CLAUDE.md `@` include)
+- `docs/context/logic_bank_api.md` — read at STEP 3 (via CLAUDE.md `@` include)
 - `database/models.py` — read at STEP 4, to confirm existing schema matched the requirement before writing rules (no DDL needed)

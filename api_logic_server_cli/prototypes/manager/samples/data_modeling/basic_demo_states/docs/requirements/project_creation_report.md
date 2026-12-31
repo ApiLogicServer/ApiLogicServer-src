@@ -64,12 +64,12 @@ You can still add business logic at any time - say **"implement requirements"** 
 
 - [order_to_cash](ad-libs.md) — Check Credit, Order Fulfillment and Order Payment states (Rule.state), Notify Shipping, 2026-12-14
 
-## CE/Training Files Read
+## CE/Context Files Read
 
 1. `.github/copilot-instructions.md` (Manager) — in context at start
 2. `basic_demo_states/.github/copilot-instructions.md` — sections: Executable Requirements, EAI Publish (STEP 2.6), Security (~270 KB file; not read whole)
-3. `docs/training/logic_bank_api.md` — loaded via the project's CLAUDE.md, ~163 KB
-4. `docs/training/logic_patterns.md` — Phase 1, ~10 KB
-5. `docs/training/implement_requirements.md` — Phase 1, ~76 KB
-6. `docs/training/security.md` — before add-auth, ~14 KB
+3. `docs/context/logic_bank_api.md` — loaded via the project's CLAUDE.md, ~163 KB
+4. `docs/context/logic_patterns.md` — Phase 1, ~10 KB
+5. `docs/context/implement_requirements.md` — Phase 1, ~76 KB
+6. `docs/context/security.md` — before add-auth, ~14 KB
 Not read: logic_bank_patterns.md, RequestObjectPattern.md (no events beyond the publish, no Request Pattern).

@@ -64,18 +64,18 @@ You can still add business logic at any time - say **"implement requirements"** 
 
 - [basic_demo_process](ad-libs.md) — Order to Cash: check credit, order approval (with escalation timer), order fulfillment (warehouse queue), Kafka publish; 11 task guards, 2026-12-27
 
-## CE/Training Files Read
+## CE/Context Files Read
 
 In order, as read by this run (sizes omitted where not known):
 
 1. `.github/copilot-instructions.md` (project CE) — loaded by CLAUDE.md at the start
-2. `docs/training/logic_bank_api.md` — loaded by CLAUDE.md
-3. `docs/training/logic_patterns.md` — STEP 5
-4. `docs/training/tasks_and_timers.md` — STEP 5, sections 1-3, 5-6
-5. `docs/training/security.md` — roles in rules section
-6. `docs/training/implement_requirements.md` — the ad-libs template section
+2. `docs/context/logic_bank_api.md` — loaded by CLAUDE.md
+3. `docs/context/logic_patterns.md` — STEP 5
+4. `docs/context/tasks_and_timers.md` — STEP 5, sections 1-3, 5-6
+5. `docs/context/security.md` — roles in rules section
+6. `docs/context/implement_requirements.md` — the ad-libs template section
 7. `timers/system/deadline_timer.py`, `timers/system/timer.py` (parts)
-8. `docs/training/testing.md` — Test Generation Workflow, Running Tests and the Report, Step 1e
+8. `docs/context/testing.md` — Test Generation Workflow, Running Tests and the Report, Step 1e
 
 ## Changes after the build (Dec 27 2026)
 

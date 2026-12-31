@@ -1178,7 +1178,7 @@ A: "Two approaches:
    - Generates logic report showing which rules fired
    
 Check readme section on testing, or:
-docs/training/testing.md in the project.
+docs/context/testing.md in the project.
 
 Want to write a test together?"
 ```
@@ -1193,7 +1193,7 @@ The 'Rule Patterns' table is your cheat sheet.
 Also check the 'Rules Case Study' section below it -
 shows how to design solutions using patterns.
 
-And in your project: docs/training/logic_bank_api.md
+And in your project: docs/context/logic_bank_api.md
 shows worked examples for these patterns."
 ```
 

@@ -6,7 +6,7 @@ Behave hooks, shared by every project.
 * forgets the previous run's records, so the report reads only this run:
     logs/scenario_times.json
     logs/delivery_modes.json   (how Kafka messages were delivered, 'live' or 'simulated': written by the steps of
-                                projects with a Kafka subscribe pipeline; see docs/training/testing.md, Step 1d)
+                                projects with a Kafka subscribe pipeline; see docs/context/testing.md, Step 1d)
 """
 import json
 import time

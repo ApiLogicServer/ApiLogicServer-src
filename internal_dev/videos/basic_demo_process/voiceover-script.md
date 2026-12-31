@@ -18,9 +18,19 @@ Three versions below:
 
 ### 1. Prompt
 
-This is one page of requirements, in an AI agent. From it, AI builds an enterprise system: API, logic, security,
-integration. Today's AI can do that. The question is governance. Can you read what it built, trust it, and maintain it?
-And can others see exactly what the system does, with proof that it is right?
+*(Title card. Pause one second at the end.)*
+
+AI can build a system from a prompt. So, what does this do that AI alone doesn't?
+
+*(Agent window.)*
+
+This is one page of requirements, in an AI agent. From it, AI builds an enterprise system: API, logic, security, and
+integration.
+
+*(Stress "governance". The word appears as you say it, and stays while Read, Trust, Maintain and With proof appear under it.)*
+
+The question is **governance**. Can you read what it built, trust it, and maintain it? And can others see exactly what it
+does, with proof that it's right?
 
 ### 2. The page
 
@@ -51,7 +61,7 @@ guesses, and flags the ones to check. Human in the loop.
 
 Code generators fail at maintenance: a sea of code you didn't write, and now must change. Here, you change the
 requirement. A month later, one sentence. AI adds the column, rebuilds only the affected rules, leaves the others intact,
-and reruns all 62 tests. Then it asks what only the business knows.
+and reruns all 62 tests.
 
 ### 7. Process and integration
 

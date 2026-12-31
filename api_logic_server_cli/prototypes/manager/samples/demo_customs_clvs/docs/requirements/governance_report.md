@@ -1,6 +1,6 @@
 ## 🩺 Project Governance Report
 
-**Project:** demo_customs_clvs &nbsp;|&nbsp; **Generated:** November 01, 2026 &nbsp;|&nbsp; **Method:** `vital signs` (docs/training/health_check.md v1.9)
+**Project:** demo_customs_clvs &nbsp;|&nbsp; **Generated:** November 01, 2026 &nbsp;|&nbsp; **Method:** `vital signs` (docs/context/health_check.md v1.9)
 
 | Project | Tables | Wtd Rules | Coverage | Integrity | Red Flag | Effective LOC | Profile |
 |---|---|---|---|---|---|---|---|

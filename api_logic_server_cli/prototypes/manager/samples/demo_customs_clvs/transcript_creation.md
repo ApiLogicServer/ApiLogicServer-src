@@ -110,7 +110,7 @@ Podman is running, so this is a full run with containers (no degraded mode neede
 
 ## Claude (2026-11-02T01:22:12.889Z)
 
-**[Bash]** `cd /Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic && source venv/bin/activate && date +%H:%M:%S && genai-logic create --project-name=demo_customs_clvs --db_url=sqlite:///samples/dbs/customs.sqlite 2>&1 | tail -15; date +%H:%M:%S; ls demo_customs_clvs/docs demo_customs_clvs/docs/training`
+**[Bash]** `cd /Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic && source venv/bin/activate && date +%H:%M:%S && genai-logic create --project-name=demo_customs_clvs --db_url=sqlite:///samples/dbs/customs.sqlite 2>&1 | tail -15; date +%H:%M:%S; ls demo_customs_clvs/docs demo_customs_clvs/docs/context`
 
 <details><summary>result</summary>
 
@@ -135,7 +135,7 @@ mcp_learning
 requirements
 training
 
-demo_customs_clvs/docs/training:
+demo_customs_clvs/docs/context:
 $readme.md
 MCP_Copilot_Integration.md
 OVERVIEW.md
@@ -159,27 +159,27 @@ implem
 
 ## Claude (2026-11-02T01:22:17.977Z)
 
-**[Bash]** `cd demo_customs_clvs && wc -l .github/copilot-instructions.md docs/training/*.md | tail -40; ls docs/requirements; cat .github/copilot-instructions.md`
+**[Bash]** `cd demo_customs_clvs && wc -l .github/copilot-instructions.md docs/context/*.md | tail -40; ls docs/requirements; cat .github/copilot-instructions.md`
 
 <details><summary>result</summary>
 
 ```
 Exit code 1
 wc: .github/copilot-instructions.md: open: No such file or directory
-      21 docs/training/$readme.md
-     323 docs/training/MCP_Copilot_Integration.md
-      64 docs/training/OVERVIEW.md
-     156 docs/training/README.md
-     185 docs/training/RequestObjectPattern.md
-      43 docs/training/admin_app_1_context.prompt.md
-      94 docs/training/admin_app_2_functionality.prompt.md
-      29 docs/training/admin_app_3_architecture.prompt.md
-     563 docs/training/allocate.md
-     836 docs/training/eai_subscribe.md
-     403 docs/training/evaluator.md
-     443 docs/training/genai_logic_patterns.md
-     338 docs/training/governance.md
-     615 docs/training/health_check.md
+      21 docs/context/$readme.md
+     323 docs/context/MCP_Copilot_Integration.md
+      64 docs/context/OVERVIEW.md
+     156 docs/context/README.md
+     185 docs/context/RequestObjectPattern.md
+      43 docs/context/admin_app_1_context.prompt.md
+      94 docs/context/admin_app_2_functionality.prompt.md
+      29 docs/context/admin_app_3_architecture.prompt.md
+     563 docs/context/allocate.md
+     836 docs/context/eai_subscribe.md
+     403 docs/context/evaluator.md
+     443 docs/context/genai_logic_patterns.md
+     338 docs/context/governance.md
+     615 docs/context/health_check.md
     1371 docs/t
 ... [651 more chars]
 ```
@@ -233,7 +233,7 @@ copilot-instructions.md
 instructions
 welcome.md
 @.github/copilot-instructions.md
-@docs/training/logic_bank_api.md
+@docs/context/logic_bank_api.md
 .github/copilot-instructions.md
 .github/welcome.md
 
@@ -281,7 +281,7 @@ version: 3.61 - 11/1/26 - Executable Requirements STEP 6 checklist: a clause tha
 331:STEP 3: Act as TOUR GUIDE (not passive assistant)
 332:STEP 4: Create manage_todo_list for tour sections
 333:STEP 5: Start with tutor.md Introduction section
-612:STEP 1: Run rebuild-from-database (see docs/training/logic_bank_api.md
+612:STEP 1: Run rebuild-from-database (see docs/context/logic_bank_api.md
 614:STEP 2: Confirm database/models.py and docs/db
 ... [3751 more chars]
 ```
@@ -380,7 +380,7 @@ Creation took 3 seconds, and Podman is running, so this is a full run. I'm now r
 
 ## Claude (2026-11-02T01:22:40.068Z)
 
-**[Read]** `/Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/demo_customs_clvs/docs/training/implement_requirements.md`
+**[Read]** `/Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/demo_customs_clvs/docs/context/implement_requirements.md`
 
 <details><summary>result</summary>
 
@@ -453,7 +453,7 @@ Tabl
 
 ## Claude (2026-11-02T01:22:44.396Z)
 
-**[Read]** `/Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/demo_customs_clvs/docs/training/implement_requirements.md`
+**[Read]** `/Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/demo_customs_clvs/docs/context/implement_requirements.md`
 
 <details><summary>result</summary>
 
@@ -474,7 +474,7 @@ Tabl
 
 ## Claude (2026-11-02T01:22:46.762Z)
 
-**[Read]** `/Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/demo_customs_clvs/docs/training/eai_subscribe.md`
+**[Read]** `/Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/demo_customs_clvs/docs/context/eai_subscribe.md`
 
 <details><summary>result</summary>
 
@@ -499,7 +499,7 @@ Tabl
 
 ## Claude (2026-11-02T01:22:48.805Z)
 
-**[Read]** `/Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/demo_customs_clvs/docs/training/eai_subscribe.md`
+**[Read]** `/Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/demo_customs_clvs/docs/context/eai_subscribe.md`
 
 <details><summary>result</summary>
 
@@ -529,7 +529,7 @@ Tabl
 
 ## Claude (2026-11-02T01:22:52.127Z)
 
-I've finished reading the CE and training files. Next I'm inspecting the schema, the sample XML and the field-mapping CSV so I can plan the DDL.
+I've finished reading the CE and context files. Next I'm inspecting the schema, the sample XML and the field-mapping CSV so I can plan the DDL.
 
 ## Claude (2026-11-02T01:22:53.902Z)
 
@@ -964,7 +964,7 @@ Tier 3 custom callbacks (extraData name/value pairs, party pl
 
 ## Claude (2026-11-02T01:25:44.716Z)
 
-**[Bash]** `cd /Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic && grep -n "def insert\|def is_inserted" venv/lib/python*/site-packages/logic_bank/exec_row_logic/logic_row.py; pip list 2>/dev/null | grep -i logicbank; sed -n 1,200p demo_customs_clvs/docs/training/testing.md | head -120`
+**[Bash]** `cd /Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic && grep -n "def insert\|def is_inserted" venv/lib/python*/site-packages/logic_bank/exec_row_logic/logic_row.py; pip list 2>/dev/null | grep -i logicbank; sed -n 1,200p demo_customs_clvs/docs/context/testing.md | head -120`
 
 <details><summary>result</summary>
 
@@ -1344,7 +1344,7 @@ Subscriptions verified live on `isdc`. Blob 11 was processed and shipment 621018
 
 ## Claude (2026-11-02T01:27:59.353Z)
 
-**[Bash]** `cd /Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic && source venv/bin/activate && date +%H:%M:%S && python demo_customs_clvs/docs/training/logic_diagrams/generate_logic_diagram.py --each 2>&1 | tail -15; date +%H:%M:%S; find demo_customs_clvs/docs/requirements -name "*.svg"`
+**[Bash]** `cd /Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic && source venv/bin/activate && date +%H:%M:%S && python demo_customs_clvs/docs/context/logic_diagrams/generate_logic_diagram.py --each 2>&1 | tail -15; date +%H:%M:%S; find demo_customs_clvs/docs/requirements -name "*.svg"`
 
 <details><summary>result</summary>
 
@@ -1372,7 +1372,7 @@ Summary:
 
 ## Claude (2026-11-02T01:28:05.624Z)
 
-**[Bash]** `cd /Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/demo_customs_clvs && grep -n "^## \|^### \|^#### " docs/training/testing.md | sed -n 1,120p; ls test/api_logic_server_behave/features/steps test/api_logic_server_behave/features; `
+**[Bash]** `cd /Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/demo_customs_clvs && grep -n "^## \|^### \|^#### " docs/context/testing.md | sed -n 1,120p; ls test/api_logic_server_behave/features/steps test/api_logic_server_behave/features; `
 
 <details><summary>result</summary>
 
@@ -1400,7 +1400,7 @@ Summary:
 
 ## Claude (2026-11-02T01:28:09.138Z)
 
-**[Read]** `/Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/demo_customs_clvs/docs/training/testing.md`
+**[Read]** `/Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/demo_customs_clvs/docs/context/testing.md`
 
 <details><summary>result</summary>
 
@@ -1421,7 +1421,7 @@ Summary:
 
 ## Claude (2026-11-02T01:28:09.501Z)
 
-**[Read]** `/Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/demo_customs_clvs/docs/training/testing.md`
+**[Read]** `/Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/demo_customs_clvs/docs/context/testing.md`
 
 <details><summary>result</summary>
 
@@ -1472,7 +1472,7 @@ Behave hooks, shared by every project.
 * forgets the previous run's records, so the report reads only this run:
     logs/scenario_times.json
     logs/delivery_modes.json   (how Kafka messages were delivered, 'live' or 'simulated': written by the steps of
-                                projects with a Kafka subscribe pipeline; see docs/training/testing.md, Step 1d)
+                                projects with a Kafka subscribe pipeline; see docs/context/testing.md, Step 1d)
 """
 import json
 import time
@@ -1970,7 +1970,7 @@ The build, tests and report are done. This was a full run with containers: Podma
   - **Replace on duplicate.** It failed until I expired the existing shipment after flushing its children.
   - **Rule engine's dependency scanner.** It broke every update with an attribute name ending in a colon (`row.clvs_courier_service_type_cd:`). Inserts passed, so only an update exposed it.
   - **Deleting a shipment.** It left orphan child rows, which violates the requirement. The ORM cascade I added in `database/customize_models.py` fixed it.
-- **Gaps in the project CE.** I did not read `docs/training/logic_bank_patterns.md`, which the CE lists for Phase 2, and I skipped `RequestObjectPattern.md` as not applicable. The last three loops above point at CE gaps.
+- **Gaps in the project CE.** I did not read `docs/context/logic_bank_patterns.md`, which the CE lists for Phase 2, and I skipped `RequestObjectPattern.md` as not applicable. The last three loops above point at CE gaps.
 - **Ad-libs.** The ad-libs report has 10 items marked 🔴 for you to review. The main ones:
   - **Courier clause.** "Authorized CLVS courier" is implemented as `service_type_cd` equal to a new SysConfig value, `'04'`.
   - **Office mapping.** Messages carry IATA-style location codes but `customs_office` uses 4-digit codes, so I added `customs_office.location_cd` and seeded four offices.

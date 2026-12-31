@@ -74,7 +74,7 @@ Anti-patterns confirmed clear:
 | Metric | Value |
 |---|---|
 | Strategy Used | DDL first (single pass), then mapper/consumer, then rules; simulated smoke test, then live Kafka (Podman broker) |
-| CE Files Loaded | project `.github/copilot-instructions.md`, `docs/training/logic_bank_api.md`, `implement_requirements.md`, `eai_subscribe.md`, `testing.md` (partial) |
+| CE Files Loaded | project `.github/copilot-instructions.md`, `docs/context/logic_bank_api.md`, `implement_requirements.md`, `eai_subscribe.md`, `testing.md` (partial) |
 | Schema Read First | Yes — models.py and the live schema before any logic or mapper |
 | Sample Data Read | Yes — CSV and XML samples before the mapper |
 | Subagent Used | No — single pass |

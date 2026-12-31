@@ -1,37 +1,52 @@
 Feature: Department Budget
 
-  Scenario: Employee added to a department raises total_salary
-    Given a department with budget 100000
-    When an employee of type salaried is created with name="Add Emp" salary=40000
-    Then the department total_salary is 40000
+  Scenario: Salary rolls up to the Department
+    Given logged in as u2
+      And a Department with budget 100000
+     When a salaried Employee is added with salary=3000
+      And a salaried Employee is added with salary=4000
+     Then the Department total salary is 7000
 
-  Scenario: Salary change adjusts the department total
-    Given a department with budget 100000
-    And an employee of type salaried with name="Raise Emp" salary=40000
-    When the employee salary is changed to 55000
-    Then the department total_salary is 55000
+  Scenario: Changing a salary adjusts the Department
+    Given logged in as u2
+      And a Department with budget 100000
+      And a salaried Employee is added with salary=3000
+     When the Employee is changed with salary=5000
+     Then the Department total salary is 5000
 
-  Scenario: Deleting an employee lowers total_salary
-    Given a department with budget 100000
-    And an employee of type salaried with name="Delete Emp" salary=40000
-    When the employee is deleted
-    Then the department total_salary is 0
+  Scenario: Deleting an Employee reduces the Department
+    Given logged in as u2
+      And a Department with budget 100000
+      And a salaried Employee is added with salary=3000
+      And a salaried Employee is added with salary=4000
+     When the first Employee is deleted
+     Then the Department total salary is 4000
 
-  Scenario: Moving an employee adjusts both departments
-    Given a department with budget 100000
-    And another department with budget 100000
-    And an employee of type salaried with name="Move Emp" salary=40000
-    When the employee is moved to the other department
-    Then the department total_salary is 0
-    And the other department total_salary is 40000
+  Scenario: Moving an Employee adjusts both Departments
+    Given logged in as u2
+      And a Department with budget 100000
+      And a salaried Employee is added with salary=3000
+      And a Department with budget 100000
+     When the Employee is moved to the second Department
+     Then Department 1 total salary is 0
+      And Department 2 total salary is 3000
 
-  Scenario: Total salary equal to the budget is accepted
-    Given a department with budget 50000
-    When an employee of type salaried is created with name="Boundary Emp" salary=50000
-    Then the request is accepted
-    And the department total_salary is 50000
+  Scenario: Total salary at the budget is accepted
+    Given logged in as s1
+      And a Department with budget 5000
+     When a salaried Employee is added with salary=5000
+     Then it is accepted
+      And the Department total salary is 5000
 
-  Scenario: Total salary over the budget is rejected
-    Given a department with budget 50000
-    When an employee of type salaried is created with name="Over Emp" salary=50001
-    Then the request is rejected with "exceeds budget"
+  Scenario: Non-manager cannot exceed the budget
+    Given logged in as s1
+      And a Department with budget 5000
+     When a salaried Employee is added with salary=6000
+     Then it is rejected with "exceeds its budget"
+
+  Scenario: Manager may exceed the budget
+    Given logged in as u2
+      And a Department with budget 5000
+     When a salaried Employee is added with salary=6000
+     Then it is accepted
+      And the Department total salary is 6000

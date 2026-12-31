@@ -6,7 +6,7 @@ This is the CLI-guaranteed floor: works with zero AI involved. When an AI
 assistant later runs "impl req" against this project, it enriches these same
 files (real prompt text) and adds one docs/requirements/<use_case>/ad-libs.md
 per use case implemented - each linked from project_creation_report.md's
-"Use Cases" section (see docs/training/implement_requirements.md STEP 7) -
+"Use Cases" section (see docs/context/implement_requirements.md STEP 7) -
 rather than replacing this file.
 
 Called from create_project_and_overlay_prototypes() in project_overlay.py,
@@ -40,8 +40,8 @@ def _scaffold_source_lines(project, api_logic_server_dir_str: str) -> str:
                            and f.name.lower() not in ('readme.md', '$readme.md')) if pce_source_dir.is_dir() else []
     if overlay_files:
         lines.append(f"- **Overlay (Project Context Engineering):** `{pce_source_dir}` "
-                      f"(training file additions/overrides copied into `docs/training/` - see "
-                      f"this project's `docs/training/$readme.md` for the exact overlay "
+                      f"(context file additions/overrides copied into `docs/context/` - see "
+                      f"this project's `docs/context/$readme.md` for the exact overlay "
                       f"timestamp/version)")
         lines.append("  - Overlay files: " + ", ".join(f"`{f}`" for f in overlay_files))
     return "\n".join(lines)

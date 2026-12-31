@@ -47,7 +47,7 @@ not acknowledge the summary, do not recap what was happening, do not preface wit
 continue' or similar. Pick up the last task as if the break never happened."
 
 **Assistant:** Wrote `library_rfi/docs/requirements/library_rfi-transcript.md` (full
-verbatim STEP 1b Q&A). Confirmed STEP 3 (silent read of project CE + 4 training files)
+verbatim STEP 1b Q&A). Confirmed STEP 3 (silent read of project CE + 4 context files)
 complete.
 
 ---
@@ -124,7 +124,7 @@ questions, since the interview was already confirmed.
   applicable, and the direct admin.yaml swap rationale.
 - Enriched `library_rfi/docs/requirements/project_creation_report.md` with schema
   decisions, the ordered list of creation steps actually run, and a self-reported
-  "CE/Training Files Read" list (STEP 5d).
+  "CE/Context Files Read" list (STEP 5d).
 
 ### STEP 6 — server verification
 

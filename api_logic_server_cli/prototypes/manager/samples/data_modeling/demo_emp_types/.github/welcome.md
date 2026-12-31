@@ -26,7 +26,7 @@ Ask me to ***'show me what you can help me with'*** for a complete list of servi
 
 1. **Add business logic** - Translate requirements into declarative rules
 2. **Customize the API** - Add custom endpoints for your specific needs
-3. **Create custom UIs** - Build React apps with `genai-logic genai-add-app --vibe`
+3. **Create custom UIs** - Build React apps — I generate them from `ui/admin/admin.yaml`
 4. **Add security** - Bootstrap with `genai-logic add-auth`, then declare roles/grants/filters in `security/declare_security.py`
 5. **Test your logic** - Create Behave tests with requirements traceability
 6. **Configure Admin UI** - Customize the auto-generated admin interface
@@ -38,5 +38,6 @@ Ask me to ***'show me what you can help me with'*** for a complete list of servi
 12. **Governance Report** - Say "vital signs" or "health check" for rule adoption, dependency tracking, and docstring hygiene
 13. **Logic Diagram** - Say "create logic diagram" for an SVG showing the rule chain
 14. **Queries and Dashboards** - Ask for a query, report, or a dashboard/chart
+15. **Customize vs extend** - Ask "how do I customize or extend this?": adding code to this project, or extending the automation itself (new rule types, your organization's template)
 
 Ready to customize your project?

@@ -52,7 +52,7 @@
      ..Setting security provider type = keycloak, @server = http://localhos
      … +7 lines (ctrl+o to expand)
 
-⏺ Next, "implement requirements". Reading the project CE, training files, and
+⏺ Next, "implement requirements". Reading the project CE, context files, and
   the package.
 
 ⏺ Bash(cd
@@ -60,8 +60,8 @@
       && wc -c demo_eai_modernized/.github/copilot-instructions.md
       demo_eai_modernized/doc…)
   ⎿    252638 demo_eai_modernized/.github/copilot-instructions.md
-         1617 demo_eai_modernized/docs/training/$readme.md
-        12290 demo_eai_modernized/docs/training/MCP_Copilot_Integration.md
+         1617 demo_eai_modernized/docs/context/$readme.md
+        12290 demo_eai_modernized/docs/context/MCP_Copilot_Integration.md
      … +40 lines (ctrl+o to expand)
 
   Searched for 1 pattern, read 1 file (ctrl+o to expand)
@@ -76,7 +76,7 @@
 
   Searched for 1 pattern, read 1 file (ctrl+o to expand)
   ⎿  Loaded demo_eai_modernized/CLAUDE.md
-  ⎿  Loaded demo_eai_modernized/docs/training/logic_bank_api.md
+  ⎿  Loaded demo_eai_modernized/docs/context/logic_bank_api.md
 
 ⏺ The extraction left 5 🔴 decisions that the build must ask about before
   implementing. Here are the first four:
@@ -115,7 +115,7 @@
      or require a token? → Open in dev, off in prod (Recommended)
 
 ⏺ All five decided. Now the implement-reqs workflow: copy the package in, then
-  read the training files it requires.
+  read the context files it requires.
 
 ⏺ Bash(date -u +%Y-%m-%dT%H:%M:%SZ && mkdir -p docs/requirements/order_entry &&
       cp -R ../demo_eai_modernized_modernization/order_entry/.
@@ -128,7 +128,7 @@
   Read 3 files, listed 1 directory (ctrl+o to expand)
 
 ⏺ Project is set up with Keycloak security and all five decisions are in; I'm
-  reading the remaining training files before writing the B2B intake and
+  reading the remaining context files before writing the B2B intake and
   shipping publish logic. · summary
 ⏺ Bash(sed -n 1,120p integration/system/EaiPublishMapper.py; sed -n 160,260p
       integration/kafka/kafka_producer.py; cat
@@ -494,7 +494,7 @@
   workflow first.
 
 ⏺ Bash(cd /Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-log
-      ic/demo_eai_modernized && grep -n "^#\|^##" docs/training/testing.md |
+      ic/demo_eai_modernized && grep -n "^#\|^##" docs/context/testing.md |
       head -70)  ⎿  1:# AI Training: Creating Tests from Rules
      11:## CRITICAL: Test Generation Workflow
      84:## Running Tests and the Report
@@ -502,8 +502,8 @@
 
   Read 1 file (ctrl+o to expand)
 
-⏺ Bash(sed -n 330,370p docs/training/testing.md; sed -n 490,640p
-      docs/training/testing.md; ls test/api_logic_server_behave
+⏺ Bash(sed -n 330,370p docs/context/testing.md; sed -n 490,640p
+      docs/context/testing.md; ls test/api_logic_server_behave
       test/api_logic_server_behave/features test/a…)
   ⎿  **TESTS MODIFY THE DATABASE. Tests MUST be repeatable and restartable.
      **

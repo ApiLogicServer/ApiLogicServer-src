@@ -88,18 +88,18 @@ Welcome to Genai-Logic 17.06.03
 
 **⏺ Claude:** Keycloak was already running (realm answered 200), so I used it and skipped `docker compose up`, as the CE says. Step 3: implement requirements. Reading the project CE and the requirements first.
 
-⏺ **Bash** — Size the CE and training files and list the requirements
+⏺ **Bash** — Size the CE and context files and list the requirements
 
 ```bash
-echo "reqs start $(date +%H:%M:%S)" >> /private/tmp/claude-502/s/835901089943/scratchpad/l1_times.txt; wc -c .github/copilot-instructions.md docs/training/*.md | sort -n | tail -25; ls -R ../samples/requirements/demo_eai/docs/requirements/demo_eai
+echo "reqs start $(date +%H:%M:%S)" >> /private/tmp/claude-502/s/835901089943/scratchpad/l1_times.txt; wc -c .github/copilot-instructions.md docs/context/*.md | sort -n | tail -25; ls -R ../samples/requirements/demo_eai/docs/requirements/demo_eai
 ```
 ```text
-2054 docs/training/OVERVIEW.md
-    3458 docs/training/admin_tour.md
-    3516 docs/training/admin_app_2_functionality.prompt.md
-    5002 docs/training/README.md
-    7708 docs/training/RequestObjectPattern.md
-    9576 docs/training/customize_and_extend.md
+2054 docs/context/OVERVIEW.md
+    3458 docs/context/admin_tour.md
+    3516 docs/context/admin_app_2_functionality.prompt.md
+    5002 docs/context/README.md
+    7708 docs/context/RequestObjectPattern.md
+    9576 docs/context/customize_and_extend.md
 … +26 lines
 ```
 
@@ -110,7 +110,7 @@ grep -n -i "implement req" .github/copilot-instructions.md | head -20; grep -n "
 ```
 ```text
 10:version: 3.86 - 12/13/26 - implement reqs STEP 7: write the readme TL;DR ("What it is" plus a key image) while it still carries the TLDR_GENERATED marker fro
-13:version: 3.83 - 12/10/26 - Logic patterns, named or not: new docs/training/logic_patterns.md (the starter kit: pattern, how a requirement says it, what else 
+13:version: 3.83 - 12/10/26 - Logic patterns, named or not: new docs/context/logic_patterns.md (the starter kit: pattern, how a requirement says it, what else 
 23:version: 3.73 - 11/21/26 - Rule names and reuse (LogicBank 1.34.06): "implement reqs" names every constraint and event (name=), and checks for an existing ru
 24:version: 3.70 - 11/17/26 - Executable Requirements: "implement reqs" now finds the existing logic file by content (the `Feature:` line, or the verbatim requi
 29:version: 3.65 - 11/7/26 - Admin UI `show_when` for subtypes (STI) is now written on the "implement reqs" path too, not only in Method 4 (the old rule said: e
@@ -148,12 +148,12 @@ demo-eai.png
 … +153 lines
 ```
 
-**⏺ Claude:** Requirements copied into the project. Now the training files the CE requires (implement_requirements.md first).
+**⏺ Claude:** Requirements copied into the project. Now the context files the CE requires (implement_requirements.md first).
 
-⏺ **Read** — /Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/demo_eai/docs/training/implement_requirements.md
+⏺ **Read** — /Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/demo_eai/docs/context/implement_requirements.md
 
 ```bash
-/Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/demo_eai/docs/training/implement_requirements.md
+/Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/demo_eai/docs/context/implement_requirements.md
 ```
 ```text
 1	# Subsystem Creation - Architectural Principles
@@ -165,10 +165,10 @@ demo-eai.png
 … +1062 lines
 ```
 
-⏺ **Read** — /Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/demo_eai/docs/training/implement_requirements.md
+⏺ **Read** — /Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/demo_eai/docs/context/implement_requirements.md
 
 ```bash
-/Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/demo_eai/docs/training/implement_requirements.md
+/Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/demo_eai/docs/context/implement_requirements.md
 ```
 ```text
 1069	## Notes
@@ -197,10 +197,10 @@ grep -n "^class \|Column(\|relationship(" database/models.py | grep -v "^.*#" | 
 … +99 lines
 ```
 
-⏺ **Read** — /Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/demo_eai/docs/training/eai_subscribe.md
+⏺ **Read** — /Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/demo_eai/docs/context/eai_subscribe.md
 
 ```bash
-/Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/demo_eai/docs/training/eai_subscribe.md
+/Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/demo_eai/docs/context/eai_subscribe.md
 ```
 ```text
 1	---
@@ -259,10 +259,10 @@ grep -n -i "B2B\|record each request\|kafka_publish_discovery\|by-example" .gith
 … +74 lines
 ```
 
-⏺ **Read** — /Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/demo_eai/docs/training/queries_dashboards.md
+⏺ **Read** — /Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/demo_eai/docs/context/queries_dashboards.md
 
 ```bash
-/Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/demo_eai/docs/training/queries_dashboards.md
+/Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/demo_eai/docs/context/queries_dashboards.md
 ```
 ```text
 1	---
@@ -277,7 +277,7 @@ grep -n -i "B2B\|record each request\|kafka_publish_discovery\|by-example" .gith
 ⏺ **Bash** — Read logic patterns and the stamping handler
 
 ```bash
-cat docs/training/logic_patterns.md | sed -n 1,200p; ls docs/training/logic_patterns_* 2>/dev/null; cat logic/logic_discovery/system/all_classes_stamping.py | head -60
+cat docs/context/logic_patterns.md | sed -n 1,200p; ls docs/context/logic_patterns_* 2>/dev/null; cat logic/logic_discovery/system/all_classes_stamping.py | head -60
 ```
 ```text
 ---
@@ -292,7 +292,7 @@ human_version: https://apilogicserver.github.io/Docs/Logic/#logic-patterns-name-
 ⏺ **Bash** — Skim logic_bank_patterns and look at stamping and Kafka discovery folders
 
 ```bash
-grep -n "^#\|^PATTERN\|^===" docs/training/logic_bank_patterns.md | head -50; sed -n 60,140p logic/logic_discovery/system/all_classes_stamping.py; cat integration/kafka/kafka_publish_discovery/*.py 2>/dev/null | head -60; ls integration/kafka/kafka_publish_discovery integration/kafka/kafka_subscribe_discovery
+grep -n "^#\|^PATTERN\|^===" docs/context/logic_bank_patterns.md | head -50; sed -n 60,140p logic/logic_discovery/system/all_classes_stamping.py; cat integration/kafka/kafka_publish_discovery/*.py 2>/dev/null | head -60; ls integration/kafka/kafka_publish_discovery integration/kafka/kafka_subscribe_discovery
 ```
 ```text
 29:# LogicBank Patterns - The Hitchhiker's Guide
@@ -358,13 +358,13 @@ devops/keycloak/import/kcals-realm.json:751:        "user.attribute" : "username
 3450	
 3451	For more on Keycloak: https://apilogicserver.github.io/Docs/Security-Keycloak/
 3452	
-3453	**Declaration example (see `docs/training/security.md` for full DSL):**
+3453	**Declaration example (see `docs/context/security.md` for full DSL):**
 3454	```python
 3455	# security/declare_security.py
 … +34 lines
 ```
 
-**⏺ Claude:** Reading's done (CE, training files, requirements). Next I'm writing the pre-coding analysis, then the schema changes, then the code. Docker and Keycloak are both up, so this is a full run.
+**⏺ Claude:** Reading's done (CE, context files, requirements). Next I'm writing the pre-coding analysis, then the schema changes, then the code. Docker and Keycloak are both up, so this is a full run.
 
 ⏺ **Bash** — Check the creation report and readme marker
 
@@ -644,7 +644,7 @@ cat > logic/logic_d …
 bar_chart.jinja
 content.html
 2:// api/api_discovery/project_summary.py), then an optional dashboard, then a line of links for developers.
-15:// DASHBOARD: empty unless the project has one. To add it (docs/training/queries_dashboards.md, Part 2 step 3):
+15:// DASHBOARD: empty unless the project has one. To add it (docs/context/queries_dashboards.md, Part 2 step 3):
 16:// const dashboard = '<div class="dashboard-iframe"><iframe id="iframeTargetDashboard" src="/dashboard" style="border: none; width: 100%; height: 420px;"></i
 17:const dashboard = '';
 … +1 lines
@@ -897,7 +897,7 @@ reqs start 16:32:42
 ⏺ **Bash** — Read the ad-libs header and the required format
 
 ```bash
-cd /Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/demo_eai && sed -n 1,14p docs/requirements/demo_eai/ad-libs.md; grep -n "Ad-Libs Report\|Execution Metrics\|🔴\|🟡\|Walkthrough" docs/training/implement_requirements.md | head -30
+cd /Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/demo_eai && sed -n 1,14p docs/requirements/demo_eai/ad-libs.md; grep -n "Ad-Libs Report\|Execution Metrics\|🔴\|🟡\|Walkthrough" docs/context/implement_requirements.md | head -30
 ```
 ```text
 ## Ad-Libs Report
@@ -912,7 +912,7 @@ cd /Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/demo
 ⏺ **Bash** — Read the ad-libs report template
 
 ```bash
-sed -n 1312,1360p docs/training/implement_requirements.md; sed -n 1400,1500p docs/training/implement_requirements.md
+sed -n 1312,1360p docs/context/implement_requirements.md; sed -n 1400,1500p docs/context/implement_requirements.md
 ```
 ```text
 ---
@@ -1107,7 +1107,7 @@ grep -n "name: payload\|toone\|resource: DailyFlow\|^  [A-Z]" ui/admin/admin.yam
 ⏺ **Bash** — Read the blob entries and the textarea syntax
 
 ```bash
-sed -n 139,151p ui/admin/admin.yaml; sed -n 161,172p ui/admin/admin.yaml; grep -rn "type: textarea" ../samples/*/ui/admin/admin.yaml 2>/dev/null | head -2; grep -rn "textarea" docs/training/*.md | head -3
+sed -n 139,151p ui/admin/admin.yaml; sed -n 161,172p ui/admin/admin.yaml; grep -rn "type: textarea" ../samples/*/ui/admin/admin.yaml 2>/dev/null | head -2; grep -rn "textarea" docs/context/*.md | head -3
 ```
 ```text
 type: DATETIME
@@ -1276,10 +1276,10 @@ dot - graphviz version 14.1.5 (20260411.2331)
 ⏺ **Bash** — Outline testing.md
 
 ```bash
-echo "tests start $(date +%H:%M:%S)" >> /private/tmp/claude-502/s/835901089943/scratchpad/l1_times.txt; wc -l docs/training/testing.md; grep -n "^#" docs/training/testing.md | head -60
+echo "tests start $(date +%H:%M:%S)" >> /private/tmp/claude-502/s/835901089943/scratchpad/l1_times.txt; wc -l docs/context/testing.md; grep -n "^#" docs/context/testing.md | head -60
 ```
 ```text
-1228 docs/training/testing.md
+1228 docs/context/testing.md
 1:# AI Training: Creating Tests from Rules
 11:## CRITICAL: Test Generation Workflow
 93:## Running Tests and the Report
@@ -1291,25 +1291,25 @@ echo "tests start $(date +%H:%M:%S)" >> /private/tmp/claude-502/s/835901089943/s
 ⏺ **Bash** — Read the test workflow and run sections
 
 ```bash
-sed -n 11,141p docs/training/testing.md
+sed -n 11,141p docs/context/testing.md
 ```
 
 ⏺ **Bash** — Read the API and Kafka test discovery sections
 
 ```bash
-sed -n 142,340p docs/training/testing.md
+sed -n 142,340p docs/context/testing.md
 ```
 
 ⏺ **Bash** — Read the critical test rules
 
 ```bash
-sed -n 336,760p docs/training/testing.md
+sed -n 336,760p docs/context/testing.md
 ```
 
 ⏺ **Bash** — Skim the rest of testing.md and the test folder
 
 ```bash
-sed -n 760,1228p docs/training/testing.md | grep -n "^#\|^\*\*\|⚠️\|❌" | head -60; ls test/api_logic_server_behave/features/ test/api_logic_server_behave/features/steps/
+sed -n 760,1228p docs/context/testing.md | grep -n "^#\|^\*\*\|⚠️\|❌" | head -60; ls test/api_logic_server_behave/features/ test/api_logic_server_behave/features/steps/
 ```
 ```text
 ## Phase 1 vs Phase 2: The Core Decision
@@ -1351,7 +1351,7 @@ Step 1a. Read database/models.py → Understand schema (IDs, aggregates, columns
 ⏺ **Bash** — Read the coverage patterns, logic-log helpers and test utilities
 
 ```bash
-sed -n 936,1000p docs/training/testing.md; sed -n 1078,1180p docs/training/testing.md; cat test/api_logic_server_behave/features/steps/test_utils.py | grep -n "^def \|^    \"\"\"" ; grep -n "^def " test/api_logic_server_behave/features/steps/test_data_helpers.py
+sed -n 936,1000p docs/context/testing.md; sed -n 1078,1180p docs/context/testing.md; cat test/api_logic_server_behave/features/steps/test_utils.py | grep -n "^def \|^    \"\"\"" ; grep -n "^def " test/api_logic_server_behave/features/steps/test_data_helpers.py
 ```
 ```text
 ## Key Testing Patterns
@@ -1872,7 +1872,7 @@ date +%H:%M:%S; cd /Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/
 16:49:58
 # Test Plan — demo_eai
 
-Coverage plan for `create tests from rules` (docs/training/testing.md, Step 2b): one row per rule, with the scenarios
+Coverage plan for `create tests from rules` (docs/context/testing.md, Step 2b): one row per rule, with the scenarios
 59:| `DailyFlow.request_rejected_count` count where error_text is not None | enters (rejected request) |Accepted and rejected requests are counted. NOT covered:
 63:**Close-out:** 33 scenarios in 6 features; every row names its scenarios. NOT covered: 1 cell (a request's error cleared: no path in the API does it).
 ```

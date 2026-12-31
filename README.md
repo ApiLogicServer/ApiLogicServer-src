@@ -186,7 +186,7 @@ my_app/
 ├── database/
 │   └── models.py
 ├── tests/                   # BDD tests (Behave)
-├── docs/training/           # training for your AI assistant (Copilot, Claude)
+├── docs/context/           # training for your AI assistant (Copilot, Claude)
 └── devops/docker/
 ```
 
@@ -209,7 +209,7 @@ The assistant creates the project, the database, the API and Admin App, and the 
 
 **Recommended for ongoing work:** in a project, save requirements as `docs/requirements/<name>/requirements.md` and tell the assistant *"implement reqs <name>"*. The requirement stays with the project: the assistant lists its assumptions in `ad-libs.md`, you change a rule by editing the file and running *implement reqs* again, and tests and the traceability report trace back to it. Typing a requirement straight into the assistant works too, but then it lives only in the chat.
 
-Every created project also includes AI tutoring: open it and your Copilot/Claude assistant explains what's built and what to do next (`.github/copilot-instructions.md`), backed by training material in `docs/training/`. Ask it to translate a new requirement and it writes the rules, not procedural code, because that training tells it to.
+Every created project also includes AI tutoring: open it and your Copilot/Claude assistant explains what's built and what to do next (`.github/copilot-instructions.md`), backed by training material in `docs/context/`. Ask it to translate a new requirement and it writes the rules, not procedural code, because that training tells it to.
 
 **Living documentation:** ask the assistant to create tests, and it generates Behave tests from your declared rules; running them produces a report tracing requirement → test → rule → execution — so the rules stay the source of truth, not a Word doc that drifts.
 

@@ -21,7 +21,9 @@ Writes docs/ontology/:
 Needs no packages to generate. If rdflib (and pyshacl) are installed, the files are parsed and the
 project's own data (database/db.sqlite) is validated against the shapes; otherwise that step is skipped.
 
-version: 1.1 (Dec 2026) - lives in each project (docs/generators/) and finds its project from its own location;
+version: 1.2 (Dec 2026) - model aliases in logic files are resolved (`Task = models.SysTaskOrderApproval`): their
+         rules were attached to a class named Task, which the model does not have.
+         1.1 (Dec 2026) - lives in each project (docs/generators/) and finds its project from its own location;
          it was a Manager tool in system/ApiLogicServer-Internal-Dev/, which keeps a stub that runs this one.
          1.0 (Nov 3 2026)
 """
@@ -35,6 +37,40 @@ import sqlite3
 import sys
 from collections import OrderedDict, defaultdict
 from pathlib import Path
+
+
+def _logic_src(path) -> str:
+    """ a logic file's source, with module-level model aliases (`Task = models.SysTaskOrderApproval`) replaced by the
+        model class, so `Task.respond_by` reads as SysTaskOrderApproval.respond_by. Only code names change (not strings
+        or comments, not attributes like x.Task), and no line moves. Same as the traceability report's (2.45). """
+    import ast as _a, io as _io, tokenize as _tk
+    src = Path(path).read_text(encoding="utf-8")
+    try:
+        tree = _a.parse(src)
+    except SyntaxError:
+        return src
+    aliases = {}
+    for node in tree.body:
+        if isinstance(node, _a.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], _a.Name) \
+                and isinstance(node.value, _a.Attribute) and isinstance(node.value.value, (_a.Name, _a.Attribute)) \
+                and _a.unparse(node.value.value) in ("models", "database.models") \
+                and node.targets[0].id != node.value.attr:
+            aliases[node.targets[0].id] = node.value.attr
+    if not aliases:
+        return src
+    edits, prev = [], None
+    try:
+        for tok in _tk.generate_tokens(_io.StringIO(src).readline):
+            if tok.type == _tk.NAME and tok.string in aliases and not (prev and prev.string == "."):
+                edits.append((tok.start[0], tok.start[1], len(tok.string), aliases[tok.string]))
+            if tok.type not in (_tk.NL, _tk.COMMENT):
+                prev = tok
+    except (_tk.TokenError, IndentationError):
+        return src
+    lines = src.splitlines(True)
+    for line, col, length, cls in sorted(edits, reverse=True):
+        lines[line - 1] = lines[line - 1][:col] + cls + lines[line - 1][col + length:]
+    return "".join(lines)
 
 BASE = "https://apilogicserver.github.io/ontology/"
 GL_NS = BASE + "genai-logic#"
@@ -223,7 +259,7 @@ def infer_subtype_groups(project):
         return group
 
     for f in files:
-        mod = ast.parse(f.read_text(encoding="utf-8"))
+        mod = ast.parse(_logic_src(f))
         funcs = {n.name: n for n in ast.walk(mod) if isinstance(n, ast.FunctionDef)}
         for call in [n for n in ast.walk(mod) if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute)
                      and isinstance(n.func.value, ast.Name) and n.func.value.id == "Rule"]:
@@ -306,7 +342,7 @@ def parse_logic(project: Path, classes):
                    and "__pycache__" not in p.parts)
     rules = []
     for f in files:
-        src = f.read_text(encoding="utf-8")
+        src = _logic_src(f)
         tree = ast.parse(src)
         doc = (ast.get_docstring(tree) or "")
         req_lines = []

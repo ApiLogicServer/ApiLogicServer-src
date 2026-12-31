@@ -30,7 +30,7 @@ Every assumption or guess made beyond the prompt spec (`project_creation_prompt.
    (old_row is None or date_shipped changed)` — the standard project-CE pattern for this
    exact phrasing, including the on-insert-with-value edge case the prompt doesn't
    explicitly call out but which is a known real failure mode if omitted (see
-   `docs/training/` project CE guidance). No Kafka broker is configured in this environment
+   `docs/context/` project CE guidance). No Kafka broker is configured in this environment
    (`KAFKA_SERVER` not set) — publishing runs in documented fallback/debug mode (logs the
    would-be message; verified via `logs/als.log`), not an ad-lib, just the environment's
    default state.

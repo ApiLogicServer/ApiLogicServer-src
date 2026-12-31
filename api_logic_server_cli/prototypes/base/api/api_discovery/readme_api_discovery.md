@@ -62,5 +62,5 @@ You do not have to remember the steps. Ask in plain words:
 | "reset and resend the sample message" | Stop the server, clear the pipeline's tables and topics, restart, send, and show counts. |
 | "why is my message stuck?" | Read the blob's `error_text` and `logs/als.log`, and explain the cause. |
 
-How to start clean, how to wait for a live send, and the count query are in `docs/training/eai_subscribe.md`,
+How to start clean, how to wait for a live send, and the count query are in `docs/context/eai_subscribe.md`,
 section "Verifying a subscribe pipeline".

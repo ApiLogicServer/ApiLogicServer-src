@@ -1,22 +1,14 @@
 {
-  "Commissioned Employees": {
-    "logic": "c5c03ce9cfe2261b",
-    "requirement": "803ea47df0a5fff8"
-  },
   "Department Budget": {
-    "logic": "d86ec51ce33c9ea1",
-    "requirement": "5fb1d5be9fd1858d"
+    "logic": "9760ac1390bd7bce",
+    "requirement": "a2d9e925bf7d4ab4"
   },
-  "Employee Types": {
-    "logic": "7ae5888b5bd51e07",
-    "requirement": "e1db62b0ff7344c6"
+  "Employee Pay": {
+    "logic": "c532265052570ba1",
+    "requirement": "bcef22bb3f714668"
   },
-  "Hourly Employees": {
-    "logic": "183771d7818bb8c5",
-    "requirement": "cbcf40c7f507f994"
-  },
-  "Military Employees": {
-    "logic": "ca1cc4bd52cee4e2",
-    "requirement": "84868c7a6926aa0c"
+  "Military Compensation": {
+    "logic": "c41910e6bbadc4d7",
+    "requirement": "bd32af9a1dea7594"
   }
 }

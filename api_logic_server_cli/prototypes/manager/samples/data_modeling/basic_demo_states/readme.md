@@ -462,7 +462,7 @@ This sample, and the work behind it, are under review. The sample is a blind reb
 | `Rule.state`: most of the review effort belongs here | LogicBank `logic_bank/extensions/state.py`; tests `examples/state_transitions` |
 | Condition lambdas that take `(row, logic_row)` | LogicBank `rule_type/abstractrule.py`; `examples/condition_logic_row` |
 | Formulas with `when_condition` | LogicBank `rule_type/formula.py`; `examples/formula_when` |
-| The CE: recognizing states in a prompt, and building them | `prototypes/base/docs/training/logic_bank_api.md`, "Work in Progress, then Actions"; `logic_patterns.md` |
+| The CE: recognizing states in a prompt, and building them | `prototypes/base/docs/context/logic_bank_api.md`, "Work in Progress, then Actions"; `logic_patterns.md` |
 | State diagrams in the traceability report | `prototypes/base/test/api_logic_server_behave/requirements_traceability_report.py` |
 | Action buttons in the Admin App | SRA `src/components/DynInstance.tsx` (`admin.yaml` `actions:`); `sra-test-plan.md` |
 | Modernization: legacy action procedures map to `Rule.state` | `prototypes/manager/system/modernization/extraction.md` |

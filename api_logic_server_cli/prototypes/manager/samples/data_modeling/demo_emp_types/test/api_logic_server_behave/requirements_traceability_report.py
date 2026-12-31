@@ -42,6 +42,21 @@ Tips
 * for tab: & emsp;
 
 Changelog:
+  2.45 - Model aliases in logic files are resolved: `Task = models.SysTaskOrderApproval` at the top of a file, then
+         `Rule.formula(derive=Task.respond_by, ...)`, is read as SysTaskOrderApproval.respond_by. The report matched rules
+         to the engine's log by the class name as written, so an aliased file showed its rules as never run (17 of 50 in
+         a basic_demo_process rebuild, 49 of 50 without aliases) while the Executive Summary stayed ✅. Aliases are plain
+         Python and the AI writes them, so the report understands them rather than the CE forbidding them (_logic_src).
+  2.44 - Logic log rows are shortened in the report: an update shows its changed columns (old --> new), an insert its
+         non-empty columns, then how many were left out; the full rows stay in logs/. A 150-column legacy table made
+         a 7 MB report, almost all of it unchanged columns.
+         A requirement's Feature: line must start the line: a note saying 'No `Feature:` line' was read as a feature,
+         so a data section was reported as an unimplemented requirement.
+  2.43 - The logic diagram how-to gives the project's own generator, run from the project root
+         (python docs/generators/logic_diagram_gv.py --each); it was a Manager tool (Dec 20 2026).
+  2.42 - Modernization: like-for-like code counts. Legacy code lines are split into data model (entities, mapped
+         classes, DDL) and other code; code written also shows the total without tests and test data, and without
+         models. Read alone, 'legacy N' next to a total that includes the tests made the new system look larger.
   2.41 - Subtitle: 'rules, not code: declarations you can read, enforced on every update' as its own sentence (Val, Dec 15 2026).
   2.40 - A requirement folder's context-free excerpt merges into the full prompt's block of the same name (no
          duplicate rows); a helper subfolder (place_order/ai_requests/) no longer makes its parent a process.
@@ -209,7 +224,7 @@ Changelog:
 
 """
 
-__version__ = "2.41"
+__version__ = "2.45"
 
 tab = "&emsp;"
 behave_debug_info = " # "
@@ -247,6 +262,29 @@ def remove_trailer(line: str) -> str:
     end_here = line.find("\t\t##")
     result = line[0:end_here]
     return result
+
+
+ROW_LINE = re.compile(r'^(\s*\.*\w+\[[^\]]*\] \{[^}]*\} )(.*?)(\s{2}row: 0x.*)?$')
+ROW_SHORTEN_ABOVE = 12          # columns: a row with more is shortened
+
+
+def shorten_row_line(line: str) -> str:
+    """ an engine row line, shortened for the report (2.44): an update keeps its changed columns (NAME:  [old-->] new),
+        an insert its non-empty ones, then '(+N not shown)'. Rows of up to ROW_SHORTEN_ABOVE columns are left whole;
+        the full line stays in logs/. """
+    m = ROW_LINE.match(line)
+    if not m:
+        return line
+    head, body = m.group(1), m.group(2)
+    parts = re.split(r', (?=[A-Za-z_][A-Za-z0-9_]*: )', body)
+    if len(parts) <= ROW_SHORTEN_ABOVE:
+        return line
+    if '{Insert' in head or 'ins_upd_dlt: ins' in (m.group(3) or ''):
+        keep = [p for p in parts if not p.rstrip().endswith(': None')]
+    else:
+        keep = [p for p in parts if '-->' in p]
+    left_out = len(parts) - len(keep)
+    return head + ", ".join(keep) + (f"  (+{left_out} not shown)" if left_out else "")
 
 
 def clean_rule_line(line: str) -> str:
@@ -363,7 +401,7 @@ def show_logic(scenario: str, logic_logs_dir: str):
             wiki_data.append("")
         start, end = sec["log"]
         for each_logic_log in logic_lines[start:end]:
-            wiki_data.append(clean_rule_line(remove_trailer(each_logic_log)))
+            wiki_data.append(shorten_row_line(clean_rule_line(remove_trailer(each_logic_log))))
     wiki_data.append("```")
     wiki_data.append("</details>")
 
@@ -515,6 +553,48 @@ def _rel(path: Path, root: Path) -> str:
         return path.as_posix()
 
 
+def _model_aliases(tree) -> dict:
+    """ module-level model aliases: {'Task': 'SysTaskOrderApproval'} from `Task = models.SysTaskOrderApproval` (2.45) """
+    aliases = {}
+    for node in getattr(tree, "body", []):
+        if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name) \
+                and isinstance(node.value, ast.Attribute) and isinstance(node.value.value, (ast.Name, ast.Attribute)) \
+                and ast.unparse(node.value.value) in ("models", "database.models") \
+                and node.targets[0].id != node.value.attr:
+            aliases[node.targets[0].id] = node.value.attr
+    return aliases
+
+
+def _logic_src(path: Path) -> str:
+    """ a logic file's source, with module-level model aliases replaced by the model class (2.45).
+        Only code names change (not strings or comments, not attributes like x.Task), and no line moves, so line
+        numbers and source segments stay right. """
+    src = _read(path)
+    try:
+        aliases = _model_aliases(ast.parse(src))
+    except SyntaxError:
+        return src
+    if not aliases:
+        return src
+    import io
+    import tokenize
+    edits = []                                  # (line, col, length, class)
+    prev = None
+    try:
+        for tok in tokenize.generate_tokens(io.StringIO(src).readline):
+            if tok.type == tokenize.NAME and tok.string in aliases and not (prev and prev.string == "."):
+                edits.append((tok.start[0], tok.start[1], len(tok.string), aliases[tok.string]))
+            if tok.type not in (tokenize.NL, tokenize.COMMENT):
+                prev = tok
+    except (tokenize.TokenError, IndentationError):
+        return src
+    lines = src.splitlines(True)
+    for line, col, length, cls in sorted(edits, reverse=True):
+        text = lines[line - 1]
+        lines[line - 1] = text[:col] + cls + text[col + length:]
+    return "".join(lines)
+
+
 def _seg(src: str, node) -> str:
     return ast.get_source_segment(src, node) or ""
 
@@ -590,7 +670,7 @@ POSITIONAL = {"sum": ["derive", "as_sum_of", "where"],
 
 def extract_rules(path: Path, root: Path) -> list:
     """ every Rule.* / Allocate(...) call in a logic file, as plain text (no import of the project) """
-    src = _read(path)
+    src = _logic_src(path)
     try:
         tree = ast.parse(src)
     except SyntaxError:
@@ -915,7 +995,7 @@ def parse_requirements(root: Path) -> list:
                 key = (int(m.group(1)), m.group(2))
                 item = items.setdefault(key, {"num": int(m.group(1)), "title": m.group(2),
                                               "features": set(), "sources": []})
-                item["features"] |= {f.strip() for f in re.findall(r'Feature:\s*(.+)', section)}
+                item["features"] |= {f.strip() for f in re.findall(r'^\s*Feature:\s*(.+)', section, re.M)}
                 item["uses"] = list(dict.fromkeys(item.get("uses", []) + _uses(section)))
                 if not item.get("text"):
                     item["text"] = _requirement_text(section)
@@ -945,7 +1025,7 @@ def parse_requirements(root: Path) -> list:
         use_case = each.parent.name
         item = items.setdefault((None, _norm(use_case)), {"num": None, "title": _humanize(use_case),
                                                           "features": set(), "sources": []})
-        item["features"] |= {f.strip() for f in re.findall(r'Feature:\s*(.+)', text)}
+        item["features"] |= {f.strip() for f in re.findall(r'^\s*Feature:\s*(.+)', text, re.M)}
         item["uses"] = list(dict.fromkeys(item.get("uses", []) + _uses(text)))
         if not item.get("text"):
             item["text"] = _requirement_text(text)
@@ -1077,12 +1157,8 @@ TABLE_HEAD = ["| Rule / item | Type | Logic | Description | Where |", "|---|---|
 def diagram_howto(root: Path, missing: bool) -> list:
     """ hide/show block: how to create (or refresh) the per-requirement logic diagrams, with this
         project's real command """
-    manager = next((p for p in root.parents
-                    if (p / "system" / "ApiLogicServer-Internal-Dev" / "logic_diagram_gv.py").is_file()), None)
-    project = root.relative_to(manager).as_posix() if manager else "<project>"
     title = "How to create the missing logic diagrams" if missing else "How to create or refresh the logic diagrams"
-    return fill(TEXT.get("diagrams-howto", []), diagram_title=title, project=project,
-                manager_clause=(f" (`{manager.name}`)" if manager else "")) + [""]
+    return fill(TEXT.get("diagrams-howto", []), diagram_title=title, project=root.name, manager_clause="") + [""]
 
 
 def scenario_results(behave_log: str):
@@ -1353,7 +1429,7 @@ def _rule_states(root: Path) -> OrderedDict:
     tables = None
     for path in logic_files(root):
         try:
-            tree = ast.parse(_read(path))
+            tree = ast.parse(_logic_src(path))
         except SyntaxError:
             continue
         for node in ast.walk(tree):
@@ -1362,9 +1438,9 @@ def _rule_states(root: Path) -> OrderedDict:
                 continue
             kw = {k.arg: k.value for k in node.keywords}
             column = kw.get("column")
-            if not isinstance(column, ast.Attribute) or not isinstance(column.value, ast.Attribute):
+            if not isinstance(column, ast.Attribute) or not isinstance(column.value, (ast.Attribute, ast.Name)):
                 continue
-            table, col = column.value.attr, column.attr
+            table, col = getattr(column.value, "attr", None) or column.value.id, column.attr   # models.Order.x or Order.x
             trans = kw.get("transitions")
             rows = []
             if isinstance(trans, (ast.List, ast.Tuple)):
@@ -1406,7 +1482,7 @@ def collect_states(root: Path) -> list:
         [{table, column, states, edges: [(from, to, label)], final, file, actions_on_form}] """
     found = _rule_states(root)
     for path in logic_files(root):
-        src = _read(path)
+        src = _logic_src(path)
         try:
             tree = ast.parse(src)
         except SyntaxError:
@@ -1973,7 +2049,7 @@ def infer_subtype_groups(project):
         return group
 
     for f in files:
-        mod = ast.parse(f.read_text(encoding="utf-8"))
+        mod = ast.parse(_logic_src(f))
         funcs = {n.name: n for n in ast.walk(mod) if isinstance(n, ast.FunctionDef)}
         for call in [n for n in ast.walk(mod) if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute)
                      and isinstance(n.func.value, ast.Name) and n.func.value.id == "Rule"]:
@@ -3061,10 +3137,10 @@ Needs Graphviz (`brew install graphviz`). Tell your AI assistant:
 create logic diagram for each requirement
 ```
 
-or run this from the Manager root{{manager_clause}}:
+or run this from the project root:
 
 ```
-python {{project}}/docs/generators/logic_diagram_gv.py --each
+python docs/generators/logic_diagram_gv.py --each
 ```
 
 Each diagram is saved under `docs/requirements/<name>/logic_diagrams/`. Then regenerate this report (`python requirements_traceability_report.py run`, from `test/api_logic_server_behave`).
@@ -3189,7 +3265,7 @@ More: [Logic Log](https://apilogicserver.github.io/Docs/Logic-Debug/#logic-log).
 <details markdown>
 <summary>{{howto_title}}</summary>
 
-**1. Have AI create them.** This project's context tells your AI assistant how (`.github/copilot-instructions.md`, `docs/training/testing.md`). Just say:
+**1. Have AI create them.** This project's context tells your AI assistant how (`.github/copilot-instructions.md`, `docs/context/testing.md`). Just say:
 
 ```
 create tests from rules
@@ -3198,7 +3274,7 @@ create tests from rules
 The assistant reads `database/models.py`, the logic files and the custom APIs, then writes `.feature` files and step implementations under `test/api_logic_server_behave/features/`. Then say `run the tests` and `run the requirements traceability report` and the assistant does both.
 
 {{feature_prompt}}
-**2. You can also define tests manually.** Add a `<name>.feature` file (Gherkin) under `test/api_logic_server_behave/features/` and its steps under `features/steps/`. The steps call the running API, so tests exercise the same rules as any client. See `docs/training/testing.md` for the patterns that keep tests repeatable.
+**2. You can also define tests manually.** Add a `<name>.feature` file (Gherkin) under `test/api_logic_server_behave/features/` and its steps under `features/steps/`. The steps call the running API, so tests exercise the same rules as any client. See `docs/context/testing.md` for the patterns that keep tests repeatable.
 
 **Or run them yourself** (server running, from `test/api_logic_server_behave`):
 
@@ -3540,7 +3616,7 @@ def _pkg_version(*names) -> str:
 
 
 def _file_version(path: Path) -> str:
-    """ the version line of a CE or training file (front matter 'version:' or '# Version:') """
+    """ the version line of a CE or context file (front matter 'version:' or '# Version:') """
     m = re.search(r'^#?\s*[Vv]ersion:\s*([\d.]+)', _read(path), re.M)
     return m.group(1) if m else ""
 
@@ -3616,9 +3692,23 @@ def _legacy_read(inventory: str) -> tuple:
     return files, lines
 
 
+DATA_MODEL_ANNOTATIONS = re.compile(r'@(Entity|Table|Embeddable|MappedSuperclass)\b|\[Table\(|__tablename__')
+NOT_DDL = re.compile(r'\b(SELECT|INSERT|UPDATE|DELETE|MERGE|BEGIN|DECLARE|EXEC|EXECUTE|PROCEDURE|FUNCTION|TRIGGER)\b', re.I)
+
+
+def _is_data_model(path: Path, code: list) -> bool:
+    """ a legacy file that only describes the data: a mapped entity class (JPA @Entity, EF [Table], SQLAlchemy), or a
+        SQL file of DDL only (CREATE TABLE, its columns and keys; no SELECT, INSERT, UPDATE or DELETE). Its counterpart
+        is the generated models, so it is counted apart from the logic (2.42) """
+    if path.suffix.lower() == ".sql":
+        return any(l.upper().startswith("CREATE TABLE") for l in code) and not any(NOT_DDL.search(l) for l in code)
+    return bool(DATA_MODEL_ANNOTATIONS.search("\n".join(code)))
+
+
 def _legacy_code_lines(inventory: str, root: Path):
-    """ code lines (see _code_lines) of the legacy files code_inventory.md lists, when the legacy source can be found
-        from its 'Citation base:' path (relative to the Manager root, a folder above the project); None otherwise """
+    """ (code lines, of which data model) of the legacy files code_inventory.md lists (code lines: see _code_lines;
+        data model: see _is_data_model), when the legacy source can be found from its 'Citation base:' path (relative
+        to the Manager root, a folder above the project); None otherwise """
     base = re.search(r'Citation base:\s*`([^`]+)`', inventory)
     paths = re.findall(r'^\|\s*`([^`]+)`\s*\|\s*[\d,]+\s*\|', inventory, re.M)
     if not base or not paths:
@@ -3626,7 +3716,12 @@ def _legacy_code_lines(inventory: str, root: Path):
     for up in [root] + list(root.parents)[:5]:
         legacy = up / base.group(1)
         if legacy.is_dir() and all((legacy / p).is_file() for p in paths):
-            return sum(len(_code_lines(legacy / p)) for p in paths)
+            total = model = 0
+            for p in paths:
+                code = _code_lines(legacy / p)
+                total += len(code)
+                model += len(code) if _is_data_model(legacy / p, code) else 0
+            return total, model
     return None
 
 
@@ -3814,7 +3909,8 @@ def sec_modernization(root: Path, rules: list) -> list:
     versions = [("genai-logic", _pkg_version("ApiLogicServer", "apilogicserver", "genai-logic")),
                 ("LogicBank", _pkg_version("logicbank", "LogicBank")),
                 ("project CE", _file_version(root / ".github" / "copilot-instructions.md")),
-                ("logic_bank_api.md", _file_version(root / "docs" / "training" / "logic_bank_api.md"))]
+                ("logic_bank_api.md", _file_version(root / "docs" / "context" / "logic_bank_api.md")
+                 or _file_version(root / "docs" / "training" / "logic_bank_api.md"))]   # docs/training: projects created before Dec 2026
     project_adlibs = _read(req_root / "ad-libs.md")
     for inventory_path in inventories:
         process = inventory_path.parent.name
@@ -3843,7 +3939,8 @@ def sec_modernization(root: Path, rules: list) -> list:
                              + "; project: " + "; ".join(f"{k} {v}" for k, v in versions[2:] if v)
                              + "; installed when this report ran: " + "; ".join(f"{k} {v}" for k, v in versions[:2] if v)),
                 ("Legacy code read", f"{files} files, {n_lines:,} lines"
-                                     + (f", {legacy_code:,} of them code" if legacy_code is not None else "")
+                                     + (f", {legacy_code[0]:,} of them code: {legacy_code[0] - legacy_code[1]:,} logic and other, "
+                                        f"{legacy_code[1]:,} data model (entities, DDL)" if legacy_code is not None else "")
                                      + (f" ({share.group(1)}% of the system, as the extraction states)" if share else "")
                                      + " (from `code_inventory.md`)"),
                 ("Requirements", f"{n_reqs}" + (f"; legacy patterns named: {n_patterns}" if n_patterns else "")),
@@ -3872,7 +3969,7 @@ def sec_modernization(root: Path, rules: list) -> list:
         overlay = re.search(r'Overlay \(Project Context Engineering\):\*\*\s*`([^`]+)`(?:[^\n]*\n\s*- Overlay files:\s*(.+))?',
                             _read(req_root / "project_creation_report.md"))
         if overlay and overlay.group(2):    # a creation report before 2.30's CLI named the folder even when it held only its readme
-            rows.append(("Overlay", f"⚠ training files overlaid from `{overlay.group(1)}`: {overlay.group(2).strip()}. "
+            rows.append(("Overlay", f"⚠ context files overlaid from `{overlay.group(1)}`: {overlay.group(2).strip()}. "
                          "An overlay can change what every build does."))
         why_not = re.search(r'(?is)why not rules(.*?)(?:\n#|\n\*\*Phase|\Z)', adlibs)
         if why_not:
@@ -3884,8 +3981,12 @@ def sec_modernization(root: Path, rules: list) -> list:
             rows.append(("Why not rules", "⚠ no \"Why not rules\" table in ad-libs.md: the requirements built as code do not say why"))
         code = non_scaffold_code(root)
         if code:
+            by_area = {area: n for area, _, n in code}
+            no_tests = sum(by_area.values()) - by_area.get("tests", 0) - by_area.get("test data", 0)
             rows.append(("Code written (not scaffold)", f"{sum(c[2] for c in code):,} code lines in {sum(c[1] for c in code)} files: "
-                         + ", ".join(f"{area} {n:,}" for area, _, n in code)))
+                         + ", ".join(f"{area} {n:,}" for area, _, n in code)
+                         + f"<br>without tests and test data: {no_tests:,}; without the models as well: "
+                           f"{no_tests - by_area.get('models', 0):,} (compare with the legacy's logic and other code)"))
         f = FACTS
         if f and f.get("passed") is not None:
             rows.append(("Tests", f"{f['passed'] + f['failed'] + f['skipped']} scenarios: {f['passed']} passed, {f['failed']} failed"))
@@ -3913,7 +4014,9 @@ def sec_modernization(root: Path, rules: list) -> list:
     lines += ["_Declarative rules (sum, count, formula, copy, constraint, Allocate) are enforced by the engine on every path. "
               "Python functions and events are code: review them as code. Code written counts the project's own files "
               "(rules, services, APIs, integration, tests), not the generated scaffold. Code lines leave out blank lines, comments "
-              "and docstrings, on both sides; the legacy total from the inventory counts every line._", "",
+              "and docstrings, on both sides; the legacy total from the inventory counts every line. To compare like with like, set "
+              "the legacy's logic and other code against code written without tests and models: the data model is generated "
+              "here, and the inventory lists the code the extraction read, not its tests._", "",
               "_Lines compare code, not capability. The generated parts (API, Admin App, optimistic locking, OpenAPI, MCP) "
               "cost no lines here, and usually do more than the legacy code they replace: a hand-written API often omits "
               "sorting, filter operators, related rows or locking. So a line count understates the difference._", ""]

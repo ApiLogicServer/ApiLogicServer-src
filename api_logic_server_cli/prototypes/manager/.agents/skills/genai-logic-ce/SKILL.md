@@ -15,10 +15,10 @@ Read the following authoritative files when performing tasks:
    - `file:///.github/copilot-instructions.md` — Complete reference for Method 4 (System Creation Services), Socratic interview (Step 1a/1b), DDL generation, rebuild, and provenance requirements.
 2. **Project CE & Training**:
    - `<project_name>/.github/copilot-instructions.md` — Subsystem workflow for created projects.
-   - `docs/training/logic_bank_api.md` — Declarative rule syntax (`declare_logic()`, formulas, constraints, parent/child derivations).
-   - `docs/training/logic_bank_patterns.md` — Common patterns (allocation, audits, multi-table rollups).
-   - `docs/training/implement_requirements.md` — Schema conventions, primary keys, foreign keys.
-   - `docs/training/RequestObjectPattern.md` — Integration services (events, Kafka, AI requests).
+   - `docs/context/logic_bank_api.md` — Declarative rule syntax (`declare_logic()`, formulas, constraints, parent/child derivations).
+   - `docs/context/logic_bank_patterns.md` — Common patterns (allocation, audits, multi-table rollups).
+   - `docs/context/implement_requirements.md` — Schema conventions, primary keys, foreign keys.
+   - `docs/context/RequestObjectPattern.md` — Integration services (events, Kafka, AI requests).
 
 ## Golden Rules
 - **Active Project Context**: Always track and announce the active project subdirectory `<project_name>/`. Prefix all paths and CLI commands accordingly.

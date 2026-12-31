@@ -6,7 +6,7 @@ Bash
 
 IN
 
-ls docs/requirements docs/requirements/* logic/logic_discovery; ls docs/training
+ls docs/requirements docs/requirements/* logic/logic_discovery; ls docs/context
 
 OUT
 
@@ -146,7 +146,7 @@ implementing `course_dropoff`'s requirements notices, unaided, that the Course D
 
 clause depends on an `Attendance(status='absent')` row that nothing ever writes — the "Absence
 
-of an Event" case documented in `docs/training/logic_bank_api.md`. Both live runs of that
+of an Event" case documented in `docs/context/logic_bank_api.md`. Both live runs of that
 
 fixture caught it correctly: the reactive streak/alert logic was built, tested, and then
 
@@ -525,7 +525,7 @@ Anti-patterns confirmed clear:
 | Metric                  | Value                                                                                                |
 | ----------------------- | ---------------------------------------------------------------------------------------------------- |
 | Strategy Used           | 2-level Rule.count/sum bridge for enrolled_count; plain Rule.count for total_sessions_completed and active_alert_count; consecutive_absences streak + alert dispatch deliberately NOT implemented pending a write-path decision |
-| CE Files Loaded         | `.github/copilot-instructions.md` (Executable Requirements + full project CE, via CLAUDE.md; includes this project's own prior build cited back as a governance case — see below), `docs/training/logic_bank_api.md` (full, via CLAUDE.md) |
+| CE Files Loaded         | `.github/copilot-instructions.md` (Executable Requirements + full project CE, via CLAUDE.md; includes this project's own prior build cited back as a governance case — see below), `docs/context/logic_bank_api.md` (full, via CLAUDE.md) |
 | Schema Read First       | Yes — `database/models.py` read before any logic file written                                        |
 | Sample Data Read        | N/A — no `message_formats/*`, not an EAI use case                                                    |
 | Subagent Used           | No — single pass                                                                                     |
@@ -1084,7 +1084,7 @@ Your Code Goes Here
 
 # table (the starter.sqlite / System Creation Services pattern - see
 
-# docs/training/logic_bank_api.md). SysConfig has no FK from any transactional table (it's
+# docs/context/logic_bank_api.md). SysConfig has no FK from any transactional table (it's
 
 # a global settings row, not a per-row parent), so rule functions that need a threshold
 

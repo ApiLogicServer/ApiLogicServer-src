@@ -49,12 +49,20 @@ Files are in `self-play/`. Nothing to install, and nothing leaves the Mac.
 Callouts, what we learned:
 
 - Without them, a dense screen is overwhelming (Val). Each one appears as the voice says it, and the rest of the screen dims slightly.
-- One at a time, about five words. Yellow marks **Read**, **Trust**, **Maintain** and **proof**. A yellow box means AI alone.
+- **Never cover the text you are talking about.** Draft 8 put a large card over the engine's guarantee, and Val: "ugh". At the high point, light up the page's own words instead: first the promise, then its three reasons one by one, while the voice is silent.
+- One at a time, about five words. Yellow marks **Read**, **Trust**, **Maintain** and **proof**. A yellow box or outline is only for AI alone: caution, not stop (Val). So never red, and never yellow around anything of ours.
 - If the screen already says it, brighten that area and add no words.
 - None while the demo types or runs its live test: the movement is the callout.
 - The voice and the callout should use the same words.
 
 Good to know:
+- **Re-recording one part of the voice** (draft 11's opening): record it as its own file, reading the whole part so the voice matches, with quiet at both ends. Join it to the first recording at a natural pause. `OPEN` in `times.py` keeps every later time in seconds of the first recording, so no other callout moves; times in the new part are written `intro(seconds)`. The joined file was: opening to 36.3, first recording from 30.2 to 232.8, then 3 seconds of its quiet (0.2 to 3.2) for the added pause.
+- **Draft 11's opening**: `opening.py <picture> <frames folder> 35.5 4.1 9.4` (page appears, title card's second line, agent window appears).
+- **The opening asks, it doesn't claim**: "What does this do that AI alone doesn't?" The last page answers it. "Governance" comes up as it is said, then Read, Trust, Maintain, With proof.
+- **No big callouts, ever** (Val, twice: draft 8's card and draft 11's Governance panel: disruptive to the eye, and they cover what people are looking at). For a main point, use the `key` style: just the key words, small, in blank space, each appearing as it is said and staying for the segment, with no panel and no dimming.
+- `opening.py` blanks VS Code's greeting ("Time to lock in, Val") in the agent window picture, because the key words go there.
+- **The six pictures on the Docs page** (`Sample-Basic-Process-Tour.md`) come from the same patched copy: `node docs-pictures.mjs <genai-logic-admin folder> <folder> <server address>`, then save each at 1200 x 750 as `tour-*.jpg`.
+- **To add a pause**, put the place and its length (3 seconds at most) in `PAUSES` in `times.py`. It uses the recording's own quiet, so the background sound doesn't drop out.
 - **To cut words from the voice**, add their start and end to `CUTS` in `times.py`, in the silences on either side. All the other times stay as they are, in seconds of the original recording. Then check that the page still changes in time for the next words.
 - **Check that each page has finished moving before it is held**: `python settled.py <frames folder>`, after filming. In draft 4 a code panel was held part-way open for 14 seconds, and only Val noticed.
 
@@ -75,3 +83,9 @@ Good to know:
 | Dec 30 2026, `live-demo-draft5.mp4`, 3:45 | Draft 4, with the full AI-alone code on screen from 1:13, not 1:28 | Checked in stills from 1:11 to 1:30 |
 | Dec 30 2026, `live-demo-draft6.mp4`, 3:43 | Names the Agent window in the opening. Cuts "Then it asks what only the business knows" (unclear to Val) and its callout | Words read back by transcription, 30 stills checked |
 | Dec 30 2026, `live-demo-draft7.mp4`, 3:43 | Filmed again after three wording changes in the demo: "This is the prompt", "This prompt is all you write", "Asked you, where it wasn't sure" | All pages settled, no page errors, 52 stills checked |
+| Dec 30 2026, `live-demo-draft8.mp4`, 3:46 | A 3-second pause and the guarantee card at 2:02 (Val: "our QED") | Words read back by transcription, 22 stills checked |
+| Dec 30 2026, `live-demo-draft9.mp4`, 3:46 | Draft 8 with the card replaced by highlights on the page's own guarantee text | 20 stills checked |
+| Dec 30 2026, `live-demo-draft10.mp4`, 3:44 | Draft 9 without the repeated "AI generated" | Words read back by transcription, 10 stills checked |
+| Dec 30 2026, `live-demo-draft11.mp4`, 3:50 | New opening (`opening_1.m4a`): title card, and the Governance panel | Words read back by transcription, 17 stills checked |
+| Dec 30 2026, `live-demo-draft12.mp4`, 3:50 | Draft 11 with small key words in place of the Governance panel and the closing banner | Same sound as draft 11; 8 stills of the changed parts checked |
+| Dec 30 2026, `live-demo-draft14.mp4`, 3:50 | Draft 12, with "Real systems: 10 to 100 times this" added to the yellow label (there is no draft 13, on purpose) | Same sound as draft 11; 6 stills checked |

@@ -8,9 +8,9 @@ This project was built with ApiLogicServer / GenAI-Logic and includes extensive 
 
 When implementing rules, APIs, services, or tests, also consult:
 1. **Project Rules & Workflow**: [.github/copilot-instructions.md](.github/copilot-instructions.md) (read at session start)
-2. **LogicBank Rule Syntax**: [docs/training/logic_bank_api.md](docs/training/logic_bank_api.md)
-3. **Design Patterns**: [docs/training/logic_bank_patterns.md](docs/training/logic_bank_patterns.md) and [docs/training/RequestObjectPattern.md](docs/training/RequestObjectPattern.md)
-4. **Testing Rules**: [docs/training/testing.md](docs/training/testing.md)
+2. **LogicBank Rule Syntax**: [docs/context/logic_bank_api.md](docs/context/logic_bank_api.md)
+3. **Design Patterns**: [docs/context/logic_bank_patterns.md](docs/context/logic_bank_patterns.md) and [docs/context/RequestObjectPattern.md](docs/context/RequestObjectPattern.md)
+4. **Testing Rules**: [docs/context/testing.md](docs/context/testing.md)
 
 ## Key Rules
 - **Rule Engine**: Business logic is declared declaratively via LogicBank. Never write procedural handlers for multi-table derivations/constraints that LogicBank can automate.

@@ -12,7 +12,7 @@ const summary =
     '<iframe id="iframeProjectSummary" src="/project_summary" onload="' + fit + '" ' +
     '        style="border: none; width: 100%; height: 300px;"></iframe>';
 
-// DASHBOARD: empty unless the project has one. To add it (docs/training/queries_dashboards.md, Part 2 step 3):
+// DASHBOARD: empty unless the project has one. To add it (docs/context/queries_dashboards.md, Part 2 step 3):
 // const dashboard = '<div class="dashboard-iframe"><iframe id="iframeTargetDashboard" src="/dashboard" style="border: none; width: 100%; height: 420px;"></iframe></div>';
 const dashboard = '';
 

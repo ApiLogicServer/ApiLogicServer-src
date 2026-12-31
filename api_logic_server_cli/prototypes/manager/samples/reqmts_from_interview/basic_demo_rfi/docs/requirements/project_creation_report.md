@@ -13,7 +13,7 @@ This project's scaffold:
 
 - **Base template:** `/Users/val/dev/ApiLogicServer/ApiLogicServer-dev/build_and_test/genai-logic/venv/lib/python3.13/site-packages/api_logic_server_cli/prototypes/base` (always the foundation - every project starts here)
 - **Overlay:** none - this project is the unmodified base template
-- **Overlay (Project Context Engineering):** `/Users/val/dev/ApiLogicServer/ApiLogicServer-dev/build_and_test/genai-logic/system/project_context_engineering` (training file additions/overrides copied into `docs/training/` - see this project's `docs/training/$readme.md` for the exact overlay timestamp/version)
+- **Overlay (Project Context Engineering):** `/Users/val/dev/ApiLogicServer/ApiLogicServer-dev/build_and_test/genai-logic/system/project_context_engineering` (context file additions/overrides copied into `docs/context/` - see this project's `docs/context/$readme.md` for the exact overlay timestamp/version)
 
 The scaffold provides, out of the box:
 
@@ -55,6 +55,6 @@ You can still add business logic at any time - say **"implement requirements"** 
 - **Use-case requirements:** [check_credit](check_credit/requirements.md), [green_discount](green_discount/requirements.md), [app_integration](app_integration/requirements.md).
 - **Judgment calls:** see [ad-libs.md](ad-libs.md).
 
-## CE/Training Files Read
+## CE/Context Files Read
 
-In order: `.github/rfi_transcript_format.md` (right after project creation, before the interview); project `.github/copilot-instructions.md` (via `CLAUDE.md`) and `docs/training/logic_bank_api.md` (loaded with the project); `docs/training/implement_requirements.md`; `docs/training/logic_bank_patterns.md` (first 400 of 788 lines). Not read: `RequestObjectPattern.md` (no integration service with a returned result), `eai_subscribe.md` (no inbound consume), `allocate.md`, `testing.md`.
+In order: `.github/rfi_transcript_format.md` (right after project creation, before the interview); project `.github/copilot-instructions.md` (via `CLAUDE.md`) and `docs/context/logic_bank_api.md` (loaded with the project); `docs/context/implement_requirements.md`; `docs/context/logic_bank_patterns.md` (first 400 of 788 lines). Not read: `RequestObjectPattern.md` (no integration service with a returned result), `eai_subscribe.md` (no inbound consume), `allocate.md`, `testing.md`.

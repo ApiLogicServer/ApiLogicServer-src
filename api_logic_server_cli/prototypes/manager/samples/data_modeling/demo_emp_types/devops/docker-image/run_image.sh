@@ -16,12 +16,12 @@ CONTAINER_CLI=${CONTAINER_CLI:-docker}
 # Then, explore your container - e.g.
 #    env # see environment variables
 #    python api_logic_server_run.py  # run the app
-# $CONTAINER_CLI run --env-file devops/docker/env.list -it --name api_logic_project --rm -p 5656:5656 apilogicserver/demoemptypes bash
+# $CONTAINER_CLI run --env-file devops/docker/env.list -it --name api_logic_project --rm -p 5656:5656 apilogicserver/trialemptypesir bash
 
 # Start container and run the app
 #   (to reach other containers - e.g. a database - by name, create a network first:
 #    $CONTAINER_CLI network create dev-network; then add: --net dev-network)
-$CONTAINER_CLI run --env-file devops/docker-image/env.list -it --name api_logic_project --rm -p 5656:5656 apilogicserver/demoemptypes
+$CONTAINER_CLI run --env-file devops/docker-image/env.list -it --name api_logic_project --rm -p 5656:5656 apilogicserver/trialemptypesir
 
 # Or, start the container in bash
 # $CONTAINER_CLI run --env-file devops/docker-image/env.list -it --name api_logic_project --rm -p 5656:5656 apilogicserver/aicustomerorders /bin/bash

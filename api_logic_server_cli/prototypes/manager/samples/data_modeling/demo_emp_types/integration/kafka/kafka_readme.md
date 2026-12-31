@@ -10,6 +10,16 @@ To see a Sample Integration, [click here](https://apilogicserver.github.io/Docs/
 
 Use AI to describe the Kafka integration you want. The prompt can be plain text or Gherkin-style; this readme takes no position on format.
 
+## Sending: deferred by default
+
+A message your rules send is **saved with the data, then sent after the commit** (`deferred=True`, the `sys_outbox` table):
+
+- **Kafka is down:** the message waits, and a timer (`outbox_retry`) sends it when Kafka is back.
+- **The transaction fails:** there is no message.
+- **A message can arrive twice** (the server stopped at the wrong moment), so receivers must accept a duplicate.
+
+To see what is waiting, look at **SysOutbox** in the Admin App. How it works: `integration/kafka/outbox.py`.
+
 ## What you don't have to ask for
 
 Three things below are built into every Kafka subscriber this platform generates —
@@ -21,7 +31,7 @@ not find them mentioned in the example prompt below, and that's deliberate:
    transaction (Tx 2). A single-transaction consumer that parses inline is never
    generated, whether or not your prompt mentions "2-message pattern" — it's the
    platform's mandatory design, not an option you opt into. See
-   `docs/training/eai_subscribe.md` § Critical Design Decision.
+   `docs/context/eai_subscribe.md` § Critical Design Decision.
 2. **Failures are never silent.** If Tx 2 fails (a bad lookup, a rejected business
    rule), the blob row is left with `is_processed = False` **and** an `error_text`
    column recording *why* — queryable directly (`SELECT id, error_text FROM
@@ -129,16 +139,18 @@ bash integration/kafka/<topic>_reset.sh   # only needed for live-Kafka runs
 
 ---
 
-## Offset Commit — Dev/Demo vs Production
+## Offset Commit
 
-`FlaskKafka.py` ships with `consumer.commit()` **disabled** (`enable.auto.commit=false`).
+Offsets are **committed by default**: after each message is handled, `FlaskKafka.py` commits its offset, so a server
+restart resumes after the last message instead of reading the whole topic again (which would process every message
+again, creating duplicate rows). The offset is committed whether the message succeeded or failed. That is safe in the
+2-message pattern: Consumer 1 has already saved the raw message, and a failure is recorded on that row (`error_text`).
 
-**Why:** offsets are never committed, so every server restart replays all messages from `earliest`.
-This is intentional for demos and debugging — no need to resend messages or reset topics between runs.
-The `is_processed` guard on Consumer 2 makes replays a safe no-op: if the blob is already processed, the handler logs one line and returns.
+`APILOGICPROJECT_KAFKA_COMMIT_OFFSETS = false` (in `config/default.env`) turns commits off: every server start then
+re-reads the whole topic. Use it only to re-run a pipeline by hand during development, never in production.
 
-**Production:** uncomment `self.consumer.commit(asynchronous=False)` in `FlaskKafka.py` `_run_handlers()`
-for standard at-least-once delivery where offsets advance after each successful handler and restarts do not replay.
+Also use a project-unique `KAFKA_CONSUMER_GROUP`: projects sharing a group share the offsets, and split the messages.
+To clear test messages between runs, empty the queue: `curl -X POST http://localhost:5656/consume_debug/<topic>/reset`.
 
 ---
 

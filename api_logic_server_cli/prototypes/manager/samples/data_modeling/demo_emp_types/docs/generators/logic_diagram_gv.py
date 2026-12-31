@@ -27,6 +27,8 @@ Output:
 Requires: graphviz dot binary (brew install graphviz)
 
 Changelog:
+  2.2 - Model aliases in logic files are resolved (`Task = models.SysTaskOrderApproval`, then `derive=Task.x`): the
+        rules of an aliased file were drawn on a table named Task, which has no columns in the model (Dec 2026).
   2.1 - The column note of a formula (= <expr>) and of a sum or count is HTML-escaped, like the "set on" note: a
         formula such as 'Customer' if won_count > 0 else 'Prospect' put a raw > into the label, and dot failed with
         a syntax error (the full diagram, and the requirement's diagram reported as "no rules"). Dec 2026, sample_crm.
@@ -81,6 +83,40 @@ import sys
 import subprocess
 from pathlib import Path
 from collections import defaultdict
+
+
+def _logic_src(path) -> str:
+    """ a logic file's source, with module-level model aliases (`Task = models.SysTaskOrderApproval`) replaced by the
+        model class, so `Task.respond_by` reads as SysTaskOrderApproval.respond_by. Only code names change (not strings
+        or comments, not attributes like x.Task), and no line moves. Same as the traceability report's (2.45). """
+    import ast as _a, io as _io, tokenize as _tk
+    src = Path(path).read_text(encoding="utf-8")
+    try:
+        tree = _a.parse(src)
+    except SyntaxError:
+        return src
+    aliases = {}
+    for node in tree.body:
+        if isinstance(node, _a.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], _a.Name) \
+                and isinstance(node.value, _a.Attribute) and isinstance(node.value.value, (_a.Name, _a.Attribute)) \
+                and _a.unparse(node.value.value) in ("models", "database.models") \
+                and node.targets[0].id != node.value.attr:
+            aliases[node.targets[0].id] = node.value.attr
+    if not aliases:
+        return src
+    edits, prev = [], None
+    try:
+        for tok in _tk.generate_tokens(_io.StringIO(src).readline):
+            if tok.type == _tk.NAME and tok.string in aliases and not (prev and prev.string == "."):
+                edits.append((tok.start[0], tok.start[1], len(tok.string), aliases[tok.string]))
+            if tok.type not in (_tk.NL, _tk.COMMENT):
+                prev = tok
+    except (_tk.TokenError, IndentationError):
+        return src
+    lines = src.splitlines(True)
+    for line, col, length, cls in sorted(edits, reverse=True):
+        lines[line - 1] = lines[line - 1][:col] + cls + lines[line - 1][col + length:]
+    return "".join(lines)
 
 
 # ── colours ───────────────────────────────────────────────────────────────────
@@ -431,7 +467,7 @@ def parse_rules(files):
     rules = []
     seen_constraints = set()
     for path, rel in files:
-        src = path.read_text(encoding="utf-8")
+        src = _logic_src(path)
         for m in _RE_SUM.finditer(src):
             where_cols = [a for a in _RE_ROW_ATTR.findall(m.group(3) or "")
                           if a.lower() not in _SKIP_ATTRS]
@@ -1008,7 +1044,7 @@ def build_logic_flow_md(rules, files, project_name, svg_path, ranks,
     src_by_func = {}
     nl_specs = []   # list of (filename, docstring)
     for path, rel in files:
-        src = path.read_text(encoding='utf-8')
+        src = _logic_src(path)
         for m in re.finditer(r'def\s+(\w+)\s*\(', src):
             src_by_func[m.group(1)] = src
         try:

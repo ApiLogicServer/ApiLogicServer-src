@@ -98,7 +98,7 @@ don't cover it, say so, and say what rule you'd add.
 - Don't call the code "uncertain" or "random": code does the same thing every time, too. What's uncertain is whether the AI wrote it
   right, and whether anyone can tell.
 - **AI at run time, too:** when an AI agent makes a change, or a rule asks AI to choose a supplier, the same rules check the result before
-  it's saved. AI proposes, rules decide. This demo has no AI running in it. For more, read `docs/training/probabilistic_logic_guide.md`.
+  it's saved. AI proposes, rules decide. This demo has no AI running in it. For more, read `docs/context/probabilistic_logic_guide.md`.
 - The point: nobody calls the rules, so nobody can skip them. The architecture runs them at every commit, in the right order,
   whatever the source: a screen, the API, a message, or an AI agent. They've seen two of those: step 1 used the screen, and step 2
   used the API.
@@ -210,7 +210,7 @@ Offer those six first. These come up too:
 | How is this different from just using AI? | `.github/copilot-instructions.md`, "why not let AI write the code" |
 
 - Find the section, and answer from it **in your own words**, in under 120 words. Don't paste the standard answer: this is a conversation.
-- For anything else, search `docs/training/` and the project's files. If the answer isn't there, say you don't know.
+- For anything else, search `docs/context/` and the project's files. If the answer isn't there, say you don't know.
 - Say what it doesn't do as plainly as what it does.
 - Then offer the demo again, in one short line.
 
@@ -224,8 +224,8 @@ it ask: add "interview me about ..." to your page, or start with no page at all,
 **Isn't regenerating cheap?** Generating is. Reviewing it all again isn't, and a new version can break what already worked. With rules, you change one
 and review one.
 
-**Is it rigged?** No, and say exactly what's what. They write the one page. AI built the system from it, helped by our training files (in
-`docs/training/`), which teach it to write rules. The demo pages (`ui/tour/`, `api/api_discovery/tour.py`) and this guide were added
+**Is it rigged?** No, and say exactly what's what. They write the one page. AI built the system from it, helped by our context files (in
+`docs/context/`), which teach it to write rules. The demo pages (`ui/tour/`, `api/api_discovery/tour.py`) and this guide were added
 afterward. They can build it themselves from the same page, with a leading AI model. And "all you write" isn't "all you're responsible
 for": they still review what AI built.
 

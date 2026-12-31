@@ -1,0 +1,33 @@
+  Military stipend is years times the rate  - 2026-12-30 21:59:58,491 - logic_logger - INFO
+
+Logic Phase:		ROW LOGIC		(session=0x109dea250, at=21:59:58.494, user=u2, request=POST /api/Department/) (sqlalchemy before_flush)			 - 2026-12-30 21:59:58,494 - logic_logger - INFO
+..Department[None] {Insert - client} id: None, name: Dept 1798696798493550000-58, budget: 100000, total_salary: None  row: 0x109e5f1c0  session: 0x109dea250  ins_upd_dlt: ins, initial: ins - 2026-12-30 21:59:58,494 - logic_logger - INFO
+..Department[None] {server_defaults: total_salary } id: None, name: Dept 1798696798493550000-58, budget: 100000, total_salary: 0  row: 0x109e5f1c0  session: 0x109dea250  ins_upd_dlt: ins, initial: ins - 2026-12-30 21:59:58,494 - logic_logger - INFO
+..Department[None] {server aggregate_defaults: total_salary } id: None, name: Dept 1798696798493550000-58, budget: 100000, total_salary: 0  row: 0x109e5f1c0  session: 0x109dea250  ins_upd_dlt: ins, initial: ins - 2026-12-30 21:59:58,494 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x109dea250, at=21:59:58.494, user=u2, request=POST /api/Department/)   										 - 2026-12-30 21:59:58,494 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109dea250, at=21:59:58.495, user=u2, request=POST /api/Department/)   										 - 2026-12-30 21:59:58,495 - logic_logger - INFO
+
+These Rules Fired (see Logic Phases, above, for actual order):		## - 2026-12-30 21:59:58,495 - logic_logger - INFO
+
+Logic Phase:		COMPLETE			(session=0x109dea250, at=21:59:58.495, user=u2, request=POST /api/Department/)       	 - 2026-12-30 21:59:58,495 - logic_logger - INFO
+
+Logic Phase:		ROW LOGIC		(session=0x109deaad0, at=21:59:58.498, user=u2, request=POST /api/Employee/) (sqlalchemy before_flush)			 - 2026-12-30 21:59:58,498 - logic_logger - INFO
+..Employee[None] {Insert - client} id: None, name: Emp 1798696798496807000-59, dept_id: 27, type: salaried, salary: 3000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: None, base_salary: None, commission_total: None, order_count: None, military: yes, branch: Navy, rank: Lieutenant, service_years: 4, military_stipend: None, total_compensation: None  row: 0x109fb94f0  session: 0x109deaad0  ins_upd_dlt: ins, initial: ins - 2026-12-30 21:59:58,498 - logic_logger - INFO
+..Employee[None] {server_defaults: union_dues commission_total order_count military_stipend total_compensation } id: None, name: Emp 1798696798496807000-59, dept_id: 27, type: salaried, salary: 3000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: yes, branch: Navy, rank: Lieutenant, service_years: 4, military_stipend: 0, total_compensation: 0  row: 0x109fb94f0  session: 0x109deaad0  ins_upd_dlt: ins, initial: ins - 2026-12-30 21:59:58,498 - logic_logger - INFO
+..Employee[None] {server aggregate_defaults: commission_total order_count } id: None, name: Emp 1798696798496807000-59, dept_id: 27, type: salaried, salary: 3000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: yes, branch: Navy, rank: Lieutenant, service_years: 4, military_stipend: 0, total_compensation: 0  row: 0x109fb94f0  session: 0x109deaad0  ins_upd_dlt: ins, initial: ins - 2026-12-30 21:59:58,498 - logic_logger - INFO
+..Employee[None] {Formula military_stipend} id: None, name: Emp 1798696798496807000-59, dept_id: 27, type: salaried, salary: 3000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: yes, branch: Navy, rank: Lieutenant, service_years: 4, military_stipend: 400.00, total_compensation: 0  row: 0x109fb94f0  session: 0x109deaad0  ins_upd_dlt: ins, initial: ins - 2026-12-30 21:59:58,498 - logic_logger - INFO
+..Employee[None] {Formula total_compensation} id: None, name: Emp 1798696798496807000-59, dept_id: 27, type: salaried, salary: 3000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: yes, branch: Navy, rank: Lieutenant, service_years: 4, military_stipend: 400.00, total_compensation: 3400.00  row: 0x109fb94f0  session: 0x109deaad0  ins_upd_dlt: ins, initial: ins - 2026-12-30 21:59:58,498 - logic_logger - INFO
+....Department[27] {Update - Adjusting dept: total_salary} id: 27, name: Dept 1798696798493550000-58, budget: 100000.00, total_salary:  [0.00-->] 3000.00  row: 0x109e5c520  session: 0x109deaad0  ins_upd_dlt: upd, initial: upd - 2026-12-30 21:59:58,498 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x109deaad0, at=21:59:58.499, user=u2, request=POST /api/Employee/)   										 - 2026-12-30 21:59:58,499 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109deaad0, at=21:59:58.500, user=u2, request=POST /api/Employee/)   										 - 2026-12-30 21:59:58,500 - logic_logger - INFO
+
+These Rules Fired (see Logic Phases, above, for actual order):		## - 2026-12-30 21:59:58,500 - logic_logger - INFO
+  Department		## - 2026-12-30 21:59:58,500 - logic_logger - INFO
+    1. Derive <class 'database.models.Department'>.total_salary as Sum(Employee.salary Where  - None)		## - 2026-12-30 21:59:58,500 - logic_logger - INFO
+  Employee		## - 2026-12-30 21:59:58,500 - logic_logger - INFO
+    2. Derive <class 'database.models.Employee'>.salary as Formula (1): <function>		## - 2026-12-30 21:59:58,500 - logic_logger - INFO
+    3. Derive <class 'database.models.Employee'>.union_dues as Formula (2): Rule.formula(derive=models.Employee.union_dues, a [...]		## - 2026-12-30 21:59:58,500 - logic_logger - INFO
+    4. Derive <class 'database.models.Employee'>.total_compensation as Formula (4): Rule.formula(derive=models.Employee.total_compens [...]		## - 2026-12-30 21:59:58,500 - logic_logger - INFO
+    5. Derive <class 'database.models.Employee'>.military_stipend as Formula (3): Rule.formula(derive=models.Employee.military_stip [...]		## - 2026-12-30 21:59:58,500 - logic_logger - INFO
+
+Logic Phase:		COMPLETE			(session=0x109deaad0, at=21:59:58.500, user=u2, request=POST /api/Employee/)       	 - 2026-12-30 21:59:58,500 - logic_logger - INFO

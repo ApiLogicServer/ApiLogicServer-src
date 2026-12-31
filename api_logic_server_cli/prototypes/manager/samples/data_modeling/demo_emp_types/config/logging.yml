@@ -12,7 +12,7 @@ formatters:
 
 handlers:
     console:
-        class: logging.StreamHandler
+        class: config.console_log.ConsoleHandler   # normal messages in the normal color; warnings and errors in red
         level: DEBUG
         formatter: simple
 
@@ -24,6 +24,15 @@ handlers:
         backupCount: 1
         level: DEBUG
         formatter: simple
+
+    timers_file:            # logs/timers.log: timer runs only, with times ("did it run last night?")
+        class: logging.handlers.RotatingFileHandler
+        filename: logs/timers.log
+        encoding: utf-8
+        maxBytes: 2097152
+        backupCount: 1
+        level: DEBUG
+        formatter: simple      # each run's started line carries its time
 
 root:
   level: INFO
@@ -39,6 +48,11 @@ loggers:
     logic_logger:
         level: DEBUG
         handlers: [console, file]
+        propagate: no
+
+    timer_logger:           # timers/: each run (started, rows, done, failed); what each row's action did is in logic_logger
+        level: INFO
+        handlers: [console, file, timers_file]
         propagate: no
 
     engine_logger:

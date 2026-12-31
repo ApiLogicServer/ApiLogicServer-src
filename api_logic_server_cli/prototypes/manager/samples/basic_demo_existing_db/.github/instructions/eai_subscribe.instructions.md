@@ -13,7 +13,7 @@ Changelog:
 
 ⛔ STOP. Before writing any code:
 
-1. Read `docs/training/eai_subscribe.md` IN FULL
+1. Read `docs/context/eai_subscribe.md` IN FULL
 2. The 2-message design is mandatory — single-transaction consumers cause data loss
 3. Then follow the MANDATORY SEQUENCE in `.github/copilot-instructions.md` Step 2.5
 4. For verification, ensure runtime stability before concluding failure:

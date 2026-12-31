@@ -101,7 +101,7 @@ Anti-patterns confirmed clear:
 | Output Tokens | 24,193 |
 | Input Tokens | 156,397 new + 4,573,085 from cache |
 | Strategy Used | States as data (Rule.state + transition tables); action effects as formulas with when_condition; guards and locks as constraints |
-| CE Files Loaded | .github/copilot-instructions.md (sections), docs/training/logic_bank_api.md, logic_patterns.md, implement_requirements.md, security.md |
+| CE Files Loaded | .github/copilot-instructions.md (sections), docs/context/logic_bank_api.md, logic_patterns.md, implement_requirements.md, security.md |
 | Schema Read First | Yes |
 | Sample Data Read | n/a (no message_formats) |
 | Subagent Used | No — single pass |

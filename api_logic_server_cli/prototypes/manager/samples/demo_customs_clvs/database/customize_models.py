@@ -20,7 +20,7 @@ Your Code Goes Here
 
 # SysConfig.current(session) - convenience accessor for the single-row runtime-settings
 # table (the starter.sqlite / System Creation Services pattern - see
-# docs/training/logic_bank_api.md). SysConfig has no FK from any transactional table (it's
+# docs/context/logic_bank_api.md). SysConfig has no FK from any transactional table (it's
 # a global settings row, not a per-row parent), so rule functions that need a threshold
 # would otherwise each repeat `logic_row.session.query(models.SysConfig).first()` -
 # duplicated code, and a common place to introduce a silent bug (a guessed fallback like

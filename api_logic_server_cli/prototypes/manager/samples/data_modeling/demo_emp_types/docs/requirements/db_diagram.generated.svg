@@ -34,120 +34,124 @@
 <!-- Employee -->
 <g id="node2" class="node">
 <title>Employee</title>
-<polygon fill="#f2f2f2" stroke="none" points="66.88,-177.75 66.88,-657.75 301.88,-657.75 301.88,-177.75 66.88,-177.75"/>
-<polygon fill="#3f6792" stroke="none" points="67.88,-634 67.88,-656.75 300.88,-656.75 300.88,-634 67.88,-634"/>
-<text xml:space="preserve" text-anchor="start" x="72.88" y="-641.35" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00" fill="white">Employee</text>
-<text xml:space="preserve" text-anchor="start" x="72.88" y="-619.55" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00">id</text>
-<text xml:space="preserve" text-anchor="start" x="82.62" y="-619.55" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
-<text xml:space="preserve" text-anchor="start" x="85.62" y="-619.55" font-family="Helvetica,sans-Serif" font-size="8.00" fill="#3f6792">PK</text>
-<text xml:space="preserve" text-anchor="start" x="96.12" y="-619.55" font-family="Helvetica,sans-Serif" font-size="11.00">  </text>
-<text xml:space="preserve" text-anchor="start" x="256.12" y="-620.38" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#777777">INTEGER</text>
-<text xml:space="preserve" text-anchor="start" x="72.88" y="-598" font-family="Helvetica,sans-Serif" font-size="11.00">Type  </text>
-<text xml:space="preserve" text-anchor="start" x="273.38" y="-598.38" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#777777">TEXT</text>
-<text xml:space="preserve" text-anchor="start" x="72.88" y="-576" font-family="Helvetica,sans-Serif" font-size="11.00">name  </text>
-<text xml:space="preserve" text-anchor="start" x="273.38" y="-576.38" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#777777">TEXT</text>
-<text xml:space="preserve" text-anchor="start" x="72.88" y="-553.55" font-family="Helvetica,sans-Serif" font-size="11.00">dept_id </text>
-<text xml:space="preserve" text-anchor="start" x="111.12" y="-553.55" font-family="Helvetica,sans-Serif" font-size="8.00" fill="#3f6792">FK</text>
-<text xml:space="preserve" text-anchor="start" x="121.62" y="-553.55" font-family="Helvetica,sans-Serif" font-size="11.00">  </text>
-<text xml:space="preserve" text-anchor="start" x="256.12" y="-554.38" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#777777">INTEGER</text>
-<text xml:space="preserve" text-anchor="start" x="72.88" y="-531.55" font-family="Helvetica,sans-Serif" font-style="italic" font-size="11.00">salary</text>
-<text xml:space="preserve" text-anchor="start" x="101.38" y="-531.55" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
-<text xml:space="preserve" text-anchor="start" x="104.38" y="-531.55" font-family="Helvetica,sans-Serif" font-style="italic" font-size="8.00" fill="#777777">derived</text>
-<text xml:space="preserve" text-anchor="start" x="130.62" y="-531.55" font-family="Helvetica,sans-Serif" font-size="11.00">  </text>
-<text xml:space="preserve" text-anchor="start" x="229.12" y="-532.38" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#777777">NUMERIC(15,2)</text>
-<text xml:space="preserve" text-anchor="start" x="72.88" y="-509.55" font-family="Helvetica,sans-Serif" font-style="italic" font-size="11.00">commission_total</text>
-<text xml:space="preserve" text-anchor="start" x="155.38" y="-509.55" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
-<text xml:space="preserve" text-anchor="start" x="158.38" y="-509.55" font-family="Helvetica,sans-Serif" font-style="italic" font-size="8.00" fill="#777777">derived</text>
-<text xml:space="preserve" text-anchor="start" x="184.62" y="-509.55" font-family="Helvetica,sans-Serif" font-size="11.00">  </text>
-<text xml:space="preserve" text-anchor="start" x="229.12" y="-510.38" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#777777">NUMERIC(15,2)</text>
-<text xml:space="preserve" text-anchor="start" x="72.88" y="-488" font-family="Helvetica,sans-Serif" font-size="11.00">military  </text>
-<text xml:space="preserve" text-anchor="start" x="273.38" y="-488.38" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#777777">TEXT</text>
-<text xml:space="preserve" text-anchor="start" x="72.88" y="-465.55" font-family="Helvetica,sans-Serif" font-style="italic" font-size="11.00">total_compensation</text>
-<text xml:space="preserve" text-anchor="start" x="165.88" y="-465.55" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
-<text xml:space="preserve" text-anchor="start" x="168.88" y="-465.55" font-family="Helvetica,sans-Serif" font-style="italic" font-size="8.00" fill="#777777">derived</text>
-<text xml:space="preserve" text-anchor="start" x="195.12" y="-465.55" font-family="Helvetica,sans-Serif" font-size="11.00">  </text>
-<text xml:space="preserve" text-anchor="start" x="229.12" y="-466.38" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#777777">NUMERIC(15,2)</text>
-<polygon fill="#fdf3e0" stroke="none" points="67.88,-438.25 67.88,-458 300.88,-458 300.88,-438.25 67.88,-438.25"/>
-<text xml:space="preserve" text-anchor="start" x="72.88" y="-445.45" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="9.00" fill="#7a5c00">hourly</text>
-<text xml:space="preserve" text-anchor="start" x="99.88" y="-445.45" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#7a5c00"> &#160;(Type = hourly)</text>
-<polygon fill="#fdf3e0" stroke="none" points="67.88,-416.25 67.88,-438.25 224.12,-438.25 224.12,-416.25 67.88,-416.25"/>
-<text xml:space="preserve" text-anchor="start" x="72.88" y="-423.8" font-family="Helvetica,sans-Serif" font-size="11.00">hours_worked </text>
-<text xml:space="preserve" text-anchor="start" x="144.12" y="-423.8" font-family="Helvetica,sans-Serif" font-style="italic" font-size="8.00" fill="#7a5c00">hourly</text>
-<text xml:space="preserve" text-anchor="start" x="165.88" y="-423.8" font-family="Helvetica,sans-Serif" font-size="11.00">  </text>
-<polygon fill="#fdf3e0" stroke="none" points="224.12,-416.25 224.12,-438.25 300.88,-438.25 300.88,-416.25 224.12,-416.25"/>
-<text xml:space="preserve" text-anchor="start" x="267.38" y="-424.62" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#777777">FLOAT</text>
-<polygon fill="#fdf3e0" stroke="none" points="67.88,-394.25 67.88,-416.25 224.12,-416.25 224.12,-394.25 67.88,-394.25"/>
-<text xml:space="preserve" text-anchor="start" x="72.88" y="-401.8" font-family="Helvetica,sans-Serif" font-size="11.00">hourly_rate </text>
-<text xml:space="preserve" text-anchor="start" x="129.88" y="-401.8" font-family="Helvetica,sans-Serif" font-style="italic" font-size="8.00" fill="#7a5c00">hourly</text>
-<text xml:space="preserve" text-anchor="start" x="151.62" y="-401.8" font-family="Helvetica,sans-Serif" font-size="11.00">  </text>
-<polygon fill="#fdf3e0" stroke="none" points="224.12,-394.25 224.12,-416.25 300.88,-416.25 300.88,-394.25 224.12,-394.25"/>
-<text xml:space="preserve" text-anchor="start" x="267.38" y="-402.62" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#777777">FLOAT</text>
-<polygon fill="#fdf3e0" stroke="none" points="67.88,-372.25 67.88,-394.25 224.12,-394.25 224.12,-372.25 67.88,-372.25"/>
-<text xml:space="preserve" text-anchor="start" x="72.88" y="-379.8" font-family="Helvetica,sans-Serif" font-size="11.00">union_id </text>
-<text xml:space="preserve" text-anchor="start" x="116.38" y="-379.8" font-family="Helvetica,sans-Serif" font-size="8.00" fill="#3f6792">FK</text>
-<text xml:space="preserve" text-anchor="start" x="126.88" y="-379.8" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
-<text xml:space="preserve" text-anchor="start" x="129.88" y="-379.8" font-family="Helvetica,sans-Serif" font-style="italic" font-size="8.00" fill="#7a5c00">hourly</text>
-<text xml:space="preserve" text-anchor="start" x="151.62" y="-379.8" font-family="Helvetica,sans-Serif" font-size="11.00">  </text>
-<polygon fill="#fdf3e0" stroke="none" points="224.12,-372.25 224.12,-394.25 300.88,-394.25 300.88,-372.25 224.12,-372.25"/>
-<text xml:space="preserve" text-anchor="start" x="256.12" y="-380.62" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#777777">INTEGER</text>
-<polygon fill="#fdf3e0" stroke="none" points="67.88,-350.25 67.88,-372.25 224.12,-372.25 224.12,-350.25 67.88,-350.25"/>
-<text xml:space="preserve" text-anchor="start" x="72.88" y="-357.8" font-family="Helvetica,sans-Serif" font-style="italic" font-size="11.00">union_dues</text>
-<text xml:space="preserve" text-anchor="start" x="128.38" y="-357.8" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
-<text xml:space="preserve" text-anchor="start" x="131.38" y="-357.8" font-family="Helvetica,sans-Serif" font-style="italic" font-size="8.00" fill="#777777">derived</text>
-<text xml:space="preserve" text-anchor="start" x="157.62" y="-357.8" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
-<text xml:space="preserve" text-anchor="start" x="160.62" y="-357.8" font-family="Helvetica,sans-Serif" font-style="italic" font-size="8.00" fill="#7a5c00">hourly</text>
-<text xml:space="preserve" text-anchor="start" x="182.38" y="-357.8" font-family="Helvetica,sans-Serif" font-size="11.00">  </text>
-<polygon fill="#fdf3e0" stroke="none" points="224.12,-350.25 224.12,-372.25 300.88,-372.25 300.88,-350.25 224.12,-350.25"/>
-<text xml:space="preserve" text-anchor="start" x="229.12" y="-358.62" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#777777">NUMERIC(15,2)</text>
-<polygon fill="#e6f3ea" stroke="none" points="67.88,-330.5 67.88,-350.25 300.88,-350.25 300.88,-330.5 67.88,-330.5"/>
-<text xml:space="preserve" text-anchor="start" x="72.88" y="-337.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="9.00" fill="#7a5c00">commissioned</text>
-<text xml:space="preserve" text-anchor="start" x="135.88" y="-337.7" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#7a5c00"> &#160;(Type = commissioned)</text>
-<polygon fill="#e6f3ea" stroke="none" points="67.88,-308.5 67.88,-330.5 224.12,-330.5 224.12,-308.5 67.88,-308.5"/>
-<text xml:space="preserve" text-anchor="start" x="72.88" y="-316.05" font-family="Helvetica,sans-Serif" font-size="11.00">base_salary </text>
-<text xml:space="preserve" text-anchor="start" x="133.62" y="-316.05" font-family="Helvetica,sans-Serif" font-style="italic" font-size="8.00" fill="#7a5c00">commissioned</text>
-<text xml:space="preserve" text-anchor="start" x="183.88" y="-316.05" font-family="Helvetica,sans-Serif" font-size="11.00">  </text>
-<polygon fill="#e6f3ea" stroke="none" points="224.12,-308.5 224.12,-330.5 300.88,-330.5 300.88,-308.5 224.12,-308.5"/>
-<text xml:space="preserve" text-anchor="start" x="229.12" y="-316.88" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#777777">NUMERIC(15,2)</text>
-<polygon fill="#e6f3ea" stroke="none" points="67.88,-286.5 67.88,-308.5 224.12,-308.5 224.12,-286.5 67.88,-286.5"/>
-<text xml:space="preserve" text-anchor="start" x="72.88" y="-294.05" font-family="Helvetica,sans-Serif" font-style="italic" font-size="11.00">order_count</text>
-<text xml:space="preserve" text-anchor="start" x="130.62" y="-294.05" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
-<text xml:space="preserve" text-anchor="start" x="133.62" y="-294.05" font-family="Helvetica,sans-Serif" font-style="italic" font-size="8.00" fill="#777777">derived</text>
-<text xml:space="preserve" text-anchor="start" x="159.88" y="-294.05" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
-<text xml:space="preserve" text-anchor="start" x="162.88" y="-294.05" font-family="Helvetica,sans-Serif" font-style="italic" font-size="8.00" fill="#7a5c00">commissioned</text>
-<text xml:space="preserve" text-anchor="start" x="213.12" y="-294.05" font-family="Helvetica,sans-Serif" font-size="11.00">  </text>
-<polygon fill="#e6f3ea" stroke="none" points="224.12,-286.5 224.12,-308.5 300.88,-308.5 300.88,-286.5 224.12,-286.5"/>
-<text xml:space="preserve" text-anchor="start" x="256.12" y="-294.88" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#777777">INTEGER</text>
-<polygon fill="#f0e6f5" stroke="none" points="67.88,-266.75 67.88,-286.5 300.88,-286.5 300.88,-266.75 67.88,-266.75"/>
-<text xml:space="preserve" text-anchor="start" x="72.88" y="-273.95" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="9.00" fill="#7a5c00">military</text>
-<text xml:space="preserve" text-anchor="start" x="105.12" y="-273.95" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#7a5c00"> &#160;(military = yes)</text>
-<polygon fill="#f0e6f5" stroke="none" points="67.88,-244.75 67.88,-266.75 224.12,-266.75 224.12,-244.75 67.88,-244.75"/>
-<text xml:space="preserve" text-anchor="start" x="72.88" y="-252.3" font-family="Helvetica,sans-Serif" font-size="11.00">branch </text>
-<text xml:space="preserve" text-anchor="start" x="108.88" y="-252.3" font-family="Helvetica,sans-Serif" font-style="italic" font-size="8.00" fill="#7a5c00">military</text>
-<text xml:space="preserve" text-anchor="start" x="133.62" y="-252.3" font-family="Helvetica,sans-Serif" font-size="11.00">  </text>
-<polygon fill="#f0e6f5" stroke="none" points="224.12,-244.75 224.12,-266.75 300.88,-266.75 300.88,-244.75 224.12,-244.75"/>
-<text xml:space="preserve" text-anchor="start" x="273.38" y="-253.12" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#777777">TEXT</text>
-<polygon fill="#f0e6f5" stroke="none" points="67.88,-222.75 67.88,-244.75 224.12,-244.75 224.12,-222.75 67.88,-222.75"/>
-<text xml:space="preserve" text-anchor="start" x="72.88" y="-230.3" font-family="Helvetica,sans-Serif" font-size="11.00">rank </text>
-<text xml:space="preserve" text-anchor="start" x="96.88" y="-230.3" font-family="Helvetica,sans-Serif" font-style="italic" font-size="8.00" fill="#7a5c00">military</text>
-<text xml:space="preserve" text-anchor="start" x="121.62" y="-230.3" font-family="Helvetica,sans-Serif" font-size="11.00">  </text>
-<polygon fill="#f0e6f5" stroke="none" points="224.12,-222.75 224.12,-244.75 300.88,-244.75 300.88,-222.75 224.12,-222.75"/>
-<text xml:space="preserve" text-anchor="start" x="273.38" y="-231.12" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#777777">TEXT</text>
-<polygon fill="#f0e6f5" stroke="none" points="67.88,-200.75 67.88,-222.75 224.12,-222.75 224.12,-200.75 67.88,-200.75"/>
-<text xml:space="preserve" text-anchor="start" x="72.88" y="-208.3" font-family="Helvetica,sans-Serif" font-size="11.00">service_years </text>
-<text xml:space="preserve" text-anchor="start" x="141.88" y="-208.3" font-family="Helvetica,sans-Serif" font-style="italic" font-size="8.00" fill="#7a5c00">military</text>
-<text xml:space="preserve" text-anchor="start" x="166.62" y="-208.3" font-family="Helvetica,sans-Serif" font-size="11.00">  </text>
-<polygon fill="#f0e6f5" stroke="none" points="224.12,-200.75 224.12,-222.75 300.88,-222.75 300.88,-200.75 224.12,-200.75"/>
-<text xml:space="preserve" text-anchor="start" x="256.12" y="-209.12" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#777777">INTEGER</text>
-<polygon fill="#f0e6f5" stroke="none" points="67.88,-178.75 67.88,-200.75 224.12,-200.75 224.12,-178.75 67.88,-178.75"/>
-<text xml:space="preserve" text-anchor="start" x="72.88" y="-186.3" font-family="Helvetica,sans-Serif" font-style="italic" font-size="11.00">military_stipend</text>
-<text xml:space="preserve" text-anchor="start" x="147.12" y="-186.3" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
-<text xml:space="preserve" text-anchor="start" x="150.12" y="-186.3" font-family="Helvetica,sans-Serif" font-style="italic" font-size="8.00" fill="#777777">derived</text>
-<text xml:space="preserve" text-anchor="start" x="176.38" y="-186.3" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
-<text xml:space="preserve" text-anchor="start" x="179.38" y="-186.3" font-family="Helvetica,sans-Serif" font-style="italic" font-size="8.00" fill="#7a5c00">military</text>
-<text xml:space="preserve" text-anchor="start" x="204.12" y="-186.3" font-family="Helvetica,sans-Serif" font-size="11.00">  </text>
-<polygon fill="#f0e6f5" stroke="none" points="224.12,-178.75 224.12,-200.75 300.88,-200.75 300.88,-178.75 224.12,-178.75"/>
-<text xml:space="preserve" text-anchor="start" x="229.12" y="-187.12" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#777777">NUMERIC(15,2)</text>
-<polygon fill="none" stroke="#d9d9d9" points="66.88,-177.75 66.88,-657.75 301.88,-657.75 301.88,-177.75 66.88,-177.75"/>
+<polygon fill="#f2f2f2" stroke="none" points="54.5,-177.75 54.5,-657.75 314.25,-657.75 314.25,-177.75 54.5,-177.75"/>
+<polygon fill="#3f6792" stroke="none" points="55.5,-634 55.5,-656.75 313.25,-656.75 313.25,-634 55.5,-634"/>
+<text xml:space="preserve" text-anchor="start" x="60.5" y="-641.35" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00" fill="white">Employee</text>
+<text xml:space="preserve" text-anchor="start" x="60.5" y="-619.55" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00">id</text>
+<text xml:space="preserve" text-anchor="start" x="70.25" y="-619.55" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<text xml:space="preserve" text-anchor="start" x="73.25" y="-619.55" font-family="Helvetica,sans-Serif" font-size="8.00" fill="#3f6792">PK</text>
+<text xml:space="preserve" text-anchor="start" x="83.75" y="-619.55" font-family="Helvetica,sans-Serif" font-size="11.00">  </text>
+<text xml:space="preserve" text-anchor="start" x="268.5" y="-620.38" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#777777">INTEGER</text>
+<text xml:space="preserve" text-anchor="start" x="60.5" y="-598" font-family="Helvetica,sans-Serif" font-size="11.00">name  </text>
+<text xml:space="preserve" text-anchor="start" x="285.75" y="-598.38" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#777777">TEXT</text>
+<text xml:space="preserve" text-anchor="start" x="60.5" y="-575.55" font-family="Helvetica,sans-Serif" font-size="11.00">dept_id </text>
+<text xml:space="preserve" text-anchor="start" x="98.75" y="-575.55" font-family="Helvetica,sans-Serif" font-size="8.00" fill="#3f6792">FK</text>
+<text xml:space="preserve" text-anchor="start" x="109.25" y="-575.55" font-family="Helvetica,sans-Serif" font-size="11.00">  </text>
+<text xml:space="preserve" text-anchor="start" x="268.5" y="-576.38" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#777777">INTEGER</text>
+<text xml:space="preserve" text-anchor="start" x="60.5" y="-554" font-family="Helvetica,sans-Serif" font-size="11.00">Type  </text>
+<text xml:space="preserve" text-anchor="start" x="285.75" y="-554.38" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#777777">TEXT</text>
+<text xml:space="preserve" text-anchor="start" x="60.5" y="-531.55" font-family="Helvetica,sans-Serif" font-style="italic" font-size="11.00">salary</text>
+<text xml:space="preserve" text-anchor="start" x="89" y="-531.55" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<text xml:space="preserve" text-anchor="start" x="92" y="-531.55" font-family="Helvetica,sans-Serif" font-style="italic" font-size="8.00" fill="#777777">derived</text>
+<text xml:space="preserve" text-anchor="start" x="118.25" y="-531.55" font-family="Helvetica,sans-Serif" font-size="11.00">  </text>
+<text xml:space="preserve" text-anchor="start" x="241.5" y="-532.38" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#777777">NUMERIC(15,2)</text>
+<text xml:space="preserve" text-anchor="start" x="60.5" y="-510" font-family="Helvetica,sans-Serif" font-size="11.00">military  </text>
+<text xml:space="preserve" text-anchor="start" x="285.75" y="-510.38" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#777777">TEXT</text>
+<text xml:space="preserve" text-anchor="start" x="60.5" y="-487.55" font-family="Helvetica,sans-Serif" font-style="italic" font-size="11.00">total_compensation</text>
+<text xml:space="preserve" text-anchor="start" x="153.5" y="-487.55" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<text xml:space="preserve" text-anchor="start" x="156.5" y="-487.55" font-family="Helvetica,sans-Serif" font-style="italic" font-size="8.00" fill="#777777">derived</text>
+<text xml:space="preserve" text-anchor="start" x="182.75" y="-487.55" font-family="Helvetica,sans-Serif" font-size="11.00">  </text>
+<text xml:space="preserve" text-anchor="start" x="241.5" y="-488.38" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#777777">NUMERIC(15,2)</text>
+<polygon fill="#fdf3e0" stroke="none" points="55.5,-460.25 55.5,-480 313.25,-480 313.25,-460.25 55.5,-460.25"/>
+<text xml:space="preserve" text-anchor="start" x="60.5" y="-467.45" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="9.00" fill="#7a5c00">hourly</text>
+<text xml:space="preserve" text-anchor="start" x="87.5" y="-467.45" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#7a5c00"> &#160;(Type = hourly)</text>
+<polygon fill="#fdf3e0" stroke="none" points="55.5,-438.25 55.5,-460.25 236.5,-460.25 236.5,-438.25 55.5,-438.25"/>
+<text xml:space="preserve" text-anchor="start" x="60.5" y="-445.8" font-family="Helvetica,sans-Serif" font-size="11.00">hours_worked </text>
+<text xml:space="preserve" text-anchor="start" x="131.75" y="-445.8" font-family="Helvetica,sans-Serif" font-style="italic" font-size="8.00" fill="#7a5c00">hourly</text>
+<text xml:space="preserve" text-anchor="start" x="153.5" y="-445.8" font-family="Helvetica,sans-Serif" font-size="11.00">  </text>
+<polygon fill="#fdf3e0" stroke="none" points="236.5,-438.25 236.5,-460.25 313.25,-460.25 313.25,-438.25 236.5,-438.25"/>
+<text xml:space="preserve" text-anchor="start" x="279.75" y="-446.62" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#777777">FLOAT</text>
+<polygon fill="#fdf3e0" stroke="none" points="55.5,-416.25 55.5,-438.25 236.5,-438.25 236.5,-416.25 55.5,-416.25"/>
+<text xml:space="preserve" text-anchor="start" x="60.5" y="-423.8" font-family="Helvetica,sans-Serif" font-size="11.00">hourly_rate </text>
+<text xml:space="preserve" text-anchor="start" x="117.5" y="-423.8" font-family="Helvetica,sans-Serif" font-style="italic" font-size="8.00" fill="#7a5c00">hourly</text>
+<text xml:space="preserve" text-anchor="start" x="139.25" y="-423.8" font-family="Helvetica,sans-Serif" font-size="11.00">  </text>
+<polygon fill="#fdf3e0" stroke="none" points="236.5,-416.25 236.5,-438.25 313.25,-438.25 313.25,-416.25 236.5,-416.25"/>
+<text xml:space="preserve" text-anchor="start" x="279.75" y="-424.62" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#777777">FLOAT</text>
+<polygon fill="#fdf3e0" stroke="none" points="55.5,-394.25 55.5,-416.25 236.5,-416.25 236.5,-394.25 55.5,-394.25"/>
+<text xml:space="preserve" text-anchor="start" x="60.5" y="-401.8" font-family="Helvetica,sans-Serif" font-size="11.00">union_id </text>
+<text xml:space="preserve" text-anchor="start" x="104" y="-401.8" font-family="Helvetica,sans-Serif" font-size="8.00" fill="#3f6792">FK</text>
+<text xml:space="preserve" text-anchor="start" x="114.5" y="-401.8" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<text xml:space="preserve" text-anchor="start" x="117.5" y="-401.8" font-family="Helvetica,sans-Serif" font-style="italic" font-size="8.00" fill="#7a5c00">hourly</text>
+<text xml:space="preserve" text-anchor="start" x="139.25" y="-401.8" font-family="Helvetica,sans-Serif" font-size="11.00">  </text>
+<polygon fill="#fdf3e0" stroke="none" points="236.5,-394.25 236.5,-416.25 313.25,-416.25 313.25,-394.25 236.5,-394.25"/>
+<text xml:space="preserve" text-anchor="start" x="268.5" y="-402.62" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#777777">INTEGER</text>
+<polygon fill="#fdf3e0" stroke="none" points="55.5,-372.25 55.5,-394.25 236.5,-394.25 236.5,-372.25 55.5,-372.25"/>
+<text xml:space="preserve" text-anchor="start" x="60.5" y="-379.8" font-family="Helvetica,sans-Serif" font-style="italic" font-size="11.00">union_dues</text>
+<text xml:space="preserve" text-anchor="start" x="116" y="-379.8" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<text xml:space="preserve" text-anchor="start" x="119" y="-379.8" font-family="Helvetica,sans-Serif" font-style="italic" font-size="8.00" fill="#777777">derived</text>
+<text xml:space="preserve" text-anchor="start" x="145.25" y="-379.8" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<text xml:space="preserve" text-anchor="start" x="148.25" y="-379.8" font-family="Helvetica,sans-Serif" font-style="italic" font-size="8.00" fill="#7a5c00">hourly</text>
+<text xml:space="preserve" text-anchor="start" x="170" y="-379.8" font-family="Helvetica,sans-Serif" font-size="11.00">  </text>
+<polygon fill="#fdf3e0" stroke="none" points="236.5,-372.25 236.5,-394.25 313.25,-394.25 313.25,-372.25 236.5,-372.25"/>
+<text xml:space="preserve" text-anchor="start" x="241.5" y="-380.62" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#777777">NUMERIC(15,2)</text>
+<polygon fill="#e6f3ea" stroke="none" points="55.5,-352.5 55.5,-372.25 313.25,-372.25 313.25,-352.5 55.5,-352.5"/>
+<text xml:space="preserve" text-anchor="start" x="60.5" y="-359.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="9.00" fill="#7a5c00">commissioned</text>
+<text xml:space="preserve" text-anchor="start" x="123.5" y="-359.7" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#7a5c00"> &#160;(Type = commissioned)</text>
+<polygon fill="#e6f3ea" stroke="none" points="55.5,-330.5 55.5,-352.5 236.5,-352.5 236.5,-330.5 55.5,-330.5"/>
+<text xml:space="preserve" text-anchor="start" x="60.5" y="-338.05" font-family="Helvetica,sans-Serif" font-size="11.00">base_salary </text>
+<text xml:space="preserve" text-anchor="start" x="121.25" y="-338.05" font-family="Helvetica,sans-Serif" font-style="italic" font-size="8.00" fill="#7a5c00">commissioned</text>
+<text xml:space="preserve" text-anchor="start" x="171.5" y="-338.05" font-family="Helvetica,sans-Serif" font-size="11.00">  </text>
+<polygon fill="#e6f3ea" stroke="none" points="236.5,-330.5 236.5,-352.5 313.25,-352.5 313.25,-330.5 236.5,-330.5"/>
+<text xml:space="preserve" text-anchor="start" x="241.5" y="-338.88" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#777777">NUMERIC(15,2)</text>
+<polygon fill="#e6f3ea" stroke="none" points="55.5,-308.5 55.5,-330.5 236.5,-330.5 236.5,-308.5 55.5,-308.5"/>
+<text xml:space="preserve" text-anchor="start" x="60.5" y="-316.05" font-family="Helvetica,sans-Serif" font-style="italic" font-size="11.00">commission_total</text>
+<text xml:space="preserve" text-anchor="start" x="143" y="-316.05" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<text xml:space="preserve" text-anchor="start" x="146" y="-316.05" font-family="Helvetica,sans-Serif" font-style="italic" font-size="8.00" fill="#777777">derived</text>
+<text xml:space="preserve" text-anchor="start" x="172.25" y="-316.05" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<text xml:space="preserve" text-anchor="start" x="175.25" y="-316.05" font-family="Helvetica,sans-Serif" font-style="italic" font-size="8.00" fill="#7a5c00">commissioned</text>
+<text xml:space="preserve" text-anchor="start" x="225.5" y="-316.05" font-family="Helvetica,sans-Serif" font-size="11.00">  </text>
+<polygon fill="#e6f3ea" stroke="none" points="236.5,-308.5 236.5,-330.5 313.25,-330.5 313.25,-308.5 236.5,-308.5"/>
+<text xml:space="preserve" text-anchor="start" x="241.5" y="-316.88" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#777777">NUMERIC(15,2)</text>
+<polygon fill="#e6f3ea" stroke="none" points="55.5,-286.5 55.5,-308.5 236.5,-308.5 236.5,-286.5 55.5,-286.5"/>
+<text xml:space="preserve" text-anchor="start" x="60.5" y="-294.05" font-family="Helvetica,sans-Serif" font-style="italic" font-size="11.00">order_count</text>
+<text xml:space="preserve" text-anchor="start" x="118.25" y="-294.05" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<text xml:space="preserve" text-anchor="start" x="121.25" y="-294.05" font-family="Helvetica,sans-Serif" font-style="italic" font-size="8.00" fill="#777777">derived</text>
+<text xml:space="preserve" text-anchor="start" x="147.5" y="-294.05" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<text xml:space="preserve" text-anchor="start" x="150.5" y="-294.05" font-family="Helvetica,sans-Serif" font-style="italic" font-size="8.00" fill="#7a5c00">commissioned</text>
+<text xml:space="preserve" text-anchor="start" x="200.75" y="-294.05" font-family="Helvetica,sans-Serif" font-size="11.00">  </text>
+<polygon fill="#e6f3ea" stroke="none" points="236.5,-286.5 236.5,-308.5 313.25,-308.5 313.25,-286.5 236.5,-286.5"/>
+<text xml:space="preserve" text-anchor="start" x="268.5" y="-294.88" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#777777">INTEGER</text>
+<polygon fill="#f0e6f5" stroke="none" points="55.5,-266.75 55.5,-286.5 313.25,-286.5 313.25,-266.75 55.5,-266.75"/>
+<text xml:space="preserve" text-anchor="start" x="60.5" y="-273.95" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="9.00" fill="#7a5c00">military</text>
+<text xml:space="preserve" text-anchor="start" x="92.75" y="-273.95" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#7a5c00"> &#160;(military = yes)</text>
+<polygon fill="#f0e6f5" stroke="none" points="55.5,-244.75 55.5,-266.75 236.5,-266.75 236.5,-244.75 55.5,-244.75"/>
+<text xml:space="preserve" text-anchor="start" x="60.5" y="-252.3" font-family="Helvetica,sans-Serif" font-size="11.00">branch </text>
+<text xml:space="preserve" text-anchor="start" x="96.5" y="-252.3" font-family="Helvetica,sans-Serif" font-style="italic" font-size="8.00" fill="#7a5c00">military</text>
+<text xml:space="preserve" text-anchor="start" x="121.25" y="-252.3" font-family="Helvetica,sans-Serif" font-size="11.00">  </text>
+<polygon fill="#f0e6f5" stroke="none" points="236.5,-244.75 236.5,-266.75 313.25,-266.75 313.25,-244.75 236.5,-244.75"/>
+<text xml:space="preserve" text-anchor="start" x="285.75" y="-253.12" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#777777">TEXT</text>
+<polygon fill="#f0e6f5" stroke="none" points="55.5,-222.75 55.5,-244.75 236.5,-244.75 236.5,-222.75 55.5,-222.75"/>
+<text xml:space="preserve" text-anchor="start" x="60.5" y="-230.3" font-family="Helvetica,sans-Serif" font-size="11.00">rank </text>
+<text xml:space="preserve" text-anchor="start" x="84.5" y="-230.3" font-family="Helvetica,sans-Serif" font-style="italic" font-size="8.00" fill="#7a5c00">military</text>
+<text xml:space="preserve" text-anchor="start" x="109.25" y="-230.3" font-family="Helvetica,sans-Serif" font-size="11.00">  </text>
+<polygon fill="#f0e6f5" stroke="none" points="236.5,-222.75 236.5,-244.75 313.25,-244.75 313.25,-222.75 236.5,-222.75"/>
+<text xml:space="preserve" text-anchor="start" x="285.75" y="-231.12" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#777777">TEXT</text>
+<polygon fill="#f0e6f5" stroke="none" points="55.5,-200.75 55.5,-222.75 236.5,-222.75 236.5,-200.75 55.5,-200.75"/>
+<text xml:space="preserve" text-anchor="start" x="60.5" y="-208.3" font-family="Helvetica,sans-Serif" font-size="11.00">service_years </text>
+<text xml:space="preserve" text-anchor="start" x="129.5" y="-208.3" font-family="Helvetica,sans-Serif" font-style="italic" font-size="8.00" fill="#7a5c00">military</text>
+<text xml:space="preserve" text-anchor="start" x="154.25" y="-208.3" font-family="Helvetica,sans-Serif" font-size="11.00">  </text>
+<polygon fill="#f0e6f5" stroke="none" points="236.5,-200.75 236.5,-222.75 313.25,-222.75 313.25,-200.75 236.5,-200.75"/>
+<text xml:space="preserve" text-anchor="start" x="268.5" y="-209.12" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#777777">INTEGER</text>
+<polygon fill="#f0e6f5" stroke="none" points="55.5,-178.75 55.5,-200.75 236.5,-200.75 236.5,-178.75 55.5,-178.75"/>
+<text xml:space="preserve" text-anchor="start" x="60.5" y="-186.3" font-family="Helvetica,sans-Serif" font-style="italic" font-size="11.00">military_stipend</text>
+<text xml:space="preserve" text-anchor="start" x="134.75" y="-186.3" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<text xml:space="preserve" text-anchor="start" x="137.75" y="-186.3" font-family="Helvetica,sans-Serif" font-style="italic" font-size="8.00" fill="#777777">derived</text>
+<text xml:space="preserve" text-anchor="start" x="164" y="-186.3" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<text xml:space="preserve" text-anchor="start" x="167" y="-186.3" font-family="Helvetica,sans-Serif" font-style="italic" font-size="8.00" fill="#7a5c00">military</text>
+<text xml:space="preserve" text-anchor="start" x="191.75" y="-186.3" font-family="Helvetica,sans-Serif" font-size="11.00">  </text>
+<polygon fill="#f0e6f5" stroke="none" points="236.5,-178.75 236.5,-200.75 313.25,-200.75 313.25,-178.75 236.5,-178.75"/>
+<text xml:space="preserve" text-anchor="start" x="241.5" y="-187.12" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#777777">NUMERIC(15,2)</text>
+<polygon fill="none" stroke="#d9d9d9" points="54.5,-177.75 54.5,-657.75 314.25,-657.75 314.25,-177.75 54.5,-177.75"/>
 </g>
 <!-- Department&#45;&gt;Employee -->
 <g id="edge1" class="edge">
@@ -172,10 +176,10 @@
 <text xml:space="preserve" text-anchor="start" x="168.12" y="-52.55" font-family="Helvetica,sans-Serif" font-size="8.00" fill="#3f6792">FK</text>
 <text xml:space="preserve" text-anchor="start" x="178.62" y="-52.55" font-family="Helvetica,sans-Serif" font-size="11.00">  </text>
 <text xml:space="preserve" text-anchor="start" x="224.62" y="-53.38" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#777777">INTEGER</text>
-<text xml:space="preserve" text-anchor="start" x="104.38" y="-31" font-family="Helvetica,sans-Serif" font-size="11.00">amount  </text>
-<text xml:space="preserve" text-anchor="start" x="197.62" y="-31.38" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#777777">NUMERIC(15,2)</text>
-<text xml:space="preserve" text-anchor="start" x="104.38" y="-9" font-family="Helvetica,sans-Serif" font-size="11.00">customer_name  </text>
-<text xml:space="preserve" text-anchor="start" x="241.88" y="-9.38" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#777777">TEXT</text>
+<text xml:space="preserve" text-anchor="start" x="104.38" y="-31" font-family="Helvetica,sans-Serif" font-size="11.00">customer_name  </text>
+<text xml:space="preserve" text-anchor="start" x="241.88" y="-31.38" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#777777">TEXT</text>
+<text xml:space="preserve" text-anchor="start" x="104.38" y="-9" font-family="Helvetica,sans-Serif" font-size="11.00">amount  </text>
+<text xml:space="preserve" text-anchor="start" x="197.62" y="-9.38" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#777777">NUMERIC(15,2)</text>
 <polygon fill="none" stroke="#d9d9d9" points="98.38,0 98.38,-112.75 270.38,-112.75 270.38,0 98.38,0"/>
 </g>
 <!-- Employee&#45;&gt;Order -->

@@ -33,7 +33,7 @@ This project's scaffold:
 
 - **Base template:** `/Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/venv/lib/python3.13/site-packages/api_logic_server_cli/prototypes/base` (always the foundation - every project starts here)
 - **Overlay:** none - this project is the unmodified base template
-- **Overlay (Project Context Engineering):** `/Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/system/project_context_engineering` (training file additions/overrides copied into `docs/training/` - see this project's `docs/training/$readme.md` for the exact overlay timestamp/version)
+- **Overlay (Project Context Engineering):** `/Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/system/project_context_engineering` (context file additions/overrides copied into `docs/context/` - see this project's `docs/context/$readme.md` for the exact overlay timestamp/version)
 
 The scaffold provides, out of the box:
 
@@ -69,13 +69,13 @@ You can still add business logic at any time - say **"implement requirements"** 
 - [mcp_client](mcp_client/requirements.md) — SysMcp natural-language request via `genai-logic genai-add-mcp-client`, 2026-10-08
 - [ad-libs](ad-libs.md) — full pre-coding analysis and verification detail for this build, 2026-10-08
 
-## CE/Training Files Read
+## CE/Context Files Read
 
 In order, this build session:
 1. `.github/copilot-instructions.md` (project CE) — read at STEP 3
-2. `docs/training/logic_bank_api.md` — read at STEP 3
-3. `docs/training/implement_requirements.md` — read at STEP 3
-4. `docs/training/logic_bank_patterns.md` — read at STEP 3
-5. `docs/training/RequestObjectPattern.md` — read at STEP 3
-6. `integration/mcp/readme-mcp.md`, `docs/training/MCP_Copilot_Integration.md` — read before implementing the MCP client section
+2. `docs/context/logic_bank_api.md` — read at STEP 3
+3. `docs/context/implement_requirements.md` — read at STEP 3
+4. `docs/context/logic_bank_patterns.md` — read at STEP 3
+5. `docs/context/RequestObjectPattern.md` — read at STEP 3
+6. `integration/mcp/readme-mcp.md`, `docs/context/MCP_Copilot_Integration.md` — read before implementing the MCP client section
 7. Generic (non-sample) CLI source: `api_logic_server_cli/cli.py`, `genai/genai_mcp.py`, `templates/mcp_client_executor_request.py`, `fragments/mcp_admin.yml` — read to confirm `genai-add-mcp-client` was the correct, documented mechanism before running it

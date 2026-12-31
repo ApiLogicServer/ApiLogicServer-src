@@ -2,13 +2,13 @@
 
 > **To revisit (Dec 2026):** this sweep predates timers. Projects now have `timers/`, with a
 > `DeadlineTimer` for "rows past a date, request an action" (see `timers/readme.md` and
-> `docs/training/tasks_and_timers.md`). The attendance sweep below is likely a `DeadlineTimer`
+> `docs/context/tasks_and_timers.md`). The attendance sweep below is likely a `DeadlineTimer`
 > (or a plain `Timer`), rather than a sweep designed here. Not yet changed.
 
 `samples/requirements/students_courses/` is an eval fixture: it checks whether an AI
 implementing `course_dropoff`'s requirements notices, unaided, that the Course Drop-Off Alert
 clause depends on an `Attendance(status='absent')` row that nothing ever writes — the "Absence
-of an Event" case documented in `docs/training/logic_bank_api.md`. Both live runs of that
+of an Event" case documented in `docs/context/logic_bank_api.md`. Both live runs of that
 fixture caught it correctly: the reactive streak/alert logic was built, tested, and then
 deliberately left commented out, with a 🔴 Review Required entry in `course_dropoff/ad-libs.md`
 listing candidate strategies instead of silently picking one.

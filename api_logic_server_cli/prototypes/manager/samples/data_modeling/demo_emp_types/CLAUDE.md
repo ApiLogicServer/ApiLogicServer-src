@@ -1,2 +1,2 @@
 @.github/copilot-instructions.md
-@docs/training/logic_bank_api.md
+@docs/context/logic_bank_api.md

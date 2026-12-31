@@ -399,7 +399,7 @@ changelog:
     Vibe/React `fetch()` consumption) and "full dashboard" (query + Admin App iframe
     embedding) — same underlying query code, different deliverable, and the CE didn't force
     that choice before coding. Fixed in `prototypes/base` v3.32 (both `.github/
-    copilot-instructions.md` and `docs/training/queries_dashboards.md`, propagated to venv):
+    copilot-instructions.md` and `docs/context/queries_dashboards.md`, propagated to venv):
     added a STEP 0 in the training doc (how-to question → explain + quick example + ask;
     concrete request → confirm query-vs-dashboard if unstated), a worked example showing both
     flavors of the same query, and a pointer to `samples/nw_sample` (verified — has both
@@ -407,16 +407,16 @@ changelog:
     real running code rather than only reading prose. No basic_demo-specific copy needed —
     see v2.24.
   - 2.24 (Jul 2026) - CORRECTED v2.23: mistakenly created a redundant `basic_demo`-specific
-    copy of `copilot-instructions.md` and `docs/training/queries_dashboards.md`, believing
+    copy of `copilot-instructions.md` and `docs/context/queries_dashboards.md`, believing
     the documented base-vs-basic_demo drift warning applied here. It doesn't — checked
     `cli-internals.md`'s actual overlay mechanics (`create_project_and_overlay_prototypes()`):
     EVERY project, including `basic_demo`, is cloned from `prototypes/base` FIRST
     (`shutil.copytree`), THEN `prototypes/basic_demo` is `recursive_overwrite`-overlaid on
     top. The overlay only touches files that exist in `prototypes/basic_demo`'s own tree —
     and `prototypes/basic_demo/.github/` contains ONLY `welcome.md` (no
-    `copilot-instructions.md`), and `prototypes/basic_demo/docs/training/` contains ONLY
+    `copilot-instructions.md`), and `prototypes/basic_demo/docs/context/` contains ONLY
     `logic_diagrams/` (no other files). So `base`'s `copilot-instructions.md` and
-    `docs/training/*.md` (including the new queries_dashboards.md) reach `basic_demo`
+    `docs/context/*.md` (including the new queries_dashboards.md) reach `basic_demo`
     projects automatically via the base clone — no separate copy needed, ever, for these two
     files specifically. Removed the redundant `basic_demo` copies (gold source + venv).
     **Corrected heuristic:** the base-vs-basic_demo drift risk documented at v2.8 (Jun 2026)
@@ -426,7 +426,7 @@ changelog:
     a CE file" → "must sync to basic_demo" without that check.
   - 2.23 (Jul 2026) - Closed the v2.22 dashboard-graphics CE gap: added "Queries and
     Dashboards" trigger section + capability item 18 to project CE (`prototypes/base` v3.31),
-    plus new `docs/training/queries_dashboards.md` (2 parts: plain aggregate-query custom
+    plus new `docs/context/queries_dashboards.md` (2 parts: plain aggregate-query custom
     endpoints, and dashboards — query + `/dashboard` route + the manual `ui/admin/home.js`
     iframe-embed step spelled out explicitly, since that's the step that actually caused
     trouble). File is read on-demand only (`overhead: zero until invoked` per its front
@@ -498,7 +498,7 @@ changelog:
     the code.
   - 2.14 (Jul 2026) - Type hierarchy pattern: STI vs joined/concrete CTI comparison, GL preference for STI, CE location pointers (project CE step 4d, manager CE 4d checklist)
   - 2.13 (Jun 2026) - Added README.md broken-link check to create_codespaces_mgr.py (Step 2h, gates --push/--release). First 2 attempts were unusable (236, then still-noisy false positives) until scope was narrowed to README.md only - see "README Broken-Link Check" section for the false-positive traps and what actually works
-  - 2.12 (Jun 2026) - LogicBank 1.31.04 multi-relationship fix: child_role_name now works correctly on Rule.sum/count/copy (and link()) when 2+ relationships connect the same parent/child classes. Documented in prototypes/base/docs/training/logic_bank_api.md (user-facing CE) - was previously undocumented even though the parameter existed. See "Multi-Relationship Fix (LogicBank)" section
+  - 2.12 (Jun 2026) - LogicBank 1.31.04 multi-relationship fix: child_role_name now works correctly on Rule.sum/count/copy (and link()) when 2+ relationships connect the same parent/child classes. Documented in prototypes/base/docs/context/logic_bank_api.md (user-facing CE) - was previously undocumented even though the parameter existed. See "Multi-Relationship Fix (LogicBank)" section
   - 2.11 (Jun 2026) - opt_locking.py: fixed non-deterministic hash() checksum (sha256) and null S_CheckSum on POST (after_flush stamping) - see "Optimistic Locking Fixes" section
   - 2.10 (Jun 2026) - Noted LogicBank's own internals-doc system (CLAUDE.md + system/LogicBank-Internal-Dev/dev-architecture.md, bug investigation docs, release-management.md) now exists in the org_git/LogicBank sibling clone, and cross-references this file + prototypes/base CE
   - 2.9 (Jun 2026) - Documented org_git/ sibling-clone convention; install-ApiLogicServer-dev.sh now also clones LogicBank (rule engine source) as a sibling for dev visibility — not yet wired to pip -e or venv override
@@ -631,7 +631,7 @@ ApiLogicServer-dev/                               # dev root (created by install
 │       ├── samples/                              # Sample/test projects
 │       ├── venv/                                 # Shared venv for test projects
 │       ├── system/ApiLogicServer-Internal-Dev/dev-architecture.md   # This file
-│       └── docs/training/                        # Training materials
+│       └── docs/context/                        # Training materials
 ├── clean/
 │   └── genai-logic/                              # Fresh install of the new build, no projects: upgrades older Managers (see below)
 ├── servers/                                      # Scratch area for test ApiLogicProjects (installer creates it empty)
@@ -673,7 +673,7 @@ system mirroring this one, entry point `CLAUDE.md` at its root, pointing into
 lineage, release coupling with GenAI-Logic, Executable Requirements context) plus sibling
 bug-investigation docs (`multi-relationship-bug.md`, `dragons-deferred-adjustment.md`) and
 `release-management.md`. That doc explicitly cross-references back into *this* file and
-into `prototypes/base`'s CE (`copilot-instructions.md`, `docs/training/logic_bank_api.md`
+into `prototypes/base`'s CE (`copilot-instructions.md`, `docs/context/logic_bank_api.md`
 — the "Rosetta Stone") — so the two repos' dev-architecture docs are meant to be read
 together when a bug spans the GL/LB boundary, not independently.
 
@@ -794,8 +794,8 @@ This document contains **everything** you need to understand the system:
     - ❌ **Fails:** "Do NOT add preamble" or relying on structure alone
     - **Theory:** Tell AI what TO do, not what NOT to do
     - **Result:** Clean welcome message without meta-commentary ("I've read the instructions...")
-- **`docs/training/logic_bank_api.prompt`** - LogicBank API reference (Rosetta Stone for rules)
-- **`docs/training/testing.md`** - Behave testing guide (1755 lines, read BEFORE creating tests)
+- **`docs/context/logic_bank_api.prompt`** - LogicBank API reference (Rosetta Stone for rules)
+- **`docs/context/testing.md`** - Behave testing guide (1755 lines, read BEFORE creating tests)
 
 ### For End Users:
 - **[API Logic Server Documentation](https://apilogicserver.github.io/Docs/Doc-Home/)** - Complete user guide
@@ -904,9 +904,9 @@ This document contains **everything** you need to understand the system:
 
 **What it does:**
 1. **Copies bootstrap:** `copilot-instructions.md` → `Eval-copilot-instructions.md` (includes RS)
-2. **Copies 12 training files:** `docs/training/*.md` → `Eval-*.md`
+2. **Copies 12 context files:** `docs/context/*.md` → `Eval-*.md`
    - logic_bank_patterns.md, logic_bank_api.md, testing.md, probabilistic_logic.md, etc.
-3. **Transforms references:** Internal links `docs/training/*.md` → `Eval-*.md`
+3. **Transforms references:** Internal links `docs/context/*.md` → `Eval-*.md`
 4. **Places in Docs:** `org_git/Docs/docs/` → Published at `apilogicserver.github.io/Docs/`
 
 **Result:** 2,599+ lines of CE materials accessible online without requiring installation.
@@ -946,7 +946,7 @@ Help me understand what this actually does - I want facts, not sales pitch.
 ### Maintenance Workflow
 
 **When updating CE materials:**
-1. **Edit source:** `ApiLogicServer-src/prototypes/base/.github/copilot-instructions.md` or `docs/training/*.md`
+1. **Edit source:** `ApiLogicServer-src/prototypes/base/.github/copilot-instructions.md` or `docs/context/*.md`
 2. **Test locally:** BLT creates projects with updated CE
 3. **Sync to Docs:** Run `cd org_git/Docs && ./sync_ce_to_docs.sh`
 4. **Verify:** Check `git diff docs/Eval-*.md`
@@ -1021,7 +1021,7 @@ Help me understand what this actually does - I want facts, not sales pitch.
 
 ### 2. Project Context Engineering (Claude/Copilot)
 **Purpose:** AI assistance for **customizing projects** after creation  
-**Location:** Per-project `copilot-instructions.md` (~740 lines) + `docs/training/` folder  
+**Location:** Per-project `copilot-instructions.md` (~740 lines) + `docs/context/` folder  
 **What it does:** Guides AI to help developers:
 - Add business logic (translate NL → LogicBank rules)
 - Add custom API endpoints
@@ -1061,8 +1061,8 @@ Rule.formula(
 ```
 
 **Key Materials:**
-- `docs/training/probabilistic_logic_guide.md` - Implementation patterns
-- `docs/training/genai_logic_patterns.md` - Framework integration
+- `docs/context/probabilistic_logic_guide.md` - Implementation patterns
+- `docs/context/genai_logic_patterns.md` - Framework integration
 - Request Pattern for audit trails
 
 **Use Cases:**
@@ -1087,8 +1087,8 @@ Rule.formula(
    - Framework development → Architecture-Internals.md
    - Project creation → Manager-level `copilot-instructions.md` (86 lines, in prototypes/manager/)
    - Project customization → Project-level `copilot-instructions.md` (740 lines, in prototypes/base/)
-   - Adding logic → `docs/training/logic_bank_api.prompt`
-   - Creating tests → `docs/training/testing.md`
+   - Adding logic → `docs/context/logic_bank_api.prompt`
+   - Creating tests → `docs/context/testing.md`
 3. **CRITICAL:** Never confuse the two `copilot-instructions.md` files:
    - Manager version = how to CREATE projects (small, workspace-level)
    - Project version = how to CUSTOMIZE projects (large, per-project with architecture details)
@@ -1435,7 +1435,7 @@ venv/lib/python3.13/site-packages/api_logic_server_cli/
 │   │   ├── logic/
 │   │   ├── api/
 │   │   ├── database/
-│   │   └── docs/training/       # Universal training materials
+│   │   └── docs/context/       # Universal training materials
 │   ├── basic_demo/              # Special tutorial project template
 │   │   ├── .github/
 │   │   │   └── copilot-instructions.md    # Tutorial-specific version
@@ -1450,7 +1450,7 @@ venv/lib/python3.13/site-packages/api_logic_server_cli/
 1. **Dev Source:** `org_git/ApiLogicServer-src/api_logic_server_cli/prototypes/`
 2. **BLT Install:** Copies to `venv/lib/.../api_logic_server_cli/prototypes/`
 3. **Runtime:** `genai-logic create` reads from **venv location**, copies to new project
-4. **Result:** New project contains `copilot-instructions.md` + `docs/training/` from venv prototypes
+4. **Result:** New project contains `copilot-instructions.md` + `docs/context/` from venv prototypes
 
 **Why This Matters:**
 
@@ -1463,7 +1463,7 @@ venv/lib/python3.13/site-packages/api_logic_server_cli/
 Your architectural choices in prototypes become templates for all future projects:
 - ✅ **Proven patterns propagate:** Get schema design, logic architecture, or API patterns right once → all created projects benefit
 - ❌ **Anti-patterns replicate:** Mistakes in prototypes (no autoincrement, procedural events, custom APIs without audit) copy to every new project
-- 🎯 **Training material updates spread:** Improve CE in prototypes/base/docs/training/ → all new projects get better guidance
+- 🎯 **Training material updates spread:** Improve CE in prototypes/base/docs/context/ → all new projects get better guidance
 
 **Development Workflow for CE Changes:**
 
@@ -1484,7 +1484,7 @@ Your architectural choices in prototypes become templates for all future project
 
 **Special Cases:**
 - **basic_demo:** Has its own prototype with tutorial-specific CE (must update separately)
-- **docs/training/:** Universal materials, same for all projects (update in prototypes/base/)
+- **docs/context/:** Universal materials, same for all projects (update in prototypes/base/)
 - **README files:** Exception - come from Docs repo via copy_md(), NOT from prototypes
 
 **Propagating Changes to Source:**
@@ -1563,12 +1563,12 @@ Three generated report types that together provide full traceability from NL req
 - Audience: developer self-check, AI-assisted code review
 - Checks: rule adoption, dependency tracking, docstring hygiene, missing `calling=` docstrings
 - Trigger: say "vital signs" or "health check" to AI in project context
-- Training: `docs/training/health_check.md`
+- Training: `docs/context/health_check.md`
 
 **3. Behave Test Reports** — "did it work as specified?"
 - Audience: QA, compliance, traceability proof
 - Content: requirement → test → rules fired → execution trace
-- Training: `docs/training/testing.md`
+- Training: `docs/context/testing.md`
 - **Where the logs actually are** (per-project, under `test/api_logic_server_behave/`):
   - `logs/behave.log` — written only via `python behave_run.py --outfile=logs/behave.log`
     (omitting `--outfile` leaves it empty — see "Empty behave.log" gotcha in `testing.md`).
@@ -1620,7 +1620,7 @@ def _clvs_eligible(row, old_row, logic_row):
 - **Without it:** diagram shows only the function name — no intent visible
 - **With it:** `clvs_eligible = _clvs_eligible(row) — "1 if shipment meets all CLVS criteria"`
 - **Vital Signs:** flags missing docstrings as ⚠️ `-1` finding
-- **CE source:** `docs/training/logic_bank_api.md` — "CRITICAL — DOCSTRING ON EVERY calling= FUNCTION"
+- **CE source:** `docs/context/logic_bank_api.md` — "CRITICAL — DOCSTRING ON EVERY calling= FUNCTION"
 
 ### Logic Diagram Generator — Key Design Decisions
 
@@ -1648,7 +1648,7 @@ prototypes/base/docs/generators/   ← per project (Dec 2026): each project find
   ontology_gv.py                   ← generator
   readme.md
 
-prototypes/base/docs/training/
+prototypes/base/docs/context/
   logic_diagrams/
     logic_diagram.md               ← reading guide (v1.6)
     generate_logic_diagram.py      ← per-project convenience wrapper (runs docs/generators/logic_diagram_gv.py)
@@ -1755,11 +1755,11 @@ Placed as the first branch in the existing `isinstance` chain (before `list`/`se
 
 **Fix:** All of the above now correctly honor `child_role_name` (added to `Copy`/`link()`, fixed precedence in `Sum`), match `back_populates`/`key`, distinguish "FK validly null" from "FK references a missing parent," and reset the referring-children accumulator once per role, not per loop iteration. New regression suite: `examples/multi_relns/` in LogicBank (21 tests, dedicated Department/Employee model with two distinct relationships).
 
-**CE gap closed:** `child_role_name` existed on `Rule.sum`/`count` for a long time but was **never documented** in the user-facing Rosetta Stone (`prototypes/base/docs/training/logic_bank_api.md`) — an AI assistant translating an NL prompt with multiple relationships between the same two classes had no CE guidance to reach for it, and would hit "Ambiguous Relationship" with no idea why. Added:
+**CE gap closed:** `child_role_name` existed on `Rule.sum`/`count` for a long time but was **never documented** in the user-facing Rosetta Stone (`prototypes/base/docs/context/logic_bank_api.md`) — an AI assistant translating an NL prompt with multiple relationships between the same two classes had no CE guidance to reach for it, and would hit "Ambiguous Relationship" with no idea why. Added:
 - `child_role_name` parameter docs on `Rule.sum`, `Rule.count`, `Rule.copy` docstrings
 - A new "CRITICAL — child_role_name REQUIRED..." callout with a worked Department/Employee example (mirrors the LogicBank test fixture), placed after the FK-derivation anti-pattern section
 
-**Propagation:** `logic_bank_api.md` is universal CE (same file for all created projects) — already in `prototypes/base/docs/training/`, no further propagation needed beyond the usual BLT reinstall. Bump the stray `requirements-no-cli.txt` pin (see above) on the next dependency-sync pass.
+**Propagation:** `logic_bank_api.md` is universal CE (same file for all created projects) — already in `prototypes/base/docs/context/`, no further propagation needed beyond the usual BLT reinstall. Bump the stray `requirements-no-cli.txt` pin (see above) on the next dependency-sync pass.
 
 **Sample/test code for this pattern:** `org_git/LogicBank/examples/multi_relns/` — dedicated Department/Employee fixture with two distinct relationships (`works_for_dept`, `on_loan_dept`), exercising `Rule.sum`/`count`/`copy`/`formula`/`link()` disambiguation across 21 tests (`tests/test_sum_count.py`, `test_copy_ambiguous.py`, `test_formula_cascade.py`, `test_null_optional_fk.py`, `test_reparent.py`, `test_delete.py`, `test_link_disambiguation.py`). `logic/rules_bank.py` is the working declaration this CE example was distilled from — read it directly for the full picture (live-formula cascade on both roles, copy with disambiguator) when the doc's single worked example isn't enough.
 

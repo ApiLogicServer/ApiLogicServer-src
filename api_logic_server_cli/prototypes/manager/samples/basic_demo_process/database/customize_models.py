@@ -20,7 +20,7 @@ Your Code Goes Here
 
 # SysConfig.current() - convenience accessor for the single-row runtime-settings
 # table (the starter.sqlite / System Creation Services pattern - see
-# docs/training/logic_bank_api.md). SysConfig has no FK from any transactional table (it's
+# docs/context/logic_bank_api.md). SysConfig has no FK from any transactional table (it's
 # a global settings row, not a per-row parent), so rule functions that need a threshold
 # would otherwise each repeat `logic_row.session.query(models.SysConfig).first()` -
 # duplicated code, and a common place to introduce a silent bug (a guessed fallback like
@@ -59,7 +59,7 @@ if hasattr(models, 'SysConfig'):
 
 
 # ---------------------------------------------------------------------------------------------------------
-# Order to Cash: the actions (buttons) of Rule.state (docs/training/logic_bank_api.md, "Work in Progress, then Actions").
+# Order to Cash: the actions (buttons) of Rule.state (docs/context/logic_bank_api.md, "Work in Progress, then Actions").
 # Each action attribute is what a button sets: not a column. LogicBank's Rule.state reads it, and clears it after the flush.
 # ---------------------------------------------------------------------------------------------------------
 import safrs as _safrs
@@ -77,6 +77,7 @@ def _action_attribute(on_class, action: str, state_column: str):
     def setter(self, value):
         self.__dict__[private] = value or None
         if value:
+            getattr(self, state_column)                # load it (a committed row is expired), so it can be flagged
             flag_modified(self, state_column)          # an action alone is an UPDATE, so the rules run
 
     setattr(on_class, action, jsonapi_attr(getter).setter(setter))

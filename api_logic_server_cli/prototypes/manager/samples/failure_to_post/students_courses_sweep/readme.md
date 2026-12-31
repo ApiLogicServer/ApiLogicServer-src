@@ -25,7 +25,7 @@ version: 1.0, 10/13/2026
       a new `Enrollment` table) and turns the FIXME into working code
     * Also surfaced a real CE gap mid-build: a re-enabled event handler's signature was copied
       untyped from the file's own commented-out reference code — fixed here, and reinforced in
-      `docs/training/logic_bank_patterns.md` PATTERN 1 (gold)
+      `docs/context/logic_bank_patterns.md` PATTERN 1 (gold)
 
     Status: Reference implementation — the first sample demonstrating a second Executable
     Requirements pass that resolves an earlier run's own blocking finding
@@ -98,7 +98,7 @@ silent-fallback issue needed a deliberate fix on the way back in.
 
 Re-enabling the commented-out event handler kept its signature as originally written:
 `def _update_absence_streak_and_alert(row, old_row, logic_row)` — untyped. This project's
-own CE (`docs/training/logic_bank_patterns.md` PATTERN 1) already shows the typed form
+own CE (`docs/context/logic_bank_patterns.md` PATTERN 1) already shows the typed form
 (`row: models.MyTable, old_row: models.MyTable, logic_row: LogicRow`) as the required
 signature — but copying from the file's own existing (untyped) reference code won out over
 the already-loaded pattern. Caught by the developer reviewing the diff, not by the

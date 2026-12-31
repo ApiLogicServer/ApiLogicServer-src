@@ -27,7 +27,7 @@ harder to isolate than catching them in `admin.yaml` first.
 
 **Default method.** No OpenAI key, no separate API call — your AI assistant
 (Copilot/Claude, already in this session) generates the app directly, using
-`docs/training/admin_app_2_functionality.prompt.md` for the per-resource
+`docs/context/admin_app_2_functionality.prompt.md` for the per-resource
 pattern and reporting requirements:
 
 ```text
@@ -46,7 +46,7 @@ of the depth, locate it dynamically:
 python3 -c "import api_logic_server_cli, os; print(os.path.join(os.path.dirname(api_logic_server_cli.__file__), 'prototypes/manager/system/genai/app_templates/react-admin-template'))"
 ```
 Then generate one resource file per table in `admin.yaml`, then wire `App.js`.
-See `docs/training/admin_app_2_functionality.prompt.md` for the full pattern
+See `docs/context/admin_app_2_functionality.prompt.md` for the full pattern
 — this is not free-form: it documents the required structure per resource
 file (List/Show/Create/Edit) and the reporting format (per-file progress and
 timing, then a total summary).
@@ -92,7 +92,7 @@ $(id -u):$(id -g) "$HOME/.npm"`, then retry.
 ## Customizing — Cards, Maps, and Beyond
 
 This is step 3 above: presentation the Admin App can't do. Customize using AI
-chat (Copilot/Claude). **Read `docs/training/` first** — it documents the
+chat (Copilot/Claude). **Read `docs/context/` first** — it documents the
 data-access provider configuration built at generation time, governing how the
 app talks to JSON:API and maintains record context. Skipping this is the most
 common cause of custom React work going wrong.

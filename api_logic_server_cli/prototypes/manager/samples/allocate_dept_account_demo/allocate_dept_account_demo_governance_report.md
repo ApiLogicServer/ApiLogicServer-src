@@ -1,7 +1,7 @@
 # 🩺 allocate_dept_account_demo — Project Governance Report
 **Date:** 2026-06-11
 **Scoring:** Coverage Score (weighted rules / domain tables) + Integrity Score (100 - demerits) + Effective LOC
-**Reference:** `docs/training/health_check.md`
+**Reference:** `docs/context/health_check.md`
 
 ---
 
@@ -14,8 +14,8 @@
 > **Coverage** = weighted rules / domain tables (sum/count=3, formula/copy=2, constraint=1). Target ≥ 3.0 for mature projects.
 > **Integrity** = 100 minus demerits for anti-patterns: broken dependency tracking, procedural aggregates replacing rules, events that should be rules. Target ≥ 95.
 > **Red Flag** = 🚨 if ≥ 10 FK tables and zero sum/count rules — team has evidently not adopted aggregation rules.
-> **Effective LOC** = code added beyond the generated scaffold, vs hardcoded baseline LOC per file (see `docs/training/health_check.md` v1.7).
-> See `docs/training/governance.md` for full scoring guide.
+> **Effective LOC** = code added beyond the generated scaffold, vs hardcoded baseline LOC per file (see `docs/context/health_check.md` v1.7).
+> See `docs/context/governance.md` for full scoring guide.
 
 ---
 
@@ -64,7 +64,7 @@
 
 > Allocate declarations are weighted as 3 (equivalent to `Rule.sum`) — each one replaces a
 > multi-path "create and maintain child allocation rows" pattern across insert/update/delete,
-> per `docs/training/allocate.md`.
+> per `docs/context/allocate.md`.
 
 ---
 
@@ -110,7 +110,7 @@ All 13 mapped tables have a primary key. **No findings.**
 
 ### What's Clean
 
-- ✅ Cascade two-level Allocate (Charge → ChargeDeptAllocation → ChargeGlAllocation) implemented per `docs/training/allocate.md` Variant C
+- ✅ Cascade two-level Allocate (Charge → ChargeDeptAllocation → ChargeGlAllocation) implemented per `docs/context/allocate.md` Variant C
 - ✅ Custom allocators pre-compute `percent`/`amount` before insert so downstream Rule.copy/Rule.formula and Level-2 Allocate read correct values
 - ✅ All `as_expression=lambda row: ...` formulas reference `row.attr` directly — no helper-function wrapping, dependency tracking intact
 - ✅ AI handler (`project_identification.py`) follows the Request Pattern (SysProjectReq with audit fields `request`, `created_on`)

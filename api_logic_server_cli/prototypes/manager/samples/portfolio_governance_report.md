@@ -1,7 +1,7 @@
 # GenAI-Logic Sample Projects — Portfolio Governance Report
 **Generated:** 2026-06-11
 **Scoring:** Coverage Score (weighted rules / domain tables) + Integrity Score (100 - demerits) + Effective LOC
-**Reference:** `docs/training/health_check.md` v1.7 — full scoring guide and appendix
+**Reference:** `docs/context/health_check.md` v1.7 — full scoring guide and appendix
 
 ---
 
@@ -22,8 +22,8 @@
 > **Coverage** = weighted rules / domain tables (sum/count=3, formula/copy=2, constraint=1). Target ≥ 3.0 for mature projects.
 > **Integrity** = 100 minus demerits for anti-patterns. Target ≥ 95.
 > **Red Flag** = 🚨 if ≥ 10 FK tables and zero sum/count rules — team has evidently not adopted aggregation rules.
-> **Effective LOC** = code added beyond the generated scaffold, vs hardcoded baseline LOC per file (see `docs/training/health_check.md` v1.7). Document-only metric — no grade thresholds.
-> Tables with ≤ 2 non-PK columns excluded as lookup/junction tables. See `docs/training/governance.md`.
+> **Effective LOC** = code added beyond the generated scaffold, vs hardcoded baseline LOC per file (see `docs/context/health_check.md` v1.7). Document-only metric — no grade thresholds.
+> Tables with ≤ 2 non-PK columns excluded as lookup/junction tables. See `docs/context/governance.md`.
 
 **Key insight:** Coverage reflects *intent* as much as quality. `basic_demo_eai`, `nw_sample_nocust`, and `demo_customs_clvs` are integration- or schema-provisioning-focused — low coverage is expected, not a failure. `demo_customs_surtax` is the reference standard for pure dense business logic: 7.6 coverage on a single 93-line file, 94 integrity. `basic_demo_logic_gov` is the canonical minimal check-credit reference (3.7 coverage, 96 integrity, 0 Effective LOC — the unmodified scaffold baseline used to diff every other project in the portfolio).
 

@@ -178,7 +178,7 @@ Added after the run by the reviewing assistant, checked against the ERPNext sour
 - `logic/logic_discovery/ledger_posting.py:46` — a Sales Invoice posts `abs(grand_total)`: a debit, or a credit for a return; cancel (docstatus 1 to 2) sets `is_cancelled` on the entries it posted (Journal Entry the same).
 - `logic/logic_discovery/credit_check.py:213` — a Journal Entry line is a customer line when `party_type == 'Customer'`; the party is the `customer_id` FK.
 - `logic/logic_discovery/credit_check.py:114` — the rejection message is "Credit limit has been crossed for customer <name> (<outstanding>/<limit>)"; the API returns it as an HTTP error (500 from a commit constraint).
-- `logic/logic_discovery/credit_check.py:77` — role check via `Security.current_user_has_role(<sys_config.credit_controller>)` (docs/training/security.md, "Roles inside business rules").
+- `logic/logic_discovery/credit_check.py:77` — role check via `Security.current_user_has_role(<sys_config.credit_controller>)` (docs/context/security.md, "Roles inside business rules").
 - `api/api_discovery/copy_credit_limits_from_group.py` — the "action" is `POST /copy_credit_limits_from_group {"customer_id": n}` (JWT required when security is on); deletes are flushed before the copies are inserted.
 - `security/declare_security.py` — Keycloak (container already running); no grants changed; the requirements have no access-control section.
 

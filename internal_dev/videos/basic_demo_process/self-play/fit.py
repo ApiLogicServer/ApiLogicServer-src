@@ -3,7 +3,7 @@
    fit.py <frames folder> <voice.wav, 16-bit> <louder voice.wav>     (rewrites nothing: adds fitted/list.json beside the frames)
    CLICK: when each page's button is pressed, in seconds of the voice recording. Set these from its transcript."""
 import json,sys,os,wave,array
-from times import START,END,CUTS,film
+from times import OPEN,START,END,CUTS,PAUSES,QUIET,film
 GAIN=10**(4/20)                     # 4 dB louder
 CLICK={0:52.4,1:57.3,2:90.2,3:101.1,4:108.4,5:122.3,6:141.1,7:165.6,8:172.2,9:195.3}
 SPEED={8:1.85}                      # submit, approve and ship: faster than life, to fit the words
@@ -36,5 +36,8 @@ for k,(a,b,o,s) in enumerate(seg):
 assert all(x[0]<=y[0]+.05 for x,y in zip(res,res[1:])),'times go backwards'
 os.makedirs(d+'/fitted',exist_ok=True); json.dump({'frames':[[t,'../'+n] for t,n in res],'end':film(END)},open(d+'/fitted/list.json','w'))
 w=wave.open(sys.argv[2]); r=w.getframerate(); a=array.array('h')
-for x,y in zip([START]+[c[1] for c in CUTS],[c[0] for c in CUTS]+[END]): w.setpos(int(x*r)); a+=array.array('h',w.readframes(int((y-x)*r)))
+def take(x,s): w.setpos(int((x+OPEN)*r)); a.extend(array.array('h',w.readframes(int(s*r))))
+x=START
+for y,z,s in sorted([(p,q,0) for p,q in CUTS]+[(p,p,s) for p,s in PAUSES])+[(END,END,0)]:
+    take(x,y-x); assert s<=3; take(QUIET,s); x=z
 o=wave.open(sys.argv[3],'wb'); o.setparams((1,2,r,0,'NONE','')); o.writeframes(array.array('h',[max(-32767,min(32767,int(x*GAIN))) for x in a]).tobytes()); print('length %.1fs'%film(END))

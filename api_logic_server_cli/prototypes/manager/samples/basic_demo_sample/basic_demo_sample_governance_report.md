@@ -1,7 +1,7 @@
 # 🩺 basic_demo_sample — Project Governance Report
 **Date:** 2026-06-11
 **Scoring:** Coverage Score (weighted rules / domain tables) + Integrity Score (100 - demerits) + Effective LOC
-**Reference:** `docs/training/health_check.md`
+**Reference:** `docs/context/health_check.md`
 
 ---
 
@@ -14,8 +14,8 @@
 > **Coverage** = weighted rules / domain tables (sum/count=3, formula/copy=2, constraint=1). Target ≥ 3.0 for mature projects.
 > **Integrity** = 100 minus demerits for anti-patterns: broken dependency tracking, procedural aggregates replacing rules, events that should be rules. Target ≥ 95.
 > **Red Flag** = 🚨 if ≥ 10 FK tables and zero sum/count rules — team has evidently not adopted aggregation rules.
-> **Effective LOC** = code added beyond the generated scaffold, vs hardcoded baseline LOC per file (see `docs/training/health_check.md` v1.7).
-> See `docs/training/governance.md` for full scoring guide.
+> **Effective LOC** = code added beyond the generated scaffold, vs hardcoded baseline LOC per file (see `docs/context/health_check.md` v1.7).
+> See `docs/context/governance.md` for full scoring guide.
 
 ---
 

@@ -39,12 +39,12 @@
 - The report lists "No Kafka topics or custom API endpoints found". It did not detect `api/api_discovery/copy_credit_limits_from_group.py`, which registers its route with `add_url_rule` and carries a `Feature: Credit Limit Maintenance` docstring. The report also lists `_link_customer_company` as untraced, because §3 (Outstanding amount) and §8 have no `Feature:` line.
 - The four document credit checks show as "not seen" in the logs. The report notes that a constraint is logged only when it rejects, and these are commit constraints raising their own message.
 
-## CE and training files read, in order
+## CE and context files read, in order
 
 1. CLAUDE.md (Manager root, and its parent) plus `.github/copilot-instructions.md`, the Manager CE (in context)
 2. `erpnext_credit_modernized/.github/copilot-instructions.md`, the project CE v3.56 (lines 1-1206, 1453-2002, 3006-3130)
-3. `erpnext_credit_modernized/docs/training/logic_bank_api.md` (loaded through the project CLAUDE.md)
-4. `docs/training/security.md` v1.1 (full; it is the source of "Roles inside business rules")
-5. `docs/training/implement_requirements.md` (full)
-6. `docs/training/logic_bank_patterns.md` (full)
-7. `docs/training/testing.md` (lines 1-130, 300-600, 890-1196)
+3. `erpnext_credit_modernized/docs/context/logic_bank_api.md` (loaded through the project CLAUDE.md)
+4. `docs/context/security.md` v1.1 (full; it is the source of "Roles inside business rules")
+5. `docs/context/implement_requirements.md` (full)
+6. `docs/context/logic_bank_patterns.md` (full)
+7. `docs/context/testing.md` (lines 1-130, 300-600, 890-1196)

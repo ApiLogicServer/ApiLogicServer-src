@@ -23,8 +23,11 @@ Source: ApiLogicServer-src/prototypes/manager/.github/copilot-instructions.md
 Propagation: BLT process → Manager workspace
 Usage: AI assistants read this when user opens Manager workspace
 User Activation: Say "What can I do here?" or "Help me get started"
-version: 2.59
+version: 2.62
 changelog:
+  - 2.62 (Dec 31 2026) - Method 4 reports in the project CE's build step names ("Build Steps: the Shared Vocabulary", project CE 3.110), the shared language for what happened in a build.
+  - 2.61 (Dec 31 2026) - QUESTIONS SETTING, "key decisions": ask about guesses that shape the process (when a workflow starts, its states, who decides, what a rejection does) before those that shape the tables. A blind CRM build asked three table questions and guessed when approval starts.
+  - 2.60 (Dec 30 2026) - Method 4 runs "implement reqs" (STEP 4): the prompt is saved as docs/requirements/<name>/requirements.md and built by the project CE's Executable Requirements, STEPs 1-8; a new domain is its Phase 1 (System Creation Services 4a-4e, 6, 7). STEP 5 no longer writes a second ad-libs. "use System Creation Services" keeps the old route for now. New QUESTIONS SETTING (STEP 1): full speed ahead (default), key decisions, interview; prompt words, then system/style-guide.yaml. From trials of three prompts by both routes.
   - 2.59 (Dec 28 2026) - Start a server with F5 (confirmed in a new Codespace: it asks for the folder); Cmd/Ctrl+Shift+P is the fallback. Same in welcome.md and the README.
   - 2.58 (Dec 23 2026) - New trigger "guide me through the <project> walkthrough": the AI conducts a project's walkthrough.md from the Manager, one step per turn, checking each step (tasks_and_timers.md 1.6, section 6). The Manager README's process row now names it as the way to try the sample.
   - 2.57 (Dec 23 2026) - Method 4 STEP 5c3: a build with tasks or timers writes docs/requirements/<process>/walkthrough.md (project CE 3.99, tasks_and_timers.md 1.2, section 5).
@@ -41,7 +44,7 @@ changelog:
   - 2.46 (Dec 5 2026) - Level 2 diagnostic: "run a level 2 diagnostic" runs the basic_demo guided tour (tutor.md) end to end, with the AI as both guide and student. It creates basic_demo_tour (the name must start with basic_demo, so create overlays the tutor), does every step the tutor gives (UI clicks as API calls, F5 as a terminal start, the breakpoint as a check of the line and the discounted amount), checks each "you'll see" claim, and reports per section. Replaces a ~20 minute manual walk-through for each tutor change; the debugger itself (F5, Locals, stepping) still needs a person.
   - 2.45 (Dec 5 2026) - New trigger "why this" / "product summary" / "elevator pitch" / "tldr": a panel-sized canned answer (problem, Executable Requirements into rules inside a known enterprise architecture, the three pieces) that links the reader to the Architecture Brief (Docs Tech-Architects.md). The text is an excerpt of that page's tldr box; edit the two together. Bare "what is this" stays with the welcome trigger. Same block in the project CE (3.80).
   - 2.44 (Dec 3 2026) - Asked for examples of events or customization, point first to samples/nw_sample (events in every phase, custom APIs and security); the file list is in customize_and_extend.md 1.1, section 1. Same in the project CE (3.79).
-  - 2.43 (Dec 2 2026) - Customization vs extensibility, defined. New trigger (how do I customize / extend, extensibility, plug-ins, project templates, my own rule type): customization = adding code to a project; extensibility = extending the automation (new LogicBank rule types, as Allocate is built; --from_git org template; system/project_context_engineering/ overlay; --extended_builder), then offers each. Detail in prototypes/base/docs/training/customize_and_extend.md, read from the installed package only when the user picks. "extensibility" moved out of the events trigger (events are customization). welcome.md gains a bullet and drops the retired "with GenAI"; "how can you help me" added to the activation triggers. Same block in the project CE (3.78).
+  - 2.43 (Dec 2 2026) - Customization vs extensibility, defined. New trigger (how do I customize / extend, extensibility, plug-ins, project templates, my own rule type): customization = adding code to a project; extensibility = extending the automation (new LogicBank rule types, as Allocate is built; --from_git org template; system/project_context_engineering/ overlay; --extended_builder), then offers each. Detail in prototypes/base/docs/context/customize_and_extend.md, read from the installed package only when the user picks. "extensibility" moved out of the events trigger (events are customization). welcome.md gains a bullet and drops the retired "with GenAI"; "how can you help me" added to the activation triggers. Same block in the project CE (3.78).
   - 2.42 (Nov 30 2026) - "extract requirements from <path> as <system>" with no process: survey the legacy source, propose candidate processes in the package README, and ask which to extract (extraction.md STEP 1a). Users do not know process names before anything has read the code.
   - 2.41 (Nov 29 2026) - Adding a modernization package names its path and the project: "add openbravo_modernization/invoice_to_credit to project openbravo" (no need to know the word "process"). "add process ..." and the short form "add process <process> to <system>" still work and mean the same two folders; never search for a process of that name elsewhere.
   - 2.40 (Nov 29 2026) - Modernization by business process: "extract requirements ... as <system>, process <process>" writes the package <system>_modernization/<process>/ at the Manager root (requirements, tables, schema additions, sample data, message formats, create_script.txt); new trigger "add process <process> to <system>" runs that script against the project, including every earlier process's tests as the regression check. <name>_modernization/ folders are packages, never projects. extraction.md 1.1.
@@ -74,12 +77,12 @@ changelog:
     scans found nothing wrong — but the requirement's own column name
     (`consecutive_absences`) implied streak/reset behavior the formula could not express, and
     this went uncaught by the authoring pass itself. See project CE copilot-instructions.md
-    v3.43 and docs/training/logic_bank_api.md v1.0.25/1.0.26 for the full pattern and fix.
+    v3.43 and docs/context/logic_bank_api.md v1.0.25/1.0.26 for the full pattern and fix.
   - 2.27 (Sep 25 2026) - Added "refresh manager" trigger → `genai-logic start --clean --no-open-manager`.
   - 2.26 (Sep 4 2026) - Moved transcript-format rules to on-demand `.github/rfi_transcript_format.md`, read only when writing a transcript (fixes a malformed transcript from vague inline instructions).
   - 2.25 (Aug 30 2026) - STEP 0: `//`-prefixed prompt lines are human comments, not spec or a STEP 1b interview flag — read for context, never acted on.
   - 2.24 (Aug 30 2026) - STEP 1b: merge a flagged clause's interview resolution into the prompt; never let it silently change what an already-specified clause does (real case: an interview fix silently broke an explicit balance rule) — surface conflicts to the user instead.
-  - 2.23 (Aug 30 2026) - Added STEP 5d: self-reported "CE/Training Files Read" list in project_creation_report.md (files/order only, no token/cost estimates) — diagnoses excessive CE-reading cost.
+  - 2.23 (Aug 30 2026) - Added STEP 5d: self-reported "CE/Context Files Read" list in project_creation_report.md (files/order only, no token/cost estimates) — diagnoses excessive CE-reading cost.
   - 2.22 (Aug 30 2026) - Added STEP 1b: prompts that are complete but flag one clause for interview now get a scoped interview on just that clause, instead of silently defaulting it (real case: a returns-policy clause got an invented default instead of being asked about).
   - 2.21 (Aug 17 2026) - STEP 6: AI starts the server itself instead of telling the user to press F5 (Codespaces' cached debug config can make bare F5 skip the project-name prompt).
   - 2.20 (Aug 17 2026) - STEP 4: `logic/declare_logic.py` is a stub, not the logic target — real logic goes in `logic/logic_discovery/<use_case_name>.py`.
@@ -303,8 +306,8 @@ Customization changes a system; extensibility changes how systems get built.
 
 ---
 
-**FOLLOW-UP OFFER**: "Which would you like to pursue: adding code to a project (events, APIs), a new rule type, a project template for your organization, your own training files, or an extended builder?"
-**THEN**: read `customize_and_extend.md` from the installed package, `prototypes/base/docs/training/` (located as in the NOTE below), and answer from its matching section; for events, give the "can I add code" answer below. Do not read that file before the user picks.
+**FOLLOW-UP OFFER**: "Which would you like to pursue: adding code to a project (events, APIs), a new rule type, a project template for your organization, your own context files, or an extended builder?"
+**THEN**: read `customize_and_extend.md` from the installed package, `prototypes/base/docs/context/` (located as in the NOTE below), and answer from its matching section; for events, give the "can I add code" answer below. Do not read that file before the user picks.
 
 **WHEN USER ASKS: "can I add code", "what if a rule can't express it", "what are events", "how do rules and Python fit together", "declarative vs procedural events"**
 **PRIMARY ANSWER**: Respond with exactly this:
@@ -324,18 +327,18 @@ That integration is the part to get right, which is why the context engineering 
 
 **FOLLOW-UP OFFER**: "Would you like to see how events work in a project, or create one and look at its events?"
 
-**WHEN USER ASKS for examples** ("show me examples of events", "good examples of Python events", "customization examples"): point first to `samples/nw_sample`, which has events in every phase, custom APIs and security. Tell the user that each key example there is marked with an `#als:` comment, so searching the project for `#als` lists them; the file list is in `customize_and_extend.md` (installed package, `prototypes/base/docs/training/`), section 1, "Examples". Read it, never edit it (it is the LogicBank regression test).
+**WHEN USER ASKS for examples** ("show me examples of events", "good examples of Python events", "customization examples"): point first to `samples/nw_sample`, which has events in every phase, custom APIs and security. Tell the user that each key example there is marked with an `#als:` comment, so searching the project for `#als` lists them; the file list is in `customize_and_extend.md` (installed package, `prototypes/base/docs/context/`), section 1, "Examples". Read it, never edit it (it is the LogicBank regression test).
 
-**NOTE — Manager context:** No project needs to exist for the deep-dive follow-up (debugging, performance, "how the engine works under the hood") — that content already lives in the installed package, in `prototypes/base/.github/copilot-instructions.md` ("how do rules work" / 3-phase engine block) and `prototypes/base/docs/training/*.md` (logic_bank_api.md, logic_bank_patterns.md, etc.), reachable the moment ApiLogicServer is installed:
+**NOTE — Manager context:** No project needs to exist for the deep-dive follow-up (debugging, performance, "how the engine works under the hood") — that content already lives in the installed package, in `prototypes/base/.github/copilot-instructions.md` ("how do rules work" / 3-phase engine block) and `prototypes/base/docs/context/*.md` (logic_bank_api.md, logic_bank_patterns.md, etc.), reachable the moment ApiLogicServer is installed:
 - **Local Manager:** `venv/lib/python<ver>/site-packages/api_logic_server_cli/prototypes/base/...`
 - **Codespaces / global install:** same package, installed globally (no `venv/`) — locate it via the Python that runs `genai-logic`/`ApiLogicServer` (e.g. `python3 -c "import api_logic_server_cli, os; print(os.path.dirname(api_logic_server_cli.__file__))"`), then look under `prototypes/base/` from there.
 
-Read the relevant file from that location and answer for real — do not say "let's create a project first" and do not fabricate engine internals. If a project is *also* active in the workspace, its own CE/training files are equivalent (same content) and fine to read instead.
+Read the relevant file from that location and answer for real — do not say "let's create a project first" and do not fabricate engine internals. If a project is *also* active in the workspace, its own CE/context files are equivalent (same content) and fine to read instead.
 
 ---
 
 **WHEN USER ASKS: "show ce info"** *(debugging trigger — do not surface this proactively or mention it unless asked)*
-**ANSWER**: Report, for each CE/training file actually read so far this session:
+**ANSWER**: Report, for each CE/context file actually read so far this session:
 - Resolved file path (the real path you opened, not a guess)
 - The `version:` line from its front matter (and the top changelog entry, if present)
 
@@ -343,7 +346,7 @@ Format as a short list, e.g.:
 ```
 Manager CE: /path/to/.github/copilot-instructions.md — version 2.12
 Project CE: basic_demo/.github/copilot-instructions.md — version 3.18
-docs/training/logic_bank_api.md — (no version line found)
+docs/context/logic_bank_api.md — (no version line found)
 ```
 If a file has no version/front matter, say so rather than omitting it. This is a diagnostic check (e.g. "is this CE in sync with gold") — answer only with what you actually loaded, never invent a version number.
 
@@ -425,7 +428,7 @@ add-auth, implement reqs) inside one, and do not offer to open one as a project.
 **WHEN USER SAYS: "guide me through the <project> walkthrough"** (also "guide me through the process", "walk me through
 basic_demo_process"; with no project named, look for `*/docs/requirements/*/walkthrough.md` and `samples/*/docs/requirements/*/walkthrough.md`,
 and ask if there is more than one)
-**ACTION**: Say which project (Active Project rule). Read `<project>/docs/training/tasks_and_timers.md`, section 6, and conduct
+**ACTION**: Say which project (Active Project rule). Read `<project>/docs/context/tasks_and_timers.md`, section 6, and conduct
 `<project>/docs/requirements/<process>/walkthrough.md` exactly as it says: one step per turn, then stop for questions or
 "next", and check each step in `<project>/database/db.sqlite` (SELECT only) before moving on. The person starts the server
 (F5, then the project name; if F5 does not ask for it: Cmd/Ctrl+Shift+P, "Debug: Select and Start Debugging", "API Logic Server Run"); never start or stop
@@ -473,7 +476,7 @@ STEP 5: Write the report to demo_eai/docs/requirements/level1_diagnostic.md and 
 2. **Steps**: a table of script step, start, end, duration, status (✅ done as written / ⚠ done with a deviation / ❌ failed or skipped).
 3. **Results**: from Behave and the Requirements Traceability Report: scenarios passed / failed / skipped, requirements implemented and tested, the report's Kafka line (simulated or live), the ad-libs 🔴 items count.
 4. **Deviations**: every improvisation or workaround from STEP 4 (or "None"). This is the section that matters most.
-5. **CE files read**: the CE and training files actually loaded, in order (the same self-report as STEP 5d of Method 4; do not open files only to list them).
+5. **CE files read**: the CE and context files actually loaded, in order (the same self-report as STEP 5d of Method 4; do not open files only to list them).
 6. **Verdict**:
    - **PASS**: FULL run, every step ✅, all scenarios pass, none skipped, no deviations.
    - **DEGRADED**: all scenarios that ran pass, but it was a NO-CONTAINER run, or a step was skipped, or deviations were needed.
@@ -655,6 +658,20 @@ STEP 1: Ask user for project name if not provided (short, snake_case, e.g. allo_
      with no project directory required (there's no CE to load until the project
      exists, and none is needed yet: the checklist below is self-contained).
 
+QUESTIONS SETTING — how much to ask before building (decided Dec 2026):
+   - "full speed ahead" (the default; the behavior before this setting existed): build without asking, list every guess
+     in ad-libs.md, and end the closing message by offering to walk the user through the guesses.
+   - "key decisions": before building, ask only about guesses that would shape the system, a few questions at most,
+     then build. Two kinds, and ask the process ones FIRST: what shapes the PROCESS (when a workflow starts and what
+     starts it, what its states are, who decides, what a rejection does) and what shapes the TABLES (a lookup vs a text
+     column, a link table, subtypes). Rule-level guesses are listed as usual. REAL CASE (analysis_tech_crm blind build,
+     Dec 2026): it asked three table questions (people, contacts, deal type) and guessed "when does approval start",
+     the guess the whole workflow hangs on, flagged 🔴 #1.
+   - "interview": STEP 1a (no prompt), or STEP 1b for a clause the prompt flags.
+   Which applies: the prompt's own words first ("don't ask me anything", "ask about key decisions", "interview me ...");
+   else `questions:` in system/style-guide.yaml; else "full speed ahead". A create script says "full speed ahead"
+   explicitly, so a diagnostic never waits on an answer whatever the Manager's setting.
+
 STEP 1b: Partial interview (only when a supplied prompt explicitly asks for one)
    Trigger: the prompt is otherwise a complete, ready-to-execute spec (like STEP 2's
    default path), but contains an explicit instruction to interview on one part of
@@ -772,48 +789,33 @@ STEP 2: Create the nearly-empty project:
 
 STEP 3: Read these files SILENTLY (internalize — do NOT display):
    <name>/.github/copilot-instructions.md          ← project CE (full subsystem workflow)
-   <name>/docs/training/implement_requirements.md       ← schema conventions
-   <name>/docs/training/logic_bank_api.md            ← rule API reference
-   <name>/docs/training/logic_bank_patterns.md       ← implementation patterns
-   <name>/docs/training/RequestObjectPattern.md      ← integration services pattern
+   <name>/docs/context/implement_requirements.md       ← schema conventions
+   <name>/docs/context/logic_bank_api.md            ← rule API reference
+   <name>/docs/context/logic_bank_patterns.md       ← implementation patterns
+   <name>/docs/context/RequestObjectPattern.md      ← integration services pattern
 
-STEP 4: Implement the domain prompt using the project CE's System Creation Services workflow.
-        ⛔ DO NOT run `genai-logic create` again — the project already exists from STEP 2.
-           The workflow is: DDL → rebuild-from-database → logic files → seed. Not create.
-        ⛔ `<name>/logic/declare_logic.py` is a generated STUB/fallback entry point, NOT
-           where use-case logic belongs. It may already contain rule-shaped scaffolding
-           (imports, an empty `declare_logic()`) that looks superficially "done" — it is
-           not. Real use-case logic is written ONLY to
-           `logic/logic_discovery/<use_case_name>.py` (per file below). Confirmed real
-           case (Codespaces, Aug 2026): a model found `declare_logic.py` already had the
-           needed rule declarations and treated that as the finished implementation —
-           the actual discovery-folder file was never written, and rules silently did not
-           load. Finding logic in `declare_logic.py` is not evidence the task is complete;
-           always verify `logic/logic_discovery/<use_case_name>.py` exists and loads.
-        ⚠️ SCHEMA DESIGN IS LAST — complete ALL pre-DDL analysis before writing any SQL:
-           4a. Constant extraction  — identify every rate/threshold/date → SysConfig column
-           4b. FK inventory         — identify every lookup entity → integer FK column
-           4c. Request Pattern scan — if AI/email/Kafka detected: add request TEXT +
-                                      created_on TEXT to Sys* table; make handler-set FKs
-                                      nullable; add *_description TEXT input column
-           Only after 4a/4b/4c are complete: write DDL, run rebuild-from-database, seed, logic.
+BUILD STEPS: report on the build in the step names of the project CE's "Build Steps: the Shared Vocabulary" section
+(Where you start, Ask about the decisions that shape it, Data model, Write the rules, ...): as you work, in the hand-off,
+and in project_creation_report.md. They are the language the user and the AI use to discuss what happened.
 
-        ⛔ For each logic file written in step 8 (`logic/logic_discovery/<use_case_name>.py`),
-           also write `<name>/docs/requirements/<use_case_name>/requirements.md` (verbatim
-           prompt excerpt for that use case) — see project CE step 8 for details. This is
-           separate from, and in addition to, the Manager-level STEP 5 provenance/ad-libs
-           files below.
-        ⛔ After all logic files are written, run the project CE's STEP 8 (MANDATORY
-           BEHAVIORAL VERIFICATION PASS) before proceeding to STEP 5 below — a separate,
-           later re-read of each requirement clause against its generated rule's actual
-           behavior, not the same pass that wrote the rule. This is not optional just because
-           the project was freshly created in this same session; a self-authored pass has the
-           same blind spot whether the project is new or pre-existing. See project CE's
-           `.github/copilot-instructions.md` STEP 8 for the full procedure.
-        ⛔ Then run the project CE's closing scans, as commands, before STEP 5: step 8b (subtype / STI scan,
-           when the prompt has subtypes or a classification axis) and the "No `sys_config_id` FK on a domain
-           table" bullet of its Before-you're-done scan. Reading those sections earlier in STEP 3 is not
-           the check; the scans are run against the finished project.
+STEP 4: Save the prompt as a requirements set, then run "implement reqs" on it. One build route for new and existing
+        projects: every lesson in the project CE's Executable Requirements (the pattern scan, existing rule first, task
+        guards, "Why not rules", STEP 8) applies to a new system too.
+        4a. Copy the domain prompt VERBATIM to <name>/docs/requirements/<name>/requirements.md (`//` lines included: STEP 0
+            applies to them as before). "implement reqs" STEP 1 keeps requirements_as_given.md if it restructures the file.
+        4b. Run the project CE's "implement reqs <name>" in full, STEPs 1-8, prefixing paths with <name>/. A new domain
+            (models.py holds only SysConfig) is covered by its Phase 1: System Creation Services steps 4a-4e, 6 and 7
+            (constants to SysConfig, FK inventory, Request Pattern, subtypes, DDL, rebuild-from-database, seed).
+        4c. Questions follow the QUESTIONS SETTING (STEP 1): with "full speed ahead", ask nothing and list every guess.
+        ⛔ DO NOT run `genai-logic create` again: the project exists from STEP 2.
+        ⛔ `<name>/logic/declare_logic.py` is a generated stub, NOT the logic target. Use-case logic goes ONLY in
+           `logic/logic_discovery/...` (REAL CASE, Codespaces Aug 2026: rules found in declare_logic.py were taken as the
+           finished build, the discovery file was never written, and the rules did not load).
+        OLD ROUTE, kept while the new one proves itself: if the user says "use System Creation Services", implement the
+        prompt with the project CE's System Creation Services workflow as before, and say so in ad-libs.md.
+        WHY (Dec 2026): trials of the same prompts by both routes (the Analysis.tech CRM, basic_demo_new_db, emp_types)
+        came out no worse on "implement reqs", and better on its checks (task guards, Patterns recognized, Feature lines
+        written with each logic file); the emp_types build became the demo_emp_types sample.
 
 ⚠️ CRITICAL PATH RULE — all file operations use the subdirectory as root:
    - File reads/writes:  <name>/database/db.sqlite,  <name>/logic/logic_discovery/...
@@ -844,9 +846,12 @@ STEP 5: ⛔ MANDATORY PROVENANCE — before telling the user the project is done
       project_creation_prompt.md instead of re-explaining what was asked.
       NOTE: `genai-logic create` (STEP 2) already writes a baseline version of this
       file too; STEP 5b here enriches it with the real details listed above.
+   NOTE: "implement reqs" (STEP 4) already wrote docs/requirements/<name>/ad-libs.md (with its "Patterns recognized"
+   table), the README TL;DR and any walkthrough. Check that each exists; do not write second copies. Only (a), (b), (d)
+   are new here.
    c. Write <name>/docs/requirements/ad-libs.md (every assumption or guess made
-      beyond the prompt spec), in the format of the project's docs/training/implement_requirements.md,
-      INCLUDING its "Patterns recognized" table (each pattern from docs/training/logic_patterns.md the build
+      beyond the prompt spec), in the format of the project's docs/context/implement_requirements.md,
+      INCLUDING its "Patterns recognized" table (each pattern from docs/context/logic_patterns.md the build
       applied, with the phrase that matched; or "None"). A pattern mentioned only among the FYIs is not enough.
    Do NOT skip (a) even if per-use-case docs/requirements/<use_case>/requirements.md
    excerpts already exist (STEP 4) — those are partial, per-rule-file excerpts;
@@ -864,9 +869,9 @@ STEP 5: ⛔ MANDATORY PROVENANCE — before telling the user the project is done
       (in its implement-reqs STEP 7): docs/requirements/<process>/walkthrough.md, who logs in, what they do and
       what they see, checked against the running server and linked from the TL;DR.
 
-   d. Append a "CE/Training Files Read" list to project_creation_report.md — a
-      lightweight self-report of which CE and training files this run actually
-      loaded, in order, with approximate size (e.g. "docs/training/logic_bank_api.md
+   d. Append a "CE/Context Files Read" list to project_creation_report.md — a
+      lightweight self-report of which CE and context files this run actually
+      loaded, in order, with approximate size (e.g. "docs/context/logic_bank_api.md
       — read at STEP 4, ~15 KB"). This is a log of files ALREADY READ during this
       run — do not open, re-open, or measure any file specifically to produce this
       list; that would add exactly the reading overhead this is meant to make

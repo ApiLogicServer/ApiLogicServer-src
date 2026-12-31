@@ -5,7 +5,7 @@ Feature: B2B Order Intake
 
 **R11. The consumer survives bad messages.** A message the consumer cannot process is logged (`message on <topic> rejected: <error>`) and skipped; the consumer keeps running. Consumer group `demo_eai_native`, reading from the earliest offset, auto-commit.
 
-Kafka subscribe order_b2b. Basic Design (2-message pattern, docs/training/eai_subscribe.md):
+Kafka subscribe order_b2b. Basic Design (2-message pattern, docs/context/eai_subscribe.md):
   1. integration/kafka/kafka_subscribe_discovery/order_b2b.py  - order_b2b
        reads the message, inserts the raw payload into OrderB2bMessage (Tx 1)
   2. logic/logic_discovery/order_entry/b2b_order_intake.py

@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# Sync training files from basic_demo_2 to dev source templates
+# Sync context files from basic_demo_2 to dev source templates
 # Run this after updating testing.md or copilot-instructions.md
 #
 # ⚠️ prototypes/base/.github/copilot-instructions.md is the SOURCE OF TRUTH for
@@ -11,13 +11,13 @@
 # to base silently never reach any created project (this happened once already -
 # the "what are rules" block sat in base only, from 2026-06-02 to 2026-06-15).
 
-echo "Syncing training files to dev source..."
+echo "Syncing context files to dev source..."
 echo ""
 
 # 1. Update the base template (trains all new projects)
 echo "1. Updating base template (api_logic_server_cli/prototypes/base)..."
-cp basic_demo_2/docs/training/testing.md \
-   /Users/val/dev/ApiLogicServer/ApiLogicServer-dev/org_git/ApiLogicServer-src/api_logic_server_cli/prototypes/base/docs/training/testing.md
+cp basic_demo_2/docs/context/testing.md \
+   /Users/val/dev/ApiLogicServer/ApiLogicServer-dev/org_git/ApiLogicServer-src/api_logic_server_cli/prototypes/base/docs/context/testing.md
 
 cp basic_demo_2/.github/copilot-instructions.md \
    /Users/val/dev/ApiLogicServer/ApiLogicServer-dev/org_git/ApiLogicServer-src/api_logic_server_cli/prototypes/base/.github/copilot-instructions.md
@@ -27,8 +27,8 @@ echo ""
 
 # 2. Update the Manager's reference sample (for basic_demo examples)
 echo "2. Updating Manager reference sample (prototypes/manager/samples/basic_demo_sample)..."
-cp basic_demo_2/docs/training/testing.md \
-   /Users/val/dev/ApiLogicServer/ApiLogicServer-dev/org_git/ApiLogicServer-src/api_logic_server_cli/prototypes/manager/samples/basic_demo_sample/docs/training/testing.md
+cp basic_demo_2/docs/context/testing.md \
+   /Users/val/dev/ApiLogicServer/ApiLogicServer-dev/org_git/ApiLogicServer-src/api_logic_server_cli/prototypes/manager/samples/basic_demo_sample/docs/context/testing.md
 
 cp basic_demo_2/.github/copilot-instructions.md \
    /Users/val/dev/ApiLogicServer/ApiLogicServer-dev/org_git/ApiLogicServer-src/api_logic_server_cli/prototypes/manager/samples/basic_demo_sample/.github/copilot-instructions.md
@@ -38,8 +38,8 @@ echo ""
 
 # 3. Update the basic_demo project template (this is what `genai-logic create` actually uses)
 echo "3. Updating basic_demo project template (prototypes/basic_demo)..."
-cp basic_demo_2/docs/training/testing.md \
-   /Users/val/dev/ApiLogicServer/ApiLogicServer-dev/org_git/ApiLogicServer-src/api_logic_server_cli/prototypes/basic_demo/docs/training/testing.md
+cp basic_demo_2/docs/context/testing.md \
+   /Users/val/dev/ApiLogicServer/ApiLogicServer-dev/org_git/ApiLogicServer-src/api_logic_server_cli/prototypes/basic_demo/docs/context/testing.md
 
 cp basic_demo_2/.github/copilot-instructions.md \
    /Users/val/dev/ApiLogicServer/ApiLogicServer-dev/org_git/ApiLogicServer-src/api_logic_server_cli/prototypes/basic_demo/.github/copilot-instructions.md
@@ -50,7 +50,7 @@ echo ""
 echo "✅ Sync complete!"
 echo ""
 echo "Files synced:"
-echo "  - docs/training/testing.md (593 lines)"
+echo "  - docs/context/testing.md (593 lines)"
 echo "  - .github/copilot-instructions.md (740 lines)"
 echo ""
 echo "Next steps:"

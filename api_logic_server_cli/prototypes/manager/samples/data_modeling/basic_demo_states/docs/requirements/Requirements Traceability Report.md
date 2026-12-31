@@ -705,7 +705,7 @@ More: [Logic Log](https://apilogicserver.github.io/Docs/Logic-Debug/#logic-log).
 <details markdown>
 <summary>How to add more tests, and run them</summary>
 
-**1. Have AI create them.** This project's context tells your AI assistant how (`.github/copilot-instructions.md`, `docs/training/testing.md`). Just say:
+**1. Have AI create them.** This project's context tells your AI assistant how (`.github/copilot-instructions.md`, `docs/context/testing.md`). Just say:
 
 ```
 
@@ -729,7 +729,7 @@ create tests from rules, one Feature per requirement, named exactly:
 
 _Tests with other names still run and appear below; they just aren't linked to a requirement._
 
-**2. You can also define tests manually.** Add a `<name>.feature` file (Gherkin) under `test/api_logic_server_behave/features/` and its steps under `features/steps/`. The steps call the running API, so tests exercise the same rules as any client. See `docs/training/testing.md` for the patterns that keep tests repeatable.
+**2. You can also define tests manually.** Add a `<name>.feature` file (Gherkin) under `test/api_logic_server_behave/features/` and its steps under `features/steps/`. The steps call the running API, so tests exercise the same rules as any client. See `docs/context/testing.md` for the patterns that keep tests repeatable.
 
 **Or run them yourself** (server running, from `test/api_logic_server_behave`):
 

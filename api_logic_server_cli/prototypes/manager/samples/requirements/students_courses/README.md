@@ -13,7 +13,7 @@ column's own name, "consecutive_absences," is a claim about an unbroken *current
 student absent twice early in the semester who has attended every class since should read 0
 today, not "≥2 forever." A plain `Rule.count` cannot express reset-on-attendance; it needs a
 fold/accumulator instead. This case is what motivated the "Running Streaks (Consecutive
-Counts)" section now in `docs/training/logic_bank_api.md`.
+Counts)" section now in `docs/context/logic_bank_api.md`.
 
 **2. Absence of an event.** Nothing in the requirement — or anywhere else in the schema —
 ever explains what writes an `Attendance(status='absent')` row when a student simply doesn't

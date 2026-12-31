@@ -67,7 +67,7 @@ Now extend this generated foundation:
 ⚠️ AUTO-BOOTSTRAP: When Claude Code loads this file at session start, immediately
 ⚠️ execute this sequence WITHOUT waiting for any user prompt:
 
-1. Read docs/training/logic_bank_api.md COMPLETELY (silently - internalize full rule API)
+1. Read docs/context/logic_bank_api.md COMPLETELY (silently - internalize full rule API)
 2. Read .github/welcome.md (silently)
 3. Display ONLY the content from welcome.md
 4. DO NOT say "I've loaded the instructions"
@@ -243,14 +243,14 @@ Taken together: 40x less code to write, maintain, and debug — see the [A/B tes
 ---
 
 **WHEN USER ASKS: "show ce info"** *(debugging trigger — do not surface this proactively or mention it unless asked)*
-**ANSWER**: Report, for each CE/training file actually read so far this session:
+**ANSWER**: Report, for each CE/context file actually read so far this session:
 - Resolved file path (the real path you opened, not a guess)
 - The `version:` line from its front matter (and the top changelog entry, if present)
 
 Format as a short list, e.g.:
 ```
 Project CE: <project>/.github/copilot-instructions.md — version 3.18
-docs/training/logic_bank_api.md — (no version line found)
+docs/context/logic_bank_api.md — (no version line found)
 ```
 If a file has no version/front matter, say so rather than omitting it. This is a diagnostic check (e.g. "is this CE in sync with gold") — answer only with what you actually loaded, never invent a version number.
 
@@ -278,7 +278,7 @@ When user asks "what can I do here", "what can you help me with", "what can you 
 14. **EAI Consume** - Consume XML/JSON messages from a Kafka topic and persist to your existing tables.
 15. **Executable Requirements** - Copy a requirements set into `docs/requirements/`, say "implement reqs", and I execute the spec end-to-end — logic, APIs, Kafka integration — reporting any "ad libs" (decisions I made beyond the spec). Phase 2 of the two-phase workflow: infrastructure first (Phase 1, from Manager), then behavior here.
 16. **Governance Report** - Say "vital signs" or "health check" — I scan your logic files and report rule adoption, dependency tracking correctness, docstring hygiene, and logic organization. For each finding I offer to fix it.
-17. **Logic Diagram** - Say "create logic diagram" or "create logic diagram from <requirement>" — I generate an SVG showing the rule chain: which tables/columns are involved, how data flows from the trigger event through copy/formula/sum rules. Requires `brew install graphviz` once. See `docs/training/logic_diagrams/logic_diagram.md`.
+17. **Logic Diagram** - Say "create logic diagram" or "create logic diagram from <requirement>" — I generate an SVG showing the rule chain: which tables/columns are involved, how data flows from the trigger event through copy/formula/sum rules. Requires `brew install graphviz` once. See `docs/context/logic_diagrams/logic_diagram.md`.
 
     **2-message design** (prevents data loss on parse failure):
 
@@ -331,7 +331,7 @@ When user asks "what can I do here", "what can you help me with", "what can you 
 **MANDATORY SEQUENCE:**
 
 ```
-STEP 1: Run rebuild-from-database (see docs/training/logic_bank_api.md
+STEP 1: Run rebuild-from-database (see docs/context/logic_bank_api.md
         "AFTER DATABASE SCHEMA CHANGES" section for command + full details)
 STEP 2: Confirm database/models.py and docs/db.dbml were updated
 STEP 3: Check if ui/admin/admin-merge.yaml was generated
@@ -361,7 +361,7 @@ the new schema even though `admin-merge.yaml` has the correct config.
 **MANDATORY SEQUENCE:**
 
 ```
-STEP 1: Read docs/training/health_check.md COMPLETELY (silently)
+STEP 1: Read docs/context/health_check.md COMPLETELY (silently)
 STEP 2: Follow the five checks and report format defined there
 STEP 3: Offer to fix each ⚠️ finding
 ```
@@ -393,7 +393,7 @@ STEP 2: Run from Manager root:
         # e.g.: python basic_demo/docs/generators/logic_diagram_gv.py check_credit
 
         # Or use the per-project shortcut (from Manager root):
-        python <project_name>/docs/training/logic_diagrams/generate_logic_diagram.py [<requirement>]
+        python <project_name>/docs/context/logic_diagrams/generate_logic_diagram.py [<requirement>]
 
 STEP 3: Tell user to open: <project_name>/docs/requirements/logic_diagram[_<requirement>].svg
         (drag into browser, or VSCode SVG Preview extension)
@@ -407,10 +407,10 @@ STEP 3: Tell user to open: <project_name>/docs/requirements/logic_diagram[_<requ
 - Green = events, red border = constraint
 - Numbers match the Rules legend at the bottom
 
-**See:** `docs/training/logic_diagrams/logic_diagram.md` for full guide and per-project shortcut:
+**See:** `docs/context/logic_diagrams/logic_diagram.md` for full guide and per-project shortcut:
 ```bash
-python docs/training/logic_diagrams/generate_logic_diagram.py              # full
-python docs/training/logic_diagrams/generate_logic_diagram.py check_credit # scoped
+python docs/context/logic_diagrams/generate_logic_diagram.py              # full
+python docs/context/logic_diagrams/generate_logic_diagram.py check_credit # scoped
 ```
 
 ---
@@ -433,7 +433,7 @@ STEP 1: Locate docs/requirements/<name>/ — confirm it exists
 STEP 2: Read README.md if present (narrative context — do NOT implement)
 STEP 3: Read requirements.md — ALL steps, completely, before doing anything else
 STEP 4: Read message_formats/* if present — Kafka topic shapes / field mappings
-STEP 5: Read docs/training/implement_requirements.md COMPLETELY (silently)
+STEP 5: Read docs/context/implement_requirements.md COMPLETELY (silently)
 
 ⛔ STOP — GLOBAL ASSESSMENT (before writing a single line of code)
          This is the step that separates correct implementations from broken ones.
@@ -455,7 +455,7 @@ STEP 5: Read docs/training/implement_requirements.md COMPLETELY (silently)
                MUST use Rule.count on the child table — parent flags are ETL snapshots, silently stale
 
          Write the Pre-Coding Analysis section of ad-libs.md NOW (before any code).
-         See docs/training/implement_requirements.md for the exact format.
+         See docs/context/implement_requirements.md for the exact format.
 
 STEP 6: Implement all steps in requirements.md in sequence.
          Schema is already correct from the assessment above — no DDL surprises mid-implementation.
@@ -478,7 +478,7 @@ STEP 6: Implement all steps in requirements.md in sequence.
 STEP 7: Write completed ad-libs report to docs/requirements/<name>/ad-libs.md AND summarize in chat
 ```
 
-**Ad-libs report format:** See `docs/training/implement_requirements.md` for the complete format including Pre-Coding Analysis, Execution Metrics, and Error Correction Loop detail.
+**Ad-libs report format:** See `docs/context/implement_requirements.md` for the complete format including Pre-Coding Analysis, Execution Metrics, and Error Correction Loop detail.
 
 **Key principle:** README.md is narrative, not spec. `requirements.md` and `message_formats/*` are the executable artifacts. File paths in `requirements.md` are relative to the project root, within `docs/requirements/<name>/`.
 
@@ -506,11 +506,11 @@ changelog:
   - 3.7 (Feb 25, 2026) - Added FAQ trigger: maps FAQ/frequently-asked-questions requests to 3-Legged Stool eval content; added capability item 13
   - 3.6 (Feb 23, 2026) - Added System Creation Services section (starter.sqlite / sys_config pattern, SQL DDL → rebuild-from-database workflow, never-write-models-manually rule)
   - 3.5 (Feb 24, 2026) - Dev-focused trim: removed evaluator-only content (Quick Start for Evaluators, About This File, Common Developer Questions FAQ - ~366 lines)
-  - 3.4 (Feb 23, 2026) - Added MCP full section, AI-Assisted Dev section, Request Pattern section + 4th training file; merged from customs_app v3.11
+  - 3.4 (Feb 23, 2026) - Added MCP full section, AI-Assisted Dev section, Request Pattern section + 4th context file; merged from customs_app v3.11
   - 3.3 (Feb 2026) - 3-Legged Stool, evaluation checklist, AI docent pattern
   - 3.1 (Nov 20, 2025) - Improved activation instructions with visual markers and examples
   - 3.0 (Nov 17, 2025) - Major streamlining: removed duplicate sections, consolidated MCP content, simplified workflows
-  - 2.9 (Nov 17, 2025) - MANDATORY training file reading workflow (STOP command)
+  - 2.9 (Nov 17, 2025) - MANDATORY context file reading workflow (STOP command)
   - 2.8 (Nov 16, 2025) - Probabilistic Logic support
 ---
 
@@ -539,7 +539,7 @@ changelog:
 
 4. **CLI Commands**: Use `genai-logic --help` to see all available commands. When CLI commands exist for a task (e.g., `add-auth`, `genai-add-mcp-client`, `genai-add-app`), ALWAYS use them instead of manual configuration - they handle all setup correctly.
 
-> **📋 Testing:** For comprehensive testing conventions, patterns, and examples, see `docs/training/testing.md` (555 lines - I'll read this before we create any tests)
+> **📋 Testing:** For comprehensive testing conventions, patterns, and examples, see `docs/context/testing.md` (555 lines - I'll read this before we create any tests)
 
 ---
 
@@ -768,7 +768,7 @@ def get_supplier_from_ai(product_id: int, logic_row: LogicRow) -> models.SysSupp
 ```
 
 **See:**
-- Implementation details: `docs/training/logic_bank_patterns.md` (PATTERN 3)
+- Implementation details: `docs/context/logic_bank_patterns.md` (PATTERN 3)
 - Real examples: `logic/logic_discovery/place_order/ai_requests/supplier_selection.py`
 - MCP integration: https://apilogicserver.github.io/Docs/Integration-MCP/#3b-logic-request-pattern
 
@@ -793,12 +793,12 @@ def get_supplier_from_ai(product_id: int, logic_row: LogicRow) -> models.SysSupp
 
 1. **Get the domain prompt** — from the user, or from `../samples/prompts/<name>.prompt.md`
 
-2. **Read subsystem conventions first** — load `docs/training/implement_requirements.md` before designing the schema:
+2. **Read subsystem conventions first** — load `docs/context/implement_requirements.md` before designing the schema:
    - `id INTEGER PRIMARY KEY AUTOINCREMENT` for all PKs
    - Include columns for all derived/calculated values (populated by LogicBank rules later)
    - Follow naming conventions in that file
 
-3. **Check for Request Pattern signals** — apply ONLY for integration side-effects: AI calls, email, Kafka, external APIs. (`docs/training/RequestObjectPattern.md`)
+3. **Check for Request Pattern signals** — apply ONLY for integration side-effects: AI calls, email, Kafka, external APIs. (`docs/context/RequestObjectPattern.md`)
    - ✅ "send email when..." → `SysEmail` insert + `after_flush_row_event`
    - ✅ "select supplier using AI" → `SysSupplierReq` insert + `early_row_event`
    - ❌ **NOT for domain data entry with derived columns** — inserting a `CustomsEntry` and having rules compute `duty_amount` is plain domain insert; no `Sys*` wrapper table needed or correct
@@ -889,11 +889,11 @@ genai-logic rebuild-from-database --db_url=sqlite:///database/db.sqlite
 ```
 This auto-generates correct `models.py` with all boilerplate intact.
 
-7. **Add seed data** — use `database/test_data/alp_init.py` (Flask context + LogicBank active → all computed fields auto-populated on insert). See `docs/training/implement_requirements.md` Part 5 for the canonical pattern and common failure/fix pairs. Do **not** run seed scripts outside Flask context (`APILOGICPROJECT_NO_FLASK=1`) — LogicBank is suppressed and all derived fields will be zero.
+7. **Add seed data** — use `database/test_data/alp_init.py` (Flask context + LogicBank active → all computed fields auto-populated on insert). See `docs/context/implement_requirements.md` Part 5 for the canonical pattern and common failure/fix pairs. Do **not** run seed scripts outside Flask context (`APILOGICPROJECT_NO_FLASK=1`) — LogicBank is suppressed and all derived fields will be zero.
 
    **"Create runnable UI with examples"** means: load example data via the seed script, then open the Admin App at `http://localhost:5656`. The Admin App IS the runnable UI — full CRUD, relationships, filtering, sorting. Do NOT create a custom HTML page, Flask template, or calculator endpoint. If a production-quality custom UI is needed, use `genai-logic genai-add-app --vibe` (generates a React app).
 
-8. **Add logic** — declare `Rule.*` rules in `logic/logic_discovery/` using `docs/training/logic_bank_api.md`. Use `Rule.formula`, `Rule.sum`, `Rule.copy`, `Rule.constraint` — never procedural code in endpoints.
+8. **Add logic** — declare `Rule.*` rules in `logic/logic_discovery/` using `docs/context/logic_bank_api.md`. Use `Rule.formula`, `Rule.sum`, `Rule.copy`, `Rule.constraint` — never procedural code in endpoints.
 
    ⛔ **MANDATORY, NO EXCEPTIONS** — for each logic file `logic/logic_discovery/<use_case_name>.py`,
    also create `docs/requirements/<use_case_name>/requirements.md` containing the verbatim
@@ -964,7 +964,7 @@ python api_logic_server_run.py
 - Use this as your main learning resource for understanding rules
 
 **For AI Code Generation:**
-- `docs/training/*.prompt` files contain patterns for AI assistants
+- `docs/context/*.prompt` files contain patterns for AI assistants
 - AI reads these BEFORE implementing logic
 - Not intended as primary human learning materials
 
@@ -975,15 +975,15 @@ Rule.sum(derive=Customer.Balance, as_sum_of=Order.AmountTotal)
 Rule.constraint(validate=Customer, as_condition=lambda row: row.Balance <= row.CreditLimit)
 ```
 
-**⚠️ CRITICAL: docs/training/ Folder Organization**
+**⚠️ CRITICAL: docs/context/ Folder Organization**
 
-The `docs/training/` folder contains ONLY universal, framework-level training materials:
+The `docs/context/` folder contains ONLY universal, framework-level training materials:
 - ✅ **Universal patterns** → `genai_logic_patterns.md`
 - ✅ **Implementation patterns** → `probabilistic_logic_guide.md`
 - ✅ **Code templates** → `probabilistic_template.py`
 - ✅ **API references** → `.prompt` files (logic_bank_api.md, etc.)
 
-**DO NOT add project-specific content to docs/training/**:
+**DO NOT add project-specific content to docs/context/**:
 - ❌ Project-specific instructions or configurations
 - ❌ Alembic migration guides specific to this project
 - ❌ File structures specific to basic_demo
@@ -994,7 +994,7 @@ The `docs/training/` folder contains ONLY universal, framework-level training ma
 - Project docs → `docs/` (outside training/)
 - Copilot instructions → `.github/copilot-instructions.md`
 
-See `docs/training/README.md` for complete organization rules.
+See `docs/context/README.md` for complete organization rules.
 
 **⚠️ MANDATORY WORKFLOW - BEFORE Implementing ANY Business Logic:**
 
@@ -1004,12 +1004,12 @@ STOP ✋
 WHEN USER PROVIDES A LOGIC PROMPT OR AN EAI/INTEGRATION/KAFKA PROMPT:
 
 STEP 1: Read these files (DO THIS FIRST - NOT OPTIONAL):
-   1. docs/training/logic_bank_patterns.md           (Foundation - READ FIRST)
-   2. docs/training/logic_bank_api.md                (Business Rules - READ SECOND)
-   3. docs/training/allocate.md                      (Allocation/Distribution - READ THIRD)
-   4. docs/training/probabilistic_logic.md           (AI Rules - READ FOURTH)
-   5. docs/training/RequestObjectPattern.md          (Integration services pattern - READ FIFTH)
-   6. docs/training/eai_subscribe.md                   (Kafka EAI Consume - READ SIXTH)
+   1. docs/context/logic_bank_patterns.md           (Foundation - READ FIRST)
+   2. docs/context/logic_bank_api.md                (Business Rules - READ SECOND)
+   3. docs/context/allocate.md                      (Allocation/Distribution - READ THIRD)
+   4. docs/context/probabilistic_logic.md           (AI Rules - READ FOURTH)
+   5. docs/context/RequestObjectPattern.md          (Integration services pattern - READ FIFTH)
+   6. docs/context/eai_subscribe.md                   (Kafka EAI Consume - READ SIXTH)
 
 STEP 2: Check for Allocate pattern BEFORE anything else:
    Ask: "Does an insert need to automatically CREATE child rows, each receiving
@@ -1021,7 +1021,7 @@ STEP 2: Check for Allocate pattern BEFORE anything else:
    - "charges flow to departments, then to GL accounts"  ← cascade Allocate
    - "allocate [payment/budget/bonus] to [orders/employees]"
    - "apply payment to invoices/orders [oldest/priority] first"
-   IF YES → Read docs/training/allocate.md fully, implement Allocate (not copy+formula)
+   IF YES → Read docs/context/allocate.md fully, implement Allocate (not copy+formula)
    IF NO  → Continue to Step 3
 
 STEP 2.5: Check for EAI Consume pattern:
@@ -1038,7 +1038,7 @@ STEP 2.5: Check for EAI Consume pattern:
    IF YES →
       ⛔ STOP. DO NOT WRITE ANY CODE YET.
       MANDATORY SEQUENCE — NO EXCEPTIONS:
-        1. Read docs/training/eai_subscribe.md IN FULL before writing a single line
+        1. Read docs/context/eai_subscribe.md IN FULL before writing a single line
         2. The 2-message design is NOT optional — never implement a single-transaction consumer
            ❌ FORBIDDEN: parse payload + persist domain rows in the same Kafka handler transaction
            ❌ FORBIDDEN: process_payload() called directly from the @bus.handle (Tx 1) handler
@@ -1173,7 +1173,7 @@ STEP 5: ⛔ Create `docs/requirements/<use_case_name>/requirements.md` — MANDA
 STEP 6: Implement the rules following the training patterns
 
 ⚠️ CRITICAL - NO EXCEPTIONS:
-   - Read all six training files before implementing
+   - Read all six context files before implementing
    - Identify the Allocate pattern (Step 2) before writing any logic
    - Identify the EAI Consume pattern (Step 2.5) before designing consumers
    - Identify the Request Pattern (Step 3) before creating any API
@@ -1185,28 +1185,28 @@ STEP 6: Implement the rules following the training patterns
 ✅ For integration side-effects (AI, email, Kafka, external APIs): use Request Pattern table + early_row_event + thin API wrapper
 ```
 
-**Training File Contents:**
+**Context File Contents:**
 
-1. **`docs/training/logic_bank_patterns.md`** - Foundation patterns for ALL rule types
+1. **`docs/context/logic_bank_patterns.md`** - Foundation patterns for ALL rule types
    - Event handler signatures (row, old_row, logic_row) - REQUIRED READING
    - Logging with logic_row.log() vs app_logger
    - Request Pattern with new_logic_row()
    - Rule API syntax dos and don'ts
    - Common anti-patterns to avoid
    
-2. **`docs/training/logic_bank_api.md`** - Business Rules API
+2. **`docs/context/logic_bank_api.md`** - Business Rules API
    - Rule.sum(), Rule.count(), Rule.formula(), Rule.constraint(), etc.
    - Complete API signatures with all parameters
    - References patterns file for implementation details
    
-3. **`docs/training/probabilistic_logic.md`** - AI Rules API
+3. **`docs/context/probabilistic_logic.md`** - AI Rules API
    - AI-driven value computation and intelligent selection
    - Intelligent selection patterns (supplier optimization, dynamic pricing, route selection)
    - Automatic audit trails and graceful fallbacks when API unavailable
    - References patterns file for general implementations
    - Works seamlessly with Business Rules
 
-4. **`docs/training/RequestObjectPattern.md`** - Integration services pattern
+4. **`docs/context/RequestObjectPattern.md`** - Integration services pattern
    - When to use Request Pattern vs other approaches
    - Request fields (input) + Response fields (output) + early_row_event (integration)
    - AI Intelligent Selection Pattern (supplier, carrier, pricing, routing)
@@ -1398,7 +1398,7 @@ curl -X PATCH http://localhost:5656/api/Customer/ALFKI/ \
 
 **Key Principle:** Constraint violations (code 2001) demonstrate that declarative business logic is working correctly - celebrate these as successes, not failures!
 
-See `docs/training/MCP_Copilot_Integration.md` for authentication workflows, JSON:API formats, and architecture details.
+See `docs/context/MCP_Copilot_Integration.md` for authentication workflows, JSON:API formats, and architecture details.
 
 ### API Interaction Best Practices
 
@@ -1493,7 +1493,7 @@ python3 -c "import json; data=json.load(open('customers.json')); print(data['dat
 
 ```
 STOP ✋
-READ docs/training/testing.md FIRST (555 lines - comprehensive guide)
+READ docs/context/testing.md FIRST (555 lines - comprehensive guide)
 
 This contains EVERY bug pattern from achieving 11/11 test success:
 - Rule #0: Test Repeatability (timestamps for uniqueness)
@@ -1509,7 +1509,7 @@ THEN create tests following patterns exactly.
 
 **Why This Matters:** AI-generated tests fail 80% of the time without reading this guide first. The training material documents every common mistake (circular imports, wrong filter format, null-unsafe constraints, step ordering, etc.) with exact fixes. This guide achieved 11/11 test success (100%) and contains all discovered patterns.
 
-**`docs/training/testing.md`** explains how to create Behave tests from declarative rules, execute test suites, and generate automated documentation with complete logic traceability.
+**`docs/context/testing.md`** explains how to create Behave tests from declarative rules, execute test suites, and generate automated documentation with complete logic traceability.
 
 **Key capabilities:**
 - **Create tests from rules** - Analyze declarative rules to generate appropriate test scenarios
@@ -1528,7 +1528,7 @@ See `test/api_logic_server_behave/` for examples and [published report](https://
 4. ❌ Step execution: `step_impl.execute_step()` → ✅ Use: `context.execute_steps('when Step')`
 5. ❌ Reusing test data → ✅ Create fresh with: `f"{name} {int(time.time()*1000)}"`
 
-**For detailed test creation patterns, see `docs/training/testing.md` which documents all critical rules including Rule #0.5 (Behave Step Ordering).**
+**For detailed test creation patterns, see `docs/context/testing.md` which documents all critical rules including Rule #0.5 (Behave Step Ordering).**
 
 #### Critical Learnings: Behave Logic Report Generation
 
@@ -1701,9 +1701,9 @@ Then, `npm install` and `npm start`
 
 Temporary restriction: security must be disabled.
 
-**IMPORTANT**: When working with React apps, ALWAYS read `docs/training` first. This file contains critical data access provider configuration that was built when the project was created. The data provider handles JSON:API communication and record context - ignore this at your peril.
+**IMPORTANT**: When working with React apps, ALWAYS read `docs/context` first. This file contains critical data access provider configuration that was built when the project was created. The data provider handles JSON:API communication and record context - ignore this at your peril.
 
-Customize using CoPilot chat, with `docs/training`.
+Customize using CoPilot chat, with `docs/context`.
 
 #### React Component Development Best Practices
 
@@ -1748,7 +1748,7 @@ Customize using CoPilot chat, with `docs/training`.
 
 ```
 STOP ✋
-Read docs/training/security.md FIRST — it contains the full DSL reference:
+Read docs/context/security.md FIRST — it contains the full DSL reference:
   - Roles class, DefaultRolePermission, Grant, GlobalFilter
   - NL → declaration mapping table
   - Complete example (basic_demo pattern)
@@ -1781,7 +1781,7 @@ Postgres `authdb`).
 
 For more on Keycloak: https://apilogicserver.github.io/Docs/Security-Keycloak/
 
-**Declaration example (see `docs/training/security.md` for full DSL):**
+**Declaration example (see `docs/context/security.md` for full DSL):**
 ```python
 # security/declare_security.py
 from security.system.authorization import Grant, DefaultRolePermission, GlobalFilter

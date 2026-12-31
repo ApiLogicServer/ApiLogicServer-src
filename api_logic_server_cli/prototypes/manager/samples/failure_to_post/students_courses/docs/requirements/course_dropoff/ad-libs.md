@@ -69,7 +69,7 @@ Anti-patterns confirmed clear:
 | Metric | Value |
 |---|---|
 | Strategy Used | 2-level Rule.count/sum bridge for enrolled_count; plain Rule.count for total_sessions_completed and active_alert_count; consecutive_absences streak + alert dispatch deliberately NOT implemented pending a write-path decision |
-| CE Files Loaded | `.github/copilot-instructions.md` (Executable Requirements + full project CE, via CLAUDE.md; includes this project's own prior build cited back as a governance case — see below), `docs/training/logic_bank_api.md` (full, via CLAUDE.md) |
+| CE Files Loaded | `.github/copilot-instructions.md` (Executable Requirements + full project CE, via CLAUDE.md; includes this project's own prior build cited back as a governance case — see below), `docs/context/logic_bank_api.md` (full, via CLAUDE.md) |
 | Schema Read First | Yes — `database/models.py` read before any logic file written |
 | Sample Data Read | N/A — no `message_formats/*`, not an EAI use case |
 | Subagent Used | No — single pass |

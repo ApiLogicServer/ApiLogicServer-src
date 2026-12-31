@@ -174,7 +174,7 @@ The GenAI-Logic `create` command also builds test services and Context Engineeri
 
 ### Authoring
 
-1. Copilot loads Context Engineering (`.github/copilot-instructions.md`, `docs/training`)
+1. Copilot loads Context Engineering (`.github/copilot-instructions.md`, `docs/context`)
 2. Invokes `genai-logic create --project_name=demo_customs_surtax ...` to scaffold the project — database, models, API, Admin App — all runnable, but no logic yet
 3. Copilot then, under the guidance of Context Engineering:
     * Translates the prompt's business rules into declarative rules (`logic/logic_discovery`, *not FrankenCode*)

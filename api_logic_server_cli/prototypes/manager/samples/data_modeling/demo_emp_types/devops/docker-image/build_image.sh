@@ -10,7 +10,7 @@
 #    $ sh devops/docker-image/build_image.sh .
 
 CONTAINER_CLI=${CONTAINER_CLI:-docker}   # docker or podman:  export CONTAINER_CLI=podman
-projectname="demoemptypes"  # lower case, only
+projectname="trialemptypesir"  # lower case, only
 repositoryname="apilogicserver"
 version="1.0.0"
 

@@ -1,6 +1,6 @@
 """
 Only an admin changes the controls: the settings (sys_config), the states and transitions of the process, and the
-credit limit the rules check (docs/training/tasks_and_timers.md, section 1, guard 11). Not in the requirements:
+credit limit the rules check (docs/context/tasks_and_timers.md, section 1, guard 11). Not in the requirements:
 logged in docs/requirements/ad-libs.md.
 """
 from flask import has_request_context

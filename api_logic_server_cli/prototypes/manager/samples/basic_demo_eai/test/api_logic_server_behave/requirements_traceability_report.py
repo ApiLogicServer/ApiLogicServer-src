@@ -3190,7 +3190,7 @@ More: [Logic Log](https://apilogicserver.github.io/Docs/Logic-Debug/#logic-log).
 <details markdown>
 <summary>{{howto_title}}</summary>
 
-**1. Have AI create them.** This project's context tells your AI assistant how (`.github/copilot-instructions.md`, `docs/training/testing.md`). Just say:
+**1. Have AI create them.** This project's context tells your AI assistant how (`.github/copilot-instructions.md`, `docs/context/testing.md`). Just say:
 
 ```
 create tests from rules
@@ -3199,7 +3199,7 @@ create tests from rules
 The assistant reads `database/models.py`, the logic files and the custom APIs, then writes `.feature` files and step implementations under `test/api_logic_server_behave/features/`. Then say `run the tests` and `run the requirements traceability report` and the assistant does both.
 
 {{feature_prompt}}
-**2. You can also define tests manually.** Add a `<name>.feature` file (Gherkin) under `test/api_logic_server_behave/features/` and its steps under `features/steps/`. The steps call the running API, so tests exercise the same rules as any client. See `docs/training/testing.md` for the patterns that keep tests repeatable.
+**2. You can also define tests manually.** Add a `<name>.feature` file (Gherkin) under `test/api_logic_server_behave/features/` and its steps under `features/steps/`. The steps call the running API, so tests exercise the same rules as any client. See `docs/context/testing.md` for the patterns that keep tests repeatable.
 
 **Or run them yourself** (server running, from `test/api_logic_server_behave`):
 
@@ -3541,7 +3541,7 @@ def _pkg_version(*names) -> str:
 
 
 def _file_version(path: Path) -> str:
-    """ the version line of a CE or training file (front matter 'version:' or '# Version:') """
+    """ the version line of a CE or context file (front matter 'version:' or '# Version:') """
     m = re.search(r'^#?\s*[Vv]ersion:\s*([\d.]+)', _read(path), re.M)
     return m.group(1) if m else ""
 
@@ -3834,7 +3834,8 @@ def sec_modernization(root: Path, rules: list) -> list:
     versions = [("genai-logic", _pkg_version("ApiLogicServer", "apilogicserver", "genai-logic")),
                 ("LogicBank", _pkg_version("logicbank", "LogicBank")),
                 ("project CE", _file_version(root / ".github" / "copilot-instructions.md")),
-                ("logic_bank_api.md", _file_version(root / "docs" / "training" / "logic_bank_api.md"))]
+                ("logic_bank_api.md", _file_version(root / "docs" / "context" / "logic_bank_api.md")
+                 or _file_version(root / "docs" / "training" / "logic_bank_api.md"))]   # docs/training: projects created before Dec 2026
     project_adlibs = _read(req_root / "ad-libs.md")
     for inventory_path in inventories:
         process = inventory_path.parent.name
@@ -3893,7 +3894,7 @@ def sec_modernization(root: Path, rules: list) -> list:
         overlay = re.search(r'Overlay \(Project Context Engineering\):\*\*\s*`([^`]+)`(?:[^\n]*\n\s*- Overlay files:\s*(.+))?',
                             _read(req_root / "project_creation_report.md"))
         if overlay and overlay.group(2):    # a creation report before 2.30's CLI named the folder even when it held only its readme
-            rows.append(("Overlay", f"⚠ training files overlaid from `{overlay.group(1)}`: {overlay.group(2).strip()}. "
+            rows.append(("Overlay", f"⚠ context files overlaid from `{overlay.group(1)}`: {overlay.group(2).strip()}. "
                          "An overlay can change what every build does."))
         why_not = re.search(r'(?is)why not rules(.*?)(?:\n#|\n\*\*Phase|\Z)', adlibs)
         if why_not:

@@ -37,9 +37,9 @@
             ],
             "fields": [
                 "id",
-                "Type",
                 "name",
                 "dept_id",
+                "Type",
                 "salary",
                 "hours_worked",
                 "hourly_rate",
@@ -57,9 +57,9 @@
             ],
             "filterable": [
                 "id",
-                "Type",
                 "name",
                 "dept_id",
+                "Type",
                 "salary",
                 "hours_worked",
                 "hourly_rate",
@@ -108,14 +108,14 @@
             "fields": [
                 "id",
                 "employee_id",
-                "amount",
-                "customer_name"
+                "customer_name",
+                "amount"
             ],
             "filterable": [
                 "id",
                 "employee_id",
-                "amount",
-                "customer_name"
+                "customer_name",
+                "amount"
             ]
         },
         {

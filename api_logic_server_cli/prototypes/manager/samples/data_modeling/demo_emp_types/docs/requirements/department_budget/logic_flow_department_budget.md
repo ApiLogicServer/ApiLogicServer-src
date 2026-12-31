@@ -25,8 +25,15 @@
 ```
 Feature: Department Budget
 
-Departments have a name and a budget. Department.total_salary = sum of Employee.salary (all types). Department.total_salary must not exceed Department.budget. A user with the manager role may exceed the budget; other users may not.
+Departments have a name and a budget.
+Department.total_salary = sum of Employee.salary (all types).
+Department.total_salary must not exceed Department.budget.
+A user with the manager role may exceed the budget; other users may not.
+
+version: 1.0
+created: 2026-12-31T05:55:00Z
+created_by: claude-opus-5-5 (implement reqs trial, demo_emp_types)
 ```
 
 ---
-_Generated 2026-11-07 16:52_
+_Generated 2026-12-30 22:04_

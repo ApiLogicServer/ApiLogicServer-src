@@ -104,7 +104,7 @@ Loop 2:
 
 ### 🟡 FYI
 - `logic/logic_discovery/check_credit.py` — "less than the credit limit" implemented as `<=` per the CE's standing boundary-operator convention (not strict `<`).
-- `logic/logic_discovery/send_email.py` — used `Rule.after_flush_row_event` (fire-and-forget, per `RequestObjectPattern.md`'s `SysEmail` worked example) rather than `commit_row_event`, since the two project training files name different event types for this exact pattern and `RequestObjectPattern.md` is the more detailed/authoritative one for this table shape.
+- `logic/logic_discovery/send_email.py` — used `Rule.after_flush_row_event` (fire-and-forget, per `RequestObjectPattern.md`'s `SysEmail` worked example) rather than `commit_row_event`, since the two project context files name different event types for this exact pattern and `RequestObjectPattern.md` is the more detailed/authoritative one for this table shape.
 - `database/models.py` / `database/mcp_models.py` — MCP client (3rd prompt section) implemented entirely via the project's own `genai-logic genai-add-mcp-client` CLI command rather than hand-authored rules, per `integration/mcp/readme-mcp.md`'s explicit instruction; no custom logic was written for this section.
 
 </details>

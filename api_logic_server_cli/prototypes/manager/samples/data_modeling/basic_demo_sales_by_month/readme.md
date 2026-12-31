@@ -67,7 +67,7 @@ python basic_demo_sales_by_month/docs/generators/logic_diagram_gv.py place_order
 Rules 5 and 6 are the `insert_parent` buckets this project is about — `SalesRepTotal.total_amount`
 and `SalesRepTotal.order_count`, both auto-creating the parent bucket row on first reference. See
 `docs/requirements/place_order/logic_flow_place_order.md` for this same diagram+legend with the
-full requirement text, and `docs/training/logic_diagrams/logic_diagram.md` for how to read the
+full requirement text, and `docs/context/logic_diagrams/logic_diagram.md` for how to read the
 diagram and how to regenerate it after changing logic.
 
 **What it does *not* show:** `Order.CreatedOnYearMonth` — the bucket key's derived component —

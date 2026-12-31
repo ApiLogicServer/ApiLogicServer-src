@@ -13,7 +13,7 @@ This project's scaffold:
 
 - **Base template:** `/Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/venv/lib/python3.13/site-packages/api_logic_server_cli/prototypes/base` (always the foundation - every project starts here)
 - **Overlay:** none - this project is the unmodified base template
-- **Overlay (Project Context Engineering):** `/Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/system/project_context_engineering` (training file additions/overrides copied into `docs/training/` - see this project's `docs/training/$readme.md` for the exact overlay timestamp/version)
+- **Overlay (Project Context Engineering):** `/Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/system/project_context_engineering` (context file additions/overrides copied into `docs/context/` - see this project's `docs/context/$readme.md` for the exact overlay timestamp/version)
 
 The scaffold provides, out of the box:
 
@@ -84,17 +84,17 @@ Manager CE's Method 4 STEP 1b (partial interview) → STEP 4 pre-DDL analysis se
    module named 'config'`, and creating the missing `logs/` directory)
 8. Per-use-case requirements docs written (see Use Cases above)
 
-## CE/Training Files Read (self-reported, STEP 5d)
+## CE/Context Files Read (self-reported, STEP 5d)
 
 *(files actually loaded this run, in order; no additional reads were performed solely to
 produce this list)*
 
 - `library_rfi/.github/copilot-instructions.md` — STEP 3, project CE (project header
   v3.6 + base template CE v3.38)
-- `library_rfi/docs/training/logic_bank_api.md` — STEP 3, rule API reference (read in
+- `library_rfi/docs/context/logic_bank_api.md` — STEP 3, rule API reference (read in
   full twice across the session due to a context-compaction boundary)
-- `library_rfi/docs/training/implement_requirements.md` — STEP 3, schema conventions
-- `library_rfi/docs/training/logic_bank_patterns.md` — STEP 3, implementation patterns
-- `library_rfi/docs/training/RequestObjectPattern.md` — STEP 3, integration pattern
+- `library_rfi/docs/context/implement_requirements.md` — STEP 3, schema conventions
+- `library_rfi/docs/context/logic_bank_patterns.md` — STEP 3, implementation patterns
+- `library_rfi/docs/context/RequestObjectPattern.md` — STEP 3, integration pattern
   (determined not applicable to this domain)
 - `library_rfi/CLAUDE.md` — confirms the two `@`-imports above

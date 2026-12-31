@@ -13,7 +13,7 @@ This project's scaffold:
 
 - **Base template:** `/Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/venv/lib/python3.13/site-packages/api_logic_server_cli/prototypes/base` (always the foundation - every project starts here)
 - **Overlay:** none - this project is the unmodified base template
-- **Overlay (Project Context Engineering):** `/Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/system/project_context_engineering` (training file additions/overrides copied into `docs/training/` - see this project's `docs/training/$readme.md` for the exact overlay timestamp/version)
+- **Overlay (Project Context Engineering):** `/Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/system/project_context_engineering` (context file additions/overrides copied into `docs/context/` - see this project's `docs/context/$readme.md` for the exact overlay timestamp/version)
 
 The scaffold provides, out of the box:
 
@@ -63,11 +63,11 @@ python ../system/ApiLogicServer-Internal-Dev/logic_diagram_gv.py demo_eai_modern
 cd test/api_logic_server_behave && python behave_run.py --outfile=logs/behave.log && python requirements_traceability_report.py run
 ```
 
-## CE/Training Files Read
+## CE/Context Files Read
 
 In order: Manager `.github/copilot-instructions.md` (preloaded); `system/modernization/extraction.md` (sections 5-6);
 project `.github/copilot-instructions.md` (Executable Requirements, Verify Message Subscriptions, Create/Run Tests, Logic
-Diagram, Security, B2B sections; ~250 KB file, read in parts); `docs/training/implement_requirements.md` (~70 KB);
-`docs/training/logic_bank_api.md` (~128 KB, preloaded by CLAUDE.md); `docs/training/eai_subscribe.md` (~51 KB);
-`docs/training/security.md` (~13 KB); `docs/training/logic_bank_patterns.md` (outline only); `docs/training/testing.md`
+Diagram, Security, B2B sections; ~250 KB file, read in parts); `docs/context/implement_requirements.md` (~70 KB);
+`docs/context/logic_bank_api.md` (~128 KB, preloaded by CLAUDE.md); `docs/context/eai_subscribe.md` (~51 KB);
+`docs/context/security.md` (~13 KB); `docs/context/logic_bank_patterns.md` (outline only); `docs/context/testing.md`
 (workflow, running, rules sections).

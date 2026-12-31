@@ -41,7 +41,7 @@ If BASE_URL is not set:
     - nothing reachable             -> raises LLMNotAvailable
 
 Callers should catch LLMError and use their deterministic fallback (see the supplier-selection pattern in
-docs/training/probabilistic_logic.md).  This client never installs or downloads anything.
+docs/context/probabilistic_logic.md).  This client never installs or downloads anything.
 
 Azure OpenAI and Google Vertex AI are NOT supported yet - their auth differs (Azure: api-key header, deployment
 in the URL; Vertex: Google Cloud tokens) and they cannot be tested without a cloud account, so they are stubs.

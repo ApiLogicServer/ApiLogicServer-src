@@ -119,7 +119,7 @@
 
   Searched for 2 patterns, read 5 files (ctrl+o to expand)
   ⎿  Loaded CLAUDE.md
-  ⎿  Loaded docs/training/logic_bank_api.md
+  ⎿  Loaded docs/context/logic_bank_api.md
 
 ⏺ Now applying the schema changes needed for the rules (bridging
   Course.enrolled_count through ClassSchedule, and adding the
@@ -915,7 +915,7 @@
 
   Read 1 file (ctrl+o to expand)
   ⎿  Loaded students_courses/CLAUDE.md
-  ⎿  Loaded students_courses/.github/copilot-instructions.md  ⎿  Loaded students_courses/docs/training/logic_bank_api.md
+  ⎿  Loaded students_courses/.github/copilot-instructions.md  ⎿  Loaded students_courses/docs/context/logic_bank_api.md
 
 ⏺ This session's own earlier work already fed back into the project's checked-in
   CE — it now cites a "student_courses, Sep 2026" case (matching exactly what I

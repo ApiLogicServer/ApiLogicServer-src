@@ -4,7 +4,7 @@ Feature: Subscribe to Kafka and persist shipments
 
 
 ```
-Read `docs/training/eai_subscribe.md`, then:
+Read `docs/context/eai_subscribe.md`, then:
 
 Subscribe to Kafka topic `isdc`. Each message is a CIMCorp shipment XML.
 

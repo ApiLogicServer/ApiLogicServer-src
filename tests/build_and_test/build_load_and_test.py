@@ -1365,8 +1365,10 @@ print(f'  Creates other projects')
 print(f'  Creates Docker projects ')
 print('\n')
 
-# this is because vsc sometimes reset the current run config, so trying a test launches blt (10 minutes..)
-if (len(sys.argv) == 2 and 'confirm' in sys.argv[1]) or (len(sys.argv) == 3 and 'confirm' in sys.argv[2]):
+# Ask before a 10+ minute run, whenever a person is at a terminal: VS Code sometimes resets the current run config, and
+# its Run button or F5 can start this file with no arguments (it used to ask only when launched with 'confirm').
+# Unattended runs pass 'no-confirm'. The old 'confirm' argument is still accepted, and changes nothing.
+if sys.stdin.isatty() and 'no-confirm' not in sys.argv:
     # input string
     result = input('Press Enter to continue (or Ctl-c) > ')
     if result == "x":
@@ -1868,7 +1870,7 @@ if Config.do_allocation_test:
 if Config.do_ai_generated_logic_test:
     def test_ai_generated_logic():
         """
-        Confidence test for the rules CE (docs/training/logic_bank_api.md, allocate.md):
+        Confidence test for the rules CE (docs/context/logic_bank_api.md, allocate.md):
         create a project from allocate_dept_account_demo's known-good schema, withhold
         ONLY charge_distribution.py (the cascade Allocate logic), have Claude Code write
         it fresh (headless, `claude -p`) reading the project's own CE the same way a live
@@ -1882,7 +1884,7 @@ if Config.do_ai_generated_logic_test:
         do not revert to it. That command is a separate, older, OpenAI-only pipeline
         (genai_logic_builder.py) that builds its prompt from docs/*.prompt / docs/*.response
         files at the top of docs/ (a convention from the old `genai`/WebGenAI creation flow)
-        and never reads docs/training/logic_bank_api.md or allocate.md at all. A project
+        and never reads docs/context/logic_bank_api.md or allocate.md at all. A project
         created via plain `ApiLogicServer create --db_url=...` (like this one) has none of
         those docs/*.prompt files, so get_learnings_and_data_model() silently builds an
         near-empty message list — the command "succeeds" (exit 0) and writes nothing,
@@ -1925,14 +1927,14 @@ if Config.do_ai_generated_logic_test:
 
         # Claude Code (headless) writes charge_distribution.py from the cascade-allocation
         # prompt clause only (schema, constraints, and rollups already exist). Runs from
-        # inside the project dir so relative reads (docs/training/logic_bank_api.md,
-        # docs/training/allocate.md) resolve exactly as they would in a live session.
+        # inside the project dir so relative reads (docs/context/logic_bank_api.md,
+        # docs/context/allocate.md) resolve exactly as they would in a live session.
         allocation_ai_prompt_path = install_api_logic_server_path.joinpath(
             'system/ApiLogicServer-Internal-Dev/allocation_ai_logic_test.prompt.md')
         with open(allocation_ai_prompt_path, 'r') as f:
             allocation_ai_prompt_text = f.read()
         claude_instructions = (
-            'Read docs/training/logic_bank_api.md and docs/training/allocate.md in full '
+            'Read docs/context/logic_bank_api.md and docs/context/allocate.md in full '
             'before writing any code — allocate.md documents the Allocate extension '
             '(cascade/two-level variant) this task requires. Then implement the following '
             'requirement as logic/logic_discovery/charge_distribution.py, following the '
@@ -2070,7 +2072,7 @@ if Config.do_ai_generated_full_prompt_test:
         itself makes the task HARDER, not easier: the AI correctly wrote the two-level cascade
         (exactly what it was asked for) but omitted 3 Rule.sum rollups and 1 constraint that
         the isolated prompt never mentioned — even though they're implied by the full domain
-        narrative and were the exact thing docs/training's Aug 15 "before-you're-done"
+        narrative and were the exact thing docs/context's Aug 15 "before-you're-done"
         self-check (base CE v3.37/3.38) was added to catch. This test checks the opposing
         hypothesis (Val, Aug 18 2026): does giving the AI the FULL prompt — same narrative
         breadth as a live Method 4 session, schema included — reinforce the model into
@@ -2107,7 +2109,7 @@ if Config.do_ai_generated_full_prompt_test:
             against the live API + logs/als.log rule-fire trace — the same ad-hoc sanity check
             a live Method 4 session naturally does when asked to confirm logic works. Cheap:
             one headless call total, no second CE-reading pass, no .feature/step authoring.
-          True: a SECOND headless pass reads docs/training/testing.md and writes a full Behave
+          True: a SECOND headless pass reads docs/context/testing.md and writes a full Behave
             suite from the rules it just built, which is then run as the oracle. This is the
             only BLT coverage of AI-driven Behave-suite generation itself (a documented
             capability — "Testing: Create Behave tests with requirements traceability" — that
@@ -2128,16 +2130,16 @@ if Config.do_ai_generated_full_prompt_test:
 
         # Claude Code (headless) implements the WHOLE domain prompt — DDL, rebuild, all logic
         # files — the same Method 4 sequence (Manager CE STEP 3/4) a live session would follow,
-        # reading the project's own CE + docs/training the same way a real session would.
+        # reading the project's own CE + docs/context the same way a real session would.
         # Needs Bash (sqlite3, genai-logic rebuild-from-database, seed) in addition to the
         # file-editing tools AllocationAI's narrower task needed.
         allocation_prompt_path = install_api_logic_server_path.joinpath('samples/prompts/allocation.prompt.md')
         with open(allocation_prompt_path, 'r') as f:
             allocation_prompt_text = f.read()
         claude_instructions = (
-            'Read .github/copilot-instructions.md (project CE), docs/training/implement_requirements.md, '
-            'docs/training/logic_bank_api.md, docs/training/logic_bank_patterns.md, and '
-            'docs/training/RequestObjectPattern.md in full before writing any code. Then implement the '
+            'Read .github/copilot-instructions.md (project CE), docs/context/implement_requirements.md, '
+            'docs/context/logic_bank_api.md, docs/context/logic_bank_patterns.md, and '
+            'docs/context/RequestObjectPattern.md in full before writing any code. Then implement the '
             'following domain requirements end to end: design the schema (DDL), run '
             'rebuild-from-database, and write all logic files under logic/logic_discovery/ following '
             'this project\'s System Creation Services workflow (constants -> SysConfig, lookups -> FK, '
@@ -2183,11 +2185,11 @@ if Config.do_ai_generated_full_prompt_test:
         try:
             if Config.do_ai_generated_full_prompt_test_with_behave:
                 # SLOW PATH: second headless pass writes a Behave suite for the rules it just
-                # wrote (docs/training/testing.md, this project's own copy — see class docstring
+                # wrote (docs/context/testing.md, this project's own copy — see class docstring
                 # for why this replaces reusing allocate_dept_account_demo's fixture). This is
                 # the only BLT coverage of AI-driven Behave-suite generation itself.
                 behave_test_instructions = (
-                    'Read docs/training/testing.md in full before writing any code. Then create Behave '
+                    'Read docs/context/testing.md in full before writing any code. Then create Behave '
                     'tests (following that guide\'s conventions exactly) that verify the cascade-allocation '
                     'logic you just implemented in logic/logic_discovery/ against this requirement:\n\n'
                     f'{allocation_prompt_text}\n\n'

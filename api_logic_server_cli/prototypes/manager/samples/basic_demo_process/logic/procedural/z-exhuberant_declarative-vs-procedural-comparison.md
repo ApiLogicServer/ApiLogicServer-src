@@ -516,7 +516,7 @@ Rule.formula(derive=models.Item.amount, as_expression=lambda row: row.quantity *
 **GenAI-Logic solution:**
 - Copilot generates rules (not procedural code) through natural language
 - LogicBank engine provides automatic dependency management and correctness
-- **Transparent integration:** `basic_demo/.github/copilot-instructions.md` and `basic_demo/docs/training/` enable Copilot to translate requirements → rules seamlessly
+- **Transparent integration:** `basic_demo/.github/copilot-instructions.md` and `basic_demo/docs/context/` enable Copilot to translate requirements → rules seamlessly
 - **Result:** You focus on business requirements and complex technical issues; Copilot + LogicBank handle the business logic plumbing correctly
 
 **Key benefit:**  

@@ -58,13 +58,13 @@ Error-correction loops (fixes to code the run itself wrote, not departures from 
 1. Manager `.github/copilot-instructions.md` (level 1 sequence)
 2. `samples/requirements/demo_eai/create_script.txt` and `docs/requirements/demo_eai/*`
 3. Project `.github/copilot-instructions.md`
-4. `docs/training/implement_requirements.md`
-5. `docs/training/logic_bank_api.md`
-6. `docs/training/logic_bank_patterns.md`
-7. `docs/training/logic_patterns.md`
-8. `docs/training/eai_subscribe.md`
-9. `docs/training/queries_dashboards.md`
-10. `docs/training/testing.md`
+4. `docs/context/implement_requirements.md`
+5. `docs/context/logic_bank_api.md`
+6. `docs/context/logic_bank_patterns.md`
+7. `docs/context/logic_patterns.md`
+8. `docs/context/eai_subscribe.md`
+9. `docs/context/queries_dashboards.md`
+10. `docs/context/testing.md`
 
 &nbsp;
 

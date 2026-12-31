@@ -43,7 +43,7 @@ Add the MCP client, so I can enter requests like this in the Admin App (SysMcp):
    prompt named it explicitly, and it already has the Customer/Order/Item/Product schema the
    Check Credit clause needs.
 3. Read the project CE (`.github/copilot-instructions.md`, full file) and the auto-loaded
-   `docs/training/logic_bank_api.md` (via the project's `CLAUDE.md` @-include).
+   `docs/context/logic_bank_api.md` (via the project's `CLAUDE.md` @-include).
 4. Inspected `basic_demo.sqlite`'s existing schema — confirmed `Customer.balance`,
    `credit_limit`, `email`, `email_opt_out`; `Order.CreatedOn`, `date_shipped`,
    `amount_total`; `Item.quantity`, `amount`, `unit_price`; `Product.unit_price` all already

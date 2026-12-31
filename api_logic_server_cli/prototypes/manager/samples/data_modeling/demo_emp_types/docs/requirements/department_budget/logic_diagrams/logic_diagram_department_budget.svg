@@ -1,59 +1,61 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="403pt" height="224pt" viewBox="18.80 18.80 403.40 224.40">
-<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(28.8 233.55)">
+<svg xmlns="http://www.w3.org/2000/svg" width="440pt" height="202pt" viewBox="18.80 18.80 440.40 202.40">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(28.8 211.55)">
 <title>logic</title>
-<polygon fill="white" stroke="none" points="-28.8,28.8 -28.8,-233.55 412.3,-233.55 412.3,28.8 -28.8,28.8" />
-<text xml:space="preserve" text-anchor="start" x="8" y="-189.4" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="13.00">Logic Diagram — demo_emp_types  [department_budget]</text>
+<polygon fill="white" stroke="none" points="-28.8,28.8 -28.8,-211.55 449.05,-211.55 449.05,28.8 -28.8,28.8" />
+<text xml:space="preserve" text-anchor="start" x="26.38" y="-167.4" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="13.00">Logic Diagram — demo_emp_types  [department_budget]</text>
 
 <g id="node1" class="node">
 <title>TRIGGER</title>
-<polygon fill="#e8f5e9" stroke="none" points="11.62,-5.5 11.62,-38.5 141.38,-38.5 141.38,-5.5 11.62,-5.5" />
-<text xml:space="preserve" text-anchor="start" x="20.62" y="-20.05" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#27ae60">⚡ Employee inserted</text>
-<polygon fill="none" stroke="#27ae60" stroke-width="2" points="12.62,-6.5 12.62,-37.5 140.38,-37.5 140.38,-6.5 12.62,-6.5" />
+<polygon fill="#e8f5e9" stroke="none" points="8,-5.5 8,-38.5 137.75,-38.5 137.75,-5.5 8,-5.5" />
+<text xml:space="preserve" text-anchor="start" x="17" y="-20.05" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#27ae60">⚡ Employee inserted</text>
+<polygon fill="none" stroke="#27ae60" stroke-width="2" points="9,-6.5 9,-37.5 136.75,-37.5 136.75,-6.5 9,-6.5" />
 </g>
 
 <g id="node3" class="node">
 <title>Employee</title>
-<polygon fill="#4a6fa5" stroke="none" points="287.62,-23 287.62,-39 349.38,-39 349.38,-23 287.62,-23" />
-<text xml:space="preserve" text-anchor="start" x="289.62" y="-27.55" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="white"> Employee </text>
-<polygon fill="#b8cce8" stroke="none" points="287.62,-5 287.62,-23 297.04,-23 297.04,-5 287.62,-5" />
-<text xml:space="preserve" text-anchor="start" x="290.83" y="-11" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
-<polygon fill="#dbe4f0" stroke="none" points="297.04,-5 297.04,-23 339.96,-23 339.96,-5 297.04,-5" />
-<text xml:space="preserve" text-anchor="start" x="300.04" y="-11" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> salary </text>
-<polygon fill="#b8cce8" stroke="none" points="339.96,-5 339.96,-23 349.38,-23 349.38,-5 339.96,-5" />
-<text xml:space="preserve" text-anchor="start" x="343.17" y="-11" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
-<polygon fill="none" stroke="#4a6fa5" points="286.62,-4 286.62,-40 350.38,-40 350.38,-4 286.62,-4" />
+<polygon fill="#4a6fa5" stroke="none" points="226,-23 226,-39 287.75,-39 287.75,-23 226,-23" />
+<text xml:space="preserve" text-anchor="start" x="228" y="-27.55" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="white"> Employee </text>
+<polygon fill="#b8cce8" stroke="none" points="226,-5 226,-23 235.42,-23 235.42,-5 226,-5" />
+<text xml:space="preserve" text-anchor="start" x="229.21" y="-11" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#dbe4f0" stroke="none" points="235.42,-5 235.42,-23 278.33,-23 278.33,-5 235.42,-5" />
+<text xml:space="preserve" text-anchor="start" x="238.42" y="-11" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> salary </text>
+<polygon fill="#b8cce8" stroke="none" points="278.33,-5 278.33,-23 287.75,-23 287.75,-5 278.33,-5" />
+<text xml:space="preserve" text-anchor="start" x="281.54" y="-11" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="none" stroke="#4a6fa5" points="225,-4 225,-40 288.75,-40 288.75,-4 225,-4" />
 </g>
 
 <g id="edge2" class="edge">
 <title>TRIGGER-&gt;Employee</title>
-<path fill="none" stroke="#27ae60" stroke-width="2" d="M149.29,-22C188.34,-22 227.39,-22 266.44,-22" />
-<polygon fill="#27ae60" stroke="#27ae60" stroke-width="2" points="276.4,-22 266.4,-26.5 273.84,-22.5 266.4,-22.5 266.4,-22 266.4,-21.5 273.84,-21.5 266.4,-17.5 276.4,-22" />
+<path fill="none" stroke="#27ae60" stroke-width="2" d="M145.47,-22C165.29,-22 185.11,-22 204.93,-22" />
+<polygon fill="#27ae60" stroke="#27ae60" stroke-width="2" points="214.84,-22 204.84,-26.5 212.27,-22.5 204.84,-22.5 204.84,-22 204.84,-21.5 212.27,-21.5 204.84,-17.5 214.84,-22" />
 </g>
 
 <g id="node2" class="node">
 <title>Department</title>
-<polygon fill="#4a6fa5" stroke="none" points="288.12,-160.25 288.12,-176.25 368.88,-176.25 368.88,-160.25 288.12,-160.25" />
-<text xml:space="preserve" text-anchor="start" x="294.75" y="-164.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="white"> Department </text>
-<polygon fill="#b8cce8" stroke="none" points="288.12,-142.25 288.12,-160.25 295.12,-160.25 295.12,-142.25 288.12,-142.25" />
-<text xml:space="preserve" text-anchor="start" x="290.12" y="-148.25" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
-<polygon fill="#dbe4f0" stroke="none" points="295.12,-142.25 295.12,-160.25 361.88,-160.25 361.88,-142.25 295.12,-142.25" />
-<text xml:space="preserve" text-anchor="start" x="298.12" y="-148.25" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> total_salary </text>
-<polygon fill="#b8cce8" stroke="none" points="361.88,-142.25 361.88,-160.25 368.88,-160.25 368.88,-142.25 361.88,-142.25" />
-<text xml:space="preserve" text-anchor="start" x="363.88" y="-148.25" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
-<polygon fill="none" stroke="#c0392b" stroke-width="3" points="286.62,-140.75 286.62,-177.75 370.38,-177.75 370.38,-140.75 286.62,-140.75" />
+<polygon fill="#4a6fa5" stroke="none" points="226.5,-138.25 226.5,-154.25 409.25,-154.25 409.25,-138.25 226.5,-138.25" />
+<text xml:space="preserve" text-anchor="start" x="284.12" y="-142.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="white"> Department </text>
+<polygon fill="#b8cce8" stroke="none" points="226.5,-120.25 226.5,-138.25 233.5,-138.25 233.5,-120.25 226.5,-120.25" />
+<text xml:space="preserve" text-anchor="start" x="228.5" y="-126.25" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#dbe4f0" stroke="none" points="233.5,-120.25 233.5,-138.25 402.25,-138.25 402.25,-120.25 233.5,-120.25" />
+<text xml:space="preserve" text-anchor="start" x="236.5" y="-125.8" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> total_salary </text>
+<text xml:space="preserve" text-anchor="start" x="297.25" y="-125.8" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<text xml:space="preserve" text-anchor="start" x="300.25" y="-125.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#e67e22">= sum(Employee.salary)</text>
+<polygon fill="#b8cce8" stroke="none" points="402.25,-120.25 402.25,-138.25 409.25,-138.25 409.25,-120.25 402.25,-120.25" />
+<text xml:space="preserve" text-anchor="start" x="404.25" y="-126.25" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="none" stroke="#c0392b" stroke-width="3" points="225,-118.75 225,-155.75 410.75,-155.75 410.75,-118.75 225,-118.75" />
 </g>
 
 <g id="edge1" class="edge">
 <title>Employee-&gt;Department</title>
-<path fill="none" stroke="#e0e0e0" stroke-width="0.7" d="M269.49,-39.16C240.86,-51.55 212.8,-70.68 226.5,-95.25 237.55,-115.06 257.68,-129.43 277.16,-139.39" />
-<polygon fill="#e0e0e0" stroke="#e0e0e0" stroke-width="0.7" points="269.29,-39.25 280.25,-39.63 274.13,-37.27 278.33,-35.56 278.33,-35.56 278.33,-35.56 274.13,-37.27 276.84,-31.3 269.29,-39.25" />
+<path fill="none" stroke="#e0e0e0" stroke-width="0.7" d="M208.9,-46.99C194.54,-57.49 184.75,-70.53 193.88,-84.25 202.15,-96.69 214.03,-106.16 227.21,-113.37" />
+<polygon fill="#e0e0e0" stroke="#e0e0e0" stroke-width="0.7" points="208.74,-47.1 219.56,-45.31 213.1,-44.2 216.88,-41.69 216.88,-41.69 216.88,-41.69 213.1,-44.2 214.58,-37.81 208.74,-47.1" />
 </g>
 
 <g id="edge3" class="edge">
 <title>Employee:Employee_salary_w-&gt;Department:Department_total_salary_w</title>
-<path fill="none" stroke="#444444" stroke-width="2" stroke-dasharray="5,2" d="M286.62,-14C234.01,-14 283.55,-75.06 290.77,-129.13" />
-<polygon fill="#444444" stroke="#444444" stroke-width="2" points="291.45,-138.82 286.26,-129.16 290.78,-136.3 290.25,-128.88 290.75,-128.84 291.25,-128.81 291.77,-136.23 295.24,-128.53 291.45,-138.82" />
-<text xml:space="preserve" text-anchor="middle" x="283.71" y="-85.75" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#444444">1</text>
+<path fill="none" stroke="#444444" stroke-width="2" stroke-dasharray="5,2" d="M225,-14C182.19,-14 221.82,-62.81 228.95,-106.96" />
+<polygon fill="#444444" stroke="#444444" stroke-width="2" points="229.79,-116.82 224.45,-107.24 229.07,-114.31 228.44,-106.9 228.94,-106.86 229.44,-106.82 230.07,-114.23 233.42,-106.47 229.79,-116.82" />
+<text xml:space="preserve" text-anchor="middle" x="224.76" y="-74.75" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#444444">1</text>
 </g>
 </g>
 </svg>

@@ -1,7 +1,7 @@
 ---
 generated: 2026-06-10
 generated_by: claude-sonnet-4-6
-tool: docs/training/health_check.md v1.4
+tool: docs/context/health_check.md v1.4
 ---
 
 ## 🩺 Project Governance Report — demo_customs_surtax
@@ -15,7 +15,7 @@ tool: docs/training/health_check.md v1.4
 > **Coverage** = weighted rules / domain tables (sum/count=3, formula/copy=2, constraint=1). Target ≥ 3.0 for mature projects.
 > **Integrity** = 100 minus demerits for anti-patterns: broken dependency tracking, procedural aggregates replacing rules, events that should be rules, and schema gaps (no PK, unindexed FKs). Target ≥ 95.
 > **Red Flag** = 🚨 if ≥ 10 FK tables and zero sum/count rules — team has evidently not adopted aggregation rules.
-> See `docs/training/governance.md` for full scoring guide.
+> See `docs/context/governance.md` for full scoring guide.
 
 **Coverage Score: 7.2**  (36 weighted rules / 5 tables)   ✅ Strong
 **Integrity Score: 94**  (6 demerits, 0 reviewed)

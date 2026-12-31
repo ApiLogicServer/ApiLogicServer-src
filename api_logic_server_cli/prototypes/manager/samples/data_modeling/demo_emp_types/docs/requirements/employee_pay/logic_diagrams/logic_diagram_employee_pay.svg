@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="503pt" height="392pt" viewBox="18.80 18.80 502.88 392.40">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(28.8 401.05)">
+<title>logic</title>
+<polygon fill="white" stroke="none" points="-28.8,28.8 -28.8,-401.05 451.18,-401.05 451.18,28.8 -28.8,28.8" />
+<text xml:space="preserve" text-anchor="start" x="43.94" y="-356.9" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="13.00">Logic Diagram — demo_emp_types  [employee_pay]</text>
+
+<g id="node1" class="node">
+<title>TRIGGER</title>
+<polygon fill="#e8f5e9" stroke="none" points="8,-5.5 8,-38.5 116,-38.5 116,-5.5 8,-5.5" />
+<text xml:space="preserve" text-anchor="start" x="17" y="-20.05" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#27ae60">⚡ Order inserted</text>
+<polygon fill="none" stroke="#27ae60" stroke-width="2" points="9,-6.5 9,-37.5 115,-37.5 115,-6.5 9,-6.5" />
+</g>
+
+<g id="node3" class="node">
+<title>Order</title>
+<polygon fill="#4a6fa5" stroke="none" points="205,-23 205,-39 267,-39 267,-23 205,-23" />
+<text xml:space="preserve" text-anchor="start" x="218" y="-27.55" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="white"> Order </text>
+<polygon fill="#b8cce8" stroke="none" points="205,-5 205,-23 212,-23 212,-5 205,-5" />
+<text xml:space="preserve" text-anchor="start" x="207" y="-11" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#dbe4f0" stroke="none" points="212,-5 212,-23 260,-23 260,-5 212,-5" />
+<text xml:space="preserve" text-anchor="start" x="215" y="-11" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> amount </text>
+<polygon fill="#b8cce8" stroke="none" points="260,-5 260,-23 267,-23 267,-5 260,-5" />
+<text xml:space="preserve" text-anchor="start" x="262" y="-11" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="none" stroke="#4a6fa5" points="204,-4 204,-40 268,-40 268,-4 204,-4" />
+</g>
+
+<g id="edge2" class="edge">
+<title>TRIGGER-&gt;Order</title>
+<path fill="none" stroke="#27ae60" stroke-width="2" d="M123.85,-22C143.8,-22 163.76,-22 183.71,-22" />
+<polygon fill="#27ae60" stroke="#27ae60" stroke-width="2" points="193.7,-22 183.7,-26.5 191.13,-22.5 183.7,-22.5 183.7,-22 183.7,-21.5 191.13,-21.5 183.7,-17.5 193.7,-22" />
+</g>
+
+<g id="node2" class="node">
+<title>Employee</title>
+<polygon fill="#4a6fa5" stroke="none" points="198.62,-327.75 198.62,-343.75 411.38,-343.75 411.38,-327.75 198.62,-327.75" />
+<text xml:space="preserve" text-anchor="start" x="276.12" y="-332.3" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="white"> Employee </text>
+<polygon fill="#b8cce8" stroke="none" points="198.62,-309.75 198.62,-327.75 205.62,-327.75 205.62,-309.75 198.62,-309.75" />
+<text xml:space="preserve" text-anchor="start" x="200.62" y="-315.75" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#dbe4f0" stroke="none" points="205.62,-309.75 205.62,-327.75 404.38,-327.75 404.38,-309.75 205.62,-309.75" />
+<text xml:space="preserve" text-anchor="start" x="208.62" y="-315.75" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> union </text>
+<polygon fill="#b8cce8" stroke="none" points="404.38,-309.75 404.38,-327.75 411.38,-327.75 411.38,-309.75 404.38,-309.75" />
+<text xml:space="preserve" text-anchor="start" x="406.38" y="-315.75" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#b8cce8" stroke="none" points="198.62,-291.75 198.62,-309.75 205.62,-309.75 205.62,-291.75 198.62,-291.75" />
+<text xml:space="preserve" text-anchor="start" x="200.62" y="-297.75" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#dbe4f0" stroke="none" points="205.62,-291.75 205.62,-309.75 404.38,-309.75 404.38,-291.75 205.62,-291.75" />
+<text xml:space="preserve" text-anchor="start" x="208.62" y="-297.75" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> type </text>
+<polygon fill="#b8cce8" stroke="none" points="404.38,-291.75 404.38,-309.75 411.38,-309.75 411.38,-291.75 404.38,-291.75" />
+<text xml:space="preserve" text-anchor="start" x="406.38" y="-297.75" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#b8cce8" stroke="none" points="198.62,-273.75 198.62,-291.75 205.62,-291.75 205.62,-273.75 198.62,-273.75" />
+<text xml:space="preserve" text-anchor="start" x="200.62" y="-279.75" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#dbe4f0" stroke="none" points="205.62,-273.75 205.62,-291.75 404.38,-291.75 404.38,-273.75 205.62,-273.75" />
+<text xml:space="preserve" text-anchor="start" x="208.62" y="-279.3" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> salary </text>
+<text xml:space="preserve" text-anchor="start" x="243.12" y="-279.3" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<text xml:space="preserve" text-anchor="start" x="246.12" y="-279.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#e67e22">= _salary(row)</text>
+<polygon fill="#b8cce8" stroke="none" points="404.38,-273.75 404.38,-291.75 411.38,-291.75 411.38,-273.75 404.38,-273.75" />
+<text xml:space="preserve" text-anchor="start" x="406.38" y="-279.75" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#c0392b" stroke="none" points="198.62,-260 198.62,-273.75 205.62,-273.75 205.62,-260 198.62,-260" />
+<polygon fill="#fdf3e0" stroke="none" points="205.62,-260 205.62,-273.75 404.38,-273.75 404.38,-260 205.62,-260" />
+<text xml:space="preserve" text-anchor="start" x="277.25" y="-264.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="9.00" fill="#7a5c00"> type: hourly </text>
+<polygon fill="#c0392b" stroke="none" points="404.38,-260 404.38,-273.75 411.38,-273.75 411.38,-260 404.38,-260" />
+<polygon fill="#b8cce8" stroke="none" points="198.62,-242 198.62,-260 205.62,-260 205.62,-242 198.62,-242" />
+<text xml:space="preserve" text-anchor="start" x="200.62" y="-248" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#fdf3e0" stroke="none" points="205.62,-242 205.62,-260 404.38,-260 404.38,-242 205.62,-242" />
+<text xml:space="preserve" text-anchor="start" x="208.62" y="-247.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> union_dues </text>
+<text xml:space="preserve" text-anchor="start" x="270.12" y="-247.55" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<text xml:space="preserve" text-anchor="start" x="273.12" y="-247.55" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#e67e22">= (hours_worked or 0) * union...</text>
+<polygon fill="#b8cce8" stroke="none" points="404.38,-242 404.38,-260 411.38,-260 411.38,-242 404.38,-242" />
+<text xml:space="preserve" text-anchor="start" x="406.38" y="-248" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#b8cce8" stroke="none" points="198.62,-224 198.62,-242 205.62,-242 205.62,-224 198.62,-224" />
+<text xml:space="preserve" text-anchor="start" x="200.62" y="-230" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#fdf3e0" stroke="none" points="205.62,-224 205.62,-242 404.38,-242 404.38,-224 205.62,-224" />
+<text xml:space="preserve" text-anchor="start" x="208.62" y="-230" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> hours_worked </text>
+<polygon fill="#b8cce8" stroke="none" points="404.38,-224 404.38,-242 411.38,-242 411.38,-224 404.38,-224" />
+<text xml:space="preserve" text-anchor="start" x="406.38" y="-230" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#b8cce8" stroke="none" points="198.62,-206 198.62,-224 205.62,-224 205.62,-206 198.62,-206" />
+<text xml:space="preserve" text-anchor="start" x="200.62" y="-212" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#fdf3e0" stroke="none" points="205.62,-206 205.62,-224 404.38,-224 404.38,-206 205.62,-206" />
+<text xml:space="preserve" text-anchor="start" x="208.62" y="-212" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> union_id </text>
+<polygon fill="#b8cce8" stroke="none" points="404.38,-206 404.38,-224 411.38,-224 411.38,-206 404.38,-206" />
+<text xml:space="preserve" text-anchor="start" x="406.38" y="-212" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#b8cce8" stroke="none" points="198.62,-188 198.62,-206 205.62,-206 205.62,-188 198.62,-188" />
+<text xml:space="preserve" text-anchor="start" x="200.62" y="-194" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#fdf3e0" stroke="none" points="205.62,-188 205.62,-206 404.38,-206 404.38,-188 205.62,-188" />
+<text xml:space="preserve" text-anchor="start" x="208.62" y="-194" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> hourly_rate </text>
+<polygon fill="#b8cce8" stroke="none" points="404.38,-188 404.38,-206 411.38,-206 411.38,-188 404.38,-188" />
+<text xml:space="preserve" text-anchor="start" x="406.38" y="-194" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#c0392b" stroke="none" points="198.62,-174.25 198.62,-188 205.62,-188 205.62,-174.25 198.62,-174.25" />
+<polygon fill="#e6f3ea" stroke="none" points="205.62,-174.25 205.62,-188 404.38,-188 404.38,-174.25 205.62,-174.25" />
+<text xml:space="preserve" text-anchor="start" x="259.25" y="-178.45" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="9.00" fill="#7a5c00"> type: commissioned </text>
+<polygon fill="#c0392b" stroke="none" points="404.38,-174.25 404.38,-188 411.38,-188 411.38,-174.25 404.38,-174.25" />
+<polygon fill="#b8cce8" stroke="none" points="198.62,-156.25 198.62,-174.25 205.62,-174.25 205.62,-156.25 198.62,-156.25" />
+<text xml:space="preserve" text-anchor="start" x="200.62" y="-162.25" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#e6f3ea" stroke="none" points="205.62,-156.25 205.62,-174.25 404.38,-174.25 404.38,-156.25 205.62,-156.25" />
+<text xml:space="preserve" text-anchor="start" x="208.62" y="-161.8" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> commission_total </text>
+<text xml:space="preserve" text-anchor="start" x="297.12" y="-161.8" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<text xml:space="preserve" text-anchor="start" x="300.12" y="-161.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#e67e22">= sum(Order.amount)</text>
+<polygon fill="#b8cce8" stroke="none" points="404.38,-156.25 404.38,-174.25 411.38,-174.25 411.38,-156.25 404.38,-156.25" />
+<text xml:space="preserve" text-anchor="start" x="406.38" y="-162.25" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#b8cce8" stroke="none" points="198.62,-138.25 198.62,-156.25 205.62,-156.25 205.62,-138.25 198.62,-138.25" />
+<text xml:space="preserve" text-anchor="start" x="200.62" y="-144.25" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#e6f3ea" stroke="none" points="205.62,-138.25 205.62,-156.25 404.38,-156.25 404.38,-138.25 205.62,-138.25" />
+<text xml:space="preserve" text-anchor="start" x="208.62" y="-143.8" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> order_count </text>
+<text xml:space="preserve" text-anchor="start" x="272.38" y="-143.8" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<text xml:space="preserve" text-anchor="start" x="275.38" y="-143.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#e67e22">= count(Order)</text>
+<polygon fill="#b8cce8" stroke="none" points="404.38,-138.25 404.38,-156.25 411.38,-156.25 411.38,-138.25 404.38,-138.25" />
+<text xml:space="preserve" text-anchor="start" x="406.38" y="-144.25" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#b8cce8" stroke="none" points="198.62,-120.25 198.62,-138.25 205.62,-138.25 205.62,-120.25 198.62,-120.25" />
+<text xml:space="preserve" text-anchor="start" x="200.62" y="-126.25" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="#e6f3ea" stroke="none" points="205.62,-120.25 205.62,-138.25 404.38,-138.25 404.38,-120.25 205.62,-120.25" />
+<text xml:space="preserve" text-anchor="start" x="208.62" y="-126.25" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#1a1a2e"> base_salary </text>
+<polygon fill="#b8cce8" stroke="none" points="404.38,-120.25 404.38,-138.25 411.38,-138.25 411.38,-120.25 404.38,-120.25" />
+<text xml:space="preserve" text-anchor="start" x="406.38" y="-126.25" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<polygon fill="none" stroke="#c0392b" stroke-width="3" points="197.12,-118.75 197.12,-345.25 412.88,-345.25 412.88,-118.75 197.12,-118.75" />
+</g>
+
+<g id="edge1" class="edge">
+<title>Order-&gt;Employee</title>
+<path fill="none" stroke="#e0e0e0" stroke-width="0.7" d="M186.54,-35.01C159.07,-44.54 132.38,-60.3 143,-84.25 153.38,-107.67 169.55,-128.94 187.74,-147.57" />
+<polygon fill="#e0e0e0" stroke="#e0e0e0" stroke-width="0.7" points="186.48,-35.03 197.38,-36.26 191.47,-33.43 195.78,-32.04 195.78,-32.04 195.78,-32.04 191.47,-33.43 194.63,-27.69 186.48,-35.03" />
+</g>
+
+<g id="edge3" class="edge">
+<title>Order:Order_amount_w-&gt;Employee:Employee_commission_total_w</title>
+<path fill="none" stroke="#444444" stroke-width="2" stroke-dasharray="5,2" d="M204,-14C189.87,-14 183.11,-120.68 191.28,-154.85" />
+<polygon fill="#444444" stroke="#444444" stroke-width="2" points="196.35,-163.17 187.3,-156.98 194.59,-161.24 190.72,-154.9 191.14,-154.64 191.57,-154.38 195.45,-160.72 194.98,-152.29 196.35,-163.17" />
+<text xml:space="preserve" text-anchor="middle" x="191.57" y="-74.75" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#444444">3</text>
+</g>
+
+<g id="edge4" class="edge">
+<title>Order:w-&gt;Employee:Employee_order_count_w</title>
+<path fill="none" stroke="#444444" stroke-width="2" stroke-dasharray="5,2" d="M195.04,-22C143.71,-22 141.9,-128.44 185.55,-145.08" />
+<polygon fill="#444444" stroke="#444444" stroke-width="2" points="195.23,-146.82 184.59,-149.48 192.62,-146.86 185.3,-145.54 185.38,-145.05 185.47,-144.55 192.79,-145.87 186.18,-140.62 195.23,-146.82" />
+<text xml:space="preserve" text-anchor="middle" x="157.57" y="-74.75" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#444444">4</text>
+</g>
+<path d="M412.88,-212.0 C434.88,-212.0 434.88,-247.55 412.88,-247.55" stroke="#445544" stroke-width="1.2" fill="none" /><polygon points="412.88,-247.55 416.88,-251.55 416.88,-243.55" stroke="#445544" fill="#445544" /><text x="437.9" y="-225.8" font-family="Helvetica,sans-Serif" font-size="10" fill="#445544">1</text><path d="M412.88,-161.8 C458.88,-161.8 458.88,-279.3 412.88,-279.3" stroke="#445544" stroke-width="1.2" fill="none" /><polygon points="412.88,-279.3 416.88,-283.3 416.88,-275.3" stroke="#445544" fill="#445544" /><text x="461.9" y="-216.6" font-family="Helvetica,sans-Serif" font-size="10" fill="#445544">2</text><path d="M412.88,-126.25 C482.88,-126.25 482.88,-279.3 412.88,-279.3" stroke="#445544" stroke-width="1.2" fill="none" /><polygon points="412.88,-279.3 416.88,-283.3 416.88,-275.3" stroke="#445544" fill="#445544" /><text x="485.9" y="-198.8" font-family="Helvetica,sans-Serif" font-size="10" fill="#445544">2</text></g>
+</svg>

@@ -42,7 +42,7 @@ This project's scaffold:
 
 - **Base template:** `/Users/val/dev/ApiLogicServer/ApiLogicServer-dev/build_and_test/genai-logic/venv/lib/python3.13/site-packages/api_logic_server_cli/prototypes/base` (always the foundation - every project starts here)
 - **Overlay:** none - this project is the unmodified base template
-- **Overlay (Project Context Engineering):** `/Users/val/dev/ApiLogicServer/ApiLogicServer-dev/build_and_test/genai-logic/system/project_context_engineering` (training file additions/overrides copied into `docs/training/` - see this project's `docs/training/$readme.md` for the exact overlay timestamp/version)
+- **Overlay (Project Context Engineering):** `/Users/val/dev/ApiLogicServer/ApiLogicServer-dev/build_and_test/genai-logic/system/project_context_engineering` (context file additions/overrides copied into `docs/context/` - see this project's `docs/context/$readme.md` for the exact overlay timestamp/version)
 
 The scaffold provides, out of the box:
 
@@ -76,9 +76,9 @@ You can still add business logic at any time - say **"implement requirements"** 
 - [check_credit](check_credit/requirements.md) — Check Credit rules (5 rules: sum, formula, copy, constraint)
 - [app_integration](app_integration/requirements.md) — Kafka publish to `order_shipping` on shipment
 
-## CE/Training Files Read
+## CE/Context Files Read
 
 - Manager CE: `.github/copilot-instructions.md` (Manager root) — read at session start
 - Project CE: `basic_demo_existing_db/.github/copilot-instructions.md` — read at STEP 3, full file
-- `basic_demo_existing_db/docs/training/logic_bank_api.md` — read at STEP 3, ~31 KB (partial —
+- `basic_demo_existing_db/docs/context/logic_bank_api.md` — read at STEP 3, ~31 KB (partial —
   first ~1028 lines of ~1508 total; contained the Rule.* API reference and examples needed)

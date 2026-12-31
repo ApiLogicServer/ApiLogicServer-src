@@ -1,7 +1,7 @@
 # 🩺 nw_sample_nocust — Project Governance Report
 **Date:** 2026-05-10  
 **Scoring:** Coverage Score (weighted rules / domain tables) + Integrity Score (100 - demerits)  
-**Reference:** `docs/training/health_check.md`, `docs/training/governance.md`
+**Reference:** `docs/context/health_check.md`, `docs/context/governance.md`
 
 ---
 

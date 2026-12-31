@@ -47,3 +47,4 @@ DefaultRolePermission(to_role=Roles.read_only, can_read=True, can_insert=False,c
 DefaultRolePermission(to_role=Roles.public, can_read=True, can_insert=False,can_update=False, can_delete=False)
 DefaultRolePermission(to_role=Roles.default_roles_kcals, can_read=True, can_insert=True,can_update=True, can_delete=False)
 DefaultRolePermission(to_role=Roles.uma_authorization, can_read=True, can_insert=True,can_update=True, can_delete=False)
+DefaultRolePermission(to_role="sales", can_read=True, can_insert=True, can_update=True, can_delete=True)

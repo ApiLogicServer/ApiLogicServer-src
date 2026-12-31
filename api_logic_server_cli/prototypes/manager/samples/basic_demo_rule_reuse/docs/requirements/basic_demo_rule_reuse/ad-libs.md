@@ -63,7 +63,7 @@ Anti-patterns confirmed clear:
 | Metric | Value |
 |---|---|
 | Strategy Used | Rules over existing schema; rule reuse for the path-specific requirement |
-| CE Files Loaded | `.github/copilot-instructions.md` (Executable Requirements section), `docs/training/logic_bank_api.md`, `docs/training/implement_requirements.md` (ad-libs template) |
+| CE Files Loaded | `.github/copilot-instructions.md` (Executable Requirements section), `docs/context/logic_bank_api.md`, `docs/context/implement_requirements.md` (ad-libs template) |
 | Schema Read First | Yes — models.py / db schema read before logic |
 | Sample Data Read | n/a — no message_formats |
 | Subagent Used | No — single pass |

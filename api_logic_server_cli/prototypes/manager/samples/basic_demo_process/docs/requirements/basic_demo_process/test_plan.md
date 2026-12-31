@@ -1,6 +1,6 @@
 # Test plan: basic_demo_process (Order to Cash)
 
-One row per rule (docs/training/testing.md, COVERAGE MATRIX). Features are named by their requirement ("using default
+One row per rule (docs/context/testing.md, COVERAGE MATRIX). Features are named by their requirement ("using default
 names"): Check Credit, Order Approval, Order Fulfillment, App Integration. Each scenario creates its own Customer and
 Orders (repeatable); the escalation uses the timer debug service (no waiting).
 

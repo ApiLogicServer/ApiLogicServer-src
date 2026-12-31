@@ -10,8 +10,8 @@ from sqlalchemy.ext.declarative import declarative_base
 # Alter this file per your database maintenance policy
 #    See https://apilogicserver.github.io/Docs/Project-Rebuild/#rebuilding
 #
-# Created:  November 07, 2026 16:51:50
-# Database: sqlite:////Users/val/dev/ApiLogicServer/ApiLogicServer-dev/build_and_test/genai-logic/demo_emp_types/database/db.sqlite
+# Created:  December 30, 2026 21:51:23
+# Database: sqlite:////Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/demo_emp_types/database/db.sqlite
 # Dialect:  sqlite
 #
 # mypy: ignore-errors
@@ -49,9 +49,9 @@ class Department(Base):  # type: ignore
     _s_collection_name = 'Department'  # type: ignore
 
     id = Column(Integer, primary_key=True)
-    name = Column(Text, nullable=False)
+    name = Column(Text, nullable=False, unique=True)
     budget = Column(Numeric(15, 2), server_default=text("0"), nullable=False)
-    total_salary = Column(Numeric(15, 2), server_default=text("0"), nullable=False)
+    total_salary = Column(Numeric(15, 2), server_default=text("0"))
 
     # parent relationships (access parent)
 
@@ -65,7 +65,7 @@ class LaborUnion(Base):  # type: ignore
     _s_collection_name = 'LaborUnion'  # type: ignore
 
     id = Column(Integer, primary_key=True)
-    name = Column(Text, nullable=False)
+    name = Column(Text, nullable=False, unique=True)
     dues_rate = Column(Float, server_default=text("0"), nullable=False)
 
     # parent relationships (access parent)
@@ -98,23 +98,23 @@ class Employee(Base):  # type: ignore
     _s_collection_name = 'Employee'  # type: ignore
 
     id = Column(Integer, primary_key=True)
-    type = Column(Text, nullable=False)
     name = Column(Text, nullable=False)
-    dept_id = Column(ForeignKey('department.id'))
-    salary = Column(Numeric(15, 2), server_default=text("0"), nullable=False)
+    dept_id = Column(ForeignKey('department.id'), nullable=False)
+    type = Column(Text, server_default=text("'salaried'"), nullable=False)
+    salary = Column(Numeric(15, 2), server_default=text("0"))
     hours_worked = Column(Float)
     hourly_rate = Column(Float)
     union_id = Column(ForeignKey('labor_union.id'))
-    union_dues = Column(Numeric(15, 2), server_default=text("0"), nullable=False)
+    union_dues = Column(Numeric(15, 2), server_default=text("0"))
     base_salary = Column(Numeric(15, 2))
-    commission_total = Column(Numeric(15, 2), server_default=text("0"), nullable=False)
-    order_count = Column(Integer, server_default=text("0"), nullable=False)
-    military = Column(Text)
+    commission_total = Column(Numeric(15, 2), server_default=text("0"))
+    order_count = Column(Integer, server_default=text("0"))
+    military = Column(Text, server_default=text("'no'"), nullable=False)
     branch = Column(Text)
     rank = Column(Text)
     service_years = Column(Integer)
-    military_stipend = Column(Numeric(15, 2), server_default=text("0"), nullable=False)
-    total_compensation = Column(Numeric(15, 2), server_default=text("0"), nullable=False)
+    military_stipend = Column(Numeric(15, 2), server_default=text("0"))
+    total_compensation = Column(Numeric(15, 2), server_default=text("0"))
 
     # parent relationships (access parent)
     dept : Mapped["Department"] = relationship(back_populates=("EmployeeList"))
@@ -131,8 +131,8 @@ class Order(Base):  # type: ignore
 
     id = Column(Integer, primary_key=True)
     employee_id = Column(ForeignKey('employee.id'), nullable=False)
-    amount = Column(Numeric(15, 2), nullable=False)
     customer_name = Column(Text, nullable=False)
+    amount = Column(Numeric(15, 2), server_default=text("0"), nullable=False)
 
     # parent relationships (access parent)
     employee : Mapped["Employee"] = relationship(back_populates=("OrderList"))

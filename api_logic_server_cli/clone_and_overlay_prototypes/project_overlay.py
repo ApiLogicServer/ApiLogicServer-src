@@ -153,12 +153,12 @@ def create_project_and_overlay_prototypes(project: 'ProjectRun', msg: str) -> st
         # see that script's module docstring ("CAUTION - this script does NOT cover...") for the
         # gap this closes. Applied AFTER base and --from_git so it's the final CE word for this
         # project, same last-one-wins overlay convention as the sample-specific overlays below.
-        # Unlike --from_git (whole-project overwrite), this lands under docs/training/ only -
-        # these are training file additions/overrides, not project scaffold.
+        # Unlike --from_git (whole-project overwrite), this lands under docs/context/ only -
+        # these are context file additions/overrides, not project scaffold.
         pce_source_dir = Path.cwd() / 'system' / 'project_context_engineering'
         if pce_source_dir.is_dir() and any(pce_source_dir.iterdir()):
             log.debug(f'.. ..Overlay Project Context Engineering: {pce_source_dir}')
-            pce_dest_dir = Path(project.project_directory) / 'docs' / 'training'
+            pce_dest_dir = Path(project.project_directory) / 'docs' / 'context'   # was docs/training before Dec 2026
             pce_dest_dir.mkdir(parents=True, exist_ok=True)
             recursive_overwrite(str(pce_source_dir), str(pce_dest_dir))
             pce_readme_path = pce_dest_dir / '$readme.md'

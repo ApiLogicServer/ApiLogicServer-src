@@ -47,7 +47,7 @@ Use case: App Integration
 Basic process:
 
 1. Create a file such as `logic/logic_discovery/check_credit.py` (e.g., copy from `use_case.py`).
-2. Paste the prompt above into CoPilot - it uses `docs/training` to generate logic
+2. Paste the prompt above into CoPilot - it uses `docs/context` to generate logic
 3. Paste the generated logic into `logic/logic_discovery/check_credit.py`
 
 From the Natural Language, Copilot will create Python rules (you can also create these directly using code completion):

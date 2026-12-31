@@ -1,6 +1,6 @@
 # Test Plan — demo_eai
 
-Coverage plan for `create tests from rules` (docs/training/testing.md, Step 2b): one row per rule, with the scenarios
+Coverage plan for `create tests from rules` (docs/context/testing.md, Step 2b): one row per rule, with the scenarios
 the coverage matrix requires. Written before any test file; the Scenario column is the close-out (Step 4d).
 
 Features are named as the requirement `Feature:` lines in `requirements.md`. Test data is unique per scenario

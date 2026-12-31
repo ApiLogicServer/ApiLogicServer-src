@@ -45,7 +45,7 @@ Requirements Traceability Report, the rules not seen in any scenario's log and t
 
 **STEP 4. Challenge every "Why not rules" row** in each `<process>/ad-libs.md`, against its `file:line`:
 
-- Is the reason one that does not count (the table in `docs/training/implement_requirements.md`, "Why not rules")?
+- Is the reason one that does not count (the table in `docs/context/implement_requirements.md`, "Why not rules")?
   No relationship, no column, "it settles later", "it inserts rows", "only on this action", "the source is a chosen
   child".
 - Would a formula, sum, count, copy, constraint or `Rule.state` do it? Name the rule.
@@ -91,7 +91,7 @@ have done better), **the user's** (business decisions: write each as a question)
 rows, URLs).
 
 **STEP 7. Route each finding.** Missed rules and our 🔴 items are gaps in the build guidance until shown otherwise:
-name the training file that should have prevented it (`logic_bank_patterns.md`, `logic_bank_api.md`,
+name the context file that should have prevented it (`logic_bank_patterns.md`, `logic_bank_api.md`,
 `implement_requirements.md`, the project's `.github/copilot-instructions.md`). If the findings are several, recommend
 a **build-only rerun** with improved guidance (keep the package; run its `create_script.txt` into a new project) over
 editing the project by hand.
@@ -108,7 +108,7 @@ editing the project by hand.
 **Fine**                        (one line)
 **Not in the table, could be rules** (bullets, file:line)
 **Questions for the user**      (the user's 🔴 items, as questions)
-**Guidance gaps**               (each missed rule: the training file that should have prevented it)
+**Guidance gaps**               (each missed rule: the context file that should have prevented it)
 ```
 
 Then print exactly one line:

@@ -2,7 +2,7 @@
 
 Your workspace for creating and managing GenAI-Logic projects.
 
-**What's here:** Sample databases, tutorial project (basic_demo), training materials, shared venv.
+**What's here:** Sample databases, tutorial project (basic_demo), context engineering files, shared venv.
 
 ---
 

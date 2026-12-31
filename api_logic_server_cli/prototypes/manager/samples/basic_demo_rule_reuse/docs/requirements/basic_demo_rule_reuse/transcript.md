@@ -68,10 +68,10 @@
 
 ⏺ Bash(cd /Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-log
       ic/basic_demo_rule_reuse && wc -c .github/copilot-instructions.md
-      docs/training/*.md; l…)
+      docs/context/*.md; l…)
   ⎿    248479 .github/copilot-instructions.md
-         1617 docs/training/$readme.md
-        12290 docs/training/MCP_Copilot_Integration.md
+         1617 docs/context/$readme.md
+        12290 docs/context/MCP_Copilot_Integration.md
      … +118 lines (ctrl+o to expand)
 
   Searched for 1 pattern (ctrl+o to expand)
@@ -82,7 +82,7 @@
      **ACTIVATION TRIGGERS:**
      … +423 lines (ctrl+o to expand)
   ⎿  Loaded CLAUDE.md
-  ⎿  Loaded docs/training/logic_bank_api.md
+  ⎿  Loaded docs/context/logic_bank_api.md
 
 ⏺ Project created; reading the CE's requirements workflow (rule-reuse section)
   before writing logic.
@@ -101,7 +101,7 @@
 
   Listed 1 directory (ctrl+o to expand)
 
-⏺ Bash(sed -n 1210,1400p docs/training/implement_requirements.md)
+⏺ Bash(sed -n 1210,1400p docs/context/implement_requirements.md)
   ⎿     **Phase 2 — CE / Pattern Assessment**
 
         Files read in this phase (in order):
@@ -284,13 +284,13 @@
 ❯ create the tests, and run the report                                          
 
 ⏺ Bash(sed -n 759,806p .github/copilot-instructions.md; grep -n "^#"
-      docs/training/testing.md | head -80)
+      docs/context/testing.md | head -80)
   ⎿  ## 🧱 Create Tests
 
      **ACTIVATION TRIGGERS:**
      … +125 lines (ctrl+o to expand)
 
-⏺ Bash(sed -n 1,132p docs/training/testing.md)
+⏺ Bash(sed -n 1,132p docs/context/testing.md)
   ⎿  # AI Training: Creating Tests from Rules
 
      > **🤖 For AI Assistants Only**

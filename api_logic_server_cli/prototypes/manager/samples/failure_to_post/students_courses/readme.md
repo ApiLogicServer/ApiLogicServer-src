@@ -17,7 +17,7 @@ version: 1.1 for readme, 9/27/2026 - updated after CE v3.47 fix verified live
 
     * Governed Business System: course enrollment capacity + attendance drop-off alerting
     * Deliberately unhinted requirement text — tests whether the CE catches two design gaps unaided
-    * Governed by `docs/training/logic_bank_api.md`'s "Running Streaks" and "Absence of an Event" sections — this project is the case that motivated them
+    * Governed by `docs/context/logic_bank_api.md`'s "Running Streaks" and "Absence of an Event" sections — this project is the case that motivated them
 
     Status: Reference implementation / CE regression fixture
 

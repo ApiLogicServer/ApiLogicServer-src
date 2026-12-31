@@ -11,9 +11,9 @@ Table Department {
 
 Table Employee {
     id INTEGER [primary key]
-    Type TEXT 
     name TEXT 
     dept_id INTEGER 
+    Type TEXT 
     salary NUMERIC(15, 2) 
     hours_worked FLOAT 
     hourly_rate FLOAT 
@@ -39,8 +39,8 @@ Table LaborUnion {
 Table Order {
     id INTEGER [primary key]
     employee_id INTEGER 
-    amount NUMERIC(15, 2) 
     customer_name TEXT 
+    amount NUMERIC(15, 2) 
     }
 
 Table SysConfig {

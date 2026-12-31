@@ -1,5 +1,5 @@
 // The Admin App's landing page: what THIS system is, from the readme's TL;DR (rendered by /project_summary,
-// api/api_discovery/project_summary.py), then an optional dashboard, then a line of links for developers.
+// api/api_discovery/project_summary.py), then the work queues (process projects only), an optional dashboard, then a line of links for developers.
 // To change the summary, edit the TL;DR at the top of readme.md: "What it is" and the key image.
 
 const link = 'class="custom" style="color: #3f51b5" rel="nofollow" target="_blank"';
@@ -12,7 +12,13 @@ const summary =
     '<iframe id="iframeProjectSummary" src="/project_summary" onload="' + fit + '" ' +
     '        style="border: none; width: 100%; height: 300px;"></iframe>';
 
-// DASHBOARD: empty unless the project has one. To add it (docs/training/queries_dashboards.md, Part 2 step 3):
+// WORK QUEUES: a process project's task tables (api/api_discovery/work_queues.py); hidden when the project has none
+const queues =
+    '<iframe id="iframeWorkQueues" src="/work_queues" onload="' +
+    "var b=this.contentWindow.document.body;if(!b||!b.children.length){this.style.display='none'}else{" + fit + "}" + '" ' +
+    '        style="border: none; width: 100%; height: 0px;"></iframe>';
+
+// DASHBOARD: empty unless the project has one. To add it (docs/context/queries_dashboards.md, Part 2 step 3):
 // const dashboard = '<div class="dashboard-iframe"><iframe id="iframeTargetDashboard" src="/dashboard" style="border: none; width: 100%; height: 420px;"></iframe></div>';
 const dashboard = '';
 
@@ -29,7 +35,7 @@ const dev_links =
 
 const sla_doc =
     '<div class="MuiTypography-root jss4" style="color: rgba(0, 0, 0, 0.66)">' +
-    summary + dashboard + dev_links +
+    summary + queues + dashboard + dev_links +
     '</div>';
 
 

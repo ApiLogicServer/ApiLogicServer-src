@@ -2,10 +2,36 @@
 
 *Unlike most requirements documents, this one is derived from the running system, so it cannot drift from what the system does. That is possible because the logic is rules, not code: declarations you can read, enforced on every update. Each requirement is shown with the rules that implement it and the tests that prove it.*
 
+<blockquote>
 
-**Project:** demo_emp_types &nbsp;|&nbsp; **Generated:** December 15, 2026 09:44 &nbsp;|&nbsp; **Rules:** 18 &nbsp;|&nbsp; **Test scenarios:** 38 &nbsp;|&nbsp; **Generator:** requirements_traceability_report.py 2.41
+**About this system** _(from [readme_standard.md](../../readme_standard.md))_
 
-**Last test run:** December 15, 2026 07:26, took 0.52 s (2h 18m before this report; test results and logic logs below are from that run)
+<div style="float: right; width: 400px; margin: 0 0 0.5em 1.5em;" markdown>
+
+```mermaid
+flowchart TD
+  D[Department] -->|total_salary within budget, unless a manager| D
+  E[Employee: salaried, hourly, commissioned] -->|sum of salary| D
+  U[LaborUnion] -->|dues_rate| E
+  O[Order] -->|commission_total, order_count| E
+```
+
+</div>
+
+**What it is:** a payroll system for Departments and their Employees, who are salaried, hourly or commissioned, and may also be military. Hourly pay is hours times rate, capped per week, with union dues; commissioned pay is base salary plus the sum of the employee's Orders; military employees get a stipend by years of service. A Department's total salary stays within its budget unless a manager makes the change, and each type may carry only its own columns.
+
+**How it's created:** created by `genai-logic create` from the database; see [project_creation_report.md](../../docs/requirements/project_creation_report.md).
+
+<div style="clear: both;"></div>
+
+</blockquote>
+
+&nbsp;
+
+
+**Project:** demo_emp_types &nbsp;|&nbsp; **Generated:** December 30, 2026 22:04 &nbsp;|&nbsp; **Rules:** 19 &nbsp;|&nbsp; **Test scenarios:** 29 &nbsp;|&nbsp; **Generator:** requirements_traceability_report.py 2.45
+
+**Last test run:** December 30, 2026 22:04, took 0.70 s (0m before this report; test results and logic logs below are from that run)
 
 
 &nbsp;
@@ -18,23 +44,36 @@
 
 ### Executive Summary
 
-**✅ all 5 requirements implemented; all tested; all 38 scenarios pass.**
+**✅ all 3 requirements implemented; all tested; all 29 scenarios pass.**
 
 | Item | Status |
 |---|---|
-| Last test run | ✅ 38 passed, 0 failed (December 15, 2026 07:26, 2h 18m ago); took 0.52 s |
-| Rules | 18 (11 declarative, 6 Python functions, 1 Python event) |
-| Rule coverage | 17 of 18 rules ran in tests; 1 cannot be checked from the log (see [Rule coverage by tests](#rule-coverage-by-tests)) |
-| AI judgment calls | **7 to review** 🔴, 9 FYI 🟡: the assumptions the AI made beyond the requirements ([ad-libs.md](ad-libs.md)) |
-| Security | not enabled; 10 roles, 0 row-level grants |
+| Last test run | ✅ 29 passed, 0 failed (December 30, 2026 22:04, 0m ago); took 0.70 s |
+| Rules | 19 (17 declarative, 1 Python function, 1 Python event) |
+| Rule coverage | 17 of 19 rules ran in tests - not run: `each_class: False`; 1 cannot be checked from the log (see [Rule coverage by tests](#rule-coverage-by-tests)) |
+| AI judgment calls | **2 to review** 🔴, 8 FYI 🟡: the assumptions the AI made beyond the requirements ([ad-libs.md](ad-libs.md)) |
+| Security | enabled (SQL provider); 11 roles, 0 row-level grants |
+| Messages and APIs | 0 Kafka topics in, 0 out; 6 HTTP endpoints |
 
 _Status: ✅ every requirement is implemented and tested, all scenarios pass, and the results are current. ⚠ a requirement is untested or unimplemented, there is no test run, or files changed since the last run. ❌ a scenario failed. This reports what was traced and tested, not that the system is correct._
 
-**About this project** _(from [readme_standard.md](../../readme_standard.md))_
 
-This is a Department and Employee system with two independent classification axes on one Employee table: employment type (salaried, hourly, commissioned) and military status. Eighteen declarative rules derive each employee's salary by type, union dues, commission totals, military stipend and total compensation, roll salaries up to the department, and enforce the department budget, the weekly cap for hourly pay, and which employee types may have a union or orders. Two constants (the hourly cap and the stipend per year of service) live in `sys_config`.
 
-See [project_creation_report.md](../../docs/requirements/project_creation_report.md) for how this was built.
+&nbsp;
+
+### What flows in and out
+
+```mermaid
+flowchart LR
+    sys[["demo_emp_types<br/>19 rules, enforced at every commit"]]
+    app("Admin App, JSON:API, agents") --> sys
+    hin0("PUT /page_help/#lt;table#gt;") --> sys
+    hin1("POST /page_suggestions/#lt;table#gt;") --> sys
+    hin2("PATCH /page_suggestions/#lt;table#gt;/#lt;int:suggestion_id#gt;") --> sys
+    sys -.-> hget0("Page help: /page_help, /page_help/…, /page_suggestions/…")
+```
+
+_Each arrow is a row of [Messages and APIs](#messages-and-apis) (dotted: data read on request). Every path in goes through the same rules._
 
 <details markdown>
 <summary>Background: what this report is, and how to read it</summary>
@@ -227,14 +266,14 @@ Every requirement should have rules that implement it, and tests that prove it. 
 
 | Measure | Result |
 |---|---|
-| Requirements | 5 |
-| Implemented (at least one file) | 5 of 5 |
-| Tested (at least one scenario) | 5 of 5 |
-| Implementation not traced to a requirement | `security/declare_security.py` |
+| Requirements | 3 |
+| Implemented (at least one file) | 3 of 3 |
+| Tested (at least one scenario) | 3 of 3 |
+| Implementation not traced to a requirement | `api/api_discovery/page_help.py`, `security/declare_security.py` |
 | Tests not traced to a requirement | none |
-| Test results (last run) | ✅ 38 passed, 0 failed; took 0.52 s |
-| Scenarios with a logic log | 38 of 38 |
-| Rules seen in at least one scenario's log | 17 of 18 (1 not counted: the engine's log does not name `all classes.early_row_event → handle_all()`, so it cannot be matched) |
+| Test results (last run) | ✅ 29 passed, 0 failed; took 0.70 s |
+| Scenarios with a logic log | 29 of 29 |
+| Rules seen in at least one scenario's log | 17 of 19 - not seen: `each_class: False` (1 not counted: the engine's log does not name `all classes.early_row_event → handle_all()`, so it cannot be matched) |
 
 _Test results are as current as the last run (see the header). A gap is any requirement with no implementation or no test._
 
@@ -255,15 +294,13 @@ This is the requirements traceability matrix (RTM) that auditors expect: each re
 
 
 <details markdown>
-<summary>Show the matrix: 5 requirements, the files that implement them, and their tests</summary>
+<summary>Show the matrix: 3 requirements, the files that implement them, and their tests</summary>
 
 | Requirement | Implemented by | Rules | Tests |
 |---|---|---|---|
-| Commissioned Employees | [logic/logic_discovery/commissioned_employees.py](../../logic/logic_discovery/commissioned_employees.py) | 4 | ✅ 7 scenarios: 7 passed |
-| Department Budget | [logic/logic_discovery/department_budget.py](../../logic/logic_discovery/department_budget.py) | 2 | ✅ 6 scenarios: 6 passed |
-| Employee Types | [logic/logic_discovery/employee_types.py](../../logic/logic_discovery/employee_types.py) | 2 | ✅ 7 scenarios: 7 passed |
-| Hourly Employees | [logic/logic_discovery/hourly_employees.py](../../logic/logic_discovery/hourly_employees.py) | 4 | ✅ 10 scenarios: 10 passed |
-| Military Employees | [logic/logic_discovery/military_employees.py](../../logic/logic_discovery/military_employees.py) | 5 | ✅ 8 scenarios: 8 passed |
+| Department Budget | [logic/logic_discovery/department_budget.py](../../logic/logic_discovery/department_budget.py) | 2 | ✅ 7 scenarios: 7 passed |
+| Employee Pay | [logic/logic_discovery/employee_pay.py](../../logic/logic_discovery/employee_pay.py) | 10 | ✅ 16 scenarios: 16 passed |
+| Military Compensation | [logic/logic_discovery/military_compensation.py](../../logic/logic_discovery/military_compensation.py) | 5 | ✅ 6 scenarios: 6 passed |
 
 </details>
 
@@ -273,7 +310,7 @@ This is the requirements traceability matrix (RTM) that auditors expect: each re
 
 ### Rule coverage by tests
 
-**17 of 18 rules** shown running in a test's logic log.
+**18 of 19 rules** shown running in a test's logic log.
 
 
 <details markdown>
@@ -281,24 +318,25 @@ This is the requirements traceability matrix (RTM) that auditors expect: each re
 
 | Rule | Requirement | Seen in |
 |---|---|---|
-| `Employee.commission_total = sum(Order.amount)` | Commissioned Employees | 6: Order raises commission_total and order_count; Order amount change adjusts commission_total; Deleting an order lowers commission_total and order_count; +3 more |
-| `Employee.order_count = count(Order)` | Commissioned Employees | 6: Order raises commission_total and order_count; Order amount change adjusts commission_total; Deleting an order lowers commission_total and order_count; +3 more |
-| `Employee: type == 'commissioned' or order_count == 0` | Commissioned Employees | 9: Salaried employee may not have orders; Hourly employee may not have base_salary; Unknown employee type is rejected; +6 more |
-| `Employee: type == 'commissioned' or base_salary is None` | Commissioned Employees | 9: Salaried employee may not have orders; Hourly employee may not have base_salary; Unknown employee type is rejected; +6 more |
-| `Department.total_salary = sum(Employee.salary)` | Department Budget | 38: Order raises commission_total and order_count; Order amount change adjusts commission_total; Deleting an order lowers commission_total and order_count; +35 more |
-| `Department: _total_salary_within_budget()` | Department Budget | 1: Total salary over the budget is rejected |
-| `Employee.salary = _salary()` | Employee Types | 38: Order raises commission_total and order_count; Order amount change adjusts commission_total; Deleting an order lowers commission_total and order_count; +35 more |
-| `Employee: type in ('salaried', 'hourly', 'commissioned')` | Employee Types | 9: Salaried employee may not have orders; Hourly employee may not have base_salary; Unknown employee type is rejected; +6 more |
-| `Employee.union_dues = _union_dues()` | Hourly Employees | 38: Order raises commission_total and order_count; Order amount change adjusts commission_total; Deleting an order lowers commission_total and order_count; +35 more |
-| `Employee: _hourly_salary_within_cap()` | Hourly Employees | 9: Salaried employee may not have orders; Hourly employee may not have base_salary; Unknown employee type is rejected; +6 more |
-| `Employee: type == 'hourly' or union_id is None` | Hourly Employees | 9: Salaried employee may not have orders; Hourly employee may not have base_salary; Unknown employee type is rejected; +6 more |
-| `Employee: type == 'hourly' or (hours_worked is None and hourly_rate is None)` | Hourly Employees | 9: Salaried employee may not have orders; Hourly employee may not have base_salary; Unknown employee type is rejected; +6 more |
-| `Employee.military_stipend = _military_stipend()` | Military Employees | 38: Order raises commission_total and order_count; Order amount change adjusts commission_total; Deleting an order lowers commission_total and order_count; +35 more |
-| `Employee.total_compensation = salary + military_stipend if military == "yes" else salary` | Military Employees | 38: Order raises commission_total and order_count; Order amount change adjusts commission_total; Deleting an order lowers commission_total and order_count; +35 more |
-| `Employee: _military_valid()` | Military Employees | 9: Salaried employee may not have orders; Hourly employee may not have base_salary; Unknown employee type is rejected; +6 more |
-| `Employee: branch is None or branch in BRANCHES` | Military Employees | 9: Salaried employee may not have orders; Hourly employee may not have base_salary; Unknown employee type is rejected; +6 more |
-| `Employee: military == "yes" or (branch is None and rank is None and service_years is None)` | Military Employees | 9: Salaried employee may not have orders; Hourly employee may not have base_salary; Unknown employee type is rejected; +6 more |
+| `Department.total_salary = sum(Employee.salary)` | Department Budget | 29: Salary rolls up to the Department; Changing a salary adjusts the Department; Deleting an Employee reduces the Department; +26 more |
+| `Department: total_salary <= budget or Security.current_user_has_role('manager')` | Department Budget | 1: Non-manager cannot exceed the budget |
+| `Employee.salary = _salary()` | Employee Pay | 29: Salary rolls up to the Department; Changing a salary adjusts the Department; Deleting an Employee reduces the Department; +26 more |
+| `Employee.commission_total = sum(Order.amount)` | Employee Pay | 4: Commissioned salary is base plus commission; Changing an Order amount adjusts commission; Deleting an Order reduces commission; +1 more |
+| `Employee.order_count = count(Order)` | Employee Pay | 4: Commissioned salary is base plus commission; Changing an Order amount adjusts commission; Deleting an Order reduces commission; +1 more |
+| `Employee.union_dues = (hours_worked or 0) * union.dues_rate if type == 'hourly' and union_id is not None else 0` | Employee Pay | 29: Salary rolls up to the Department; Changing a salary adjusts the Department; Deleting an Employee reduces the Department; +26 more |
+| `Employee: type in ('salaried', 'hourly', 'commissioned')` | Employee Pay | 11: Hourly salary over the cap is rejected; Raising hours over the cap is rejected; Unknown type is rejected; +8 more |
+| `Employee: type != 'hourly' or salary <= SysConfig.current().max_hourly_weekly_salary` | Employee Pay | 11: Hourly salary over the cap is rejected; Raising hours over the cap is rejected; Unknown type is rejected; +8 more |
+| `Employee: type == 'hourly' or (hours_worked is None and hourly_rate is None)` | Employee Pay | 11: Hourly salary over the cap is rejected; Raising hours over the cap is rejected; Unknown type is rejected; +8 more |
+| `Employee: type == 'hourly' or union_id is None` | Employee Pay | 11: Hourly salary over the cap is rejected; Raising hours over the cap is rejected; Unknown type is rejected; +8 more |
+| `Employee: type == 'commissioned' or base_salary is None` | Employee Pay | 11: Hourly salary over the cap is rejected; Raising hours over the cap is rejected; Unknown type is rejected; +8 more |
+| `Employee: type == 'commissioned' or order_count == 0` | Employee Pay | 11: Hourly salary over the cap is rejected; Raising hours over the cap is rejected; Unknown type is rejected; +8 more |
+| `Employee.military_stipend = (service_years or 0) * SysConfig.current().military_stipend_per_year if military == 'yes' else 0` | Military Compensation | 29: Salary rolls up to the Department; Changing a salary adjusts the Department; Deleting an Employee reduces the Department; +26 more |
+| `Employee.total_compensation = (salary or 0) + (military_stipend or 0)` | Military Compensation | 29: Salary rolls up to the Department; Changing a salary adjusts the Department; Deleting an Employee reduces the Department; +26 more |
+| `Employee: military in ('yes', 'no')` | Military Compensation | 11: Hourly salary over the cap is rejected; Raising hours over the cap is rejected; Unknown type is rejected; +8 more |
+| `Employee: military == 'yes' or (branch is None and rank is None and service_years is None)` | Military Compensation | 11: Hourly salary over the cap is rejected; Raising hours over the cap is rejected; Unknown type is rejected; +8 more |
+| `Employee: military != 'yes' or branch in ('Army', 'Navy', 'Air Force', 'Marines', 'Coast Guard')` | Military Compensation | 11: Hourly salary over the cap is rejected; Raising hours over the cap is rejected; Unknown type is rejected; +8 more |
 | `all classes.early_row_event → handle_all()` | (none) | n/a - cannot be matched to the engine's log |
+| `each_class: False` | (none) | ⚠ not seen in any scenario's log |
 
 </details>
 
@@ -318,7 +356,7 @@ _"Seen" means the engine's log shows the rule ran, not proof that it took effect
 
 ### Requirements in detail
 
-**18 rules implement these requirements** (11 declarative, 6 backed by a Python function, 1 Python event).
+**19 rules implement these requirements** (17 declarative, 1 backed by a Python function, 1 Python event).
 
 Each requirement below is shown with the rules that implement it. **The rules are what runs:** the engine enforces them on every change to the data, from every source (Admin App, API, messages), so they cannot be skipped. Read a requirement beside its rules, and you have traced it from business policy to the running system.
 
@@ -333,10 +371,10 @@ Needs Graphviz (`brew install graphviz`). Tell your AI assistant:
 create logic diagram for each requirement
 ```
 
-or run this from the Manager root (`manager`):
+or run this from the project root:
 
 ```
-python samples/data_modeling/demo_emp_types/docs/generators/logic_diagram_gv.py --each
+python docs/generators/logic_diagram_gv.py --each
 ```
 
 Each diagram is saved under `docs/requirements/<name>/logic_diagrams/`. Then regenerate this report (`python requirements_traceability_report.py run`, from `test/api_logic_server_behave`).
@@ -346,59 +384,25 @@ Each diagram is saved under `docs/requirements/<name>/logic_diagrams/`. Then reg
 &nbsp;
 
 
-#### Commissioned Employees
+#### Department Budget
 
 Tests: ✅ 7 scenarios: 7 passed
 
 ```
-Feature: Commissioned Employees
-
-Commissioned employees are employees who can have Orders; only Commissioned employees may have Orders. Each Order has an amount and a customer name. Commissioned employees: commission_total = sum of Order.amount.
-```
-
-| Rule / item | Type | Logic | Description | Where |
-|---|---|---|---|---|
-| `Employee.commission_total = sum(Order.amount)` | sum | declarative |  | [commissioned_employees.py](../../logic/logic_discovery/commissioned_employees.py) |
-| `Employee.order_count = count(Order)` | count | declarative |  | [commissioned_employees.py](../../logic/logic_discovery/commissioned_employees.py) |
-| `Employee: type == 'commissioned' or order_count == 0` | constraint | declarative | Error: Only commissioned employees may have Orders | [commissioned_employees.py](../../logic/logic_discovery/commissioned_employees.py) |
-| `Employee: type == 'commissioned' or base_salary is None` | constraint | declarative | Error: base_salary applies only to commissioned employees | [commissioned_employees.py](../../logic/logic_discovery/commissioned_employees.py) |
-
-<details markdown>
-<summary>Logic diagram: commissioned_employees</summary>
-
-<table><tr valign="top">
-<td width="65%">
-
-![logic diagram: commissioned_employees](commissioned_employees/logic_diagrams/logic_diagram_commissioned_employees.svg)
-
-</td>
-<td width="35%">
-
-**Rules**
-
-1. `commission_total = sum(amount)`<br>
-2. `order_count = count(Order)`<br>
-3. constraint: `Employee`
-
-</td>
-</tr></table>
-
-</details>
-
-#### Department Budget
-
-Tests: ✅ 6 scenarios: 6 passed
-
-```
 Feature: Department Budget
 
-Departments have a name and a budget. Department.total_salary = sum of Employee.salary (all types). Department.total_salary must not exceed Department.budget. A user with the manager role may exceed the budget; other users may not.
+Departments have a name and a budget.
+Department.total_salary = sum of Employee.salary (all types).
+Department.total_salary must not exceed Department.budget.
+A user with the manager role may exceed the budget; other users may not.
+
+(verbatim excerpt of docs/requirements/project_creation_prompt.md)
 ```
 
 | Rule / item | Type | Logic | Description | Where |
 |---|---|---|---|---|
 | `Department.total_salary = sum(Employee.salary)` | sum | declarative |  | [department_budget.py](../../logic/logic_discovery/department_budget.py) |
-| `Department: _total_salary_within_budget()` | constraint | Python function | Department constraint: total_salary must not exceed budget, unless the user has the manager role. | [department_budget.py](../../logic/logic_discovery/department_budget.py) |
+| `Department: total_salary <= budget or Security.current_user_has_role('manager')` | constraint | declarative | Error: Department {row.name} total salary ({row.total_salary}) exceeds its budget ({row.budget}); only a manager may exceed it | [department_budget.py](../../logic/logic_discovery/department_budget.py) |
 
 <details markdown>
 <summary>Logic diagram: department_budget</summary>
@@ -421,117 +425,108 @@ Departments have a name and a budget. Department.total_salary = sum of Employee.
 
 </details>
 
-#### Employee Types
+#### Employee Pay
 
-Tests: ✅ 7 scenarios: 7 passed
+Tests: ✅ 16 scenarios: 16 passed
 
 ```
-Feature: Employee Types
+Feature: Employee Pay
 
-Employees have a name, dept, and salary. Employees have a type that is one of: 'salaried', 'hourly', or 'commissioned'.
+Employees have a name, dept, and salary.
+Employees have a type that is one of: 'salaried', 'hourly', or 'commissioned'.
 
+Hourly employees are employees with hours_worked (REAL) and hourly_rate (REAL).
 Hourly employees: salary = hours_worked * hourly_rate.
+Hourly employees: salary must not exceed 5000 per week.
+Hourly employees may be assigned to a Union (optional); only Hourly employees may have a union_id.
+Unions have a name and a dues_rate (REAL).
+Hourly employees: union_dues = hours_worked * union.dues_rate (0 if no union assigned).
 
+Commissioned employees are employees who can have Orders; only Commissioned employees may have Orders.
+Each Order has an amount and a customer name.
+Commissioned employees: commission_total = sum of Order.amount.
 Commissioned employees: salary = base_salary + commission_total.
+
+(verbatim excerpt of docs/requirements/project_creation_prompt.md)
 ```
 
 | Rule / item | Type | Logic | Description | Where |
 |---|---|---|---|---|
-| `Employee.salary = _salary()` | formula | Python function | Derive salary: hourly = hours_worked * hourly_rate; commissioned = base_salary + commission_total; salaried = as entered. | [employee_types.py](../../logic/logic_discovery/employee_types.py) |
-| `Employee: type in ('salaried', 'hourly', 'commissioned')` | constraint | declarative | Error: Employee type ({row.type}) must be salaried, hourly or commissioned | [employee_types.py](../../logic/logic_discovery/employee_types.py) |
+| `Employee.salary = _salary()` | formula | Python function | Derive salary: hourly = hours_worked * hourly_rate; commissioned = base_salary + commission_total; salaried: as entered. | [employee_pay.py](../../logic/logic_discovery/employee_pay.py) |
+| `Employee.commission_total = sum(Order.amount)` | sum | declarative |  | [employee_pay.py](../../logic/logic_discovery/employee_pay.py) |
+| `Employee.order_count = count(Order)` | count | declarative |  | [employee_pay.py](../../logic/logic_discovery/employee_pay.py) |
+| `Employee.union_dues = (hours_worked or 0) * union.dues_rate if type == 'hourly' and union_id is not None else 0` | formula | declarative |  | [employee_pay.py](../../logic/logic_discovery/employee_pay.py) |
+| `Employee: type in ('salaried', 'hourly', 'commissioned')` | constraint | declarative | Error: Employee type must be salaried, hourly or commissioned, not {row.type} | [employee_pay.py](../../logic/logic_discovery/employee_pay.py) |
+| `Employee: type != 'hourly' or salary <= SysConfig.current().max_hourly_weekly_salary` | constraint | declarative | Error: Hourly salary ({row.salary}) exceeds the weekly maximum | [employee_pay.py](../../logic/logic_discovery/employee_pay.py) |
+| `Employee: type == 'hourly' or (hours_worked is None and hourly_rate is None)` | constraint | declarative | Error: Only hourly employees have hours worked and an hourly rate | [employee_pay.py](../../logic/logic_discovery/employee_pay.py) |
+| `Employee: type == 'hourly' or union_id is None` | constraint | declarative | Error: Only hourly employees may have a union | [employee_pay.py](../../logic/logic_discovery/employee_pay.py) |
+| `Employee: type == 'commissioned' or base_salary is None` | constraint | declarative | Error: Only commissioned employees have a base salary | [employee_pay.py](../../logic/logic_discovery/employee_pay.py) |
+| `Employee: type == 'commissioned' or order_count == 0` | constraint | declarative | Error: Only commissioned employees may have Orders | [employee_pay.py](../../logic/logic_discovery/employee_pay.py) |
 
 <details markdown>
-<summary>Logic diagram: employee_types</summary>
+<summary>Logic diagram: employee_pay</summary>
 
 <table><tr valign="top">
 <td width="65%">
 
-![logic diagram: employee_types](employee_types/logic_diagrams/logic_diagram_employee_types.svg)
+![logic diagram: employee_pay](employee_pay/logic_diagrams/logic_diagram_employee_pay.svg)
 
 </td>
 <td width="35%">
 
 **Rules**
 
-1. `salary = _salary(row)` — Derive salary: hourly = hours_worked * hourly_rate; commissioned = base_salary + commission_total; salaried = as entered.<br>
-2. constraint: `Employee`
+1. `union_dues = (hours_worked or 0) * union.dues_rate if type == 'hourly' and union_id is not None else 0`<br>
+2. `salary = _salary(row)` — Derive salary: hourly = hours_worked * hourly_rate; commissioned = base_salary + commission_total; salaried: as entered.<br>
+3. `commission_total = sum(amount)`<br>
+4. `order_count = count(Order)`<br>
+5. constraint: `Employee`
 
 </td>
 </tr></table>
 
 </details>
 
-#### Hourly Employees
+#### Military Compensation
 
-Tests: ✅ 10 scenarios: 10 passed
+Tests: ✅ 6 scenarios: 6 passed
 
 ```
-Feature: Hourly Employees
+Feature: Military Compensation
 
-Hourly employees are employees with hours_worked (REAL) and hourly_rate (REAL). Hourly employees: salary must not exceed 5000 per week. Hourly employees may be assigned to a Union (optional); only Hourly employees may have a union_id. Unions have a name and a dues_rate (REAL). Hourly employees: union_dues = hours_worked * union.dues_rate (0 if no union assigned).
+Employees may also have a military classification, independent of employment type.
+Military employees have a branch (TEXT: 'Army', 'Navy', 'Air Force', 'Marines', 'Coast Guard'),
+a rank (TEXT), and service_years (INTEGER).
+Military employees receive a military_stipend (REAL) = service_years * 100.
+Total compensation for military employees = salary + military_stipend.
+Total compensation for non-military employees = salary.
+
+(verbatim excerpt of docs/requirements/project_creation_prompt.md)
 ```
 
 | Rule / item | Type | Logic | Description | Where |
 |---|---|---|---|---|
-| `Employee.union_dues = _union_dues()` | formula | Python function | Derive union_dues: hours_worked * union dues_rate for hourly employees (0 if no union, or not hourly). | [hourly_employees.py](../../logic/logic_discovery/hourly_employees.py) |
-| `Employee: _hourly_salary_within_cap()` | constraint | Python function | Employee constraint: an hourly employee's weekly salary must not exceed SysConfig max_hourly_weekly_salary. | [hourly_employees.py](../../logic/logic_discovery/hourly_employees.py) |
-| `Employee: type == 'hourly' or union_id is None` | constraint | declarative | Error: Only hourly employees may have a union_id | [hourly_employees.py](../../logic/logic_discovery/hourly_employees.py) |
-| `Employee: type == 'hourly' or (hours_worked is None and hourly_rate is None)` | constraint | declarative | Error: hours_worked and hourly_rate apply only to hourly employees | [hourly_employees.py](../../logic/logic_discovery/hourly_employees.py) |
+| `Employee.military_stipend = (service_years or 0) * SysConfig.current().military_stipend_per_year if military == 'yes' else 0` | formula | declarative |  | [military_compensation.py](../../logic/logic_discovery/military_compensation.py) |
+| `Employee.total_compensation = (salary or 0) + (military_stipend or 0)` | formula | declarative |  | [military_compensation.py](../../logic/logic_discovery/military_compensation.py) |
+| `Employee: military in ('yes', 'no')` | constraint | declarative | Error: Military must be yes or no, not {row.military} | [military_compensation.py](../../logic/logic_discovery/military_compensation.py) |
+| `Employee: military == 'yes' or (branch is None and rank is None and service_years is None)` | constraint | declarative | Error: Only military employees have a branch, rank and service years | [military_compensation.py](../../logic/logic_discovery/military_compensation.py) |
+| `Employee: military != 'yes' or branch in ('Army', 'Navy', 'Air Force', 'Marines', 'Coast Guard')` | constraint | declarative | Error: Branch must be Army, Navy, Air Force, Marines or Coast Guard, not {row.branch} | [military_compensation.py](../../logic/logic_discovery/military_compensation.py) |
 
 <details markdown>
-<summary>Logic diagram: hourly_employees</summary>
+<summary>Logic diagram: military_compensation</summary>
 
 <table><tr valign="top">
 <td width="65%">
 
-![logic diagram: hourly_employees](hourly_employees/logic_diagrams/logic_diagram_hourly_employees.svg)
+![logic diagram: military_compensation](military_compensation/logic_diagrams/logic_diagram_military_compensation.svg)
 
 </td>
 <td width="35%">
 
 **Rules**
 
-1. `union_dues = _union_dues(row)` — Derive union_dues: hours_worked * union dues_rate for hourly employees (0 if no union, or not hourly).<br>
-2. constraint: `Employee`
-
-</td>
-</tr></table>
-
-</details>
-
-#### Military Employees
-
-Tests: ✅ 8 scenarios: 8 passed
-
-```
-Feature: Military Employees
-
-Employees may also have a military classification, independent of employment type. Military employees have a branch (TEXT: 'Army', 'Navy', 'Air Force', 'Marines', 'Coast Guard'), a rank (TEXT), and service_years (INTEGER). Military employees receive a military_stipend (REAL) = service_years * 100. Total compensation for military employees = salary + military_stipend. Total compensation for non-military employees = salary.
-```
-
-| Rule / item | Type | Logic | Description | Where |
-|---|---|---|---|---|
-| `Employee.military_stipend = _military_stipend()` | formula | Python function | Derive military_stipend: service_years * SysConfig military_stipend_per_year for military employees, 0 otherwise. | [military_employees.py](../../logic/logic_discovery/military_employees.py) |
-| `Employee.total_compensation = salary + military_stipend if military == "yes" else salary` | formula | declarative |  | [military_employees.py](../../logic/logic_discovery/military_employees.py) |
-| `Employee: _military_valid()` | constraint | Python function | Employee constraint: the military classification must be yes or no. | [military_employees.py](../../logic/logic_discovery/military_employees.py) |
-| `Employee: branch is None or branch in BRANCHES` | constraint | declarative | Error: branch ({row.branch}) must be Army, Navy, Air Force, Marines or Coast Guard | [military_employees.py](../../logic/logic_discovery/military_employees.py) |
-| `Employee: military == "yes" or (branch is None and rank is None and service_years is None)` | constraint | declarative | Error: branch, rank and service_years apply only to military employees | [military_employees.py](../../logic/logic_discovery/military_employees.py) |
-
-<details markdown>
-<summary>Logic diagram: military_employees</summary>
-
-<table><tr valign="top">
-<td width="65%">
-
-![logic diagram: military_employees](military_employees/logic_diagrams/logic_diagram_military_employees.svg)
-
-</td>
-<td width="35%">
-
-**Rules**
-
-1. `total_compensation = salary + military_stipend if military == "yes" else salary`<br>
-2. `military_stipend = _military_stipend(row)` — Derive military_stipend: service_years * SysConfig military_stipend_per_year for military employees, 0 otherwise.<br>
+1. `military_stipend = (service_years or 0) * models.SysConfig.current().military_stipend_per_year if military == 'yes' else 0`<br>
+2. `total_compensation = (salary or 0) + (military_stipend or 0)`<br>
 3. constraint: `Employee`
 
 </td>
@@ -563,13 +558,13 @@ _Generated from `docs/db.dbml` (parents above children; shaded rows are derived 
 
 | Table | Column | Rule | Definition |
 |---|---|---|---|
-| Employee | commission_total | sum | `Employee.commission_total = sum(Order.amount)` |
-| Employee | order_count | count | `Employee.order_count = count(Order)` |
 | Department | total_salary | sum | `Department.total_salary = sum(Employee.salary)` |
 | Employee | salary | formula | `Employee.salary = _salary()` |
-| Employee | union_dues | formula | `Employee.union_dues = _union_dues()` |
-| Employee | military_stipend | formula | `Employee.military_stipend = _military_stipend()` |
-| Employee | total_compensation | formula | `Employee.total_compensation = salary + military_stipend if military == "yes" else salary` |
+| Employee | commission_total | sum | `Employee.commission_total = sum(Order.amount)` |
+| Employee | order_count | count | `Employee.order_count = count(Order)` |
+| Employee | union_dues | formula | `Employee.union_dues = (hours_worked or 0) * union.dues_rate if type == 'hourly' and union_id is not None else 0` |
+| Employee | military_stipend | formula | `Employee.military_stipend = (service_years or 0) * SysConfig.current().military_stipend_per_year if military == 'yes' else 0` |
+| Employee | total_compensation | formula | `Employee.total_compensation = (salary or 0) + (military_stipend or 0)` |
 
 </details>
 
@@ -595,7 +590,7 @@ Open [demo_emp_types.html](../ontology/demo_emp_types.html) for the readable pag
 
 Who can do what: each role's permissions, and which rows each role can see.
 
-**Security enabled: no** (`SECURITY_ENABLED` in `config/default.env`). The declarations below are not enforced until `genai-logic add-auth` is run.
+**Security enabled: yes** (`SECURITY_ENABLED` in `config/default.env`).
 
 
 &nbsp;
@@ -614,6 +609,7 @@ Who can do what: each role's permissions, and which rows each role can see.
 | public | ✅ | — | — | — |
 | default-roles-kcals | ✅ | ✅ | ✅ | — |
 | uma_authorization | ✅ | ✅ | ✅ | — |
+| sales | ✅ | ✅ | ✅ | ✅ |
 
 
 &nbsp;
@@ -630,7 +626,31 @@ None declared (`Grant`).
 
 How data enters and leaves beyond the standard API: Kafka topics in and out, custom HTTP endpoints — and whether any test touches each one.
 
-No Kafka topics or custom API endpoints found.
+| Direction | Channel | Name | Tests mention it | Handler | Tables created | Message shape | Requirement |
+|---|---|---|---|---|---|---|---|
+| ➡ in | HTTP | `GET /page_help` | ⚠ no test mentions it | `all_page_help()` - which pages have help. The app asks once, at the start, so it knows where to show the panel before it draws a page |  |  |  |
+| ➡ in | HTTP | `GET /page_help/<table>` | ⚠ no test mentions it | `page_help()` - a table's help text, and what this user may do |  |  |  |
+| ➡ in | HTTP | `PUT /page_help/<table>` | ⚠ no test mentions it | `save_page_help()` - {"page": "list", "text": "Markdown", "version": as read} |  |  |  |
+| ➡ in | HTTP | `GET /page_suggestions/<table>` | ⚠ no test mentions it | `page_suggestions()` - (no docstring) |  |  |  |
+| ➡ in | HTTP | `POST /page_suggestions/<table>` | ⚠ no test mentions it | `add_page_suggestion()` - {"page": "record", "suggestion": "Markdown"} |  |  |  |
+| ➡ in | HTTP | `PATCH /page_suggestions/<table>/<int:suggestion_id>` | ⚠ no test mentions it | `decide_page_suggestion()` - {"status": "Accepted", "response": "Markdown", "version": as read} |  |  |  |
+
+_"Tests mention it" checks the test sources, not delivery._
+
+<details markdown>
+<summary>How to read this column</summary>
+
+A passing scenario proves a message reached a topic or an endpoint only if its steps look for it there. A handler that ran (see the logic log) is weaker evidence than a step that consumes the message. Channels no test mentions are flagged.
+
+</details>
+
+<details markdown>
+<summary>How to read this table</summary>
+
+Topics and endpoints are read from the discovery folders. The condition that triggers an outbound message lives in Python (see the rules under each requirement); here it is described by the handler's docstring. "Tables created" lists rows the handler's code constructs, following its calls within the project; blank means none were found, not that none exist.
+
+</details>
+
 
 
 &nbsp;
@@ -638,7 +658,7 @@ No Kafka topics or custom API endpoints found.
 
 ## Tests and Results
 
-**✅ 38 scenarios: 38 passed, 0 failed; took 0.52 s** (from the last run, `logs/behave.log`).
+**✅ 29 scenarios: 29 passed, 0 failed; took 0.70 s** (from the last run, `logs/behave.log`).
 
 Each test drives the running system the way any client would — create an order, change a quantity, ship it — and checks the result.
 
@@ -673,7 +693,7 @@ More: [Logic Log](https://apilogicserver.github.io/Docs/Logic-Debug/#logic-log).
 <details markdown>
 <summary>How to add more tests, and run them</summary>
 
-**1. Have AI create them.** This project's context tells your AI assistant how (`.github/copilot-instructions.md`, `docs/training/testing.md`). Just say:
+**1. Have AI create them.** This project's context tells your AI assistant how (`.github/copilot-instructions.md`, `docs/context/testing.md`). Just say:
 
 ```
 
@@ -688,17 +708,15 @@ Or, to have each requirement's tests linked in the Tests column above (it matche
 ```
 
 create tests from rules, one Feature per requirement, named exactly:
-- Commissioned Employees
 - Department Budget
-- Employee Types
-- Hourly Employees
-- Military Employees
+- Employee Pay
+- Military Compensation
 
 ```
 
 _Tests with other names still run and appear below; they just aren't linked to a requirement._
 
-**2. You can also define tests manually.** Add a `<name>.feature` file (Gherkin) under `test/api_logic_server_behave/features/` and its steps under `features/steps/`. The steps call the running API, so tests exercise the same rules as any client. See `docs/training/testing.md` for the patterns that keep tests repeatable.
+**2. You can also define tests manually.** Add a `<name>.feature` file (Gherkin) under `test/api_logic_server_behave/features/` and its steps under `features/steps/`. The steps call the running API, so tests exercise the same rules as any client. See `docs/context/testing.md` for the patterns that keep tests repeatable.
 
 **Or run them yourself** (server running, from `test/api_logic_server_behave`):
 
@@ -712,469 +730,8 @@ python requirements_traceability_report.py run
 </details>
 
 <details markdown>
-<summary>Show the 38 scenarios, each with the rules it ran and its logic log</summary>
+<summary>Show the 29 scenarios, each with the rules it ran and its logic log</summary>
 
-
-&nbsp;
-&nbsp;
-
-### Feature: Commissioned Employees  
-
-&nbsp;
-&nbsp;
-
-#### Scenario: Order raises commission_total and order_count ✅ (0.03 s)
-&emsp;  Scenario: Order raises commission_total and order_count  
-&emsp;&emsp;    Given a department with budget 1000000  
-&emsp;&emsp;    And an employee of type commissioned with name="Comm Add" base_salary=1000  
-&emsp;&emsp;    When an order of 500 is added for the employee  
-&emsp;&emsp;    Then the employee commission_total is 500  
-&emsp;&emsp;    And the employee order_count is 1  
-&emsp;&emsp;    And the employee salary is 1500  
-
-<details markdown>
-<summary>Rules exercised and logic log (2 transactions)</summary>
-
-
-&nbsp;
-&nbsp;
-
-
-**Rules Used** in Scenario: Order raises commission_total and order_count
-```
-  Department  
-    1. Derive Department.total_salary as Sum(Employee.salary Where  - None)  
-  Employee  
-    2. Derive Employee.union_dues as Formula (2): <function>  
-    3. Derive Employee.salary as Formula (1): <function>  
-    4. Derive Employee.military_stipend as Formula (3): <function>  
-    5. Derive Employee.total_compensation as Formula (4): as_expression=lambda row: row.salary + row.milita [...]  
-    6. Derive Employee.commission_total as Sum(Order.amount Where  - None)  
-    7. Derive Employee.order_count as Count(Order Where  - None)  
-```
-**Logic Log** in Scenario: Order raises commission_total and order_count (2 transactions)
-```
-Logic Phase:		ROW LOGIC		(session=0x10e40fed0) (sqlalchemy before_flush)			 - 2026-12-15 07:26:02,173 - logic_logger - INFO
-..Employee[None] {Insert - client} id: None, type: commissioned, name: Comm Add 1797348362172, dept_id: 81, salary: None, hours_worked: None, hourly_rate: None, union_id: None, union_dues: None, base_salary: 1000, commission_total: None, order_count: None, military: None, branch: None, rank: None, service_years: None, military_stipend: None, total_compensation: None  row: 0x10e4a2f30  session: 0x10e40fed0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,173 - logic_logger - INFO
-..Employee[None] {server_defaults: salary union_dues commission_total order_count military_stipend total_compensation } id: None, type: commissioned, name: Comm Add 1797348362172, dept_id: 81, salary: 0, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: 1000, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e4a2f30  session: 0x10e40fed0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,173 - logic_logger - INFO
-..Employee[None] {server aggregate_defaults: commission_total order_count } id: None, type: commissioned, name: Comm Add 1797348362172, dept_id: 81, salary: 0, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: 1000, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e4a2f30  session: 0x10e40fed0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,173 - logic_logger - INFO
-..Employee[None] {Formula salary} id: None, type: commissioned, name: Comm Add 1797348362172, dept_id: 81, salary: 1000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: 1000, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e4a2f30  session: 0x10e40fed0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,174 - logic_logger - INFO
-..Employee[None] {Formula total_compensation} id: None, type: commissioned, name: Comm Add 1797348362172, dept_id: 81, salary: 1000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: 1000, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 1000  row: 0x10e4a2f30  session: 0x10e40fed0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,174 - logic_logger - INFO
-....Department[81] {Update - Adjusting dept: total_salary} id: 81, name: Dept 1797348362165, budget: 1000000.00, total_salary:  [0.00-->] 1000.00  row: 0x10e4ba510  session: 0x10e40fed0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,174 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10e40fed0)   										 - 2026-12-15 07:26:02,175 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e40fed0)   										 - 2026-12-15 07:26:02,176 - logic_logger - INFO
-
-
-Logic Phase:		ROW LOGIC		(session=0x10e4d10f0) (sqlalchemy before_flush)			 - 2026-12-15 07:26:02,179 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, employee_id: 66, amount: 500, customer_name: Customer 1797348362178  row: 0x10e4bab30  session: 0x10e4d10f0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,179 - logic_logger - INFO
-....Employee[66] {Update - Adjusting employee: commission_total, order_count} id: 66, type: commissioned, name: Comm Add 1797348362172, dept_id: 81, salary: 1000.00, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary: 1000.00, commission_total:  [0.00-->] 500.00, order_count:  [0-->] 1, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 1000.00  row: 0x10e4a2f30  session: 0x10e4d10f0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,180 - logic_logger - INFO
-....Employee[66] {Formula salary} id: 66, type: commissioned, name: Comm Add 1797348362172, dept_id: 81, salary:  [1000.00-->] 1500.00, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary: 1000.00, commission_total:  [0.00-->] 500.00, order_count:  [0-->] 1, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 1000.00  row: 0x10e4a2f30  session: 0x10e4d10f0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,180 - logic_logger - INFO
-....Employee[66] {Prune Formula: union_dues [['type', 'hours_worked', 'union', 'union.dues_rate']]} id: 66, type: commissioned, name: Comm Add 1797348362172, dept_id: 81, salary:  [1000.00-->] 1500.00, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary: 1000.00, commission_total:  [0.00-->] 500.00, order_count:  [0-->] 1, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 1000.00  row: 0x10e4a2f30  session: 0x10e4d10f0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,180 - logic_logger - INFO
-....Employee[66] {Prune Formula: military_stipend [['military', 'service_years']]} id: 66, type: commissioned, name: Comm Add 1797348362172, dept_id: 81, salary:  [1000.00-->] 1500.00, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary: 1000.00, commission_total:  [0.00-->] 500.00, order_count:  [0-->] 1, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 1000.00  row: 0x10e4a2f30  session: 0x10e4d10f0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,180 - logic_logger - INFO
-....Employee[66] {Formula total_compensation} id: 66, type: commissioned, name: Comm Add 1797348362172, dept_id: 81, salary:  [1000.00-->] 1500.00, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary: 1000.00, commission_total:  [0.00-->] 500.00, order_count:  [0-->] 1, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation:  [1000.00-->] 1500.00  row: 0x10e4a2f30  session: 0x10e4d10f0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,180 - logic_logger - INFO
-......Department[81] {Update - Adjusting dept: total_salary} id: 81, name: Dept 1797348362165, budget: 1000000.00, total_salary:  [1000.00-->] 1500.00  row: 0x10e4bb1c0  session: 0x10e4d10f0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,181 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10e4d10f0)   										 - 2026-12-15 07:26:02,181 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e4d10f0)   										 - 2026-12-15 07:26:02,182 - logic_logger - INFO
-
-```
-</details>
-
-&nbsp;
-&nbsp;
-
-#### Scenario: Order amount change adjusts commission_total ✅ (0.02 s)
-&emsp;  Scenario: Order amount change adjusts commission_total  
-&emsp;&emsp;    Given a department with budget 1000000  
-&emsp;&emsp;    And an employee of type commissioned with name="Comm Change" base_salary=1000  
-&emsp;&emsp;    And an order of 500 is added for the employee  
-&emsp;&emsp;    When the order amount is changed to 800  
-&emsp;&emsp;    Then the employee commission_total is 800  
-&emsp;&emsp;    And the employee salary is 1800  
-
-<details markdown>
-<summary>Rules exercised and logic log (3 transactions)</summary>
-
-
-&nbsp;
-&nbsp;
-
-
-**Rules Used** in Scenario: Order amount change adjusts commission_total
-```
-  Department  
-    1. Derive Department.total_salary as Sum(Employee.salary Where  - None)  
-  Employee  
-    2. Derive Employee.union_dues as Formula (2): <function>  
-    3. Derive Employee.salary as Formula (1): <function>  
-    4. Derive Employee.military_stipend as Formula (3): <function>  
-    5. Derive Employee.total_compensation as Formula (4): as_expression=lambda row: row.salary + row.milita [...]  
-    6. Derive Employee.commission_total as Sum(Order.amount Where  - None)  
-    7. Derive Employee.order_count as Count(Order Where  - None)  
-```
-**Logic Log** in Scenario: Order amount change adjusts commission_total (3 transactions)
-```
-Logic Phase:		ROW LOGIC		(session=0x10e4c3ac0) (sqlalchemy before_flush)			 - 2026-12-15 07:26:02,194 - logic_logger - INFO
-..Employee[None] {Insert - client} id: None, type: commissioned, name: Comm Change 1797348362193, dept_id: 82, salary: None, hours_worked: None, hourly_rate: None, union_id: None, union_dues: None, base_salary: 1000, commission_total: None, order_count: None, military: None, branch: None, rank: None, service_years: None, military_stipend: None, total_compensation: None  row: 0x10e5f1220  session: 0x10e4c3ac0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,194 - logic_logger - INFO
-..Employee[None] {server_defaults: salary union_dues commission_total order_count military_stipend total_compensation } id: None, type: commissioned, name: Comm Change 1797348362193, dept_id: 82, salary: 0, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: 1000, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f1220  session: 0x10e4c3ac0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,194 - logic_logger - INFO
-..Employee[None] {server aggregate_defaults: commission_total order_count } id: None, type: commissioned, name: Comm Change 1797348362193, dept_id: 82, salary: 0, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: 1000, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f1220  session: 0x10e4c3ac0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,194 - logic_logger - INFO
-..Employee[None] {Formula salary} id: None, type: commissioned, name: Comm Change 1797348362193, dept_id: 82, salary: 1000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: 1000, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f1220  session: 0x10e4c3ac0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,194 - logic_logger - INFO
-..Employee[None] {Formula total_compensation} id: None, type: commissioned, name: Comm Change 1797348362193, dept_id: 82, salary: 1000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: 1000, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 1000  row: 0x10e5f1220  session: 0x10e4c3ac0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,195 - logic_logger - INFO
-....Department[82] {Update - Adjusting dept: total_salary} id: 82, name: Dept 1797348362190, budget: 1000000.00, total_salary:  [0.00-->] 1000.00  row: 0x10e4ba970  session: 0x10e4c3ac0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,195 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10e4c3ac0)   										 - 2026-12-15 07:26:02,195 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e4c3ac0)   										 - 2026-12-15 07:26:02,196 - logic_logger - INFO
-
-
-Logic Phase:		ROW LOGIC		(session=0x10e4c39b0) (sqlalchemy before_flush)			 - 2026-12-15 07:26:02,198 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, employee_id: 67, amount: 500, customer_name: Customer 1797348362197  row: 0x10e4bbcb0  session: 0x10e4c39b0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,198 - logic_logger - INFO
-....Employee[67] {Update - Adjusting employee: commission_total, order_count} id: 67, type: commissioned, name: Comm Change 1797348362193, dept_id: 82, salary: 1000.00, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary: 1000.00, commission_total:  [0.00-->] 500.00, order_count:  [0-->] 1, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 1000.00  row: 0x10e5f19a0  session: 0x10e4c39b0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,198 - logic_logger - INFO
-....Employee[67] {Formula salary} id: 67, type: commissioned, name: Comm Change 1797348362193, dept_id: 82, salary:  [1000.00-->] 1500.00, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary: 1000.00, commission_total:  [0.00-->] 500.00, order_count:  [0-->] 1, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 1000.00  row: 0x10e5f19a0  session: 0x10e4c39b0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,199 - logic_logger - INFO
-....Employee[67] {Prune Formula: union_dues [['type', 'hours_worked', 'union', 'union.dues_rate']]} id: 67, type: commissioned, name: Comm Change 1797348362193, dept_id: 82, salary:  [1000.00-->] 1500.00, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary: 1000.00, commission_total:  [0.00-->] 500.00, order_count:  [0-->] 1, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 1000.00  row: 0x10e5f19a0  session: 0x10e4c39b0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,199 - logic_logger - INFO
-....Employee[67] {Prune Formula: military_stipend [['military', 'service_years']]} id: 67, type: commissioned, name: Comm Change 1797348362193, dept_id: 82, salary:  [1000.00-->] 1500.00, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary: 1000.00, commission_total:  [0.00-->] 500.00, order_count:  [0-->] 1, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 1000.00  row: 0x10e5f19a0  session: 0x10e4c39b0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,199 - logic_logger - INFO
-....Employee[67] {Formula total_compensation} id: 67, type: commissioned, name: Comm Change 1797348362193, dept_id: 82, salary:  [1000.00-->] 1500.00, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary: 1000.00, commission_total:  [0.00-->] 500.00, order_count:  [0-->] 1, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation:  [1000.00-->] 1500.00  row: 0x10e5f19a0  session: 0x10e4c39b0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,199 - logic_logger - INFO
-......Department[82] {Update - Adjusting dept: total_salary} id: 82, name: Dept 1797348362190, budget: 1000000.00, total_salary:  [1000.00-->] 1500.00  row: 0x10e4bb9a0  session: 0x10e4c39b0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,199 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10e4c39b0)   										 - 2026-12-15 07:26:02,200 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e4c39b0)   										 - 2026-12-15 07:26:02,200 - logic_logger - INFO
-
-
-Logic Phase:		ROW LOGIC		(session=0x10e4c38a0) (sqlalchemy before_flush)			 - 2026-12-15 07:26:02,203 - logic_logger - INFO
-..Order[14] {Update - client} id: 14, employee_id: 67, amount:  [500.00-->] 800, customer_name: Customer 1797348362197  row: 0x10e620210  session: 0x10e4c38a0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,203 - logic_logger - INFO
-....Employee[67] {Update - Adjusting employee: commission_total} id: 67, type: commissioned, name: Comm Change 1797348362193, dept_id: 82, salary: 1500.00, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary: 1000.00, commission_total:  [500.00-->] 800.00, order_count: 1, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 1500.00  row: 0x10e5f1040  session: 0x10e4c38a0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,203 - logic_logger - INFO
-....Employee[67] {Formula salary} id: 67, type: commissioned, name: Comm Change 1797348362193, dept_id: 82, salary:  [1500.00-->] 1800.00, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary: 1000.00, commission_total:  [500.00-->] 800.00, order_count: 1, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 1500.00  row: 0x10e5f1040  session: 0x10e4c38a0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,203 - logic_logger - INFO
-....Employee[67] {Prune Formula: union_dues [['type', 'hours_worked', 'union', 'union.dues_rate']]} id: 67, type: commissioned, name: Comm Change 1797348362193, dept_id: 82, salary:  [1500.00-->] 1800.00, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary: 1000.00, commission_total:  [500.00-->] 800.00, order_count: 1, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 1500.00  row: 0x10e5f1040  session: 0x10e4c38a0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,203 - logic_logger - INFO
-....Employee[67] {Prune Formula: military_stipend [['military', 'service_years']]} id: 67, type: commissioned, name: Comm Change 1797348362193, dept_id: 82, salary:  [1500.00-->] 1800.00, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary: 1000.00, commission_total:  [500.00-->] 800.00, order_count: 1, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 1500.00  row: 0x10e5f1040  session: 0x10e4c38a0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,203 - logic_logger - INFO
-....Employee[67] {Formula total_compensation} id: 67, type: commissioned, name: Comm Change 1797348362193, dept_id: 82, salary:  [1500.00-->] 1800.00, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary: 1000.00, commission_total:  [500.00-->] 800.00, order_count: 1, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation:  [1500.00-->] 1800.00  row: 0x10e5f1040  session: 0x10e4c38a0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,203 - logic_logger - INFO
-......Department[82] {Update - Adjusting dept: total_salary} id: 82, name: Dept 1797348362190, budget: 1000000.00, total_salary:  [1500.00-->] 1800.00  row: 0x10e620440  session: 0x10e4c38a0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,203 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10e4c38a0)   										 - 2026-12-15 07:26:02,204 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e4c38a0)   										 - 2026-12-15 07:26:02,205 - logic_logger - INFO
-
-```
-</details>
-
-&nbsp;
-&nbsp;
-
-#### Scenario: Deleting an order lowers commission_total and order_count ✅ (0.02 s)
-&emsp;  Scenario: Deleting an order lowers commission_total and order_count  
-&emsp;&emsp;    Given a department with budget 1000000  
-&emsp;&emsp;    And an employee of type commissioned with name="Comm Delete" base_salary=1000  
-&emsp;&emsp;    And an order of 500 is added for the employee  
-&emsp;&emsp;    When the order is deleted  
-&emsp;&emsp;    Then the employee commission_total is 0  
-&emsp;&emsp;    And the employee order_count is 0  
-
-<details markdown>
-<summary>Rules exercised and logic log (3 transactions)</summary>
-
-
-&nbsp;
-&nbsp;
-
-
-**Rules Used** in Scenario: Deleting an order lowers commission_total and order_count
-```
-  Department  
-    1. Derive Department.total_salary as Sum(Employee.salary Where  - None)  
-  Employee  
-    2. Derive Employee.union_dues as Formula (2): <function>  
-    3. Derive Employee.salary as Formula (1): <function>  
-    4. Derive Employee.military_stipend as Formula (3): <function>  
-    5. Derive Employee.total_compensation as Formula (4): as_expression=lambda row: row.salary + row.milita [...]  
-    6. Derive Employee.commission_total as Sum(Order.amount Where  - None)  
-    7. Derive Employee.order_count as Count(Order Where  - None)  
-```
-**Logic Log** in Scenario: Deleting an order lowers commission_total and order_count (3 transactions)
-```
-Logic Phase:		ROW LOGIC		(session=0x10e4c3f00) (sqlalchemy before_flush)			 - 2026-12-15 07:26:02,214 - logic_logger - INFO
-..Employee[None] {Insert - client} id: None, type: commissioned, name: Comm Delete 1797348362213, dept_id: 83, salary: None, hours_worked: None, hourly_rate: None, union_id: None, union_dues: None, base_salary: 1000, commission_total: None, order_count: None, military: None, branch: None, rank: None, service_years: None, military_stipend: None, total_compensation: None  row: 0x10e5f0b90  session: 0x10e4c3f00  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,214 - logic_logger - INFO
-..Employee[None] {server_defaults: salary union_dues commission_total order_count military_stipend total_compensation } id: None, type: commissioned, name: Comm Delete 1797348362213, dept_id: 83, salary: 0, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: 1000, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f0b90  session: 0x10e4c3f00  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,214 - logic_logger - INFO
-..Employee[None] {server aggregate_defaults: commission_total order_count } id: None, type: commissioned, name: Comm Delete 1797348362213, dept_id: 83, salary: 0, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: 1000, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f0b90  session: 0x10e4c3f00  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,214 - logic_logger - INFO
-..Employee[None] {Formula salary} id: None, type: commissioned, name: Comm Delete 1797348362213, dept_id: 83, salary: 1000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: 1000, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f0b90  session: 0x10e4c3f00  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,214 - logic_logger - INFO
-..Employee[None] {Formula total_compensation} id: None, type: commissioned, name: Comm Delete 1797348362213, dept_id: 83, salary: 1000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: 1000, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 1000  row: 0x10e5f0b90  session: 0x10e4c3f00  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,214 - logic_logger - INFO
-....Department[83] {Update - Adjusting dept: total_salary} id: 83, name: Dept 1797348362210, budget: 1000000.00, total_salary:  [0.00-->] 1000.00  row: 0x10e620600  session: 0x10e4c3f00  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,214 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10e4c3f00)   										 - 2026-12-15 07:26:02,215 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e4c3f00)   										 - 2026-12-15 07:26:02,215 - logic_logger - INFO
-
-
-Logic Phase:		ROW LOGIC		(session=0x10e630380) (sqlalchemy before_flush)			 - 2026-12-15 07:26:02,218 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, employee_id: 68, amount: 500, customer_name: Customer 1797348362217  row: 0x10e4bbc40  session: 0x10e630380  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,218 - logic_logger - INFO
-....Employee[68] {Update - Adjusting employee: commission_total, order_count} id: 68, type: commissioned, name: Comm Delete 1797348362213, dept_id: 83, salary: 1000.00, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary: 1000.00, commission_total:  [0.00-->] 500.00, order_count:  [0-->] 1, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 1000.00  row: 0x10e5f1b80  session: 0x10e630380  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,218 - logic_logger - INFO
-....Employee[68] {Formula salary} id: 68, type: commissioned, name: Comm Delete 1797348362213, dept_id: 83, salary:  [1000.00-->] 1500.00, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary: 1000.00, commission_total:  [0.00-->] 500.00, order_count:  [0-->] 1, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 1000.00  row: 0x10e5f1b80  session: 0x10e630380  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,218 - logic_logger - INFO
-....Employee[68] {Prune Formula: union_dues [['type', 'hours_worked', 'union', 'union.dues_rate']]} id: 68, type: commissioned, name: Comm Delete 1797348362213, dept_id: 83, salary:  [1000.00-->] 1500.00, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary: 1000.00, commission_total:  [0.00-->] 500.00, order_count:  [0-->] 1, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 1000.00  row: 0x10e5f1b80  session: 0x10e630380  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,218 - logic_logger - INFO
-....Employee[68] {Prune Formula: military_stipend [['military', 'service_years']]} id: 68, type: commissioned, name: Comm Delete 1797348362213, dept_id: 83, salary:  [1000.00-->] 1500.00, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary: 1000.00, commission_total:  [0.00-->] 500.00, order_count:  [0-->] 1, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 1000.00  row: 0x10e5f1b80  session: 0x10e630380  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,218 - logic_logger - INFO
-....Employee[68] {Formula total_compensation} id: 68, type: commissioned, name: Comm Delete 1797348362213, dept_id: 83, salary:  [1000.00-->] 1500.00, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary: 1000.00, commission_total:  [0.00-->] 500.00, order_count:  [0-->] 1, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation:  [1000.00-->] 1500.00  row: 0x10e5f1b80  session: 0x10e630380  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,218 - logic_logger - INFO
-......Department[83] {Update - Adjusting dept: total_salary} id: 83, name: Dept 1797348362210, budget: 1000000.00, total_salary:  [1000.00-->] 1500.00  row: 0x10e620a60  session: 0x10e630380  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,219 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10e630380)   										 - 2026-12-15 07:26:02,219 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e630380)   										 - 2026-12-15 07:26:02,220 - logic_logger - INFO
-
-
-Logic Phase:		ROW LOGIC		(session=0x10e630490) (sqlalchemy before_flush)			 - 2026-12-15 07:26:02,222 - logic_logger - INFO
-..Order[15] {Delete - client} id: 15, employee_id: 68, amount: 500.00, customer_name: Customer 1797348362217  row: 0x10e620c20  session: 0x10e630490  ins_upd_dlt: dlt, initial: dlt - 2026-12-15 07:26:02,222 - logic_logger - INFO
-....Employee[68] {Update - Adjusting employee: commission_total, order_count} id: 68, type: commissioned, name: Comm Delete 1797348362213, dept_id: 83, salary: 1500.00, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary: 1000.00, commission_total:  [500.00-->] 0.00, order_count:  [1-->] 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 1500.00  row: 0x10e5f1e50  session: 0x10e630490  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,222 - logic_logger - INFO
-....Employee[68] {Formula salary} id: 68, type: commissioned, name: Comm Delete 1797348362213, dept_id: 83, salary:  [1500.00-->] 1000.00, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary: 1000.00, commission_total:  [500.00-->] 0.00, order_count:  [1-->] 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 1500.00  row: 0x10e5f1e50  session: 0x10e630490  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,222 - logic_logger - INFO
-....Employee[68] {Prune Formula: union_dues [['type', 'hours_worked', 'union', 'union.dues_rate']]} id: 68, type: commissioned, name: Comm Delete 1797348362213, dept_id: 83, salary:  [1500.00-->] 1000.00, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary: 1000.00, commission_total:  [500.00-->] 0.00, order_count:  [1-->] 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 1500.00  row: 0x10e5f1e50  session: 0x10e630490  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,222 - logic_logger - INFO
-....Employee[68] {Prune Formula: military_stipend [['military', 'service_years']]} id: 68, type: commissioned, name: Comm Delete 1797348362213, dept_id: 83, salary:  [1500.00-->] 1000.00, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary: 1000.00, commission_total:  [500.00-->] 0.00, order_count:  [1-->] 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 1500.00  row: 0x10e5f1e50  session: 0x10e630490  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,223 - logic_logger - INFO
-....Employee[68] {Formula total_compensation} id: 68, type: commissioned, name: Comm Delete 1797348362213, dept_id: 83, salary:  [1500.00-->] 1000.00, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary: 1000.00, commission_total:  [500.00-->] 0.00, order_count:  [1-->] 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation:  [1500.00-->] 1000.00  row: 0x10e5f1e50  session: 0x10e630490  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,223 - logic_logger - INFO
-......Department[83] {Update - Adjusting dept: total_salary} id: 83, name: Dept 1797348362210, budget: 1000000.00, total_salary:  [1500.00-->] 1000.00  row: 0x10e620d00  session: 0x10e630490  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,223 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10e630490)   										 - 2026-12-15 07:26:02,223 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e630490)   										 - 2026-12-15 07:26:02,224 - logic_logger - INFO
-
-```
-</details>
-
-&nbsp;
-&nbsp;
-
-#### Scenario: Moving an order adjusts both employees ✅ (0.03 s)
-&emsp;  Scenario: Moving an order adjusts both employees  
-&emsp;&emsp;    Given a department with budget 1000000  
-&emsp;&emsp;    And an employee of type commissioned with name="Comm From" base_salary=1000  
-&emsp;&emsp;    And another employee of type commissioned with name="Comm To" base_salary=2000  
-&emsp;&emsp;    And an order of 500 is added for the employee  
-&emsp;&emsp;    When the order is moved to the other employee  
-&emsp;&emsp;    Then the employee commission_total is 0  
-&emsp;&emsp;    And the other employee commission_total is 500  
-&emsp;&emsp;    And the other employee order_count is 1  
-
-<details markdown>
-<summary>Rules exercised and logic log (4 transactions)</summary>
-
-
-&nbsp;
-&nbsp;
-
-
-**Rules Used** in Scenario: Moving an order adjusts both employees
-```
-  Department  
-    1. Derive Department.total_salary as Sum(Employee.salary Where  - None)  
-  Employee  
-    2. Derive Employee.union_dues as Formula (2): <function>  
-    3. Derive Employee.salary as Formula (1): <function>  
-    4. Derive Employee.military_stipend as Formula (3): <function>  
-    5. Derive Employee.total_compensation as Formula (4): as_expression=lambda row: row.salary + row.milita [...]  
-    6. Derive Employee.commission_total as Sum(Order.amount Where  - None)  
-    7. Derive Employee.order_count as Count(Order Where  - None)  
-```
-**Logic Log** in Scenario: Moving an order adjusts both employees (4 transactions)
-```
-Logic Phase:		ROW LOGIC		(session=0x10e4c3f00) (sqlalchemy before_flush)			 - 2026-12-15 07:26:02,232 - logic_logger - INFO
-..Employee[None] {Insert - client} id: None, type: commissioned, name: Comm From 1797348362231, dept_id: 84, salary: None, hours_worked: None, hourly_rate: None, union_id: None, union_dues: None, base_salary: 1000, commission_total: None, order_count: None, military: None, branch: None, rank: None, service_years: None, military_stipend: None, total_compensation: None  row: 0x10e5f0e60  session: 0x10e4c3f00  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,232 - logic_logger - INFO
-..Employee[None] {server_defaults: salary union_dues commission_total order_count military_stipend total_compensation } id: None, type: commissioned, name: Comm From 1797348362231, dept_id: 84, salary: 0, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: 1000, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f0e60  session: 0x10e4c3f00  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,232 - logic_logger - INFO
-..Employee[None] {server aggregate_defaults: commission_total order_count } id: None, type: commissioned, name: Comm From 1797348362231, dept_id: 84, salary: 0, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: 1000, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f0e60  session: 0x10e4c3f00  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,232 - logic_logger - INFO
-..Employee[None] {Formula salary} id: None, type: commissioned, name: Comm From 1797348362231, dept_id: 84, salary: 1000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: 1000, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f0e60  session: 0x10e4c3f00  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,233 - logic_logger - INFO
-..Employee[None] {Formula total_compensation} id: None, type: commissioned, name: Comm From 1797348362231, dept_id: 84, salary: 1000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: 1000, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 1000  row: 0x10e5f0e60  session: 0x10e4c3f00  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,233 - logic_logger - INFO
-....Department[84] {Update - Adjusting dept: total_salary} id: 84, name: Dept 1797348362229, budget: 1000000.00, total_salary:  [0.00-->] 1000.00  row: 0x10e4bb770  session: 0x10e4c3f00  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,233 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10e4c3f00)   										 - 2026-12-15 07:26:02,234 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e4c3f00)   										 - 2026-12-15 07:26:02,234 - logic_logger - INFO
-
-
-Logic Phase:		ROW LOGIC		(session=0x10e4c38a0) (sqlalchemy before_flush)			 - 2026-12-15 07:26:02,236 - logic_logger - INFO
-..Employee[None] {Insert - client} id: None, type: commissioned, name: Comm To 1797348362236, dept_id: 84, salary: None, hours_worked: None, hourly_rate: None, union_id: None, union_dues: None, base_salary: 2000, commission_total: None, order_count: None, military: None, branch: None, rank: None, service_years: None, military_stipend: None, total_compensation: None  row: 0x10e5f15e0  session: 0x10e4c38a0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,237 - logic_logger - INFO
-..Employee[None] {server_defaults: salary union_dues commission_total order_count military_stipend total_compensation } id: None, type: commissioned, name: Comm To 1797348362236, dept_id: 84, salary: 0, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: 2000, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f15e0  session: 0x10e4c38a0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,237 - logic_logger - INFO
-..Employee[None] {server aggregate_defaults: commission_total order_count } id: None, type: commissioned, name: Comm To 1797348362236, dept_id: 84, salary: 0, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: 2000, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f15e0  session: 0x10e4c38a0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,237 - logic_logger - INFO
-..Employee[None] {Formula salary} id: None, type: commissioned, name: Comm To 1797348362236, dept_id: 84, salary: 2000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: 2000, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f15e0  session: 0x10e4c38a0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,237 - logic_logger - INFO
-..Employee[None] {Formula total_compensation} id: None, type: commissioned, name: Comm To 1797348362236, dept_id: 84, salary: 2000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: 2000, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 2000  row: 0x10e5f15e0  session: 0x10e4c38a0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,237 - logic_logger - INFO
-....Department[84] {Update - Adjusting dept: total_salary} id: 84, name: Dept 1797348362229, budget: 1000000.00, total_salary:  [1000.00-->] 3000.00  row: 0x10e620bb0  session: 0x10e4c38a0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,237 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10e4c38a0)   										 - 2026-12-15 07:26:02,238 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e4c38a0)   										 - 2026-12-15 07:26:02,238 - logic_logger - INFO
-
-
-Logic Phase:		ROW LOGIC		(session=0x10e4c39b0) (sqlalchemy before_flush)			 - 2026-12-15 07:26:02,241 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, employee_id: 69, amount: 500, customer_name: Customer 1797348362240  row: 0x10e4bbe00  session: 0x10e4c39b0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,241 - logic_logger - INFO
-....Employee[69] {Update - Adjusting employee: commission_total, order_count} id: 69, type: commissioned, name: Comm From 1797348362231, dept_id: 84, salary: 1000.00, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary: 1000.00, commission_total:  [0.00-->] 500.00, order_count:  [0-->] 1, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 1000.00  row: 0x10e5f0b90  session: 0x10e4c39b0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,241 - logic_logger - INFO
-....Employee[69] {Formula salary} id: 69, type: commissioned, name: Comm From 1797348362231, dept_id: 84, salary:  [1000.00-->] 1500.00, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary: 1000.00, commission_total:  [0.00-->] 500.00, order_count:  [0-->] 1, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 1000.00  row: 0x10e5f0b90  session: 0x10e4c39b0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,241 - logic_logger - INFO
-....Employee[69] {Prune Formula: union_dues [['type', 'hours_worked', 'union', 'union.dues_rate']]} id: 69, type: commissioned, name: Comm From 1797348362231, dept_id: 84, salary:  [1000.00-->] 1500.00, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary: 1000.00, commission_total:  [0.00-->] 500.00, order_count:  [0-->] 1, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 1000.00  row: 0x10e5f0b90  session: 0x10e4c39b0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,241 - logic_logger - INFO
-....Employee[69] {Prune Formula: military_stipend [['military', 'service_years']]} id: 69, type: commissioned, name: Comm From 1797348362231, dept_id: 84, salary:  [1000.00-->] 1500.00, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary: 1000.00, commission_total:  [0.00-->] 500.00, order_count:  [0-->] 1, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 1000.00  row: 0x10e5f0b90  session: 0x10e4c39b0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,241 - logic_logger - INFO
-....Employee[69] {Formula total_compensation} id: 69, type: commissioned, name: Comm From 1797348362231, dept_id: 84, salary:  [1000.00-->] 1500.00, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary: 1000.00, commission_total:  [0.00-->] 500.00, order_count:  [0-->] 1, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation:  [1000.00-->] 1500.00  row: 0x10e5f0b90  session: 0x10e4c39b0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,241 - logic_logger - INFO
-......Department[84] {Update - Adjusting dept: total_salary} id: 84, name: Dept 1797348362229, budget: 1000000.00, total_salary:  [3000.00-->] 3500.00  row: 0x10e6207c0  session: 0x10e4c39b0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,242 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10e4c39b0)   										 - 2026-12-15 07:26:02,242 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e4c39b0)   										 - 2026-12-15 07:26:02,243 - logic_logger - INFO
-
-
-Logic Phase:		ROW LOGIC		(session=0x10e4c3ac0) (sqlalchemy before_flush)			 - 2026-12-15 07:26:02,245 - logic_logger - INFO
-..Order[16] {Update - client} id: 16, employee_id:  [69-->] 70, amount: 500.00, customer_name: Customer 1797348362240  row: 0x10e620d00  session: 0x10e4c3ac0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,245 - logic_logger - INFO
-....Employee[70] {Update - Adjusting employee: commission_total, commission_total, order_count, order_count} id: 70, type: commissioned, name: Comm To 1797348362236, dept_id: 84, salary: 2000.00, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary: 2000.00, commission_total:  [0.00-->] 500.00, order_count:  [0-->] 1, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 2000.00  row: 0x10e5f1040  session: 0x10e4c3ac0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,246 - logic_logger - INFO
-....Employee[70] {Formula salary} id: 70, type: commissioned, name: Comm To 1797348362236, dept_id: 84, salary:  [2000.00-->] 2500.00, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary: 2000.00, commission_total:  [0.00-->] 500.00, order_count:  [0-->] 1, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 2000.00  row: 0x10e5f1040  session: 0x10e4c3ac0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,246 - logic_logger - INFO
-....Employee[70] {Prune Formula: union_dues [['type', 'hours_worked', 'union', 'union.dues_rate']]} id: 70, type: commissioned, name: Comm To 1797348362236, dept_id: 84, salary:  [2000.00-->] 2500.00, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary: 2000.00, commission_total:  [0.00-->] 500.00, order_count:  [0-->] 1, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 2000.00  row: 0x10e5f1040  session: 0x10e4c3ac0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,246 - logic_logger - INFO
-....Employee[70] {Prune Formula: military_stipend [['military', 'service_years']]} id: 70, type: commissioned, name: Comm To 1797348362236, dept_id: 84, salary:  [2000.00-->] 2500.00, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary: 2000.00, commission_total:  [0.00-->] 500.00, order_count:  [0-->] 1, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 2000.00  row: 0x10e5f1040  session: 0x10e4c3ac0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,246 - logic_logger - INFO
-....Employee[70] {Formula total_compensation} id: 70, type: commissioned, name: Comm To 1797348362236, dept_id: 84, salary:  [2000.00-->] 2500.00, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary: 2000.00, commission_total:  [0.00-->] 500.00, order_count:  [0-->] 1, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation:  [2000.00-->] 2500.00  row: 0x10e5f1040  session: 0x10e4c3ac0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,246 - logic_logger - INFO
-......Department[84] {Update - Adjusting dept: total_salary} id: 84, name: Dept 1797348362229, budget: 1000000.00, total_salary:  [3500.00-->] 4000.00  row: 0x10e620c20  session: 0x10e4c3ac0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,246 - logic_logger - INFO
-....Employee[69] {Update - Adjusting Old employee} id: 69, type: commissioned, name: Comm From 1797348362231, dept_id: 84, salary: 1500.00, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary: 1000.00, commission_total:  [500.00-->] 0.00, order_count:  [1-->] 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 1500.00  row: 0x10e5f0f50  session: 0x10e4c3ac0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,247 - logic_logger - INFO
-....Employee[69] {Formula salary} id: 69, type: commissioned, name: Comm From 1797348362231, dept_id: 84, salary:  [1500.00-->] 1000.00, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary: 1000.00, commission_total:  [500.00-->] 0.00, order_count:  [1-->] 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 1500.00  row: 0x10e5f0f50  session: 0x10e4c3ac0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,247 - logic_logger - INFO
-....Employee[69] {Prune Formula: union_dues [['type', 'hours_worked', 'union', 'union.dues_rate']]} id: 69, type: commissioned, name: Comm From 1797348362231, dept_id: 84, salary:  [1500.00-->] 1000.00, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary: 1000.00, commission_total:  [500.00-->] 0.00, order_count:  [1-->] 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 1500.00  row: 0x10e5f0f50  session: 0x10e4c3ac0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,247 - logic_logger - INFO
-....Employee[69] {Prune Formula: military_stipend [['military', 'service_years']]} id: 69, type: commissioned, name: Comm From 1797348362231, dept_id: 84, salary:  [1500.00-->] 1000.00, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary: 1000.00, commission_total:  [500.00-->] 0.00, order_count:  [1-->] 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 1500.00  row: 0x10e5f0f50  session: 0x10e4c3ac0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,247 - logic_logger - INFO
-....Employee[69] {Formula total_compensation} id: 69, type: commissioned, name: Comm From 1797348362231, dept_id: 84, salary:  [1500.00-->] 1000.00, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary: 1000.00, commission_total:  [500.00-->] 0.00, order_count:  [1-->] 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation:  [1500.00-->] 1000.00  row: 0x10e5f0f50  session: 0x10e4c3ac0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,247 - logic_logger - INFO
-......Department[84] {Update - Adjusting dept: total_salary} id: 84, name: Dept 1797348362229, budget: 1000000.00, total_salary:  [4000.00-->] 3500.00  row: 0x10e620c20  session: 0x10e4c3ac0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,247 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10e4c3ac0)   										 - 2026-12-15 07:26:02,247 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e4c3ac0)   										 - 2026-12-15 07:26:02,248 - logic_logger - INFO
-
-```
-</details>
-
-&nbsp;
-&nbsp;
-
-#### Scenario: Base salary change adjusts salary ✅ (0.02 s)
-&emsp;  Scenario: Base salary change adjusts salary  
-&emsp;&emsp;    Given a department with budget 1000000  
-&emsp;&emsp;    And an employee of type commissioned with name="Comm Base" base_salary=1000  
-&emsp;&emsp;    And an order of 500 is added for the employee  
-&emsp;&emsp;    When the employee base_salary is changed to 2000  
-&emsp;&emsp;    Then the employee salary is 2500  
-
-<details markdown>
-<summary>Rules exercised and logic log (3 transactions)</summary>
-
-
-&nbsp;
-&nbsp;
-
-
-**Rules Used** in Scenario: Base salary change adjusts salary
-```
-  Department  
-    1. Derive Department.total_salary as Sum(Employee.salary Where  - None)  
-  Employee  
-    2. Derive Employee.union_dues as Formula (2): <function>  
-    3. Derive Employee.salary as Formula (1): <function>  
-    4. Derive Employee.military_stipend as Formula (3): <function>  
-    5. Derive Employee.total_compensation as Formula (4): as_expression=lambda row: row.salary + row.milita [...]  
-    6. Derive Employee.commission_total as Sum(Order.amount Where  - None)  
-    7. Derive Employee.order_count as Count(Order Where  - None)  
-```
-**Logic Log** in Scenario: Base salary change adjusts salary (3 transactions)
-```
-Logic Phase:		ROW LOGIC		(session=0x10e4c3240) (sqlalchemy before_flush)			 - 2026-12-15 07:26:02,258 - logic_logger - INFO
-..Employee[None] {Insert - client} id: None, type: commissioned, name: Comm Base 1797348362257, dept_id: 85, salary: None, hours_worked: None, hourly_rate: None, union_id: None, union_dues: None, base_salary: 1000, commission_total: None, order_count: None, military: None, branch: None, rank: None, service_years: None, military_stipend: None, total_compensation: None  row: 0x10e5f1c70  session: 0x10e4c3240  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,258 - logic_logger - INFO
-..Employee[None] {server_defaults: salary union_dues commission_total order_count military_stipend total_compensation } id: None, type: commissioned, name: Comm Base 1797348362257, dept_id: 85, salary: 0, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: 1000, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f1c70  session: 0x10e4c3240  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,258 - logic_logger - INFO
-..Employee[None] {server aggregate_defaults: commission_total order_count } id: None, type: commissioned, name: Comm Base 1797348362257, dept_id: 85, salary: 0, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: 1000, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f1c70  session: 0x10e4c3240  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,258 - logic_logger - INFO
-..Employee[None] {Formula salary} id: None, type: commissioned, name: Comm Base 1797348362257, dept_id: 85, salary: 1000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: 1000, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f1c70  session: 0x10e4c3240  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,259 - logic_logger - INFO
-..Employee[None] {Formula total_compensation} id: None, type: commissioned, name: Comm Base 1797348362257, dept_id: 85, salary: 1000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: 1000, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 1000  row: 0x10e5f1c70  session: 0x10e4c3240  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,259 - logic_logger - INFO
-....Department[85] {Update - Adjusting dept: total_salary} id: 85, name: Dept 1797348362255, budget: 1000000.00, total_salary:  [0.00-->] 1000.00  row: 0x10e620600  session: 0x10e4c3240  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,259 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10e4c3240)   										 - 2026-12-15 07:26:02,259 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e4c3240)   										 - 2026-12-15 07:26:02,260 - logic_logger - INFO
-
-
-Logic Phase:		ROW LOGIC		(session=0x10e630490) (sqlalchemy before_flush)			 - 2026-12-15 07:26:02,262 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, employee_id: 71, amount: 500, customer_name: Customer 1797348362261  row: 0x10e4bbd90  session: 0x10e630490  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,262 - logic_logger - INFO
-....Employee[71] {Update - Adjusting employee: commission_total, order_count} id: 71, type: commissioned, name: Comm Base 1797348362257, dept_id: 85, salary: 1000.00, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary: 1000.00, commission_total:  [0.00-->] 500.00, order_count:  [0-->] 1, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 1000.00  row: 0x10e5f1220  session: 0x10e630490  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,262 - logic_logger - INFO
-....Employee[71] {Formula salary} id: 71, type: commissioned, name: Comm Base 1797348362257, dept_id: 85, salary:  [1000.00-->] 1500.00, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary: 1000.00, commission_total:  [0.00-->] 500.00, order_count:  [0-->] 1, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 1000.00  row: 0x10e5f1220  session: 0x10e630490  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,263 - logic_logger - INFO
-....Employee[71] {Prune Formula: union_dues [['type', 'hours_worked', 'union', 'union.dues_rate']]} id: 71, type: commissioned, name: Comm Base 1797348362257, dept_id: 85, salary:  [1000.00-->] 1500.00, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary: 1000.00, commission_total:  [0.00-->] 500.00, order_count:  [0-->] 1, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 1000.00  row: 0x10e5f1220  session: 0x10e630490  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,263 - logic_logger - INFO
-....Employee[71] {Prune Formula: military_stipend [['military', 'service_years']]} id: 71, type: commissioned, name: Comm Base 1797348362257, dept_id: 85, salary:  [1000.00-->] 1500.00, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary: 1000.00, commission_total:  [0.00-->] 500.00, order_count:  [0-->] 1, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 1000.00  row: 0x10e5f1220  session: 0x10e630490  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,263 - logic_logger - INFO
-....Employee[71] {Formula total_compensation} id: 71, type: commissioned, name: Comm Base 1797348362257, dept_id: 85, salary:  [1000.00-->] 1500.00, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary: 1000.00, commission_total:  [0.00-->] 500.00, order_count:  [0-->] 1, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation:  [1000.00-->] 1500.00  row: 0x10e5f1220  session: 0x10e630490  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,263 - logic_logger - INFO
-......Department[85] {Update - Adjusting dept: total_salary} id: 85, name: Dept 1797348362255, budget: 1000000.00, total_salary:  [1000.00-->] 1500.00  row: 0x10e620440  session: 0x10e630490  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,263 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10e630490)   										 - 2026-12-15 07:26:02,264 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e630490)   										 - 2026-12-15 07:26:02,264 - logic_logger - INFO
-
-
-Logic Phase:		ROW LOGIC		(session=0x10e630050) (sqlalchemy before_flush)			 - 2026-12-15 07:26:02,266 - logic_logger - INFO
-..Employee[71] {Update - client} id: 71, type: commissioned, name: Comm Base 1797348362257, dept_id: 85, salary: 1500.00, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary:  [1000.00-->] 2000, commission_total: 500.00, order_count: 1, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 1500.00  row: 0x10e5f17c0  session: 0x10e630050  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,266 - logic_logger - INFO
-..Employee[71] {Formula salary} id: 71, type: commissioned, name: Comm Base 1797348362257, dept_id: 85, salary:  [1500.00-->] 2500.00, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary:  [1000.00-->] 2000, commission_total: 500.00, order_count: 1, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 1500.00  row: 0x10e5f17c0  session: 0x10e630050  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,266 - logic_logger - INFO
-..Employee[71] {Prune Formula: union_dues [['type', 'hours_worked', 'union', 'union.dues_rate']]} id: 71, type: commissioned, name: Comm Base 1797348362257, dept_id: 85, salary:  [1500.00-->] 2500.00, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary:  [1000.00-->] 2000, commission_total: 500.00, order_count: 1, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 1500.00  row: 0x10e5f17c0  session: 0x10e630050  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,266 - logic_logger - INFO
-..Employee[71] {Prune Formula: military_stipend [['military', 'service_years']]} id: 71, type: commissioned, name: Comm Base 1797348362257, dept_id: 85, salary:  [1500.00-->] 2500.00, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary:  [1000.00-->] 2000, commission_total: 500.00, order_count: 1, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 1500.00  row: 0x10e5f17c0  session: 0x10e630050  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,266 - logic_logger - INFO
-..Employee[71] {Formula total_compensation} id: 71, type: commissioned, name: Comm Base 1797348362257, dept_id: 85, salary:  [1500.00-->] 2500.00, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary:  [1000.00-->] 2000, commission_total: 500.00, order_count: 1, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation:  [1500.00-->] 2500.00  row: 0x10e5f17c0  session: 0x10e630050  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,267 - logic_logger - INFO
-....Department[85] {Update - Adjusting dept: total_salary} id: 85, name: Dept 1797348362255, budget: 1000000.00, total_salary:  [1500.00-->] 2500.00  row: 0x10e6204b0  session: 0x10e630050  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,267 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10e630050)   										 - 2026-12-15 07:26:02,267 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e630050)   										 - 2026-12-15 07:26:02,268 - logic_logger - INFO
-
-```
-</details>
-
-&nbsp;
-&nbsp;
-
-#### Scenario: Salaried employee may not have orders ✅ (0.01 s)
-&emsp;  Scenario: Salaried employee may not have orders  
-&emsp;&emsp;    Given a department with budget 1000000  
-&emsp;&emsp;    And an employee of type salaried with name="Order Sal" salary=1000  
-&emsp;&emsp;    When an order of 100 is added for the employee  
-&emsp;&emsp;    Then the request is rejected with "Only commissioned employees may have Orders"  
-
-<details markdown>
-<summary>Rules exercised and logic log (2 transactions)</summary>
-
-
-&nbsp;
-&nbsp;
-
-
-**Rules Used** in Scenario: Salaried employee may not have orders
-```
-  Department  
-    1. Derive Department.total_salary as Sum(Employee.salary Where  - None)  
-  Employee  
-    2. Derive Employee.union_dues as Formula (2): <function>  
-    3. Derive Employee.salary as Formula (1): <function>  
-    4. Derive Employee.military_stipend as Formula (3): <function>  
-    5. Derive Employee.total_compensation as Formula (4): as_expression=lambda row: row.salary + row.milita [...]  
-    6. Constraint Function: None  
-    7. Derive Employee.commission_total as Sum(Order.amount Where  - None)  
-    8. Derive Employee.order_count as Count(Order Where  - None)  
-```
-**Logic Log** in Scenario: Salaried employee may not have orders (2 transactions)
-```
-Logic Phase:		ROW LOGIC		(session=0x10e6305a0) (sqlalchemy before_flush)			 - 2026-12-15 07:26:02,275 - logic_logger - INFO
-..Employee[None] {Insert - client} id: None, type: salaried, name: Order Sal 1797348362274, dept_id: 86, salary: 1000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: None, base_salary: None, commission_total: None, order_count: None, military: None, branch: None, rank: None, service_years: None, military_stipend: None, total_compensation: None  row: 0x10e5f1e50  session: 0x10e6305a0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,275 - logic_logger - INFO
-..Employee[None] {server_defaults: union_dues commission_total order_count military_stipend total_compensation } id: None, type: salaried, name: Order Sal 1797348362274, dept_id: 86, salary: 1000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f1e50  session: 0x10e6305a0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,275 - logic_logger - INFO
-..Employee[None] {server aggregate_defaults: commission_total order_count } id: None, type: salaried, name: Order Sal 1797348362274, dept_id: 86, salary: 1000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f1e50  session: 0x10e6305a0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,275 - logic_logger - INFO
-..Employee[None] {Formula total_compensation} id: None, type: salaried, name: Order Sal 1797348362274, dept_id: 86, salary: 1000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 1000  row: 0x10e5f1e50  session: 0x10e6305a0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,276 - logic_logger - INFO
-....Department[86] {Update - Adjusting dept: total_salary} id: 86, name: Dept 1797348362272, budget: 1000000.00, total_salary:  [0.00-->] 1000.00  row: 0x10e621390  session: 0x10e6305a0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,276 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10e6305a0)   										 - 2026-12-15 07:26:02,276 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e6305a0)   										 - 2026-12-15 07:26:02,277 - logic_logger - INFO
-
-
-Logic Phase:		ROW LOGIC		(session=0x10e6309e0) (sqlalchemy before_flush)			 - 2026-12-15 07:26:02,279 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, employee_id: 72, amount: 100, customer_name: Customer 1797348362278  row: 0x10e620520  session: 0x10e6309e0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,279 - logic_logger - INFO
-....Employee[72] {Update - Adjusting employee: commission_total, order_count} id: 72, type: salaried, name: Order Sal 1797348362274, dept_id: 86, salary: 1000.00, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary: None, commission_total:  [0.00-->] 100.00, order_count:  [0-->] 1, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 1000.00  row: 0x10e5f1400  session: 0x10e6309e0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,280 - logic_logger - INFO
-....Employee[72] {Prune Formula: union_dues [['type', 'hours_worked', 'union', 'union.dues_rate']]} id: 72, type: salaried, name: Order Sal 1797348362274, dept_id: 86, salary: 1000.00, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary: None, commission_total:  [0.00-->] 100.00, order_count:  [0-->] 1, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 1000.00  row: 0x10e5f1400  session: 0x10e6309e0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,280 - logic_logger - INFO
-....Employee[72] {Prune Formula: military_stipend [['military', 'service_years']]} id: 72, type: salaried, name: Order Sal 1797348362274, dept_id: 86, salary: 1000.00, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary: None, commission_total:  [0.00-->] 100.00, order_count:  [0-->] 1, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 1000.00  row: 0x10e5f1400  session: 0x10e6309e0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,280 - logic_logger - INFO
-....Employee[72] {Prune Formula: total_compensation [['salary', 'military_stipend', 'military', 'salary']]} id: 72, type: salaried, name: Order Sal 1797348362274, dept_id: 86, salary: 1000.00, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary: None, commission_total:  [0.00-->] 100.00, order_count:  [0-->] 1, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 1000.00  row: 0x10e5f1400  session: 0x10e6309e0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,280 - logic_logger - INFO
-....Employee[72] {Constraint Failure: Only commissioned employees may have Orders} id: 72, type: salaried, name: Order Sal 1797348362274, dept_id: 86, salary: 1000.00, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary: None, commission_total:  [0.00-->] 100.00, order_count:  [0-->] 1, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 1000.00  row: 0x10e5f1400  session: 0x10e6309e0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,280 - logic_logger - INFO
-
-```
-</details>
-
-&nbsp;
-&nbsp;
-
-#### Scenario: Hourly employee may not have base_salary ✅ (0.01 s)
-&emsp;  Scenario: Hourly employee may not have base_salary  
-&emsp;&emsp;    Given a department with budget 1000000  
-&emsp;&emsp;    When an employee of type hourly is created with name="Base Hour" hours_worked=1 hourly_rate=1 base_salary=100  
-&emsp;&emsp;    Then the request is rejected with "base_salary applies only to commissioned employees"  
-
-<details markdown>
-<summary>Rules exercised and logic log (1 transaction)</summary>
-
-
-&nbsp;
-&nbsp;
-
-
-**Rules Used** in Scenario: Hourly employee may not have base_salary
-```
-  Department  
-    1. Derive Department.total_salary as Sum(Employee.salary Where  - None)  
-  Employee  
-    2. Derive Employee.union_dues as Formula (2): <function>  
-    3. Derive Employee.salary as Formula (1): <function>  
-    4. Constraint Function: None  
-    5. Derive Employee.military_stipend as Formula (3): <function>  
-    6. Derive Employee.total_compensation as Formula (4): as_expression=lambda row: row.salary + row.milita [...]  
-```
-**Logic Log** in Scenario: Hourly employee may not have base_salary (1 transaction)
-```
-Logic Phase:		ROW LOGIC		(session=0x10e631480) (sqlalchemy before_flush)			 - 2026-12-15 07:26:02,287 - logic_logger - INFO
-..Employee[None] {Insert - client} id: None, type: hourly, name: Base Hour 1797348362287, dept_id: 87, salary: None, hours_worked: 1.0, hourly_rate: 1.0, union_id: None, union_dues: None, base_salary: 100, commission_total: None, order_count: None, military: None, branch: None, rank: None, service_years: None, military_stipend: None, total_compensation: None  row: 0x10e5f1310  session: 0x10e631480  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,288 - logic_logger - INFO
-..Employee[None] {server_defaults: salary union_dues commission_total order_count military_stipend total_compensation } id: None, type: hourly, name: Base Hour 1797348362287, dept_id: 87, salary: 0, hours_worked: 1.0, hourly_rate: 1.0, union_id: None, union_dues: 0, base_salary: 100, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f1310  session: 0x10e631480  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,288 - logic_logger - INFO
-..Employee[None] {server aggregate_defaults: commission_total order_count } id: None, type: hourly, name: Base Hour 1797348362287, dept_id: 87, salary: 0, hours_worked: 1.0, hourly_rate: 1.0, union_id: None, union_dues: 0, base_salary: 100, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f1310  session: 0x10e631480  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,288 - logic_logger - INFO
-..Employee[None] {Formula salary} id: None, type: hourly, name: Base Hour 1797348362287, dept_id: 87, salary: 1.00, hours_worked: 1.0, hourly_rate: 1.0, union_id: None, union_dues: 0, base_salary: 100, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f1310  session: 0x10e631480  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,288 - logic_logger - INFO
-..Employee[None] {Formula total_compensation} id: None, type: hourly, name: Base Hour 1797348362287, dept_id: 87, salary: 1.00, hours_worked: 1.0, hourly_rate: 1.0, union_id: None, union_dues: 0, base_salary: 100, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 1.00  row: 0x10e5f1310  session: 0x10e631480  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,288 - logic_logger - INFO
-....Department[87] {Update - Adjusting dept: total_salary} id: 87, name: Dept 1797348362284, budget: 1000000.00, total_salary:  [0.00-->] 1.00  row: 0x10e621a90  session: 0x10e631480  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,288 - logic_logger - INFO
-..Employee[None] {Constraint Failure: base_salary applies only to commissioned employees} id: None, type: hourly, name: Base Hour 1797348362287, dept_id: 87, salary: 1.00, hours_worked: 1.0, hourly_rate: 1.0, union_id: None, union_dues: 0, base_salary: 100, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 1.00  row: 0x10e5f1310  session: 0x10e631480  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,289 - logic_logger - INFO
-
-```
-</details>
 
 &nbsp;
 &nbsp;
@@ -1184,53 +741,13 @@ Logic Phase:		ROW LOGIC		(session=0x10e631480) (sqlalchemy before_flush)			 - 20
 &nbsp;
 &nbsp;
 
-#### Scenario: Employee added to a department raises total_salary ✅ (0.01 s)
-&emsp;  Scenario: Employee added to a department raises total_salary  
-&emsp;&emsp;    Given a department with budget 100000  
-&emsp;&emsp;    When an employee of type salaried is created with name="Add Emp" salary=40000  
-&emsp;&emsp;    Then the department total_salary is 40000  
-
-<details markdown>
-<summary>Rules exercised and logic log (1 transaction)</summary>
-
-
-&nbsp;
-&nbsp;
-
-
-**Rules Used** in Scenario: Employee added to a department raises total_salary
-```
-  Department  
-    1. Derive Department.total_salary as Sum(Employee.salary Where  - None)  
-  Employee  
-    2. Derive Employee.union_dues as Formula (2): <function>  
-    3. Derive Employee.salary as Formula (1): <function>  
-    4. Derive Employee.military_stipend as Formula (3): <function>  
-    5. Derive Employee.total_compensation as Formula (4): as_expression=lambda row: row.salary + row.milita [...]  
-```
-**Logic Log** in Scenario: Employee added to a department raises total_salary (1 transaction)
-```
-Logic Phase:		ROW LOGIC		(session=0x10e631040) (sqlalchemy before_flush)			 - 2026-12-15 07:26:02,295 - logic_logger - INFO
-..Employee[None] {Insert - client} id: None, type: salaried, name: Add Emp 1797348362294, dept_id: 88, salary: 40000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: None, base_salary: None, commission_total: None, order_count: None, military: None, branch: None, rank: None, service_years: None, military_stipend: None, total_compensation: None  row: 0x10e5f1130  session: 0x10e631040  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,295 - logic_logger - INFO
-..Employee[None] {server_defaults: union_dues commission_total order_count military_stipend total_compensation } id: None, type: salaried, name: Add Emp 1797348362294, dept_id: 88, salary: 40000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f1130  session: 0x10e631040  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,295 - logic_logger - INFO
-..Employee[None] {server aggregate_defaults: commission_total order_count } id: None, type: salaried, name: Add Emp 1797348362294, dept_id: 88, salary: 40000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f1130  session: 0x10e631040  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,295 - logic_logger - INFO
-..Employee[None] {Formula total_compensation} id: None, type: salaried, name: Add Emp 1797348362294, dept_id: 88, salary: 40000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 40000  row: 0x10e5f1130  session: 0x10e631040  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,295 - logic_logger - INFO
-....Department[88] {Update - Adjusting dept: total_salary} id: 88, name: Dept 1797348362291, budget: 100000.00, total_salary:  [0.00-->] 40000.00  row: 0x10e4ba970  session: 0x10e631040  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,296 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10e631040)   										 - 2026-12-15 07:26:02,296 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e631040)   										 - 2026-12-15 07:26:02,297 - logic_logger - INFO
-
-```
-</details>
-
-&nbsp;
-&nbsp;
-
-#### Scenario: Salary change adjusts the department total ✅ (0.01 s)
-&emsp;  Scenario: Salary change adjusts the department total  
-&emsp;&emsp;    Given a department with budget 100000  
-&emsp;&emsp;    And an employee of type salaried with name="Raise Emp" salary=40000  
-&emsp;&emsp;    When the employee salary is changed to 55000  
-&emsp;&emsp;    Then the department total_salary is 55000  
+#### Scenario: Salary rolls up to the Department ✅ (0.03 s)
+&emsp;  Scenario: Salary rolls up to the Department  
+&emsp;&emsp;    Given logged in as u2  
+&emsp;&emsp;    And a Department with budget 100000  
+&emsp;&emsp;    When a salaried Employee is added with salary=3000  
+&emsp;&emsp;    And a salaried Employee is added with salary=4000  
+&emsp;&emsp;    Then the Department total salary is 7000  
 
 <details markdown>
 <summary>Rules exercised and logic log (2 transactions)</summary>
@@ -1240,36 +757,36 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e631040)   										 - 2026-12-15 
 &nbsp;
 
 
-**Rules Used** in Scenario: Salary change adjusts the department total
+**Rules Used** in Scenario: Salary rolls up to the Department
 ```
   Department  
     1. Derive Department.total_salary as Sum(Employee.salary Where  - None)  
   Employee  
-    2. Derive Employee.union_dues as Formula (2): <function>  
-    3. Derive Employee.salary as Formula (1): <function>  
-    4. Derive Employee.military_stipend as Formula (3): <function>  
-    5. Derive Employee.total_compensation as Formula (4): as_expression=lambda row: row.salary + row.milita [...]  
+    2. Derive Employee.salary as Formula (1): <function>  
+    3. Derive Employee.union_dues as Formula (2): Rule.formula(derive=models.Employee.union_dues, a [...]  
+    4. Derive Employee.total_compensation as Formula (4): Rule.formula(derive=models.Employee.total_compens [...]  
+    5. Derive Employee.military_stipend as Formula (3): Rule.formula(derive=models.Employee.military_stip [...]  
 ```
-**Logic Log** in Scenario: Salary change adjusts the department total (2 transactions)
+**Logic Log** in Scenario: Salary rolls up to the Department (2 transactions)
 ```
-Logic Phase:		ROW LOGIC		(session=0x10e4c3790) (sqlalchemy before_flush)			 - 2026-12-15 07:26:02,304 - logic_logger - INFO
-..Employee[None] {Insert - client} id: None, type: salaried, name: Raise Emp 1797348362303, dept_id: 89, salary: 40000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: None, base_salary: None, commission_total: None, order_count: None, military: None, branch: None, rank: None, service_years: None, military_stipend: None, total_compensation: None  row: 0x10e5f2210  session: 0x10e4c3790  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,304 - logic_logger - INFO
-..Employee[None] {server_defaults: union_dues commission_total order_count military_stipend total_compensation } id: None, type: salaried, name: Raise Emp 1797348362303, dept_id: 89, salary: 40000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f2210  session: 0x10e4c3790  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,304 - logic_logger - INFO
-..Employee[None] {server aggregate_defaults: commission_total order_count } id: None, type: salaried, name: Raise Emp 1797348362303, dept_id: 89, salary: 40000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f2210  session: 0x10e4c3790  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,304 - logic_logger - INFO
-..Employee[None] {Formula total_compensation} id: None, type: salaried, name: Raise Emp 1797348362303, dept_id: 89, salary: 40000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 40000  row: 0x10e5f2210  session: 0x10e4c3790  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,304 - logic_logger - INFO
-....Department[89] {Update - Adjusting dept: total_salary} id: 89, name: Dept 1797348362301, budget: 100000.00, total_salary:  [0.00-->] 40000.00  row: 0x10e621c50  session: 0x10e4c3790  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,304 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10e4c3790)   										 - 2026-12-15 07:26:02,305 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e4c3790)   										 - 2026-12-15 07:26:02,305 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x109dc1ba0, at=21:59:58.072, user=u2, request=POST /api/Employee/) (sqlalchemy before_flush)			 - 2026-12-30 21:59:58,072 - logic_logger - INFO
+..Employee[None] {Insert - client} name: Emp 1798696798070627000-2, dept_id: 3, type: salaried, salary: 3000  (+14 not shown)
+..Employee[None] {server_defaults: union_dues commission_total order_count military military_stipend total_compensation } name: Emp 1798696798070627000-2, dept_id: 3, type: salaried, salary: 3000, union_dues: 0, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 0  (+8 not shown)
+..Employee[None] {server aggregate_defaults: commission_total order_count } name: Emp 1798696798070627000-2, dept_id: 3, type: salaried, salary: 3000, union_dues: 0, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 0  (+8 not shown)
+..Employee[None] {Formula total_compensation} name: Emp 1798696798070627000-2, dept_id: 3, type: salaried, salary: 3000, union_dues: 0, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 3000  (+8 not shown)
+....Department[3] {Update - Adjusting dept: total_salary} id: 3, name: Dept 1798696798064875000-1, budget: 100000.00, total_salary:  [0.00-->] 3000.00  row: 0x109bad240  session: 0x109dc1ba0  ins_upd_dlt: upd, initial: upd - 2026-12-30 21:59:58,073 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x109dc1ba0, at=21:59:58.073, user=u2, request=POST /api/Employee/)   										 - 2026-12-30 21:59:58,073 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109dc1ba0, at=21:59:58.074, user=u2, request=POST /api/Employee/)   										 - 2026-12-30 21:59:58,074 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x10e4c3ac0) (sqlalchemy before_flush)			 - 2026-12-15 07:26:02,308 - logic_logger - INFO
-..Employee[74] {Update - client} id: 74, type: salaried, name: Raise Emp 1797348362303, dept_id: 89, salary:  [40000.00-->] 55000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary: None, commission_total: 0.00, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 40000.00  row: 0x10e5f23f0  session: 0x10e4c3ac0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,308 - logic_logger - INFO
-..Employee[74] {Prune Formula: union_dues [['type', 'hours_worked', 'union', 'union.dues_rate']]} id: 74, type: salaried, name: Raise Emp 1797348362303, dept_id: 89, salary:  [40000.00-->] 55000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary: None, commission_total: 0.00, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 40000.00  row: 0x10e5f23f0  session: 0x10e4c3ac0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,308 - logic_logger - INFO
-..Employee[74] {Prune Formula: military_stipend [['military', 'service_years']]} id: 74, type: salaried, name: Raise Emp 1797348362303, dept_id: 89, salary:  [40000.00-->] 55000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary: None, commission_total: 0.00, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 40000.00  row: 0x10e5f23f0  session: 0x10e4c3ac0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,308 - logic_logger - INFO
-..Employee[74] {Formula total_compensation} id: 74, type: salaried, name: Raise Emp 1797348362303, dept_id: 89, salary:  [40000.00-->] 55000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary: None, commission_total: 0.00, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation:  [40000.00-->] 55000  row: 0x10e5f23f0  session: 0x10e4c3ac0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,308 - logic_logger - INFO
-....Department[89] {Update - Adjusting dept: total_salary} id: 89, name: Dept 1797348362301, budget: 100000.00, total_salary:  [40000.00-->] 55000.00  row: 0x10e621a20  session: 0x10e4c3ac0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,308 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10e4c3ac0)   										 - 2026-12-15 07:26:02,309 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e4c3ac0)   										 - 2026-12-15 07:26:02,310 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x109dc1810, at=21:59:58.079, user=u2, request=POST /api/Employee/) (sqlalchemy before_flush)			 - 2026-12-30 21:59:58,079 - logic_logger - INFO
+..Employee[None] {Insert - client} name: Emp 1798696798077636000-3, dept_id: 3, type: salaried, salary: 4000  (+14 not shown)
+..Employee[None] {server_defaults: union_dues commission_total order_count military military_stipend total_compensation } name: Emp 1798696798077636000-3, dept_id: 3, type: salaried, salary: 4000, union_dues: 0, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 0  (+8 not shown)
+..Employee[None] {server aggregate_defaults: commission_total order_count } name: Emp 1798696798077636000-3, dept_id: 3, type: salaried, salary: 4000, union_dues: 0, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 0  (+8 not shown)
+..Employee[None] {Formula total_compensation} name: Emp 1798696798077636000-3, dept_id: 3, type: salaried, salary: 4000, union_dues: 0, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 4000  (+8 not shown)
+....Department[3] {Update - Adjusting dept: total_salary} id: 3, name: Dept 1798696798064875000-1, budget: 100000.00, total_salary:  [3000.00-->] 7000.00  row: 0x109cb7a10  session: 0x109dc1810  ins_upd_dlt: upd, initial: upd - 2026-12-30 21:59:58,080 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x109dc1810, at=21:59:58.080, user=u2, request=POST /api/Employee/)   										 - 2026-12-30 21:59:58,080 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109dc1810, at=21:59:58.081, user=u2, request=POST /api/Employee/)   										 - 2026-12-30 21:59:58,081 - logic_logger - INFO
 
 ```
 </details>
@@ -1277,12 +794,13 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e4c3ac0)   										 - 2026-12-15 
 &nbsp;
 &nbsp;
 
-#### Scenario: Deleting an employee lowers total_salary ✅ (0.01 s)
-&emsp;  Scenario: Deleting an employee lowers total_salary  
-&emsp;&emsp;    Given a department with budget 100000  
-&emsp;&emsp;    And an employee of type salaried with name="Delete Emp" salary=40000  
-&emsp;&emsp;    When the employee is deleted  
-&emsp;&emsp;    Then the department total_salary is 0  
+#### Scenario: Changing a salary adjusts the Department ✅ (0.02 s)
+&emsp;  Scenario: Changing a salary adjusts the Department  
+&emsp;&emsp;    Given logged in as u2  
+&emsp;&emsp;    And a Department with budget 100000  
+&emsp;&emsp;    And a salaried Employee is added with salary=3000  
+&emsp;&emsp;    When the Employee is changed with salary=5000  
+&emsp;&emsp;    Then the Department total salary is 5000  
 
 <details markdown>
 <summary>Rules exercised and logic log (2 transactions)</summary>
@@ -1292,33 +810,36 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e4c3ac0)   										 - 2026-12-15 
 &nbsp;
 
 
-**Rules Used** in Scenario: Deleting an employee lowers total_salary
+**Rules Used** in Scenario: Changing a salary adjusts the Department
 ```
   Department  
     1. Derive Department.total_salary as Sum(Employee.salary Where  - None)  
   Employee  
-    2. Derive Employee.union_dues as Formula (2): <function>  
-    3. Derive Employee.salary as Formula (1): <function>  
-    4. Derive Employee.military_stipend as Formula (3): <function>  
-    5. Derive Employee.total_compensation as Formula (4): as_expression=lambda row: row.salary + row.milita [...]  
+    2. Derive Employee.salary as Formula (1): <function>  
+    3. Derive Employee.union_dues as Formula (2): Rule.formula(derive=models.Employee.union_dues, a [...]  
+    4. Derive Employee.total_compensation as Formula (4): Rule.formula(derive=models.Employee.total_compens [...]  
+    5. Derive Employee.military_stipend as Formula (3): Rule.formula(derive=models.Employee.military_stip [...]  
 ```
-**Logic Log** in Scenario: Deleting an employee lowers total_salary (2 transactions)
+**Logic Log** in Scenario: Changing a salary adjusts the Department (2 transactions)
 ```
-Logic Phase:		ROW LOGIC		(session=0x10e4c3680) (sqlalchemy before_flush)			 - 2026-12-15 07:26:02,317 - logic_logger - INFO
-..Employee[None] {Insert - client} id: None, type: salaried, name: Delete Emp 1797348362316, dept_id: 90, salary: 40000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: None, base_salary: None, commission_total: None, order_count: None, military: None, branch: None, rank: None, service_years: None, military_stipend: None, total_compensation: None  row: 0x10e5f1310  session: 0x10e4c3680  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,317 - logic_logger - INFO
-..Employee[None] {server_defaults: union_dues commission_total order_count military_stipend total_compensation } id: None, type: salaried, name: Delete Emp 1797348362316, dept_id: 90, salary: 40000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f1310  session: 0x10e4c3680  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,317 - logic_logger - INFO
-..Employee[None] {server aggregate_defaults: commission_total order_count } id: None, type: salaried, name: Delete Emp 1797348362316, dept_id: 90, salary: 40000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f1310  session: 0x10e4c3680  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,317 - logic_logger - INFO
-..Employee[None] {Formula total_compensation} id: None, type: salaried, name: Delete Emp 1797348362316, dept_id: 90, salary: 40000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 40000  row: 0x10e5f1310  session: 0x10e4c3680  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,317 - logic_logger - INFO
-....Department[90] {Update - Adjusting dept: total_salary} id: 90, name: Dept 1797348362314, budget: 100000.00, total_salary:  [0.00-->] 40000.00  row: 0x10e6214e0  session: 0x10e4c3680  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,317 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10e4c3680)   										 - 2026-12-15 07:26:02,318 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e4c3680)   										 - 2026-12-15 07:26:02,319 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x109de9040, at=21:59:58.094, user=u2, request=POST /api/Employee/) (sqlalchemy before_flush)			 - 2026-12-30 21:59:58,094 - logic_logger - INFO
+..Employee[None] {Insert - client} name: Emp 1798696798093472000-5, dept_id: 4, type: salaried, salary: 3000  (+14 not shown)
+..Employee[None] {server_defaults: union_dues commission_total order_count military military_stipend total_compensation } name: Emp 1798696798093472000-5, dept_id: 4, type: salaried, salary: 3000, union_dues: 0, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 0  (+8 not shown)
+..Employee[None] {server aggregate_defaults: commission_total order_count } name: Emp 1798696798093472000-5, dept_id: 4, type: salaried, salary: 3000, union_dues: 0, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 0  (+8 not shown)
+..Employee[None] {Formula total_compensation} name: Emp 1798696798093472000-5, dept_id: 4, type: salaried, salary: 3000, union_dues: 0, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 3000  (+8 not shown)
+....Department[4] {Update - Adjusting dept: total_salary} id: 4, name: Dept 1798696798090052000-4, budget: 100000.00, total_salary:  [0.00-->] 3000.00  row: 0x109bafe70  session: 0x109de9040  ins_upd_dlt: upd, initial: upd - 2026-12-30 21:59:58,095 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x109de9040, at=21:59:58.096, user=u2, request=POST /api/Employee/)   										 - 2026-12-30 21:59:58,096 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109de9040, at=21:59:58.096, user=u2, request=POST /api/Employee/)   										 - 2026-12-30 21:59:58,096 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x10e4c3f00) (sqlalchemy before_flush)			 - 2026-12-15 07:26:02,321 - logic_logger - INFO
-..Employee[75] {Delete - client} id: 75, type: salaried, name: Delete Emp 1797348362316, dept_id: 90, salary: 40000.00, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary: None, commission_total: 0.00, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 40000.00  row: 0x10e5f14f0  session: 0x10e4c3f00  ins_upd_dlt: dlt, initial: dlt - 2026-12-15 07:26:02,321 - logic_logger - INFO
-....Department[90] {Update - Adjusting dept: total_salary} id: 90, name: Dept 1797348362314, budget: 100000.00, total_salary:  [40000.00-->] 0.00  row: 0x10e621780  session: 0x10e4c3f00  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,321 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10e4c3f00)   										 - 2026-12-15 07:26:02,322 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e4c3f00)   										 - 2026-12-15 07:26:02,323 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x109de97b0, at=21:59:58.100, user=u2, request=PATCH /api/Employee/7/) (sqlalchemy before_flush)			 - 2026-12-30 21:59:58,100 - logic_logger - INFO
+..Employee[7] {Update - client} salary:  [3000.00-->] 5000  (+17 not shown)
+..Employee[7] {Prune Formula: union_dues [['hours_worked', 'union.dues_rate', 'type', 'union_id']]} salary:  [3000.00-->] 5000  (+17 not shown)
+..Employee[7] {Prune Formula: military_stipend [['service_years', 'military']]} salary:  [3000.00-->] 5000  (+17 not shown)
+..Employee[7] {Formula total_compensation} salary:  [3000.00-->] 5000, total_compensation:  [3000.00-->] 5000  (+16 not shown)
+....Department[4] {Update - Adjusting dept: total_salary} id: 4, name: Dept 1798696798090052000-4, budget: 100000.00, total_salary:  [3000.00-->] 5000.00  row: 0x109e5c600  session: 0x109de97b0  ins_upd_dlt: upd, initial: upd - 2026-12-30 21:59:58,101 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x109de97b0, at=21:59:58.102, user=u2, request=PATCH /api/Employee/7/)   										 - 2026-12-30 21:59:58,102 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109de97b0, at=21:59:58.103, user=u2, request=PATCH /api/Employee/7/)   										 - 2026-12-30 21:59:58,103 - logic_logger - INFO
 
 ```
 </details>
@@ -1326,14 +847,76 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e4c3f00)   										 - 2026-12-15 
 &nbsp;
 &nbsp;
 
-#### Scenario: Moving an employee adjusts both departments ✅ (0.02 s)
-&emsp;  Scenario: Moving an employee adjusts both departments  
-&emsp;&emsp;    Given a department with budget 100000  
-&emsp;&emsp;    And another department with budget 100000  
-&emsp;&emsp;    And an employee of type salaried with name="Move Emp" salary=40000  
-&emsp;&emsp;    When the employee is moved to the other department  
-&emsp;&emsp;    Then the department total_salary is 0  
-&emsp;&emsp;    And the other department total_salary is 40000  
+#### Scenario: Deleting an Employee reduces the Department ✅ (0.02 s)
+&emsp;  Scenario: Deleting an Employee reduces the Department  
+&emsp;&emsp;    Given logged in as u2  
+&emsp;&emsp;    And a Department with budget 100000  
+&emsp;&emsp;    And a salaried Employee is added with salary=3000  
+&emsp;&emsp;    And a salaried Employee is added with salary=4000  
+&emsp;&emsp;    When the first Employee is deleted  
+&emsp;&emsp;    Then the Department total salary is 4000  
+
+<details markdown>
+<summary>Rules exercised and logic log (3 transactions)</summary>
+
+
+&nbsp;
+&nbsp;
+
+
+**Rules Used** in Scenario: Deleting an Employee reduces the Department
+```
+  Department  
+    1. Derive Department.total_salary as Sum(Employee.salary Where  - None)  
+  Employee  
+    2. Derive Employee.salary as Formula (1): <function>  
+    3. Derive Employee.union_dues as Formula (2): Rule.formula(derive=models.Employee.union_dues, a [...]  
+    4. Derive Employee.total_compensation as Formula (4): Rule.formula(derive=models.Employee.total_compens [...]  
+    5. Derive Employee.military_stipend as Formula (3): Rule.formula(derive=models.Employee.military_stip [...]  
+```
+**Logic Log** in Scenario: Deleting an Employee reduces the Department (3 transactions)
+```
+Logic Phase:		ROW LOGIC		(session=0x109de97b0, at=21:59:58.115, user=u2, request=POST /api/Employee/) (sqlalchemy before_flush)			 - 2026-12-30 21:59:58,115 - logic_logger - INFO
+..Employee[None] {Insert - client} name: Emp 1798696798114100000-7, dept_id: 5, type: salaried, salary: 3000  (+14 not shown)
+..Employee[None] {server_defaults: union_dues commission_total order_count military military_stipend total_compensation } name: Emp 1798696798114100000-7, dept_id: 5, type: salaried, salary: 3000, union_dues: 0, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 0  (+8 not shown)
+..Employee[None] {server aggregate_defaults: commission_total order_count } name: Emp 1798696798114100000-7, dept_id: 5, type: salaried, salary: 3000, union_dues: 0, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 0  (+8 not shown)
+..Employee[None] {Formula total_compensation} name: Emp 1798696798114100000-7, dept_id: 5, type: salaried, salary: 3000, union_dues: 0, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 3000  (+8 not shown)
+....Department[5] {Update - Adjusting dept: total_salary} id: 5, name: Dept 1798696798110653000-6, budget: 100000.00, total_salary:  [0.00-->] 3000.00  row: 0x109e5fa80  session: 0x109de97b0  ins_upd_dlt: upd, initial: upd - 2026-12-30 21:59:58,116 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x109de97b0, at=21:59:58.116, user=u2, request=POST /api/Employee/)   										 - 2026-12-30 21:59:58,116 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109de97b0, at=21:59:58.117, user=u2, request=POST /api/Employee/)   										 - 2026-12-30 21:59:58,117 - logic_logger - INFO
+
+
+Logic Phase:		ROW LOGIC		(session=0x109de9040, at=21:59:58.120, user=u2, request=POST /api/Employee/) (sqlalchemy before_flush)			 - 2026-12-30 21:59:58,120 - logic_logger - INFO
+..Employee[None] {Insert - client} name: Emp 1798696798119302000-8, dept_id: 5, type: salaried, salary: 4000  (+14 not shown)
+..Employee[None] {server_defaults: union_dues commission_total order_count military military_stipend total_compensation } name: Emp 1798696798119302000-8, dept_id: 5, type: salaried, salary: 4000, union_dues: 0, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 0  (+8 not shown)
+..Employee[None] {server aggregate_defaults: commission_total order_count } name: Emp 1798696798119302000-8, dept_id: 5, type: salaried, salary: 4000, union_dues: 0, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 0  (+8 not shown)
+..Employee[None] {Formula total_compensation} name: Emp 1798696798119302000-8, dept_id: 5, type: salaried, salary: 4000, union_dues: 0, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 4000  (+8 not shown)
+....Department[5] {Update - Adjusting dept: total_salary} id: 5, name: Dept 1798696798110653000-6, budget: 100000.00, total_salary:  [3000.00-->] 7000.00  row: 0x109e5edd0  session: 0x109de9040  ins_upd_dlt: upd, initial: upd - 2026-12-30 21:59:58,121 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x109de9040, at=21:59:58.122, user=u2, request=POST /api/Employee/)   										 - 2026-12-30 21:59:58,122 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109de9040, at=21:59:58.122, user=u2, request=POST /api/Employee/)   										 - 2026-12-30 21:59:58,122 - logic_logger - INFO
+
+
+Logic Phase:		ROW LOGIC		(session=0x109de8e20, at=21:59:58.126, user=u2, request=DELETE /api/Employee/8/) (sqlalchemy before_flush)			 - 2026-12-30 21:59:58,126 - logic_logger - INFO
+..Employee[8] {Delete - client}   (+18 not shown)
+....Department[5] {Update - Adjusting dept: total_salary} id: 5, name: Dept 1798696798110653000-6, budget: 100000.00, total_salary:  [7000.00-->] 4000.00  row: 0x109e5d0f0  session: 0x109de8e20  ins_upd_dlt: upd, initial: upd - 2026-12-30 21:59:58,126 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x109de8e20, at=21:59:58.127, user=u2, request=DELETE /api/Employee/8/)   										 - 2026-12-30 21:59:58,127 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109de8e20, at=21:59:58.128, user=u2, request=DELETE /api/Employee/8/)   										 - 2026-12-30 21:59:58,128 - logic_logger - INFO
+
+```
+</details>
+
+&nbsp;
+&nbsp;
+
+#### Scenario: Moving an Employee adjusts both Departments ✅ (0.03 s)
+&emsp;  Scenario: Moving an Employee adjusts both Departments  
+&emsp;&emsp;    Given logged in as u2  
+&emsp;&emsp;    And a Department with budget 100000  
+&emsp;&emsp;    And a salaried Employee is added with salary=3000  
+&emsp;&emsp;    And a Department with budget 100000  
+&emsp;&emsp;    When the Employee is moved to the second Department  
+&emsp;&emsp;    Then Department 1 total salary is 0  
+&emsp;&emsp;    And Department 2 total salary is 3000  
 
 <details markdown>
 <summary>Rules exercised and logic log (2 transactions)</summary>
@@ -1343,38 +926,38 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e4c3f00)   										 - 2026-12-15 
 &nbsp;
 
 
-**Rules Used** in Scenario: Moving an employee adjusts both departments
+**Rules Used** in Scenario: Moving an Employee adjusts both Departments
 ```
   Department  
     1. Derive Department.total_salary as Sum(Employee.salary Where  - None)  
   Employee  
-    2. Derive Employee.union_dues as Formula (2): <function>  
-    3. Derive Employee.salary as Formula (1): <function>  
-    4. Derive Employee.military_stipend as Formula (3): <function>  
-    5. Derive Employee.total_compensation as Formula (4): as_expression=lambda row: row.salary + row.milita [...]  
+    2. Derive Employee.salary as Formula (1): <function>  
+    3. Derive Employee.union_dues as Formula (2): Rule.formula(derive=models.Employee.union_dues, a [...]  
+    4. Derive Employee.total_compensation as Formula (4): Rule.formula(derive=models.Employee.total_compens [...]  
+    5. Derive Employee.military_stipend as Formula (3): Rule.formula(derive=models.Employee.military_stip [...]  
 ```
-**Logic Log** in Scenario: Moving an employee adjusts both departments (2 transactions)
+**Logic Log** in Scenario: Moving an Employee adjusts both Departments (2 transactions)
 ```
-Logic Phase:		ROW LOGIC		(session=0x10e631150) (sqlalchemy before_flush)			 - 2026-12-15 07:26:02,332 - logic_logger - INFO
-..Employee[None] {Insert - client} id: None, type: salaried, name: Move Emp 1797348362331, dept_id: 91, salary: 40000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: None, base_salary: None, commission_total: None, order_count: None, military: None, branch: None, rank: None, service_years: None, military_stipend: None, total_compensation: None  row: 0x10e5f17c0  session: 0x10e631150  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,332 - logic_logger - INFO
-..Employee[None] {server_defaults: union_dues commission_total order_count military_stipend total_compensation } id: None, type: salaried, name: Move Emp 1797348362331, dept_id: 91, salary: 40000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f17c0  session: 0x10e631150  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,332 - logic_logger - INFO
-..Employee[None] {server aggregate_defaults: commission_total order_count } id: None, type: salaried, name: Move Emp 1797348362331, dept_id: 91, salary: 40000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f17c0  session: 0x10e631150  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,333 - logic_logger - INFO
-..Employee[None] {Formula total_compensation} id: None, type: salaried, name: Move Emp 1797348362331, dept_id: 91, salary: 40000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 40000  row: 0x10e5f17c0  session: 0x10e631150  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,333 - logic_logger - INFO
-....Department[91] {Update - Adjusting dept: total_salary} id: 91, name: Dept 1797348362326, budget: 100000.00, total_salary:  [0.00-->] 40000.00  row: 0x10e621390  session: 0x10e631150  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,333 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10e631150)   										 - 2026-12-15 07:26:02,334 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e631150)   										 - 2026-12-15 07:26:02,334 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x109de9ae0, at=21:59:58.138, user=u2, request=POST /api/Employee/) (sqlalchemy before_flush)			 - 2026-12-30 21:59:58,138 - logic_logger - INFO
+..Employee[None] {Insert - client} name: Emp 1798696798137571000-10, dept_id: 6, type: salaried, salary: 3000  (+14 not shown)
+..Employee[None] {server_defaults: union_dues commission_total order_count military military_stipend total_compensation } name: Emp 1798696798137571000-10, dept_id: 6, type: salaried, salary: 3000, union_dues: 0, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 0  (+8 not shown)
+..Employee[None] {server aggregate_defaults: commission_total order_count } name: Emp 1798696798137571000-10, dept_id: 6, type: salaried, salary: 3000, union_dues: 0, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 0  (+8 not shown)
+..Employee[None] {Formula total_compensation} name: Emp 1798696798137571000-10, dept_id: 6, type: salaried, salary: 3000, union_dues: 0, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 3000  (+8 not shown)
+....Department[6] {Update - Adjusting dept: total_salary} id: 6, name: Dept 1798696798134378000-9, budget: 100000.00, total_salary:  [0.00-->] 3000.00  row: 0x109e5c050  session: 0x109de9ae0  ins_upd_dlt: upd, initial: upd - 2026-12-30 21:59:58,139 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x109de9ae0, at=21:59:58.140, user=u2, request=POST /api/Employee/)   										 - 2026-12-30 21:59:58,140 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109de9ae0, at=21:59:58.140, user=u2, request=POST /api/Employee/)   										 - 2026-12-30 21:59:58,140 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x10e631590) (sqlalchemy before_flush)			 - 2026-12-15 07:26:02,337 - logic_logger - INFO
-..Employee[76] {Update - client} id: 76, type: salaried, name: Move Emp 1797348362331, dept_id:  [91-->] 92, salary: 40000.00, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary: None, commission_total: 0.00, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 40000.00  row: 0x10e5f1220  session: 0x10e631590  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,338 - logic_logger - INFO
-..Employee[76] {Prune Formula: salary [['type', 'hours_worked', 'hourly_rate', 'base_salary', 'commission_total', 'salary']]} id: 76, type: salaried, name: Move Emp 1797348362331, dept_id:  [91-->] 92, salary: 40000.00, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary: None, commission_total: 0.00, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 40000.00  row: 0x10e5f1220  session: 0x10e631590  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,338 - logic_logger - INFO
-..Employee[76] {Prune Formula: union_dues [['type', 'hours_worked', 'union', 'union.dues_rate']]} id: 76, type: salaried, name: Move Emp 1797348362331, dept_id:  [91-->] 92, salary: 40000.00, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary: None, commission_total: 0.00, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 40000.00  row: 0x10e5f1220  session: 0x10e631590  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,338 - logic_logger - INFO
-..Employee[76] {Prune Formula: military_stipend [['military', 'service_years']]} id: 76, type: salaried, name: Move Emp 1797348362331, dept_id:  [91-->] 92, salary: 40000.00, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary: None, commission_total: 0.00, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 40000.00  row: 0x10e5f1220  session: 0x10e631590  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,338 - logic_logger - INFO
-..Employee[76] {Prune Formula: total_compensation [['salary', 'military_stipend', 'military', 'salary']]} id: 76, type: salaried, name: Move Emp 1797348362331, dept_id:  [91-->] 92, salary: 40000.00, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary: None, commission_total: 0.00, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 40000.00  row: 0x10e5f1220  session: 0x10e631590  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,338 - logic_logger - INFO
-....Department[92] {Update - Adjusting dept: total_salary, total_salary} id: 92, name: Other Dept 1797348362329, budget: 100000.00, total_salary:  [0.00-->] 40000.00  row: 0x10e6204b0  session: 0x10e631590  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,338 - logic_logger - INFO
-....Department[91] {Update - Adjusting Old dept} id: 91, name: Dept 1797348362326, budget: 100000.00, total_salary:  [40000.00-->] 0.00  row: 0x10e621240  session: 0x10e631590  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,339 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10e631590)   										 - 2026-12-15 07:26:02,339 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e631590)   										 - 2026-12-15 07:26:02,340 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x109de9e10, at=21:59:58.147, user=u2, request=PATCH /api/Employee/10/) (sqlalchemy before_flush)			 - 2026-12-30 21:59:58,147 - logic_logger - INFO
+..Employee[10] {Update - client} dept_id:  [6-->] 7  (+17 not shown)
+..Employee[10] {Prune Formula: salary [['type', 'hours_worked', 'hourly_rate', 'type', 'base_salary', 'commission_total', 'salary']]} dept_id:  [6-->] 7  (+17 not shown)
+..Employee[10] {Prune Formula: union_dues [['hours_worked', 'union.dues_rate', 'type', 'union_id']]} dept_id:  [6-->] 7  (+17 not shown)
+..Employee[10] {Prune Formula: military_stipend [['service_years', 'military']]} dept_id:  [6-->] 7  (+17 not shown)
+..Employee[10] {Prune Formula: total_compensation [['salary', 'military_stipend']]} dept_id:  [6-->] 7  (+17 not shown)
+....Department[7] {Update - Adjusting dept: total_salary, total_salary} id: 7, name: Dept 1798696798142671000-11, budget: 100000.00, total_salary:  [0.00-->] 3000.00  row: 0x109dcb380  session: 0x109de9e10  ins_upd_dlt: upd, initial: upd - 2026-12-30 21:59:58,148 - logic_logger - INFO
+....Department[6] {Update - Adjusting Old dept} id: 6, name: Dept 1798696798134378000-9, budget: 100000.00, total_salary:  [3000.00-->] 0.00  row: 0x109dcb310  session: 0x109de9e10  ins_upd_dlt: upd, initial: upd - 2026-12-30 21:59:58,148 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x109de9e10, at=21:59:58.149, user=u2, request=PATCH /api/Employee/10/)   										 - 2026-12-30 21:59:58,149 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109de9e10, at=21:59:58.149, user=u2, request=PATCH /api/Employee/10/)   										 - 2026-12-30 21:59:58,149 - logic_logger - INFO
 
 ```
 </details>
@@ -1382,12 +965,13 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e631590)   										 - 2026-12-15 
 &nbsp;
 &nbsp;
 
-#### Scenario: Total salary equal to the budget is accepted ✅ (0.01 s)
-&emsp;  Scenario: Total salary equal to the budget is accepted  
-&emsp;&emsp;    Given a department with budget 50000  
-&emsp;&emsp;    When an employee of type salaried is created with name="Boundary Emp" salary=50000  
-&emsp;&emsp;    Then the request is accepted  
-&emsp;&emsp;    And the department total_salary is 50000  
+#### Scenario: Total salary at the budget is accepted ✅ (0.01 s)
+&emsp;  Scenario: Total salary at the budget is accepted  
+&emsp;&emsp;    Given logged in as s1  
+&emsp;&emsp;    And a Department with budget 5000  
+&emsp;&emsp;    When a salaried Employee is added with salary=5000  
+&emsp;&emsp;    Then it is accepted  
+&emsp;&emsp;    And the Department total salary is 5000  
 
 <details markdown>
 <summary>Rules exercised and logic log (1 transaction)</summary>
@@ -1397,26 +981,26 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e631590)   										 - 2026-12-15 
 &nbsp;
 
 
-**Rules Used** in Scenario: Total salary equal to the budget is accepted
+**Rules Used** in Scenario: Total salary at the budget is accepted
 ```
   Department  
     1. Derive Department.total_salary as Sum(Employee.salary Where  - None)  
   Employee  
-    2. Derive Employee.union_dues as Formula (2): <function>  
-    3. Derive Employee.salary as Formula (1): <function>  
-    4. Derive Employee.military_stipend as Formula (3): <function>  
-    5. Derive Employee.total_compensation as Formula (4): as_expression=lambda row: row.salary + row.milita [...]  
+    2. Derive Employee.salary as Formula (1): <function>  
+    3. Derive Employee.union_dues as Formula (2): Rule.formula(derive=models.Employee.union_dues, a [...]  
+    4. Derive Employee.total_compensation as Formula (4): Rule.formula(derive=models.Employee.total_compens [...]  
+    5. Derive Employee.military_stipend as Formula (3): Rule.formula(derive=models.Employee.military_stip [...]  
 ```
-**Logic Log** in Scenario: Total salary equal to the budget is accepted (1 transaction)
+**Logic Log** in Scenario: Total salary at the budget is accepted (1 transaction)
 ```
-Logic Phase:		ROW LOGIC		(session=0x10e6309e0) (sqlalchemy before_flush)			 - 2026-12-15 07:26:02,350 - logic_logger - INFO
-..Employee[None] {Insert - client} id: None, type: salaried, name: Boundary Emp 1797348362349, dept_id: 93, salary: 50000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: None, base_salary: None, commission_total: None, order_count: None, military: None, branch: None, rank: None, service_years: None, military_stipend: None, total_compensation: None  row: 0x10e5f2120  session: 0x10e6309e0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,350 - logic_logger - INFO
-..Employee[None] {server_defaults: union_dues commission_total order_count military_stipend total_compensation } id: None, type: salaried, name: Boundary Emp 1797348362349, dept_id: 93, salary: 50000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f2120  session: 0x10e6309e0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,350 - logic_logger - INFO
-..Employee[None] {server aggregate_defaults: commission_total order_count } id: None, type: salaried, name: Boundary Emp 1797348362349, dept_id: 93, salary: 50000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f2120  session: 0x10e6309e0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,351 - logic_logger - INFO
-..Employee[None] {Formula total_compensation} id: None, type: salaried, name: Boundary Emp 1797348362349, dept_id: 93, salary: 50000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 50000  row: 0x10e5f2120  session: 0x10e6309e0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,351 - logic_logger - INFO
-....Department[93] {Update - Adjusting dept: total_salary} id: 93, name: Dept 1797348362347, budget: 50000.00, total_salary:  [0.00-->] 50000.00  row: 0x10e620600  session: 0x10e6309e0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,351 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10e6309e0)   										 - 2026-12-15 07:26:02,352 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e6309e0)   										 - 2026-12-15 07:26:02,352 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x109de9ae0, at=21:59:58.164, user=s1, request=POST /api/Employee/) (sqlalchemy before_flush)			 - 2026-12-30 21:59:58,164 - logic_logger - INFO
+..Employee[None] {Insert - client} name: Emp 1798696798163397000-13, dept_id: 8, type: salaried, salary: 5000  (+14 not shown)
+..Employee[None] {server_defaults: union_dues commission_total order_count military military_stipend total_compensation } name: Emp 1798696798163397000-13, dept_id: 8, type: salaried, salary: 5000, union_dues: 0, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 0  (+8 not shown)
+..Employee[None] {server aggregate_defaults: commission_total order_count } name: Emp 1798696798163397000-13, dept_id: 8, type: salaried, salary: 5000, union_dues: 0, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 0  (+8 not shown)
+..Employee[None] {Formula total_compensation} name: Emp 1798696798163397000-13, dept_id: 8, type: salaried, salary: 5000, union_dues: 0, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 5000  (+8 not shown)
+....Department[8] {Update - Adjusting dept: total_salary} id: 8, name: Dept 1798696798159588000-12, budget: 5000.00, total_salary:  [0.00-->] 5000.00  row: 0x109e5fee0  session: 0x109de9ae0  ins_upd_dlt: upd, initial: upd - 2026-12-30 21:59:58,165 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x109de9ae0, at=21:59:58.166, user=s1, request=POST /api/Employee/)   										 - 2026-12-30 21:59:58,166 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109de9ae0, at=21:59:58.166, user=s1, request=POST /api/Employee/)   										 - 2026-12-30 21:59:58,166 - logic_logger - INFO
 
 ```
 </details>
@@ -1424,11 +1008,12 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e6309e0)   										 - 2026-12-15 
 &nbsp;
 &nbsp;
 
-#### Scenario: Total salary over the budget is rejected ✅ (0.01 s)
-&emsp;  Scenario: Total salary over the budget is rejected  
-&emsp;&emsp;    Given a department with budget 50000  
-&emsp;&emsp;    When an employee of type salaried is created with name="Over Emp" salary=50001  
-&emsp;&emsp;    Then the request is rejected with "exceeds budget"  
+#### Scenario: Non-manager cannot exceed the budget ✅ (0.01 s)
+&emsp;  Scenario: Non-manager cannot exceed the budget  
+&emsp;&emsp;    Given logged in as s1  
+&emsp;&emsp;    And a Department with budget 5000  
+&emsp;&emsp;    When a salaried Employee is added with salary=6000  
+&emsp;&emsp;    Then it is rejected with "exceeds its budget"  
 
 <details markdown>
 <summary>Rules exercised and logic log (1 transaction)</summary>
@@ -1438,26 +1023,26 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e6309e0)   										 - 2026-12-15 
 &nbsp;
 
 
-**Rules Used** in Scenario: Total salary over the budget is rejected
+**Rules Used** in Scenario: Non-manager cannot exceed the budget
 ```
   Department  
-    1. Constraint Department._total_salary_within_budget Function: _total_salary_within_budget  
-    2. Derive Department.total_salary as Sum(Employee.salary Where  - None)  
+    1. Derive Department.total_salary as Sum(Employee.salary Where  - None)  
+    2. Constraint Department.budget_check  
   Employee  
-    3. Derive Employee.union_dues as Formula (2): <function>  
-    4. Derive Employee.salary as Formula (1): <function>  
-    5. Derive Employee.military_stipend as Formula (3): <function>  
-    6. Derive Employee.total_compensation as Formula (4): as_expression=lambda row: row.salary + row.milita [...]  
+    3. Derive Employee.salary as Formula (1): <function>  
+    4. Derive Employee.union_dues as Formula (2): Rule.formula(derive=models.Employee.union_dues, a [...]  
+    5. Derive Employee.total_compensation as Formula (4): Rule.formula(derive=models.Employee.total_compens [...]  
+    6. Derive Employee.military_stipend as Formula (3): Rule.formula(derive=models.Employee.military_stip [...]  
 ```
-**Logic Log** in Scenario: Total salary over the budget is rejected (1 transaction)
+**Logic Log** in Scenario: Non-manager cannot exceed the budget (1 transaction)
 ```
-Logic Phase:		ROW LOGIC		(session=0x10e6305a0) (sqlalchemy before_flush)			 - 2026-12-15 07:26:02,360 - logic_logger - INFO
-..Employee[None] {Insert - client} id: None, type: salaried, name: Over Emp 1797348362359, dept_id: 94, salary: 50001, hours_worked: None, hourly_rate: None, union_id: None, union_dues: None, base_salary: None, commission_total: None, order_count: None, military: None, branch: None, rank: None, service_years: None, military_stipend: None, total_compensation: None  row: 0x10e5f1e50  session: 0x10e6305a0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,360 - logic_logger - INFO
-..Employee[None] {server_defaults: union_dues commission_total order_count military_stipend total_compensation } id: None, type: salaried, name: Over Emp 1797348362359, dept_id: 94, salary: 50001, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f1e50  session: 0x10e6305a0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,360 - logic_logger - INFO
-..Employee[None] {server aggregate_defaults: commission_total order_count } id: None, type: salaried, name: Over Emp 1797348362359, dept_id: 94, salary: 50001, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f1e50  session: 0x10e6305a0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,360 - logic_logger - INFO
-..Employee[None] {Formula total_compensation} id: None, type: salaried, name: Over Emp 1797348362359, dept_id: 94, salary: 50001, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 50001  row: 0x10e5f1e50  session: 0x10e6305a0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,360 - logic_logger - INFO
-....Department[94] {Update - Adjusting dept: total_salary} id: 94, name: Dept 1797348362356, budget: 50000.00, total_salary:  [0.00-->] 50001.00  row: 0x10e620750  session: 0x10e6305a0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,360 - logic_logger - INFO
-....Department[94] {Constraint Failure (Department._total_salary_within_budget): Department total_salary (50001.00) exceeds budget (50000.00)} id: 94, name: Dept 1797348362356, budget: 50000.00, total_salary:  [0.00-->] 50001.00  row: 0x10e620750  session: 0x10e6305a0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,361 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x109de97b0, at=21:59:58.179, user=s1, request=POST /api/Employee/) (sqlalchemy before_flush)			 - 2026-12-30 21:59:58,179 - logic_logger - INFO
+..Employee[None] {Insert - client} name: Emp 1798696798178351000-15, dept_id: 9, type: salaried, salary: 6000  (+14 not shown)
+..Employee[None] {server_defaults: union_dues commission_total order_count military military_stipend total_compensation } name: Emp 1798696798178351000-15, dept_id: 9, type: salaried, salary: 6000, union_dues: 0, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 0  (+8 not shown)
+..Employee[None] {server aggregate_defaults: commission_total order_count } name: Emp 1798696798178351000-15, dept_id: 9, type: salaried, salary: 6000, union_dues: 0, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 0  (+8 not shown)
+..Employee[None] {Formula total_compensation} name: Emp 1798696798178351000-15, dept_id: 9, type: salaried, salary: 6000, union_dues: 0, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 6000  (+8 not shown)
+....Department[9] {Update - Adjusting dept: total_salary} id: 9, name: Dept 1798696798174732000-14, budget: 5000.00, total_salary:  [0.00-->] 6000.00  row: 0x109e5f620  session: 0x109de97b0  ins_upd_dlt: upd, initial: upd - 2026-12-30 21:59:58,180 - logic_logger - INFO
+....Department[9] {Constraint Failure (Department.budget_check): Department Dept 1798696798174732000-14 total salary (6000.00) exceeds its budget (5000.00); only a manager may exceed it} id: 9, name: Dept 1798696798174732000-14, budget: 5000.00, total_salary:  [0.00-->] 6000.00  row: 0x109e5f620  session: 0x109de97b0  ins_upd_dlt: upd, initial: upd - 2026-12-30 21:59:58,180 - logic_logger - INFO
 
 ```
 </details>
@@ -1465,16 +1050,13 @@ Logic Phase:		ROW LOGIC		(session=0x10e6305a0) (sqlalchemy before_flush)			 - 20
 &nbsp;
 &nbsp;
 
-### Feature: Employee Types  
-
-&nbsp;
-&nbsp;
-
-#### Scenario: Salaried salary is the entered value ✅ (0.01 s)
-&emsp;  Scenario: Salaried salary is the entered value  
-&emsp;&emsp;    Given a department with budget 1000000  
-&emsp;&emsp;    When an employee of type salaried is created with name="Sal Emp" salary=70000  
-&emsp;&emsp;    Then the employee salary is 70000  
+#### Scenario: Manager may exceed the budget ✅ (0.01 s)
+&emsp;  Scenario: Manager may exceed the budget  
+&emsp;&emsp;    Given logged in as u2  
+&emsp;&emsp;    And a Department with budget 5000  
+&emsp;&emsp;    When a salaried Employee is added with salary=6000  
+&emsp;&emsp;    Then it is accepted  
+&emsp;&emsp;    And the Department total salary is 6000  
 
 <details markdown>
 <summary>Rules exercised and logic log (1 transaction)</summary>
@@ -1484,26 +1066,26 @@ Logic Phase:		ROW LOGIC		(session=0x10e6305a0) (sqlalchemy before_flush)			 - 20
 &nbsp;
 
 
-**Rules Used** in Scenario: Salaried salary is the entered value
+**Rules Used** in Scenario: Manager may exceed the budget
 ```
   Department  
     1. Derive Department.total_salary as Sum(Employee.salary Where  - None)  
   Employee  
-    2. Derive Employee.union_dues as Formula (2): <function>  
-    3. Derive Employee.salary as Formula (1): <function>  
-    4. Derive Employee.military_stipend as Formula (3): <function>  
-    5. Derive Employee.total_compensation as Formula (4): as_expression=lambda row: row.salary + row.milita [...]  
+    2. Derive Employee.salary as Formula (1): <function>  
+    3. Derive Employee.union_dues as Formula (2): Rule.formula(derive=models.Employee.union_dues, a [...]  
+    4. Derive Employee.total_compensation as Formula (4): Rule.formula(derive=models.Employee.total_compens [...]  
+    5. Derive Employee.military_stipend as Formula (3): Rule.formula(derive=models.Employee.military_stip [...]  
 ```
-**Logic Log** in Scenario: Salaried salary is the entered value (1 transaction)
+**Logic Log** in Scenario: Manager may exceed the budget (1 transaction)
 ```
-Logic Phase:		ROW LOGIC		(session=0x10e630270) (sqlalchemy before_flush)			 - 2026-12-15 07:26:02,367 - logic_logger - INFO
-..Employee[None] {Insert - client} id: None, type: salaried, name: Sal Emp 1797348362366, dept_id: 95, salary: 70000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: None, base_salary: None, commission_total: None, order_count: None, military: None, branch: None, rank: None, service_years: None, military_stipend: None, total_compensation: None  row: 0x10e5f1b80  session: 0x10e630270  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,367 - logic_logger - INFO
-..Employee[None] {server_defaults: union_dues commission_total order_count military_stipend total_compensation } id: None, type: salaried, name: Sal Emp 1797348362366, dept_id: 95, salary: 70000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f1b80  session: 0x10e630270  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,367 - logic_logger - INFO
-..Employee[None] {server aggregate_defaults: commission_total order_count } id: None, type: salaried, name: Sal Emp 1797348362366, dept_id: 95, salary: 70000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f1b80  session: 0x10e630270  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,367 - logic_logger - INFO
-..Employee[None] {Formula total_compensation} id: None, type: salaried, name: Sal Emp 1797348362366, dept_id: 95, salary: 70000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 70000  row: 0x10e5f1b80  session: 0x10e630270  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,368 - logic_logger - INFO
-....Department[95] {Update - Adjusting dept: total_salary} id: 95, name: Dept 1797348362364, budget: 1000000.00, total_salary:  [0.00-->] 70000.00  row: 0x10e74cf30  session: 0x10e630270  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,368 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10e630270)   										 - 2026-12-15 07:26:02,368 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e630270)   										 - 2026-12-15 07:26:02,369 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x109dea470, at=21:59:58.191, user=u2, request=POST /api/Employee/) (sqlalchemy before_flush)			 - 2026-12-30 21:59:58,191 - logic_logger - INFO
+..Employee[None] {Insert - client} name: Emp 1798696798190027000-17, dept_id: 10, type: salaried, salary: 6000  (+14 not shown)
+..Employee[None] {server_defaults: union_dues commission_total order_count military military_stipend total_compensation } name: Emp 1798696798190027000-17, dept_id: 10, type: salaried, salary: 6000, union_dues: 0, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 0  (+8 not shown)
+..Employee[None] {server aggregate_defaults: commission_total order_count } name: Emp 1798696798190027000-17, dept_id: 10, type: salaried, salary: 6000, union_dues: 0, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 0  (+8 not shown)
+..Employee[None] {Formula total_compensation} name: Emp 1798696798190027000-17, dept_id: 10, type: salaried, salary: 6000, union_dues: 0, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 6000  (+8 not shown)
+....Department[10] {Update - Adjusting dept: total_salary} id: 10, name: Dept 1798696798186444000-16, budget: 5000.00, total_salary:  [0.00-->] 6000.00  row: 0x109e5e510  session: 0x109dea470  ins_upd_dlt: upd, initial: upd - 2026-12-30 21:59:58,191 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x109dea470, at=21:59:58.192, user=u2, request=POST /api/Employee/)   										 - 2026-12-30 21:59:58,192 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109dea470, at=21:59:58.192, user=u2, request=POST /api/Employee/)   										 - 2026-12-30 21:59:58,192 - logic_logger - INFO
 
 ```
 </details>
@@ -1511,12 +1093,110 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e630270)   										 - 2026-12-15 
 &nbsp;
 &nbsp;
 
-#### Scenario: Salaried salary change is kept ✅ (0.01 s)
-&emsp;  Scenario: Salaried salary change is kept  
-&emsp;&emsp;    Given a department with budget 1000000  
-&emsp;&emsp;    And an employee of type salaried with name="Sal Change" salary=70000  
-&emsp;&emsp;    When the employee salary is changed to 72000  
-&emsp;&emsp;    Then the employee salary is 72000  
+### Feature: Employee Pay  
+
+&nbsp;
+&nbsp;
+
+#### Scenario: Hourly salary is hours times rate ✅ (0.02 s)
+&emsp;  Scenario: Hourly salary is hours times rate  
+&emsp;&emsp;    Given logged in as u2  
+&emsp;&emsp;    And a Department with budget 100000  
+&emsp;&emsp;    When a hourly Employee is added with hours_worked=40,hourly_rate=50  
+&emsp;&emsp;    Then the Employee salary is 2000  
+&emsp;&emsp;    And the Employee union_dues is 0  
+
+<details markdown>
+<summary>Rules exercised and logic log (1 transaction)</summary>
+
+
+&nbsp;
+&nbsp;
+
+
+**Rules Used** in Scenario: Hourly salary is hours times rate
+```
+  Department  
+    1. Derive Department.total_salary as Sum(Employee.salary Where  - None)  
+  Employee  
+    2. Derive Employee.salary as Formula (1): <function>  
+    3. Derive Employee.union_dues as Formula (2): Rule.formula(derive=models.Employee.union_dues, a [...]  
+    4. Derive Employee.total_compensation as Formula (4): Rule.formula(derive=models.Employee.total_compens [...]  
+    5. Derive Employee.military_stipend as Formula (3): Rule.formula(derive=models.Employee.military_stip [...]  
+```
+**Logic Log** in Scenario: Hourly salary is hours times rate (1 transaction)
+```
+Logic Phase:		ROW LOGIC		(session=0x109de9d00, at=21:59:58.204, user=u2, request=POST /api/Employee/) (sqlalchemy before_flush)			 - 2026-12-30 21:59:58,204 - logic_logger - INFO
+..Employee[None] {Insert - client} name: Emp 1798696798203635000-19, dept_id: 11, type: hourly, hours_worked: 40.0, hourly_rate: 50.0  (+13 not shown)
+..Employee[None] {server_defaults: salary union_dues commission_total order_count military military_stipend total_compensation } name: Emp 1798696798203635000-19, dept_id: 11, type: hourly, salary: 0, hours_worked: 40.0, hourly_rate: 50.0, union_dues: 0, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 0  (+6 not shown)
+..Employee[None] {server aggregate_defaults: commission_total order_count } name: Emp 1798696798203635000-19, dept_id: 11, type: hourly, salary: 0, hours_worked: 40.0, hourly_rate: 50.0, union_dues: 0, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 0  (+6 not shown)
+..Employee[None] {Formula salary} name: Emp 1798696798203635000-19, dept_id: 11, type: hourly, salary: 2000.00, hours_worked: 40.0, hourly_rate: 50.0, union_dues: 0, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 0  (+6 not shown)
+..Employee[None] {Formula total_compensation} name: Emp 1798696798203635000-19, dept_id: 11, type: hourly, salary: 2000.00, hours_worked: 40.0, hourly_rate: 50.0, union_dues: 0, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 2000.00  (+6 not shown)
+....Department[11] {Update - Adjusting dept: total_salary} id: 11, name: Dept 1798696798200299000-18, budget: 100000.00, total_salary:  [0.00-->] 2000.00  row: 0x109e5f540  session: 0x109de9d00  ins_upd_dlt: upd, initial: upd - 2026-12-30 21:59:58,205 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x109de9d00, at=21:59:58.206, user=u2, request=POST /api/Employee/)   										 - 2026-12-30 21:59:58,206 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109de9d00, at=21:59:58.206, user=u2, request=POST /api/Employee/)   										 - 2026-12-30 21:59:58,206 - logic_logger - INFO
+
+```
+</details>
+
+&nbsp;
+&nbsp;
+
+#### Scenario: Hourly union dues are hours times dues rate ✅ (0.02 s)
+&emsp;  Scenario: Hourly union dues are hours times dues rate  
+&emsp;&emsp;    Given logged in as u2  
+&emsp;&emsp;    And a Department with budget 100000  
+&emsp;&emsp;    And a Union with dues rate 1.5  
+&emsp;&emsp;    When a hourly Employee is added with hours_worked=40,hourly_rate=50,union_id=union  
+&emsp;&emsp;    Then the Employee union_dues is 60  
+
+<details markdown>
+<summary>Rules exercised and logic log (1 transaction)</summary>
+
+
+&nbsp;
+&nbsp;
+
+
+**Rules Used** in Scenario: Hourly union dues are hours times dues rate
+```
+  Department  
+    1. Derive Department.total_salary as Sum(Employee.salary Where  - None)  
+  Employee  
+    2. Derive Employee.salary as Formula (1): <function>  
+    3. Derive Employee.union_dues as Formula (2): Rule.formula(derive=models.Employee.union_dues, a [...]  
+    4. Derive Employee.total_compensation as Formula (4): Rule.formula(derive=models.Employee.total_compens [...]  
+    5. Derive Employee.military_stipend as Formula (3): Rule.formula(derive=models.Employee.military_stip [...]  
+```
+**Logic Log** in Scenario: Hourly union dues are hours times dues rate (1 transaction)
+```
+Logic Phase:		ROW LOGIC		(session=0x109de99d0, at=21:59:58.224, user=u2, request=POST /api/Employee/) (sqlalchemy before_flush)			 - 2026-12-30 21:59:58,224 - logic_logger - INFO
+..Employee[None] {Insert - client} name: Emp 1798696798222619000-22, dept_id: 12, type: hourly, hours_worked: 40.0, hourly_rate: 50.0, union_id: 2  (+12 not shown)
+..Employee[None] {server_defaults: salary union_dues commission_total order_count military military_stipend total_compensation } name: Emp 1798696798222619000-22, dept_id: 12, type: hourly, salary: 0, hours_worked: 40.0, hourly_rate: 50.0, union_id: 2, union_dues: 0, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 0  (+5 not shown)
+..Employee[None] {server aggregate_defaults: commission_total order_count } name: Emp 1798696798222619000-22, dept_id: 12, type: hourly, salary: 0, hours_worked: 40.0, hourly_rate: 50.0, union_id: 2, union_dues: 0, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 0  (+5 not shown)
+..Employee[None] {Formula salary} name: Emp 1798696798222619000-22, dept_id: 12, type: hourly, salary: 2000.00, hours_worked: 40.0, hourly_rate: 50.0, union_id: 2, union_dues: 0, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 0  (+5 not shown)
+..Employee[None] {Formula union_dues} name: Emp 1798696798222619000-22, dept_id: 12, type: hourly, salary: 2000.00, hours_worked: 40.0, hourly_rate: 50.0, union_id: 2, union_dues: 60.0, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 0  (+5 not shown)
+..Employee[None] {Formula total_compensation} name: Emp 1798696798222619000-22, dept_id: 12, type: hourly, salary: 2000.00, hours_worked: 40.0, hourly_rate: 50.0, union_id: 2, union_dues: 60.0, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 2000.00  (+5 not shown)
+....Department[12] {Update - Adjusting dept: total_salary} id: 12, name: Dept 1798696798215811000-20, budget: 100000.00, total_salary:  [0.00-->] 2000.00  row: 0x109e88210  session: 0x109de99d0  ins_upd_dlt: upd, initial: upd - 2026-12-30 21:59:58,225 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x109de99d0, at=21:59:58.226, user=u2, request=POST /api/Employee/)   										 - 2026-12-30 21:59:58,226 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109de99d0, at=21:59:58.226, user=u2, request=POST /api/Employee/)   										 - 2026-12-30 21:59:58,226 - logic_logger - INFO
+
+```
+</details>
+
+&nbsp;
+&nbsp;
+
+#### Scenario: Changing hours re-derives salary ✅ (0.03 s)
+&emsp;  Scenario: Changing hours re-derives salary  
+&emsp;&emsp;    Given logged in as u2  
+&emsp;&emsp;    And a Department with budget 100000  
+&emsp;&emsp;    And a Union with dues rate 1.5  
+&emsp;&emsp;    And a hourly Employee is added with hours_worked=40,hourly_rate=50,union_id=union  
+&emsp;&emsp;    When the Employee is changed with hours_worked=45  
+&emsp;&emsp;    Then the Employee salary is 2250  
+&emsp;&emsp;    And the Employee union_dues is 67.5  
+&emsp;&emsp;    And the Department total salary is 2250  
 
 <details markdown>
 <summary>Rules exercised and logic log (2 transactions)</summary>
@@ -1526,36 +1206,39 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e630270)   										 - 2026-12-15 
 &nbsp;
 
 
-**Rules Used** in Scenario: Salaried salary change is kept
+**Rules Used** in Scenario: Changing hours re-derives salary
 ```
   Department  
     1. Derive Department.total_salary as Sum(Employee.salary Where  - None)  
   Employee  
-    2. Derive Employee.union_dues as Formula (2): <function>  
-    3. Derive Employee.salary as Formula (1): <function>  
-    4. Derive Employee.military_stipend as Formula (3): <function>  
-    5. Derive Employee.total_compensation as Formula (4): as_expression=lambda row: row.salary + row.milita [...]  
+    2. Derive Employee.salary as Formula (1): <function>  
+    3. Derive Employee.union_dues as Formula (2): Rule.formula(derive=models.Employee.union_dues, a [...]  
+    4. Derive Employee.total_compensation as Formula (4): Rule.formula(derive=models.Employee.total_compens [...]  
+    5. Derive Employee.military_stipend as Formula (3): Rule.formula(derive=models.Employee.military_stip [...]  
 ```
-**Logic Log** in Scenario: Salaried salary change is kept (2 transactions)
+**Logic Log** in Scenario: Changing hours re-derives salary (2 transactions)
 ```
-Logic Phase:		ROW LOGIC		(session=0x10e4c39b0) (sqlalchemy before_flush)			 - 2026-12-15 07:26:02,376 - logic_logger - INFO
-..Employee[None] {Insert - client} id: None, type: salaried, name: Sal Change 1797348362375, dept_id: 96, salary: 70000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: None, base_salary: None, commission_total: None, order_count: None, military: None, branch: None, rank: None, service_years: None, military_stipend: None, total_compensation: None  row: 0x10e5f24e0  session: 0x10e4c39b0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,376 - logic_logger - INFO
-..Employee[None] {server_defaults: union_dues commission_total order_count military_stipend total_compensation } id: None, type: salaried, name: Sal Change 1797348362375, dept_id: 96, salary: 70000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f24e0  session: 0x10e4c39b0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,376 - logic_logger - INFO
-..Employee[None] {server aggregate_defaults: commission_total order_count } id: None, type: salaried, name: Sal Change 1797348362375, dept_id: 96, salary: 70000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f24e0  session: 0x10e4c39b0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,376 - logic_logger - INFO
-..Employee[None] {Formula total_compensation} id: None, type: salaried, name: Sal Change 1797348362375, dept_id: 96, salary: 70000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 70000  row: 0x10e5f24e0  session: 0x10e4c39b0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,377 - logic_logger - INFO
-....Department[96] {Update - Adjusting dept: total_salary} id: 96, name: Dept 1797348362373, budget: 1000000.00, total_salary:  [0.00-->] 70000.00  row: 0x10e620bb0  session: 0x10e4c39b0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,377 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10e4c39b0)   										 - 2026-12-15 07:26:02,378 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e4c39b0)   										 - 2026-12-15 07:26:02,378 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x109de8c00, at=21:59:58.241, user=u2, request=POST /api/Employee/) (sqlalchemy before_flush)			 - 2026-12-30 21:59:58,241 - logic_logger - INFO
+..Employee[None] {Insert - client} name: Emp 1798696798240317000-25, dept_id: 13, type: hourly, hours_worked: 40.0, hourly_rate: 50.0, union_id: 3  (+12 not shown)
+..Employee[None] {server_defaults: salary union_dues commission_total order_count military military_stipend total_compensation } name: Emp 1798696798240317000-25, dept_id: 13, type: hourly, salary: 0, hours_worked: 40.0, hourly_rate: 50.0, union_id: 3, union_dues: 0, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 0  (+5 not shown)
+..Employee[None] {server aggregate_defaults: commission_total order_count } name: Emp 1798696798240317000-25, dept_id: 13, type: hourly, salary: 0, hours_worked: 40.0, hourly_rate: 50.0, union_id: 3, union_dues: 0, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 0  (+5 not shown)
+..Employee[None] {Formula salary} name: Emp 1798696798240317000-25, dept_id: 13, type: hourly, salary: 2000.00, hours_worked: 40.0, hourly_rate: 50.0, union_id: 3, union_dues: 0, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 0  (+5 not shown)
+..Employee[None] {Formula union_dues} name: Emp 1798696798240317000-25, dept_id: 13, type: hourly, salary: 2000.00, hours_worked: 40.0, hourly_rate: 50.0, union_id: 3, union_dues: 60.0, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 0  (+5 not shown)
+..Employee[None] {Formula total_compensation} name: Emp 1798696798240317000-25, dept_id: 13, type: hourly, salary: 2000.00, hours_worked: 40.0, hourly_rate: 50.0, union_id: 3, union_dues: 60.0, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 2000.00  (+5 not shown)
+....Department[13] {Update - Adjusting dept: total_salary} id: 13, name: Dept 1798696798234233000-23, budget: 100000.00, total_salary:  [0.00-->] 2000.00  row: 0x109e5c600  session: 0x109de8c00  ins_upd_dlt: upd, initial: upd - 2026-12-30 21:59:58,242 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x109de8c00, at=21:59:58.243, user=u2, request=POST /api/Employee/)   										 - 2026-12-30 21:59:58,243 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109de8c00, at=21:59:58.243, user=u2, request=POST /api/Employee/)   										 - 2026-12-30 21:59:58,243 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x10e4c3df0) (sqlalchemy before_flush)			 - 2026-12-15 07:26:02,380 - logic_logger - INFO
-..Employee[79] {Update - client} id: 79, type: salaried, name: Sal Change 1797348362375, dept_id: 96, salary:  [70000.00-->] 72000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary: None, commission_total: 0.00, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 70000.00  row: 0x10e5f15e0  session: 0x10e4c3df0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,380 - logic_logger - INFO
-..Employee[79] {Prune Formula: union_dues [['type', 'hours_worked', 'union', 'union.dues_rate']]} id: 79, type: salaried, name: Sal Change 1797348362375, dept_id: 96, salary:  [70000.00-->] 72000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary: None, commission_total: 0.00, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 70000.00  row: 0x10e5f15e0  session: 0x10e4c3df0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,380 - logic_logger - INFO
-..Employee[79] {Prune Formula: military_stipend [['military', 'service_years']]} id: 79, type: salaried, name: Sal Change 1797348362375, dept_id: 96, salary:  [70000.00-->] 72000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary: None, commission_total: 0.00, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 70000.00  row: 0x10e5f15e0  session: 0x10e4c3df0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,381 - logic_logger - INFO
-..Employee[79] {Formula total_compensation} id: 79, type: salaried, name: Sal Change 1797348362375, dept_id: 96, salary:  [70000.00-->] 72000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary: None, commission_total: 0.00, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation:  [70000.00-->] 72000  row: 0x10e5f15e0  session: 0x10e4c3df0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,381 - logic_logger - INFO
-....Department[96] {Update - Adjusting dept: total_salary} id: 96, name: Dept 1797348362373, budget: 1000000.00, total_salary:  [70000.00-->] 72000.00  row: 0x10e621a90  session: 0x10e4c3df0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,381 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10e4c3df0)   										 - 2026-12-15 07:26:02,381 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e4c3df0)   										 - 2026-12-15 07:26:02,382 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x109dea690, at=21:59:58.247, user=u2, request=PATCH /api/Employee/15/) (sqlalchemy before_flush)			 - 2026-12-30 21:59:58,247 - logic_logger - INFO
+..Employee[15] {Update - client} hours_worked:  [40.0-->] 45.0  (+17 not shown)
+..Employee[15] {Formula salary} salary:  [2000.00-->] 2250.00, hours_worked:  [40.0-->] 45.0  (+16 not shown)
+..Employee[15] {Formula union_dues} salary:  [2000.00-->] 2250.00, hours_worked:  [40.0-->] 45.0, union_dues:  [60.00-->] 67.5  (+15 not shown)
+..Employee[15] {Prune Formula: military_stipend [['service_years', 'military']]} salary:  [2000.00-->] 2250.00, hours_worked:  [40.0-->] 45.0, union_dues:  [60.00-->] 67.5  (+15 not shown)
+..Employee[15] {Formula total_compensation} salary:  [2000.00-->] 2250.00, hours_worked:  [40.0-->] 45.0, union_dues:  [60.00-->] 67.5, total_compensation:  [2000.00-->] 2250.00  (+14 not shown)
+....Department[13] {Update - Adjusting dept: total_salary} id: 13, name: Dept 1798696798234233000-23, budget: 100000.00, total_salary:  [2000.00-->] 2250.00  row: 0x109f83ee0  session: 0x109dea690  ins_upd_dlt: upd, initial: upd - 2026-12-30 21:59:58,248 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x109dea690, at=21:59:58.249, user=u2, request=PATCH /api/Employee/15/)   										 - 2026-12-30 21:59:58,249 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109dea690, at=21:59:58.249, user=u2, request=PATCH /api/Employee/15/)   										 - 2026-12-30 21:59:58,249 - logic_logger - INFO
 
 ```
 </details>
@@ -1563,11 +1246,13 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e4c3df0)   										 - 2026-12-15 
 &nbsp;
 &nbsp;
 
-#### Scenario: Hourly salary is hours_worked times hourly_rate ✅ (0.01 s)
-&emsp;  Scenario: Hourly salary is hours_worked times hourly_rate  
-&emsp;&emsp;    Given a department with budget 1000000  
-&emsp;&emsp;    When an employee of type hourly is created with name="Hour Emp" hours_worked=40 hourly_rate=25  
-&emsp;&emsp;    Then the employee salary is 1000  
+#### Scenario: Hourly salary at the cap is accepted ✅ (0.01 s)
+&emsp;  Scenario: Hourly salary at the cap is accepted  
+&emsp;&emsp;    Given logged in as u2  
+&emsp;&emsp;    And a Department with budget 100000  
+&emsp;&emsp;    When a hourly Employee is added with hours_worked=50,hourly_rate=100  
+&emsp;&emsp;    Then it is accepted  
+&emsp;&emsp;    And the Employee salary is 5000  
 
 <details markdown>
 <summary>Rules exercised and logic log (1 transaction)</summary>
@@ -1577,27 +1262,27 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e4c3df0)   										 - 2026-12-15 
 &nbsp;
 
 
-**Rules Used** in Scenario: Hourly salary is hours_worked times hourly_rate
+**Rules Used** in Scenario: Hourly salary at the cap is accepted
 ```
   Department  
     1. Derive Department.total_salary as Sum(Employee.salary Where  - None)  
   Employee  
-    2. Derive Employee.union_dues as Formula (2): <function>  
-    3. Derive Employee.salary as Formula (1): <function>  
-    4. Derive Employee.military_stipend as Formula (3): <function>  
-    5. Derive Employee.total_compensation as Formula (4): as_expression=lambda row: row.salary + row.milita [...]  
+    2. Derive Employee.salary as Formula (1): <function>  
+    3. Derive Employee.union_dues as Formula (2): Rule.formula(derive=models.Employee.union_dues, a [...]  
+    4. Derive Employee.total_compensation as Formula (4): Rule.formula(derive=models.Employee.total_compens [...]  
+    5. Derive Employee.military_stipend as Formula (3): Rule.formula(derive=models.Employee.military_stip [...]  
 ```
-**Logic Log** in Scenario: Hourly salary is hours_worked times hourly_rate (1 transaction)
+**Logic Log** in Scenario: Hourly salary at the cap is accepted (1 transaction)
 ```
-Logic Phase:		ROW LOGIC		(session=0x10e4c3240) (sqlalchemy before_flush)			 - 2026-12-15 07:26:02,389 - logic_logger - INFO
-..Employee[None] {Insert - client} id: None, type: hourly, name: Hour Emp 1797348362388, dept_id: 97, salary: None, hours_worked: 40.0, hourly_rate: 25.0, union_id: None, union_dues: None, base_salary: None, commission_total: None, order_count: None, military: None, branch: None, rank: None, service_years: None, military_stipend: None, total_compensation: None  row: 0x10e5f0f50  session: 0x10e4c3240  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,389 - logic_logger - INFO
-..Employee[None] {server_defaults: salary union_dues commission_total order_count military_stipend total_compensation } id: None, type: hourly, name: Hour Emp 1797348362388, dept_id: 97, salary: 0, hours_worked: 40.0, hourly_rate: 25.0, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f0f50  session: 0x10e4c3240  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,389 - logic_logger - INFO
-..Employee[None] {server aggregate_defaults: commission_total order_count } id: None, type: hourly, name: Hour Emp 1797348362388, dept_id: 97, salary: 0, hours_worked: 40.0, hourly_rate: 25.0, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f0f50  session: 0x10e4c3240  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,389 - logic_logger - INFO
-..Employee[None] {Formula salary} id: None, type: hourly, name: Hour Emp 1797348362388, dept_id: 97, salary: 1000.00, hours_worked: 40.0, hourly_rate: 25.0, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f0f50  session: 0x10e4c3240  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,389 - logic_logger - INFO
-..Employee[None] {Formula total_compensation} id: None, type: hourly, name: Hour Emp 1797348362388, dept_id: 97, salary: 1000.00, hours_worked: 40.0, hourly_rate: 25.0, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 1000.00  row: 0x10e5f0f50  session: 0x10e4c3240  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,389 - logic_logger - INFO
-....Department[97] {Update - Adjusting dept: total_salary} id: 97, name: Dept 1797348362386, budget: 1000000.00, total_salary:  [0.00-->] 1000.00  row: 0x10e621400  session: 0x10e4c3240  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,390 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10e4c3240)   										 - 2026-12-15 07:26:02,390 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e4c3240)   										 - 2026-12-15 07:26:02,391 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x109de8e20, at=21:59:58.265, user=u2, request=POST /api/Employee/) (sqlalchemy before_flush)			 - 2026-12-30 21:59:58,265 - logic_logger - INFO
+..Employee[None] {Insert - client} name: Emp 1798696798264563000-27, dept_id: 14, type: hourly, hours_worked: 50.0, hourly_rate: 100.0  (+13 not shown)
+..Employee[None] {server_defaults: salary union_dues commission_total order_count military military_stipend total_compensation } name: Emp 1798696798264563000-27, dept_id: 14, type: hourly, salary: 0, hours_worked: 50.0, hourly_rate: 100.0, union_dues: 0, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 0  (+6 not shown)
+..Employee[None] {server aggregate_defaults: commission_total order_count } name: Emp 1798696798264563000-27, dept_id: 14, type: hourly, salary: 0, hours_worked: 50.0, hourly_rate: 100.0, union_dues: 0, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 0  (+6 not shown)
+..Employee[None] {Formula salary} name: Emp 1798696798264563000-27, dept_id: 14, type: hourly, salary: 5000.00, hours_worked: 50.0, hourly_rate: 100.0, union_dues: 0, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 0  (+6 not shown)
+..Employee[None] {Formula total_compensation} name: Emp 1798696798264563000-27, dept_id: 14, type: hourly, salary: 5000.00, hours_worked: 50.0, hourly_rate: 100.0, union_dues: 0, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 5000.00  (+6 not shown)
+....Department[14] {Update - Adjusting dept: total_salary} id: 14, name: Dept 1798696798261370000-26, budget: 100000.00, total_salary:  [0.00-->] 5000.00  row: 0x109e5d320  session: 0x109de8e20  ins_upd_dlt: upd, initial: upd - 2026-12-30 21:59:58,266 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x109de8e20, at=21:59:58.267, user=u2, request=POST /api/Employee/)   										 - 2026-12-30 21:59:58,267 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109de8e20, at=21:59:58.267, user=u2, request=POST /api/Employee/)   										 - 2026-12-30 21:59:58,267 - logic_logger - INFO
 
 ```
 </details>
@@ -1605,12 +1290,56 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e4c3240)   										 - 2026-12-15 
 &nbsp;
 &nbsp;
 
-#### Scenario: Hourly salary follows a change of hours_worked ✅ (0.01 s)
-&emsp;  Scenario: Hourly salary follows a change of hours_worked  
-&emsp;&emsp;    Given a department with budget 1000000  
-&emsp;&emsp;    And an employee of type hourly with name="Hour Hours" hours_worked=40 hourly_rate=25  
-&emsp;&emsp;    When the employee hours_worked is changed to 20  
-&emsp;&emsp;    Then the employee salary is 500  
+#### Scenario: Hourly salary over the cap is rejected ✅ (0.01 s)
+&emsp;  Scenario: Hourly salary over the cap is rejected  
+&emsp;&emsp;    Given logged in as u2  
+&emsp;&emsp;    And a Department with budget 100000  
+&emsp;&emsp;    When a hourly Employee is added with hours_worked=60,hourly_rate=100  
+&emsp;&emsp;    Then it is rejected with "exceeds the weekly maximum"  
+
+<details markdown>
+<summary>Rules exercised and logic log (1 transaction)</summary>
+
+
+&nbsp;
+&nbsp;
+
+
+**Rules Used** in Scenario: Hourly salary over the cap is rejected
+```
+  Department  
+    1. Derive Department.total_salary as Sum(Employee.salary Where  - None)  
+  Employee  
+    2. Derive Employee.salary as Formula (1): <function>  
+    3. Derive Employee.union_dues as Formula (2): Rule.formula(derive=models.Employee.union_dues, a [...]  
+    4. Derive Employee.total_compensation as Formula (4): Rule.formula(derive=models.Employee.total_compens [...]  
+    5. Derive Employee.military_stipend as Formula (3): Rule.formula(derive=models.Employee.military_stip [...]  
+    6. Constraint Employee.hourly_salary_cap  
+```
+**Logic Log** in Scenario: Hourly salary over the cap is rejected (1 transaction)
+```
+Logic Phase:		ROW LOGIC		(session=0x109dea470, at=21:59:58.279, user=u2, request=POST /api/Employee/) (sqlalchemy before_flush)			 - 2026-12-30 21:59:58,279 - logic_logger - INFO
+..Employee[None] {Insert - client} name: Emp 1798696798277747000-29, dept_id: 15, type: hourly, hours_worked: 60.0, hourly_rate: 100.0  (+13 not shown)
+..Employee[None] {server_defaults: salary union_dues commission_total order_count military military_stipend total_compensation } name: Emp 1798696798277747000-29, dept_id: 15, type: hourly, salary: 0, hours_worked: 60.0, hourly_rate: 100.0, union_dues: 0, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 0  (+6 not shown)
+..Employee[None] {server aggregate_defaults: commission_total order_count } name: Emp 1798696798277747000-29, dept_id: 15, type: hourly, salary: 0, hours_worked: 60.0, hourly_rate: 100.0, union_dues: 0, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 0  (+6 not shown)
+..Employee[None] {Formula salary} name: Emp 1798696798277747000-29, dept_id: 15, type: hourly, salary: 6000.00, hours_worked: 60.0, hourly_rate: 100.0, union_dues: 0, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 0  (+6 not shown)
+..Employee[None] {Formula total_compensation} name: Emp 1798696798277747000-29, dept_id: 15, type: hourly, salary: 6000.00, hours_worked: 60.0, hourly_rate: 100.0, union_dues: 0, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 6000.00  (+6 not shown)
+....Department[15] {Update - Adjusting dept: total_salary} id: 15, name: Dept 1798696798274591000-28, budget: 100000.00, total_salary:  [0.00-->] 6000.00  row: 0x109fb4ad0  session: 0x109dea470  ins_upd_dlt: upd, initial: upd - 2026-12-30 21:59:58,279 - logic_logger - INFO
+..Employee[None] {Constraint Failure (Employee.hourly_salary_cap): Hourly salary (6000.00) exceeds the weekly maximum} name: Emp 1798696798277747000-29, dept_id: 15, type: hourly, salary: 6000.00, hours_worked: 60.0, hourly_rate: 100.0, union_dues: 0, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 6000.00  (+6 not shown)
+
+```
+</details>
+
+&nbsp;
+&nbsp;
+
+#### Scenario: Raising hours over the cap is rejected ✅ (0.02 s)
+&emsp;  Scenario: Raising hours over the cap is rejected  
+&emsp;&emsp;    Given logged in as u2  
+&emsp;&emsp;    And a Department with budget 100000  
+&emsp;&emsp;    And a hourly Employee is added with hours_worked=40,hourly_rate=100  
+&emsp;&emsp;    When the Employee is changed with hours_worked=60  
+&emsp;&emsp;    Then it is rejected with "exceeds the weekly maximum"  
 
 <details markdown>
 <summary>Rules exercised and logic log (2 transactions)</summary>
@@ -1620,38 +1349,37 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e4c3240)   										 - 2026-12-15 
 &nbsp;
 
 
-**Rules Used** in Scenario: Hourly salary follows a change of hours_worked
+**Rules Used** in Scenario: Raising hours over the cap is rejected
 ```
   Department  
     1. Derive Department.total_salary as Sum(Employee.salary Where  - None)  
   Employee  
-    2. Derive Employee.union_dues as Formula (2): <function>  
-    3. Derive Employee.salary as Formula (1): <function>  
-    4. Derive Employee.military_stipend as Formula (3): <function>  
-    5. Derive Employee.total_compensation as Formula (4): as_expression=lambda row: row.salary + row.milita [...]  
+    2. Derive Employee.salary as Formula (1): <function>  
+    3. Derive Employee.union_dues as Formula (2): Rule.formula(derive=models.Employee.union_dues, a [...]  
+    4. Derive Employee.total_compensation as Formula (4): Rule.formula(derive=models.Employee.total_compens [...]  
+    5. Derive Employee.military_stipend as Formula (3): Rule.formula(derive=models.Employee.military_stip [...]  
+    6. Constraint Employee.hourly_salary_cap  
 ```
-**Logic Log** in Scenario: Hourly salary follows a change of hours_worked (2 transactions)
+**Logic Log** in Scenario: Raising hours over the cap is rejected (2 transactions)
 ```
-Logic Phase:		ROW LOGIC		(session=0x10e630f30) (sqlalchemy before_flush)			 - 2026-12-15 07:26:02,411 - logic_logger - INFO
-..Employee[None] {Insert - client} id: None, type: hourly, name: Hour Rate 1797348362410, dept_id: 99, salary: None, hours_worked: 40.0, hourly_rate: 25.0, union_id: None, union_dues: None, base_salary: None, commission_total: None, order_count: None, military: None, branch: None, rank: None, service_years: None, military_stipend: None, total_compensation: None  row: 0x10e5f1e50  session: 0x10e630f30  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,411 - logic_logger - INFO
-..Employee[None] {server_defaults: salary union_dues commission_total order_count military_stipend total_compensation } id: None, type: hourly, name: Hour Rate 1797348362410, dept_id: 99, salary: 0, hours_worked: 40.0, hourly_rate: 25.0, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f1e50  session: 0x10e630f30  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,411 - logic_logger - INFO
-..Employee[None] {server aggregate_defaults: commission_total order_count } id: None, type: hourly, name: Hour Rate 1797348362410, dept_id: 99, salary: 0, hours_worked: 40.0, hourly_rate: 25.0, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f1e50  session: 0x10e630f30  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,411 - logic_logger - INFO
-..Employee[None] {Formula salary} id: None, type: hourly, name: Hour Rate 1797348362410, dept_id: 99, salary: 1000.00, hours_worked: 40.0, hourly_rate: 25.0, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f1e50  session: 0x10e630f30  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,412 - logic_logger - INFO
-..Employee[None] {Formula total_compensation} id: None, type: hourly, name: Hour Rate 1797348362410, dept_id: 99, salary: 1000.00, hours_worked: 40.0, hourly_rate: 25.0, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 1000.00  row: 0x10e5f1e50  session: 0x10e630f30  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,412 - logic_logger - INFO
-....Department[99] {Update - Adjusting dept: total_salary} id: 99, name: Dept 1797348362408, budget: 1000000.00, total_salary:  [0.00-->] 1000.00  row: 0x10e620e50  session: 0x10e630f30  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,412 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10e630f30)   										 - 2026-12-15 07:26:02,413 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e630f30)   										 - 2026-12-15 07:26:02,413 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x109dea140, at=21:59:58.289, user=u2, request=POST /api/Employee/) (sqlalchemy before_flush)			 - 2026-12-30 21:59:58,289 - logic_logger - INFO
+..Employee[None] {Insert - client} name: Emp 1798696798288503000-31, dept_id: 16, type: hourly, hours_worked: 40.0, hourly_rate: 100.0  (+13 not shown)
+..Employee[None] {server_defaults: salary union_dues commission_total order_count military military_stipend total_compensation } name: Emp 1798696798288503000-31, dept_id: 16, type: hourly, salary: 0, hours_worked: 40.0, hourly_rate: 100.0, union_dues: 0, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 0  (+6 not shown)
+..Employee[None] {server aggregate_defaults: commission_total order_count } name: Emp 1798696798288503000-31, dept_id: 16, type: hourly, salary: 0, hours_worked: 40.0, hourly_rate: 100.0, union_dues: 0, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 0  (+6 not shown)
+..Employee[None] {Formula salary} name: Emp 1798696798288503000-31, dept_id: 16, type: hourly, salary: 4000.00, hours_worked: 40.0, hourly_rate: 100.0, union_dues: 0, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 0  (+6 not shown)
+..Employee[None] {Formula total_compensation} name: Emp 1798696798288503000-31, dept_id: 16, type: hourly, salary: 4000.00, hours_worked: 40.0, hourly_rate: 100.0, union_dues: 0, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 4000.00  (+6 not shown)
+....Department[16] {Update - Adjusting dept: total_salary} id: 16, name: Dept 1798696798284739000-30, budget: 100000.00, total_salary:  [0.00-->] 4000.00  row: 0x109e5e890  session: 0x109dea140  ins_upd_dlt: upd, initial: upd - 2026-12-30 21:59:58,290 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x109dea140, at=21:59:58.291, user=u2, request=POST /api/Employee/)   										 - 2026-12-30 21:59:58,291 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109dea140, at=21:59:58.291, user=u2, request=POST /api/Employee/)   										 - 2026-12-30 21:59:58,291 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x10e630c00) (sqlalchemy before_flush)			 - 2026-12-15 07:26:02,415 - logic_logger - INFO
-..Employee[82] {Update - client} id: 82, type: hourly, name: Hour Rate 1797348362410, dept_id: 99, salary: 1000.00, hours_worked: 40.0, hourly_rate:  [25.0-->] 30.0, union_id: None, union_dues: 0.00, base_salary: None, commission_total: 0.00, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 1000.00  row: 0x10e5f1220  session: 0x10e630c00  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,415 - logic_logger - INFO
-..Employee[82] {Formula salary} id: 82, type: hourly, name: Hour Rate 1797348362410, dept_id: 99, salary:  [1000.00-->] 1200.00, hours_worked: 40.0, hourly_rate:  [25.0-->] 30.0, union_id: None, union_dues: 0.00, base_salary: None, commission_total: 0.00, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 1000.00  row: 0x10e5f1220  session: 0x10e630c00  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,415 - logic_logger - INFO
-..Employee[82] {Prune Formula: union_dues [['type', 'hours_worked', 'union', 'union.dues_rate']]} id: 82, type: hourly, name: Hour Rate 1797348362410, dept_id: 99, salary:  [1000.00-->] 1200.00, hours_worked: 40.0, hourly_rate:  [25.0-->] 30.0, union_id: None, union_dues: 0.00, base_salary: None, commission_total: 0.00, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 1000.00  row: 0x10e5f1220  session: 0x10e630c00  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,416 - logic_logger - INFO
-..Employee[82] {Prune Formula: military_stipend [['military', 'service_years']]} id: 82, type: hourly, name: Hour Rate 1797348362410, dept_id: 99, salary:  [1000.00-->] 1200.00, hours_worked: 40.0, hourly_rate:  [25.0-->] 30.0, union_id: None, union_dues: 0.00, base_salary: None, commission_total: 0.00, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 1000.00  row: 0x10e5f1220  session: 0x10e630c00  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,416 - logic_logger - INFO
-..Employee[82] {Formula total_compensation} id: 82, type: hourly, name: Hour Rate 1797348362410, dept_id: 99, salary:  [1000.00-->] 1200.00, hours_worked: 40.0, hourly_rate:  [25.0-->] 30.0, union_id: None, union_dues: 0.00, base_salary: None, commission_total: 0.00, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation:  [1000.00-->] 1200.00  row: 0x10e5f1220  session: 0x10e630c00  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,416 - logic_logger - INFO
-....Department[99] {Update - Adjusting dept: total_salary} id: 99, name: Dept 1797348362408, budget: 1000000.00, total_salary:  [1000.00-->] 1200.00  row: 0x10e6203d0  session: 0x10e630c00  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,416 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10e630c00)   										 - 2026-12-15 07:26:02,417 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e630c00)   										 - 2026-12-15 07:26:02,417 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x109de9590, at=21:59:58.295, user=u2, request=PATCH /api/Employee/17/) (sqlalchemy before_flush)			 - 2026-12-30 21:59:58,295 - logic_logger - INFO
+..Employee[17] {Update - client} hours_worked:  [40.0-->] 60.0  (+17 not shown)
+..Employee[17] {Formula salary} salary:  [4000.00-->] 6000.00, hours_worked:  [40.0-->] 60.0  (+16 not shown)
+..Employee[17] {Prune Formula: military_stipend [['service_years', 'military']]} salary:  [4000.00-->] 6000.00, hours_worked:  [40.0-->] 60.0  (+16 not shown)
+..Employee[17] {Formula total_compensation} salary:  [4000.00-->] 6000.00, hours_worked:  [40.0-->] 60.0, total_compensation:  [4000.00-->] 6000.00  (+15 not shown)
+....Department[16] {Update - Adjusting dept: total_salary} id: 16, name: Dept 1798696798284739000-30, budget: 100000.00, total_salary:  [4000.00-->] 6000.00  row: 0x109e5c670  session: 0x109de9590  ins_upd_dlt: upd, initial: upd - 2026-12-30 21:59:58,296 - logic_logger - INFO
+..Employee[17] {Constraint Failure (Employee.hourly_salary_cap): Hourly salary (6000.00) exceeds the weekly maximum} salary:  [4000.00-->] 6000.00, hours_worked:  [40.0-->] 60.0, total_compensation:  [4000.00-->] 6000.00  (+15 not shown)
 
 ```
 </details>
@@ -1659,12 +1387,358 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e630c00)   										 - 2026-12-15 
 &nbsp;
 &nbsp;
 
-#### Scenario: Hourly salary follows a change of hourly_rate ✅ (0.01 s)
-&emsp;  Scenario: Hourly salary follows a change of hourly_rate  
-&emsp;&emsp;    Given a department with budget 1000000  
-&emsp;&emsp;    And an employee of type hourly with name="Hour Rate" hours_worked=40 hourly_rate=25  
-&emsp;&emsp;    When the employee hourly_rate is changed to 30  
-&emsp;&emsp;    Then the employee salary is 1200  
+#### Scenario: Commissioned salary is base plus commission ✅ (0.03 s)
+&emsp;  Scenario: Commissioned salary is base plus commission  
+&emsp;&emsp;    Given logged in as u2  
+&emsp;&emsp;    And a Department with budget 100000  
+&emsp;&emsp;    And a commissioned Employee is added with base_salary=3000  
+&emsp;&emsp;    When an Order of 1200 is added for the Employee  
+&emsp;&emsp;    And an Order of 800 is added for the Employee  
+&emsp;&emsp;    Then the Employee commission_total is 2000  
+&emsp;&emsp;    And the Employee order_count is 2  
+&emsp;&emsp;    And the Employee salary is 5000  
+&emsp;&emsp;    And the Department total salary is 5000  
+
+<details markdown>
+<summary>Rules exercised and logic log (3 transactions)</summary>
+
+
+&nbsp;
+&nbsp;
+
+
+**Rules Used** in Scenario: Commissioned salary is base plus commission
+```
+  Department  
+    1. Derive Department.total_salary as Sum(Employee.salary Where  - None)  
+  Employee  
+    2. Derive Employee.salary as Formula (1): <function>  
+    3. Derive Employee.union_dues as Formula (2): Rule.formula(derive=models.Employee.union_dues, a [...]  
+    4. Derive Employee.total_compensation as Formula (4): Rule.formula(derive=models.Employee.total_compens [...]  
+    5. Derive Employee.military_stipend as Formula (3): Rule.formula(derive=models.Employee.military_stip [...]  
+    6. Derive Employee.commission_total as Sum(Order.amount Where  - None)  
+    7. Derive Employee.order_count as Count(Order Where  - None)  
+```
+**Logic Log** in Scenario: Commissioned salary is base plus commission (3 transactions)
+```
+Logic Phase:		ROW LOGIC		(session=0x109de88d0, at=21:59:58.306, user=u2, request=POST /api/Employee/) (sqlalchemy before_flush)			 - 2026-12-30 21:59:58,306 - logic_logger - INFO
+..Employee[None] {Insert - client} name: Emp 1798696798305105000-33, dept_id: 17, type: commissioned, base_salary: 3000  (+14 not shown)
+..Employee[None] {server_defaults: salary union_dues commission_total order_count military military_stipend total_compensation } name: Emp 1798696798305105000-33, dept_id: 17, type: commissioned, salary: 0, union_dues: 0, base_salary: 3000, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 0  (+7 not shown)
+..Employee[None] {server aggregate_defaults: commission_total order_count } name: Emp 1798696798305105000-33, dept_id: 17, type: commissioned, salary: 0, union_dues: 0, base_salary: 3000, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 0  (+7 not shown)
+..Employee[None] {Formula salary} name: Emp 1798696798305105000-33, dept_id: 17, type: commissioned, salary: 3000, union_dues: 0, base_salary: 3000, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 0  (+7 not shown)
+..Employee[None] {Formula total_compensation} name: Emp 1798696798305105000-33, dept_id: 17, type: commissioned, salary: 3000, union_dues: 0, base_salary: 3000, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 3000  (+7 not shown)
+....Department[17] {Update - Adjusting dept: total_salary} id: 17, name: Dept 1798696798301694000-32, budget: 100000.00, total_salary:  [0.00-->] 3000.00  row: 0x109e5c600  session: 0x109de88d0  ins_upd_dlt: upd, initial: upd - 2026-12-30 21:59:58,307 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x109de88d0, at=21:59:58.307, user=u2, request=POST /api/Employee/)   										 - 2026-12-30 21:59:58,307 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109de88d0, at=21:59:58.308, user=u2, request=POST /api/Employee/)   										 - 2026-12-30 21:59:58,308 - logic_logger - INFO
+
+
+Logic Phase:		ROW LOGIC		(session=0x109dea250, at=21:59:58.311, user=u2, request=POST /api/Order/) (sqlalchemy before_flush)			 - 2026-12-30 21:59:58,311 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, employee_id: 18, customer_name: Customer 1798696798310423000-34, amount: 1200  row: 0x109e5f8c0  session: 0x109dea250  ins_upd_dlt: ins, initial: ins - 2026-12-30 21:59:58,311 - logic_logger - INFO
+....Employee[18] {Update - Adjusting employee: commission_total, order_count} commission_total:  [0.00-->] 1200.00, order_count:  [0-->] 1  (+16 not shown)
+....Employee[18] {Formula salary} salary:  [3000.00-->] 4200.00, commission_total:  [0.00-->] 1200.00, order_count:  [0-->] 1  (+15 not shown)
+....Employee[18] {Prune Formula: union_dues [['hours_worked', 'union.dues_rate', 'type', 'union_id']]} salary:  [3000.00-->] 4200.00, commission_total:  [0.00-->] 1200.00, order_count:  [0-->] 1  (+15 not shown)
+....Employee[18] {Prune Formula: military_stipend [['service_years', 'military']]} salary:  [3000.00-->] 4200.00, commission_total:  [0.00-->] 1200.00, order_count:  [0-->] 1  (+15 not shown)
+....Employee[18] {Formula total_compensation} salary:  [3000.00-->] 4200.00, commission_total:  [0.00-->] 1200.00, order_count:  [0-->] 1, total_compensation:  [3000.00-->] 4200.00  (+14 not shown)
+......Department[17] {Update - Adjusting dept: total_salary} id: 17, name: Dept 1798696798301694000-32, budget: 100000.00, total_salary:  [3000.00-->] 4200.00  row: 0x109e5f150  session: 0x109dea250  ins_upd_dlt: upd, initial: upd - 2026-12-30 21:59:58,312 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x109dea250, at=21:59:58.313, user=u2, request=POST /api/Order/)   										 - 2026-12-30 21:59:58,313 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109dea250, at=21:59:58.314, user=u2, request=POST /api/Order/)   										 - 2026-12-30 21:59:58,314 - logic_logger - INFO
+
+
+Logic Phase:		ROW LOGIC		(session=0x109de8c00, at=21:59:58.317, user=u2, request=POST /api/Order/) (sqlalchemy before_flush)			 - 2026-12-30 21:59:58,317 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, employee_id: 18, customer_name: Customer 1798696798316329000-35, amount: 800  row: 0x109cb6510  session: 0x109de8c00  ins_upd_dlt: ins, initial: ins - 2026-12-30 21:59:58,317 - logic_logger - INFO
+....Employee[18] {Update - Adjusting employee: commission_total, order_count} commission_total:  [1200.00-->] 2000.00, order_count:  [1-->] 2  (+16 not shown)
+....Employee[18] {Formula salary} salary:  [4200.00-->] 5000.00, commission_total:  [1200.00-->] 2000.00, order_count:  [1-->] 2  (+15 not shown)
+....Employee[18] {Prune Formula: union_dues [['hours_worked', 'union.dues_rate', 'type', 'union_id']]} salary:  [4200.00-->] 5000.00, commission_total:  [1200.00-->] 2000.00, order_count:  [1-->] 2  (+15 not shown)
+....Employee[18] {Prune Formula: military_stipend [['service_years', 'military']]} salary:  [4200.00-->] 5000.00, commission_total:  [1200.00-->] 2000.00, order_count:  [1-->] 2  (+15 not shown)
+....Employee[18] {Formula total_compensation} salary:  [4200.00-->] 5000.00, commission_total:  [1200.00-->] 2000.00, order_count:  [1-->] 2, total_compensation:  [4200.00-->] 5000.00  (+14 not shown)
+......Department[17] {Update - Adjusting dept: total_salary} id: 17, name: Dept 1798696798301694000-32, budget: 100000.00, total_salary:  [4200.00-->] 5000.00  row: 0x109e5f380  session: 0x109de8c00  ins_upd_dlt: upd, initial: upd - 2026-12-30 21:59:58,318 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x109de8c00, at=21:59:58.319, user=u2, request=POST /api/Order/)   										 - 2026-12-30 21:59:58,319 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109de8c00, at=21:59:58.319, user=u2, request=POST /api/Order/)   										 - 2026-12-30 21:59:58,319 - logic_logger - INFO
+
+```
+</details>
+
+&nbsp;
+&nbsp;
+
+#### Scenario: Changing an Order amount adjusts commission ✅ (0.03 s)
+&emsp;  Scenario: Changing an Order amount adjusts commission  
+&emsp;&emsp;    Given logged in as u2  
+&emsp;&emsp;    And a Department with budget 100000  
+&emsp;&emsp;    And a commissioned Employee is added with base_salary=3000  
+&emsp;&emsp;    And an Order of 1200 is added for the Employee  
+&emsp;&emsp;    When the Order amount is changed to 1500  
+&emsp;&emsp;    Then the Employee commission_total is 1500  
+&emsp;&emsp;    And the Employee salary is 4500  
+
+<details markdown>
+<summary>Rules exercised and logic log (3 transactions)</summary>
+
+
+&nbsp;
+&nbsp;
+
+
+**Rules Used** in Scenario: Changing an Order amount adjusts commission
+```
+  Department  
+    1. Derive Department.total_salary as Sum(Employee.salary Where  - None)  
+  Employee  
+    2. Derive Employee.salary as Formula (1): <function>  
+    3. Derive Employee.union_dues as Formula (2): Rule.formula(derive=models.Employee.union_dues, a [...]  
+    4. Derive Employee.total_compensation as Formula (4): Rule.formula(derive=models.Employee.total_compens [...]  
+    5. Derive Employee.military_stipend as Formula (3): Rule.formula(derive=models.Employee.military_stip [...]  
+    6. Derive Employee.commission_total as Sum(Order.amount Where  - None)  
+    7. Derive Employee.order_count as Count(Order Where  - None)  
+```
+**Logic Log** in Scenario: Changing an Order amount adjusts commission (3 transactions)
+```
+Logic Phase:		ROW LOGIC		(session=0x109dea470, at=21:59:58.337, user=u2, request=POST /api/Employee/) (sqlalchemy before_flush)			 - 2026-12-30 21:59:58,337 - logic_logger - INFO
+..Employee[None] {Insert - client} name: Emp 1798696798336027000-37, dept_id: 18, type: commissioned, base_salary: 3000  (+14 not shown)
+..Employee[None] {server_defaults: salary union_dues commission_total order_count military military_stipend total_compensation } name: Emp 1798696798336027000-37, dept_id: 18, type: commissioned, salary: 0, union_dues: 0, base_salary: 3000, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 0  (+7 not shown)
+..Employee[None] {server aggregate_defaults: commission_total order_count } name: Emp 1798696798336027000-37, dept_id: 18, type: commissioned, salary: 0, union_dues: 0, base_salary: 3000, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 0  (+7 not shown)
+..Employee[None] {Formula salary} name: Emp 1798696798336027000-37, dept_id: 18, type: commissioned, salary: 3000, union_dues: 0, base_salary: 3000, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 0  (+7 not shown)
+..Employee[None] {Formula total_compensation} name: Emp 1798696798336027000-37, dept_id: 18, type: commissioned, salary: 3000, union_dues: 0, base_salary: 3000, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 3000  (+7 not shown)
+....Department[18] {Update - Adjusting dept: total_salary} id: 18, name: Dept 1798696798332857000-36, budget: 100000.00, total_salary:  [0.00-->] 3000.00  row: 0x109e5e120  session: 0x109dea470  ins_upd_dlt: upd, initial: upd - 2026-12-30 21:59:58,338 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x109dea470, at=21:59:58.338, user=u2, request=POST /api/Employee/)   										 - 2026-12-30 21:59:58,338 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109dea470, at=21:59:58.339, user=u2, request=POST /api/Employee/)   										 - 2026-12-30 21:59:58,339 - logic_logger - INFO
+
+
+Logic Phase:		ROW LOGIC		(session=0x109dea8b0, at=21:59:58.343, user=u2, request=POST /api/Order/) (sqlalchemy before_flush)			 - 2026-12-30 21:59:58,343 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, employee_id: 19, customer_name: Customer 1798696798341638000-38, amount: 1200  row: 0x109e5de10  session: 0x109dea8b0  ins_upd_dlt: ins, initial: ins - 2026-12-30 21:59:58,343 - logic_logger - INFO
+....Employee[19] {Update - Adjusting employee: commission_total, order_count} commission_total:  [0.00-->] 1200.00, order_count:  [0-->] 1  (+16 not shown)
+....Employee[19] {Formula salary} salary:  [3000.00-->] 4200.00, commission_total:  [0.00-->] 1200.00, order_count:  [0-->] 1  (+15 not shown)
+....Employee[19] {Prune Formula: union_dues [['hours_worked', 'union.dues_rate', 'type', 'union_id']]} salary:  [3000.00-->] 4200.00, commission_total:  [0.00-->] 1200.00, order_count:  [0-->] 1  (+15 not shown)
+....Employee[19] {Prune Formula: military_stipend [['service_years', 'military']]} salary:  [3000.00-->] 4200.00, commission_total:  [0.00-->] 1200.00, order_count:  [0-->] 1  (+15 not shown)
+....Employee[19] {Formula total_compensation} salary:  [3000.00-->] 4200.00, commission_total:  [0.00-->] 1200.00, order_count:  [0-->] 1, total_compensation:  [3000.00-->] 4200.00  (+14 not shown)
+......Department[18] {Update - Adjusting dept: total_salary} id: 18, name: Dept 1798696798332857000-36, budget: 100000.00, total_salary:  [3000.00-->] 4200.00  row: 0x109f83a10  session: 0x109dea8b0  ins_upd_dlt: upd, initial: upd - 2026-12-30 21:59:58,344 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x109dea8b0, at=21:59:58.344, user=u2, request=POST /api/Order/)   										 - 2026-12-30 21:59:58,344 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109dea8b0, at=21:59:58.345, user=u2, request=POST /api/Order/)   										 - 2026-12-30 21:59:58,345 - logic_logger - INFO
+
+
+Logic Phase:		ROW LOGIC		(session=0x109dea140, at=21:59:58.348, user=u2, request=PATCH /api/Order/5/) (sqlalchemy before_flush)			 - 2026-12-30 21:59:58,348 - logic_logger - INFO
+..Order[5] {Update - client} id: 5, employee_id: 19, customer_name: Customer 1798696798341638000-38, amount:  [1200.00-->] 1500  row: 0x109e5f620  session: 0x109dea140  ins_upd_dlt: upd, initial: upd - 2026-12-30 21:59:58,348 - logic_logger - INFO
+....Employee[19] {Update - Adjusting employee: commission_total} commission_total:  [1200.00-->] 1500.00  (+17 not shown)
+....Employee[19] {Formula salary} salary:  [4200.00-->] 4500.00, commission_total:  [1200.00-->] 1500.00  (+16 not shown)
+....Employee[19] {Prune Formula: union_dues [['hours_worked', 'union.dues_rate', 'type', 'union_id']]} salary:  [4200.00-->] 4500.00, commission_total:  [1200.00-->] 1500.00  (+16 not shown)
+....Employee[19] {Prune Formula: military_stipend [['service_years', 'military']]} salary:  [4200.00-->] 4500.00, commission_total:  [1200.00-->] 1500.00  (+16 not shown)
+....Employee[19] {Formula total_compensation} salary:  [4200.00-->] 4500.00, commission_total:  [1200.00-->] 1500.00, total_compensation:  [4200.00-->] 4500.00  (+15 not shown)
+......Department[18] {Update - Adjusting dept: total_salary} id: 18, name: Dept 1798696798332857000-36, budget: 100000.00, total_salary:  [4200.00-->] 4500.00  row: 0x109e5c1a0  session: 0x109dea140  ins_upd_dlt: upd, initial: upd - 2026-12-30 21:59:58,349 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x109dea140, at=21:59:58.350, user=u2, request=PATCH /api/Order/5/)   										 - 2026-12-30 21:59:58,350 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109dea140, at=21:59:58.350, user=u2, request=PATCH /api/Order/5/)   										 - 2026-12-30 21:59:58,350 - logic_logger - INFO
+
+```
+</details>
+
+&nbsp;
+&nbsp;
+
+#### Scenario: Deleting an Order reduces commission ✅ (0.03 s)
+&emsp;  Scenario: Deleting an Order reduces commission  
+&emsp;&emsp;    Given logged in as u2  
+&emsp;&emsp;    And a Department with budget 100000  
+&emsp;&emsp;    And a commissioned Employee is added with base_salary=3000  
+&emsp;&emsp;    And an Order of 1200 is added for the Employee  
+&emsp;&emsp;    When the Order is deleted  
+&emsp;&emsp;    Then the Employee commission_total is 0  
+&emsp;&emsp;    And the Employee order_count is 0  
+&emsp;&emsp;    And the Employee salary is 3000  
+
+<details markdown>
+<summary>Rules exercised and logic log (3 transactions)</summary>
+
+
+&nbsp;
+&nbsp;
+
+
+**Rules Used** in Scenario: Deleting an Order reduces commission
+```
+  Department  
+    1. Derive Department.total_salary as Sum(Employee.salary Where  - None)  
+  Employee  
+    2. Derive Employee.salary as Formula (1): <function>  
+    3. Derive Employee.union_dues as Formula (2): Rule.formula(derive=models.Employee.union_dues, a [...]  
+    4. Derive Employee.total_compensation as Formula (4): Rule.formula(derive=models.Employee.total_compens [...]  
+    5. Derive Employee.military_stipend as Formula (3): Rule.formula(derive=models.Employee.military_stip [...]  
+    6. Derive Employee.commission_total as Sum(Order.amount Where  - None)  
+    7. Derive Employee.order_count as Count(Order Where  - None)  
+```
+**Logic Log** in Scenario: Deleting an Order reduces commission (3 transactions)
+```
+Logic Phase:		ROW LOGIC		(session=0x109deabe0, at=21:59:58.363, user=u2, request=POST /api/Employee/) (sqlalchemy before_flush)			 - 2026-12-30 21:59:58,364 - logic_logger - INFO
+..Employee[None] {Insert - client} name: Emp 1798696798362582000-40, dept_id: 19, type: commissioned, base_salary: 3000  (+14 not shown)
+..Employee[None] {server_defaults: salary union_dues commission_total order_count military military_stipend total_compensation } name: Emp 1798696798362582000-40, dept_id: 19, type: commissioned, salary: 0, union_dues: 0, base_salary: 3000, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 0  (+7 not shown)
+..Employee[None] {server aggregate_defaults: commission_total order_count } name: Emp 1798696798362582000-40, dept_id: 19, type: commissioned, salary: 0, union_dues: 0, base_salary: 3000, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 0  (+7 not shown)
+..Employee[None] {Formula salary} name: Emp 1798696798362582000-40, dept_id: 19, type: commissioned, salary: 3000, union_dues: 0, base_salary: 3000, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 0  (+7 not shown)
+..Employee[None] {Formula total_compensation} name: Emp 1798696798362582000-40, dept_id: 19, type: commissioned, salary: 3000, union_dues: 0, base_salary: 3000, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 3000  (+7 not shown)
+....Department[19] {Update - Adjusting dept: total_salary} id: 19, name: Dept 1798696798359419000-39, budget: 100000.00, total_salary:  [0.00-->] 3000.00  row: 0x109e5db00  session: 0x109deabe0  ins_upd_dlt: upd, initial: upd - 2026-12-30 21:59:58,364 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x109deabe0, at=21:59:58.365, user=u2, request=POST /api/Employee/)   										 - 2026-12-30 21:59:58,365 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109deabe0, at=21:59:58.365, user=u2, request=POST /api/Employee/)   										 - 2026-12-30 21:59:58,365 - logic_logger - INFO
+
+
+Logic Phase:		ROW LOGIC		(session=0x109de98c0, at=21:59:58.369, user=u2, request=POST /api/Order/) (sqlalchemy before_flush)			 - 2026-12-30 21:59:58,369 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, employee_id: 20, customer_name: Customer 1798696798367883000-41, amount: 1200  row: 0x109f83a80  session: 0x109de98c0  ins_upd_dlt: ins, initial: ins - 2026-12-30 21:59:58,369 - logic_logger - INFO
+....Employee[20] {Update - Adjusting employee: commission_total, order_count} commission_total:  [0.00-->] 1200.00, order_count:  [0-->] 1  (+16 not shown)
+....Employee[20] {Formula salary} salary:  [3000.00-->] 4200.00, commission_total:  [0.00-->] 1200.00, order_count:  [0-->] 1  (+15 not shown)
+....Employee[20] {Prune Formula: union_dues [['hours_worked', 'union.dues_rate', 'type', 'union_id']]} salary:  [3000.00-->] 4200.00, commission_total:  [0.00-->] 1200.00, order_count:  [0-->] 1  (+15 not shown)
+....Employee[20] {Prune Formula: military_stipend [['service_years', 'military']]} salary:  [3000.00-->] 4200.00, commission_total:  [0.00-->] 1200.00, order_count:  [0-->] 1  (+15 not shown)
+....Employee[20] {Formula total_compensation} salary:  [3000.00-->] 4200.00, commission_total:  [0.00-->] 1200.00, order_count:  [0-->] 1, total_compensation:  [3000.00-->] 4200.00  (+14 not shown)
+......Department[19] {Update - Adjusting dept: total_salary} id: 19, name: Dept 1798696798359419000-39, budget: 100000.00, total_salary:  [3000.00-->] 4200.00  row: 0x109fb4ec0  session: 0x109de98c0  ins_upd_dlt: upd, initial: upd - 2026-12-30 21:59:58,370 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x109de98c0, at=21:59:58.370, user=u2, request=POST /api/Order/)   										 - 2026-12-30 21:59:58,370 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109de98c0, at=21:59:58.371, user=u2, request=POST /api/Order/)   										 - 2026-12-30 21:59:58,371 - logic_logger - INFO
+
+
+Logic Phase:		ROW LOGIC		(session=0x109deaad0, at=21:59:58.374, user=u2, request=DELETE /api/Order/6/) (sqlalchemy before_flush)			 - 2026-12-30 21:59:58,374 - logic_logger - INFO
+..Order[6] {Delete - client} id: 6, employee_id: 20, customer_name: Customer 1798696798367883000-41, amount: 1200.00  row: 0x109fb5710  session: 0x109deaad0  ins_upd_dlt: dlt, initial: dlt - 2026-12-30 21:59:58,374 - logic_logger - INFO
+....Employee[20] {Update - Adjusting employee: commission_total, order_count} commission_total:  [1200.00-->] 0.00, order_count:  [1-->] 0  (+16 not shown)
+....Employee[20] {Formula salary} salary:  [4200.00-->] 3000.00, commission_total:  [1200.00-->] 0.00, order_count:  [1-->] 0  (+15 not shown)
+....Employee[20] {Prune Formula: union_dues [['hours_worked', 'union.dues_rate', 'type', 'union_id']]} salary:  [4200.00-->] 3000.00, commission_total:  [1200.00-->] 0.00, order_count:  [1-->] 0  (+15 not shown)
+....Employee[20] {Prune Formula: military_stipend [['service_years', 'military']]} salary:  [4200.00-->] 3000.00, commission_total:  [1200.00-->] 0.00, order_count:  [1-->] 0  (+15 not shown)
+....Employee[20] {Formula total_compensation} salary:  [4200.00-->] 3000.00, commission_total:  [1200.00-->] 0.00, order_count:  [1-->] 0, total_compensation:  [4200.00-->] 3000.00  (+14 not shown)
+......Department[19] {Update - Adjusting dept: total_salary} id: 19, name: Dept 1798696798359419000-39, budget: 100000.00, total_salary:  [4200.00-->] 3000.00  row: 0x109fb58d0  session: 0x109deaad0  ins_upd_dlt: upd, initial: upd - 2026-12-30 21:59:58,374 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x109deaad0, at=21:59:58.375, user=u2, request=DELETE /api/Order/6/)   										 - 2026-12-30 21:59:58,375 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109deaad0, at=21:59:58.376, user=u2, request=DELETE /api/Order/6/)   										 - 2026-12-30 21:59:58,376 - logic_logger - INFO
+
+```
+</details>
+
+&nbsp;
+&nbsp;
+
+#### Scenario: Salaried salary is entered ✅ (0.01 s)
+&emsp;  Scenario: Salaried salary is entered  
+&emsp;&emsp;    Given logged in as u2  
+&emsp;&emsp;    And a Department with budget 100000  
+&emsp;&emsp;    When a salaried Employee is added with salary=6000  
+&emsp;&emsp;    Then the Employee salary is 6000  
+
+<details markdown>
+<summary>Rules exercised and logic log (1 transaction)</summary>
+
+
+&nbsp;
+&nbsp;
+
+
+**Rules Used** in Scenario: Salaried salary is entered
+```
+  Department  
+    1. Derive Department.total_salary as Sum(Employee.salary Where  - None)  
+  Employee  
+    2. Derive Employee.salary as Formula (1): <function>  
+    3. Derive Employee.union_dues as Formula (2): Rule.formula(derive=models.Employee.union_dues, a [...]  
+    4. Derive Employee.total_compensation as Formula (4): Rule.formula(derive=models.Employee.total_compens [...]  
+    5. Derive Employee.military_stipend as Formula (3): Rule.formula(derive=models.Employee.military_stip [...]  
+```
+**Logic Log** in Scenario: Salaried salary is entered (1 transaction)
+```
+Logic Phase:		ROW LOGIC		(session=0x109de9d00, at=21:59:58.391, user=u2, request=POST /api/Employee/) (sqlalchemy before_flush)			 - 2026-12-30 21:59:58,391 - logic_logger - INFO
+..Employee[None] {Insert - client} name: Emp 1798696798390227000-43, dept_id: 20, type: salaried, salary: 6000  (+14 not shown)
+..Employee[None] {server_defaults: union_dues commission_total order_count military military_stipend total_compensation } name: Emp 1798696798390227000-43, dept_id: 20, type: salaried, salary: 6000, union_dues: 0, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 0  (+8 not shown)
+..Employee[None] {server aggregate_defaults: commission_total order_count } name: Emp 1798696798390227000-43, dept_id: 20, type: salaried, salary: 6000, union_dues: 0, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 0  (+8 not shown)
+..Employee[None] {Formula total_compensation} name: Emp 1798696798390227000-43, dept_id: 20, type: salaried, salary: 6000, union_dues: 0, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 6000  (+8 not shown)
+....Department[20] {Update - Adjusting dept: total_salary} id: 20, name: Dept 1798696798387108000-42, budget: 100000.00, total_salary:  [0.00-->] 6000.00  row: 0x109e5fe00  session: 0x109de9d00  ins_upd_dlt: upd, initial: upd - 2026-12-30 21:59:58,392 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x109de9d00, at=21:59:58.392, user=u2, request=POST /api/Employee/)   										 - 2026-12-30 21:59:58,392 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109de9d00, at=21:59:58.393, user=u2, request=POST /api/Employee/)   										 - 2026-12-30 21:59:58,393 - logic_logger - INFO
+
+```
+</details>
+
+&nbsp;
+&nbsp;
+
+#### Scenario: Unknown type is rejected ✅ (0.01 s)
+&emsp;  Scenario: Unknown type is rejected  
+&emsp;&emsp;    Given logged in as u2  
+&emsp;&emsp;    And a Department with budget 100000  
+&emsp;&emsp;    When a contractor Employee is added with salary=1000  
+&emsp;&emsp;    Then it is rejected with "Employee type must be"  
+
+<details markdown>
+<summary>Rules exercised and logic log (1 transaction)</summary>
+
+
+&nbsp;
+&nbsp;
+
+
+**Rules Used** in Scenario: Unknown type is rejected
+```
+  Department  
+    1. Derive Department.total_salary as Sum(Employee.salary Where  - None)  
+  Employee  
+    2. Derive Employee.salary as Formula (1): <function>  
+    3. Derive Employee.union_dues as Formula (2): Rule.formula(derive=models.Employee.union_dues, a [...]  
+    4. Derive Employee.total_compensation as Formula (4): Rule.formula(derive=models.Employee.total_compens [...]  
+    5. Derive Employee.military_stipend as Formula (3): Rule.formula(derive=models.Employee.military_stip [...]  
+    6. Constraint Employee.valid_type  
+```
+**Logic Log** in Scenario: Unknown type is rejected (1 transaction)
+```
+Logic Phase:		ROW LOGIC		(session=0x109deaf10, at=21:59:58.404, user=u2, request=POST /api/Employee/) (sqlalchemy before_flush)			 - 2026-12-30 21:59:58,404 - logic_logger - INFO
+..Employee[None] {Insert - client} name: Emp 1798696798403582000-45, dept_id: 21, type: contractor, salary: 1000  (+14 not shown)
+..Employee[None] {server_defaults: union_dues commission_total order_count military military_stipend total_compensation } name: Emp 1798696798403582000-45, dept_id: 21, type: contractor, salary: 1000, union_dues: 0, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 0  (+8 not shown)
+..Employee[None] {server aggregate_defaults: commission_total order_count } name: Emp 1798696798403582000-45, dept_id: 21, type: contractor, salary: 1000, union_dues: 0, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 0  (+8 not shown)
+..Employee[None] {Formula total_compensation} name: Emp 1798696798403582000-45, dept_id: 21, type: contractor, salary: 1000, union_dues: 0, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 1000  (+8 not shown)
+....Department[21] {Update - Adjusting dept: total_salary} id: 21, name: Dept 1798696798400521000-44, budget: 100000.00, total_salary:  [0.00-->] 1000.00  row: 0x109fb4c20  session: 0x109deaf10  ins_upd_dlt: upd, initial: upd - 2026-12-30 21:59:58,405 - logic_logger - INFO
+..Employee[None] {Constraint Failure (Employee.valid_type): Employee type must be salaried, hourly or commissioned, not contractor} name: Emp 1798696798403582000-45, dept_id: 21, type: contractor, salary: 1000, union_dues: 0, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 1000  (+8 not shown)
+
+```
+</details>
+
+&nbsp;
+&nbsp;
+
+#### Scenario: Salaried employee with an hourly rate is rejected ✅ (0.01 s)
+&emsp;  Scenario: Salaried employee with an hourly rate is rejected  
+&emsp;&emsp;    Given logged in as u2  
+&emsp;&emsp;    And a Department with budget 100000  
+&emsp;&emsp;    When a salaried Employee is added with salary=3000,hourly_rate=50  
+&emsp;&emsp;    Then it is rejected with "Only hourly employees have hours worked"  
+
+<details markdown>
+<summary>Rules exercised and logic log (1 transaction)</summary>
+
+
+&nbsp;
+&nbsp;
+
+
+**Rules Used** in Scenario: Salaried employee with an hourly rate is rejected
+```
+  Department  
+    1. Derive Department.total_salary as Sum(Employee.salary Where  - None)  
+  Employee  
+    2. Derive Employee.salary as Formula (1): <function>  
+    3. Derive Employee.union_dues as Formula (2): Rule.formula(derive=models.Employee.union_dues, a [...]  
+    4. Derive Employee.total_compensation as Formula (4): Rule.formula(derive=models.Employee.total_compens [...]  
+    5. Constraint Employee.hourly_columns  
+    6. Derive Employee.military_stipend as Formula (3): Rule.formula(derive=models.Employee.military_stip [...]  
+```
+**Logic Log** in Scenario: Salaried employee with an hourly rate is rejected (1 transaction)
+```
+Logic Phase:		ROW LOGIC		(session=0x109dea140, at=21:59:58.415, user=u2, request=POST /api/Employee/) (sqlalchemy before_flush)			 - 2026-12-30 21:59:58,415 - logic_logger - INFO
+..Employee[None] {Insert - client} name: Emp 1798696798413948000-47, dept_id: 22, type: salaried, salary: 3000, hourly_rate: 50.0  (+13 not shown)
+..Employee[None] {server_defaults: union_dues commission_total order_count military military_stipend total_compensation } name: Emp 1798696798413948000-47, dept_id: 22, type: salaried, salary: 3000, hourly_rate: 50.0, union_dues: 0, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 0  (+7 not shown)
+..Employee[None] {server aggregate_defaults: commission_total order_count } name: Emp 1798696798413948000-47, dept_id: 22, type: salaried, salary: 3000, hourly_rate: 50.0, union_dues: 0, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 0  (+7 not shown)
+..Employee[None] {Formula total_compensation} name: Emp 1798696798413948000-47, dept_id: 22, type: salaried, salary: 3000, hourly_rate: 50.0, union_dues: 0, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 3000  (+7 not shown)
+....Department[22] {Update - Adjusting dept: total_salary} id: 22, name: Dept 1798696798410448000-46, budget: 100000.00, total_salary:  [0.00-->] 3000.00  row: 0x109bafa10  session: 0x109dea140  ins_upd_dlt: upd, initial: upd - 2026-12-30 21:59:58,415 - logic_logger - INFO
+..Employee[None] {Constraint Failure (Employee.hourly_columns): Only hourly employees have hours worked and an hourly rate} name: Emp 1798696798413948000-47, dept_id: 22, type: salaried, salary: 3000, hourly_rate: 50.0, union_dues: 0, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 3000  (+7 not shown)
+
+```
+</details>
+
+&nbsp;
+&nbsp;
+
+#### Scenario: Changing type keeps hourly columns is rejected ✅ (0.02 s)
+&emsp;  Scenario: Changing type keeps hourly columns is rejected  
+&emsp;&emsp;    Given logged in as u2  
+&emsp;&emsp;    And a Department with budget 100000  
+&emsp;&emsp;    And a hourly Employee is added with hours_worked=40,hourly_rate=50  
+&emsp;&emsp;    When the Employee is changed with Type=salaried,salary=3000  
+&emsp;&emsp;    Then it is rejected with "Only hourly employees have hours worked"  
 
 <details markdown>
 <summary>Rules exercised and logic log (2 transactions)</summary>
@@ -1674,38 +1748,36 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e630c00)   										 - 2026-12-15 
 &nbsp;
 
 
-**Rules Used** in Scenario: Hourly salary follows a change of hourly_rate
+**Rules Used** in Scenario: Changing type keeps hourly columns is rejected
 ```
   Department  
     1. Derive Department.total_salary as Sum(Employee.salary Where  - None)  
   Employee  
-    2. Derive Employee.union_dues as Formula (2): <function>  
-    3. Derive Employee.salary as Formula (1): <function>  
-    4. Derive Employee.military_stipend as Formula (3): <function>  
-    5. Derive Employee.total_compensation as Formula (4): as_expression=lambda row: row.salary + row.milita [...]  
+    2. Derive Employee.salary as Formula (1): <function>  
+    3. Derive Employee.union_dues as Formula (2): Rule.formula(derive=models.Employee.union_dues, a [...]  
+    4. Derive Employee.total_compensation as Formula (4): Rule.formula(derive=models.Employee.total_compens [...]  
+    5. Derive Employee.military_stipend as Formula (3): Rule.formula(derive=models.Employee.military_stip [...]  
+    6. Constraint Employee.hourly_columns  
 ```
-**Logic Log** in Scenario: Hourly salary follows a change of hourly_rate (2 transactions)
+**Logic Log** in Scenario: Changing type keeps hourly columns is rejected (2 transactions)
 ```
-Logic Phase:		ROW LOGIC		(session=0x10e630f30) (sqlalchemy before_flush)			 - 2026-12-15 07:26:02,411 - logic_logger - INFO
-..Employee[None] {Insert - client} id: None, type: hourly, name: Hour Rate 1797348362410, dept_id: 99, salary: None, hours_worked: 40.0, hourly_rate: 25.0, union_id: None, union_dues: None, base_salary: None, commission_total: None, order_count: None, military: None, branch: None, rank: None, service_years: None, military_stipend: None, total_compensation: None  row: 0x10e5f1e50  session: 0x10e630f30  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,411 - logic_logger - INFO
-..Employee[None] {server_defaults: salary union_dues commission_total order_count military_stipend total_compensation } id: None, type: hourly, name: Hour Rate 1797348362410, dept_id: 99, salary: 0, hours_worked: 40.0, hourly_rate: 25.0, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f1e50  session: 0x10e630f30  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,411 - logic_logger - INFO
-..Employee[None] {server aggregate_defaults: commission_total order_count } id: None, type: hourly, name: Hour Rate 1797348362410, dept_id: 99, salary: 0, hours_worked: 40.0, hourly_rate: 25.0, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f1e50  session: 0x10e630f30  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,411 - logic_logger - INFO
-..Employee[None] {Formula salary} id: None, type: hourly, name: Hour Rate 1797348362410, dept_id: 99, salary: 1000.00, hours_worked: 40.0, hourly_rate: 25.0, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f1e50  session: 0x10e630f30  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,412 - logic_logger - INFO
-..Employee[None] {Formula total_compensation} id: None, type: hourly, name: Hour Rate 1797348362410, dept_id: 99, salary: 1000.00, hours_worked: 40.0, hourly_rate: 25.0, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 1000.00  row: 0x10e5f1e50  session: 0x10e630f30  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,412 - logic_logger - INFO
-....Department[99] {Update - Adjusting dept: total_salary} id: 99, name: Dept 1797348362408, budget: 1000000.00, total_salary:  [0.00-->] 1000.00  row: 0x10e620e50  session: 0x10e630f30  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,412 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10e630f30)   										 - 2026-12-15 07:26:02,413 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e630f30)   										 - 2026-12-15 07:26:02,413 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x109de9d00, at=21:59:58.426, user=u2, request=POST /api/Employee/) (sqlalchemy before_flush)			 - 2026-12-30 21:59:58,426 - logic_logger - INFO
+..Employee[None] {Insert - client} name: Emp 1798696798424568000-49, dept_id: 23, type: hourly, hours_worked: 40.0, hourly_rate: 50.0  (+13 not shown)
+..Employee[None] {server_defaults: salary union_dues commission_total order_count military military_stipend total_compensation } name: Emp 1798696798424568000-49, dept_id: 23, type: hourly, salary: 0, hours_worked: 40.0, hourly_rate: 50.0, union_dues: 0, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 0  (+6 not shown)
+..Employee[None] {server aggregate_defaults: commission_total order_count } name: Emp 1798696798424568000-49, dept_id: 23, type: hourly, salary: 0, hours_worked: 40.0, hourly_rate: 50.0, union_dues: 0, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 0  (+6 not shown)
+..Employee[None] {Formula salary} name: Emp 1798696798424568000-49, dept_id: 23, type: hourly, salary: 2000.00, hours_worked: 40.0, hourly_rate: 50.0, union_dues: 0, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 0  (+6 not shown)
+..Employee[None] {Formula total_compensation} name: Emp 1798696798424568000-49, dept_id: 23, type: hourly, salary: 2000.00, hours_worked: 40.0, hourly_rate: 50.0, union_dues: 0, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 2000.00  (+6 not shown)
+....Department[23] {Update - Adjusting dept: total_salary} id: 23, name: Dept 1798696798420712000-48, budget: 100000.00, total_salary:  [0.00-->] 2000.00  row: 0x109e5f9a0  session: 0x109de9d00  ins_upd_dlt: upd, initial: upd - 2026-12-30 21:59:58,427 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x109de9d00, at=21:59:58.429, user=u2, request=POST /api/Employee/)   										 - 2026-12-30 21:59:58,429 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109de9d00, at=21:59:58.429, user=u2, request=POST /api/Employee/)   										 - 2026-12-30 21:59:58,429 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x10e630c00) (sqlalchemy before_flush)			 - 2026-12-15 07:26:02,415 - logic_logger - INFO
-..Employee[82] {Update - client} id: 82, type: hourly, name: Hour Rate 1797348362410, dept_id: 99, salary: 1000.00, hours_worked: 40.0, hourly_rate:  [25.0-->] 30.0, union_id: None, union_dues: 0.00, base_salary: None, commission_total: 0.00, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 1000.00  row: 0x10e5f1220  session: 0x10e630c00  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,415 - logic_logger - INFO
-..Employee[82] {Formula salary} id: 82, type: hourly, name: Hour Rate 1797348362410, dept_id: 99, salary:  [1000.00-->] 1200.00, hours_worked: 40.0, hourly_rate:  [25.0-->] 30.0, union_id: None, union_dues: 0.00, base_salary: None, commission_total: 0.00, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 1000.00  row: 0x10e5f1220  session: 0x10e630c00  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,415 - logic_logger - INFO
-..Employee[82] {Prune Formula: union_dues [['type', 'hours_worked', 'union', 'union.dues_rate']]} id: 82, type: hourly, name: Hour Rate 1797348362410, dept_id: 99, salary:  [1000.00-->] 1200.00, hours_worked: 40.0, hourly_rate:  [25.0-->] 30.0, union_id: None, union_dues: 0.00, base_salary: None, commission_total: 0.00, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 1000.00  row: 0x10e5f1220  session: 0x10e630c00  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,416 - logic_logger - INFO
-..Employee[82] {Prune Formula: military_stipend [['military', 'service_years']]} id: 82, type: hourly, name: Hour Rate 1797348362410, dept_id: 99, salary:  [1000.00-->] 1200.00, hours_worked: 40.0, hourly_rate:  [25.0-->] 30.0, union_id: None, union_dues: 0.00, base_salary: None, commission_total: 0.00, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 1000.00  row: 0x10e5f1220  session: 0x10e630c00  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,416 - logic_logger - INFO
-..Employee[82] {Formula total_compensation} id: 82, type: hourly, name: Hour Rate 1797348362410, dept_id: 99, salary:  [1000.00-->] 1200.00, hours_worked: 40.0, hourly_rate:  [25.0-->] 30.0, union_id: None, union_dues: 0.00, base_salary: None, commission_total: 0.00, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation:  [1000.00-->] 1200.00  row: 0x10e5f1220  session: 0x10e630c00  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,416 - logic_logger - INFO
-....Department[99] {Update - Adjusting dept: total_salary} id: 99, name: Dept 1797348362408, budget: 1000000.00, total_salary:  [1000.00-->] 1200.00  row: 0x10e6203d0  session: 0x10e630c00  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,416 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10e630c00)   										 - 2026-12-15 07:26:02,417 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e630c00)   										 - 2026-12-15 07:26:02,417 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x109deabe0, at=21:59:58.437, user=u2, request=PATCH /api/Employee/22/) (sqlalchemy before_flush)			 - 2026-12-30 21:59:58,437 - logic_logger - INFO
+..Employee[22] {Update - client} type:  [hourly-->] salaried, salary:  [2000.00-->] 3000  (+16 not shown)
+..Employee[22] {Prune Formula: military_stipend [['service_years', 'military']]} type:  [hourly-->] salaried, salary:  [2000.00-->] 3000  (+16 not shown)
+..Employee[22] {Formula total_compensation} type:  [hourly-->] salaried, salary:  [2000.00-->] 3000, total_compensation:  [2000.00-->] 3000  (+15 not shown)
+....Department[23] {Update - Adjusting dept: total_salary} id: 23, name: Dept 1798696798420712000-48, budget: 100000.00, total_salary:  [2000.00-->] 3000.00  row: 0x109e5c520  session: 0x109deabe0  ins_upd_dlt: upd, initial: upd - 2026-12-30 21:59:58,438 - logic_logger - INFO
+..Employee[22] {Constraint Failure (Employee.hourly_columns): Only hourly employees have hours worked and an hourly rate} type:  [hourly-->] salaried, salary:  [2000.00-->] 3000, total_compensation:  [2000.00-->] 3000  (+15 not shown)
 
 ```
 </details>
@@ -1713,11 +1785,13 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e630c00)   										 - 2026-12-15 
 &nbsp;
 &nbsp;
 
-#### Scenario: Each employee type is accepted ✅ (0.01 s)
-&emsp;  Scenario: Each employee type is accepted  
-&emsp;&emsp;    Given a department with budget 1000000  
-&emsp;&emsp;    When an employee of type commissioned is created with name="Type Comm" base_salary=1000  
-&emsp;&emsp;    Then the request is accepted  
+#### Scenario: Salaried employee with a union is rejected ✅ (0.02 s)
+&emsp;  Scenario: Salaried employee with a union is rejected  
+&emsp;&emsp;    Given logged in as u2  
+&emsp;&emsp;    And a Department with budget 100000  
+&emsp;&emsp;    And a Union with dues rate 1.5  
+&emsp;&emsp;    When a salaried Employee is added with salary=3000,union_id=union  
+&emsp;&emsp;    Then it is rejected with "Only hourly employees may have a union"  
 
 <details markdown>
 <summary>Rules exercised and logic log (1 transaction)</summary>
@@ -1727,27 +1801,26 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e630c00)   										 - 2026-12-15 
 &nbsp;
 
 
-**Rules Used** in Scenario: Each employee type is accepted
+**Rules Used** in Scenario: Salaried employee with a union is rejected
 ```
   Department  
     1. Derive Department.total_salary as Sum(Employee.salary Where  - None)  
   Employee  
-    2. Derive Employee.union_dues as Formula (2): <function>  
+    2. Constraint Employee.union_hourly_only  
     3. Derive Employee.salary as Formula (1): <function>  
-    4. Derive Employee.military_stipend as Formula (3): <function>  
-    5. Derive Employee.total_compensation as Formula (4): as_expression=lambda row: row.salary + row.milita [...]  
+    4. Derive Employee.union_dues as Formula (2): Rule.formula(derive=models.Employee.union_dues, a [...]  
+    5. Derive Employee.total_compensation as Formula (4): Rule.formula(derive=models.Employee.total_compens [...]  
+    6. Derive Employee.military_stipend as Formula (3): Rule.formula(derive=models.Employee.military_stip [...]  
 ```
-**Logic Log** in Scenario: Each employee type is accepted (1 transaction)
+**Logic Log** in Scenario: Salaried employee with a union is rejected (1 transaction)
 ```
-Logic Phase:		ROW LOGIC		(session=0x10e631590) (sqlalchemy before_flush)			 - 2026-12-15 07:26:02,424 - logic_logger - INFO
-..Employee[None] {Insert - client} id: None, type: commissioned, name: Type Comm 1797348362423, dept_id: 100, salary: None, hours_worked: None, hourly_rate: None, union_id: None, union_dues: None, base_salary: 1000, commission_total: None, order_count: None, military: None, branch: None, rank: None, service_years: None, military_stipend: None, total_compensation: None  row: 0x10e5f17c0  session: 0x10e631590  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,424 - logic_logger - INFO
-..Employee[None] {server_defaults: salary union_dues commission_total order_count military_stipend total_compensation } id: None, type: commissioned, name: Type Comm 1797348362423, dept_id: 100, salary: 0, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: 1000, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f17c0  session: 0x10e631590  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,424 - logic_logger - INFO
-..Employee[None] {server aggregate_defaults: commission_total order_count } id: None, type: commissioned, name: Type Comm 1797348362423, dept_id: 100, salary: 0, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: 1000, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f17c0  session: 0x10e631590  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,424 - logic_logger - INFO
-..Employee[None] {Formula salary} id: None, type: commissioned, name: Type Comm 1797348362423, dept_id: 100, salary: 1000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: 1000, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f17c0  session: 0x10e631590  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,425 - logic_logger - INFO
-..Employee[None] {Formula total_compensation} id: None, type: commissioned, name: Type Comm 1797348362423, dept_id: 100, salary: 1000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: 1000, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 1000  row: 0x10e5f17c0  session: 0x10e631590  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,425 - logic_logger - INFO
-....Department[100] {Update - Adjusting dept: total_salary} id: 100, name: Dept 1797348362421, budget: 1000000.00, total_salary:  [0.00-->] 1000.00  row: 0x10e621e10  session: 0x10e631590  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,425 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10e631590)   										 - 2026-12-15 07:26:02,426 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e631590)   										 - 2026-12-15 07:26:02,426 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x109deb8a0, at=21:59:58.459, user=u2, request=POST /api/Employee/) (sqlalchemy before_flush)			 - 2026-12-30 21:59:58,459 - logic_logger - INFO
+..Employee[None] {Insert - client} name: Emp 1798696798457838000-52, dept_id: 24, type: salaried, salary: 3000, union_id: 4  (+13 not shown)
+..Employee[None] {server_defaults: union_dues commission_total order_count military military_stipend total_compensation } name: Emp 1798696798457838000-52, dept_id: 24, type: salaried, salary: 3000, union_id: 4, union_dues: 0, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 0  (+7 not shown)
+..Employee[None] {server aggregate_defaults: commission_total order_count } name: Emp 1798696798457838000-52, dept_id: 24, type: salaried, salary: 3000, union_id: 4, union_dues: 0, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 0  (+7 not shown)
+..Employee[None] {Formula total_compensation} name: Emp 1798696798457838000-52, dept_id: 24, type: salaried, salary: 3000, union_id: 4, union_dues: 0, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 3000  (+7 not shown)
+....Department[24] {Update - Adjusting dept: total_salary} id: 24, name: Dept 1798696798447696000-50, budget: 100000.00, total_salary:  [0.00-->] 3000.00  row: 0x109c52120  session: 0x109deb8a0  ins_upd_dlt: upd, initial: upd - 2026-12-30 21:59:58,460 - logic_logger - INFO
+..Employee[None] {Constraint Failure (Employee.union_hourly_only): Only hourly employees may have a union} name: Emp 1798696798457838000-52, dept_id: 24, type: salaried, salary: 3000, union_id: 4, union_dues: 0, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 3000  (+7 not shown)
 
 ```
 </details>
@@ -1755,11 +1828,12 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e631590)   										 - 2026-12-15 
 &nbsp;
 &nbsp;
 
-#### Scenario: Unknown employee type is rejected ✅ (0.01 s)
-&emsp;  Scenario: Unknown employee type is rejected  
-&emsp;&emsp;    Given a department with budget 1000000  
-&emsp;&emsp;    When an employee of type contractor is created with name="Type Bad" salary=1000  
-&emsp;&emsp;    Then the request is rejected with "must be salaried, hourly or commissioned"  
+#### Scenario: Hourly employee with a base salary is rejected ✅ (0.01 s)
+&emsp;  Scenario: Hourly employee with a base salary is rejected  
+&emsp;&emsp;    Given logged in as u2  
+&emsp;&emsp;    And a Department with budget 100000  
+&emsp;&emsp;    When a hourly Employee is added with hours_worked=40,hourly_rate=50,base_salary=1000  
+&emsp;&emsp;    Then it is rejected with "Only commissioned employees have a base salary"  
 
 <details markdown>
 <summary>Rules exercised and logic log (1 transaction)</summary>
@@ -1769,26 +1843,27 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e631590)   										 - 2026-12-15 
 &nbsp;
 
 
-**Rules Used** in Scenario: Unknown employee type is rejected
+**Rules Used** in Scenario: Hourly employee with a base salary is rejected
 ```
   Department  
     1. Derive Department.total_salary as Sum(Employee.salary Where  - None)  
   Employee  
-    2. Derive Employee.union_dues as Formula (2): <function>  
-    3. Derive Employee.salary as Formula (1): <function>  
-    4. Derive Employee.military_stipend as Formula (3): <function>  
-    5. Derive Employee.total_compensation as Formula (4): as_expression=lambda row: row.salary + row.milita [...]  
-    6. Constraint Function: None  
+    2. Derive Employee.salary as Formula (1): <function>  
+    3. Derive Employee.union_dues as Formula (2): Rule.formula(derive=models.Employee.union_dues, a [...]  
+    4. Derive Employee.total_compensation as Formula (4): Rule.formula(derive=models.Employee.total_compens [...]  
+    5. Derive Employee.military_stipend as Formula (3): Rule.formula(derive=models.Employee.military_stip [...]  
+    6. Constraint Employee.base_salary_commissioned_only  
 ```
-**Logic Log** in Scenario: Unknown employee type is rejected (1 transaction)
+**Logic Log** in Scenario: Hourly employee with a base salary is rejected (1 transaction)
 ```
-Logic Phase:		ROW LOGIC		(session=0x10e6318c0) (sqlalchemy before_flush)			 - 2026-12-15 07:26:02,432 - logic_logger - INFO
-..Employee[None] {Insert - client} id: None, type: contractor, name: Type Bad 1797348362431, dept_id: 101, salary: 1000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: None, base_salary: None, commission_total: None, order_count: None, military: None, branch: None, rank: None, service_years: None, military_stipend: None, total_compensation: None  row: 0x10e5f1310  session: 0x10e6318c0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,432 - logic_logger - INFO
-..Employee[None] {server_defaults: union_dues commission_total order_count military_stipend total_compensation } id: None, type: contractor, name: Type Bad 1797348362431, dept_id: 101, salary: 1000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f1310  session: 0x10e6318c0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,432 - logic_logger - INFO
-..Employee[None] {server aggregate_defaults: commission_total order_count } id: None, type: contractor, name: Type Bad 1797348362431, dept_id: 101, salary: 1000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f1310  session: 0x10e6318c0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,432 - logic_logger - INFO
-..Employee[None] {Formula total_compensation} id: None, type: contractor, name: Type Bad 1797348362431, dept_id: 101, salary: 1000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 1000  row: 0x10e5f1310  session: 0x10e6318c0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,432 - logic_logger - INFO
-....Department[101] {Update - Adjusting dept: total_salary} id: 101, name: Dept 1797348362429, budget: 1000000.00, total_salary:  [0.00-->] 1000.00  row: 0x10e621a20  session: 0x10e6318c0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,433 - logic_logger - INFO
-..Employee[None] {Constraint Failure: Employee type (contractor) must be salaried, hourly or commissioned} id: None, type: contractor, name: Type Bad 1797348362431, dept_id: 101, salary: 1000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 1000  row: 0x10e5f1310  session: 0x10e6318c0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,433 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x109de98c0, at=21:59:58.470, user=u2, request=POST /api/Employee/) (sqlalchemy before_flush)			 - 2026-12-30 21:59:58,470 - logic_logger - INFO
+..Employee[None] {Insert - client} name: Emp 1798696798469548000-54, dept_id: 25, type: hourly, hours_worked: 40.0, hourly_rate: 50.0, base_salary: 1000  (+12 not shown)
+..Employee[None] {server_defaults: salary union_dues commission_total order_count military military_stipend total_compensation } name: Emp 1798696798469548000-54, dept_id: 25, type: hourly, salary: 0, hours_worked: 40.0, hourly_rate: 50.0, union_dues: 0, base_salary: 1000, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 0  (+5 not shown)
+..Employee[None] {server aggregate_defaults: commission_total order_count } name: Emp 1798696798469548000-54, dept_id: 25, type: hourly, salary: 0, hours_worked: 40.0, hourly_rate: 50.0, union_dues: 0, base_salary: 1000, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 0  (+5 not shown)
+..Employee[None] {Formula salary} name: Emp 1798696798469548000-54, dept_id: 25, type: hourly, salary: 2000.00, hours_worked: 40.0, hourly_rate: 50.0, union_dues: 0, base_salary: 1000, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 0  (+5 not shown)
+..Employee[None] {Formula total_compensation} name: Emp 1798696798469548000-54, dept_id: 25, type: hourly, salary: 2000.00, hours_worked: 40.0, hourly_rate: 50.0, union_dues: 0, base_salary: 1000, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 2000.00  (+5 not shown)
+....Department[25] {Update - Adjusting dept: total_salary} id: 25, name: Dept 1798696798466243000-53, budget: 100000.00, total_salary:  [0.00-->] 2000.00  row: 0x109e88590  session: 0x109de98c0  ins_upd_dlt: upd, initial: upd - 2026-12-30 21:59:58,471 - logic_logger - INFO
+..Employee[None] {Constraint Failure (Employee.base_salary_commissioned_only): Only commissioned employees have a base salary} name: Emp 1798696798469548000-54, dept_id: 25, type: hourly, salary: 2000.00, hours_worked: 40.0, hourly_rate: 50.0, union_dues: 0, base_salary: 1000, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 2000.00  (+5 not shown)
 
 ```
 </details>
@@ -1796,62 +1871,13 @@ Logic Phase:		ROW LOGIC		(session=0x10e6318c0) (sqlalchemy before_flush)			 - 20
 &nbsp;
 &nbsp;
 
-### Feature: Hourly Employees  
-
-&nbsp;
-&nbsp;
-
-#### Scenario: Union dues are hours_worked times the union dues_rate ✅ (0.01 s)
-&emsp;  Scenario: Union dues are hours_worked times the union dues_rate  
-&emsp;&emsp;    Given a department with budget 1000000  
-&emsp;&emsp;    And a union with dues rate 2.5  
-&emsp;&emsp;    When an employee of type hourly is created with name="Dues Emp" hours_worked=40 hourly_rate=25 union_id=@union  
-&emsp;&emsp;    Then the employee union_dues is 100  
-
-<details markdown>
-<summary>Rules exercised and logic log (1 transaction)</summary>
-
-
-&nbsp;
-&nbsp;
-
-
-**Rules Used** in Scenario: Union dues are hours_worked times the union dues_rate
-```
-  Department  
-    1. Derive Department.total_salary as Sum(Employee.salary Where  - None)  
-  Employee  
-    2. Derive Employee.union_dues as Formula (2): <function>  
-    3. Derive Employee.salary as Formula (1): <function>  
-    4. Derive Employee.military_stipend as Formula (3): <function>  
-    5. Derive Employee.total_compensation as Formula (4): as_expression=lambda row: row.salary + row.milita [...]  
-```
-**Logic Log** in Scenario: Union dues are hours_worked times the union dues_rate (1 transaction)
-```
-Logic Phase:		ROW LOGIC		(session=0x10e632140) (sqlalchemy before_flush)			 - 2026-12-15 07:26:02,442 - logic_logger - INFO
-..Employee[None] {Insert - client} id: None, type: hourly, name: Dues Emp 1797348362441, dept_id: 102, salary: None, hours_worked: 40.0, hourly_rate: 25.0, union_id: 14, union_dues: None, base_salary: None, commission_total: None, order_count: None, military: None, branch: None, rank: None, service_years: None, military_stipend: None, total_compensation: None  row: 0x10e5f2990  session: 0x10e632140  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,442 - logic_logger - INFO
-..Employee[None] {server_defaults: salary union_dues commission_total order_count military_stipend total_compensation } id: None, type: hourly, name: Dues Emp 1797348362441, dept_id: 102, salary: 0, hours_worked: 40.0, hourly_rate: 25.0, union_id: 14, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f2990  session: 0x10e632140  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,442 - logic_logger - INFO
-..Employee[None] {server aggregate_defaults: commission_total order_count } id: None, type: hourly, name: Dues Emp 1797348362441, dept_id: 102, salary: 0, hours_worked: 40.0, hourly_rate: 25.0, union_id: 14, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f2990  session: 0x10e632140  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,442 - logic_logger - INFO
-..Employee[None] {Formula salary} id: None, type: hourly, name: Dues Emp 1797348362441, dept_id: 102, salary: 1000.00, hours_worked: 40.0, hourly_rate: 25.0, union_id: 14, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f2990  session: 0x10e632140  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,443 - logic_logger - INFO
-..Employee[None] {Formula union_dues} id: None, type: hourly, name: Dues Emp 1797348362441, dept_id: 102, salary: 1000.00, hours_worked: 40.0, hourly_rate: 25.0, union_id: 14, union_dues: 100.00, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f2990  session: 0x10e632140  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,443 - logic_logger - INFO
-..Employee[None] {Formula total_compensation} id: None, type: hourly, name: Dues Emp 1797348362441, dept_id: 102, salary: 1000.00, hours_worked: 40.0, hourly_rate: 25.0, union_id: 14, union_dues: 100.00, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 1000.00  row: 0x10e5f2990  session: 0x10e632140  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,443 - logic_logger - INFO
-....Department[102] {Update - Adjusting dept: total_salary} id: 102, name: Dept 1797348362436, budget: 1000000.00, total_salary:  [0.00-->] 1000.00  row: 0x10e4bbe70  session: 0x10e632140  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,443 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10e632140)   										 - 2026-12-15 07:26:02,444 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e632140)   										 - 2026-12-15 07:26:02,444 - logic_logger - INFO
-
-```
-</details>
-
-&nbsp;
-&nbsp;
-
-#### Scenario: Union dues follow a change of hours_worked ✅ (0.02 s)
-&emsp;  Scenario: Union dues follow a change of hours_worked  
-&emsp;&emsp;    Given a department with budget 1000000  
-&emsp;&emsp;    And a union with dues rate 2.5  
-&emsp;&emsp;    And an employee of type hourly with name="Dues Hours" hours_worked=40 hourly_rate=25 union_id=@union  
-&emsp;&emsp;    When the employee hours_worked is changed to 10  
-&emsp;&emsp;    Then the employee union_dues is 25  
+#### Scenario: Order for an hourly employee is rejected ✅ (0.02 s)
+&emsp;  Scenario: Order for an hourly employee is rejected  
+&emsp;&emsp;    Given logged in as u2  
+&emsp;&emsp;    And a Department with budget 100000  
+&emsp;&emsp;    And a hourly Employee is added with hours_worked=40,hourly_rate=50  
+&emsp;&emsp;    When an Order of 500 is added for the Employee  
+&emsp;&emsp;    Then it is rejected with "Only commissioned employees may have Orders"  
 
 <details markdown>
 <summary>Rules exercised and logic log (2 transactions)</summary>
@@ -1861,39 +1887,39 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e632140)   										 - 2026-12-15 
 &nbsp;
 
 
-**Rules Used** in Scenario: Union dues follow a change of hours_worked
+**Rules Used** in Scenario: Order for an hourly employee is rejected
 ```
   Department  
     1. Derive Department.total_salary as Sum(Employee.salary Where  - None)  
   Employee  
-    2. Derive Employee.union_dues as Formula (2): <function>  
-    3. Derive Employee.salary as Formula (1): <function>  
-    4. Derive Employee.military_stipend as Formula (3): <function>  
-    5. Derive Employee.total_compensation as Formula (4): as_expression=lambda row: row.salary + row.milita [...]  
+    2. Derive Employee.salary as Formula (1): <function>  
+    3. Derive Employee.union_dues as Formula (2): Rule.formula(derive=models.Employee.union_dues, a [...]  
+    4. Derive Employee.total_compensation as Formula (4): Rule.formula(derive=models.Employee.total_compens [...]  
+    5. Derive Employee.military_stipend as Formula (3): Rule.formula(derive=models.Employee.military_stip [...]  
+    6. Derive Employee.commission_total as Sum(Order.amount Where  - None)  
+    7. Derive Employee.order_count as Count(Order Where  - None)  
+    8. Constraint Employee.orders_commissioned_only  
 ```
-**Logic Log** in Scenario: Union dues follow a change of hours_worked (2 transactions)
+**Logic Log** in Scenario: Order for an hourly employee is rejected (2 transactions)
 ```
-Logic Phase:		ROW LOGIC		(session=0x10e631d00) (sqlalchemy before_flush)			 - 2026-12-15 07:26:02,470 - logic_logger - INFO
-..Employee[None] {Insert - client} id: None, type: hourly, name: Dues Rate 1797348362470, dept_id: 104, salary: None, hours_worked: 40.0, hourly_rate: 25.0, union_id: 16, union_dues: None, base_salary: None, commission_total: None, order_count: None, military: None, branch: None, rank: None, service_years: None, military_stipend: None, total_compensation: None  row: 0x10e5f2120  session: 0x10e631d00  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,470 - logic_logger - INFO
-..Employee[None] {server_defaults: salary union_dues commission_total order_count military_stipend total_compensation } id: None, type: hourly, name: Dues Rate 1797348362470, dept_id: 104, salary: 0, hours_worked: 40.0, hourly_rate: 25.0, union_id: 16, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f2120  session: 0x10e631d00  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,471 - logic_logger - INFO
-..Employee[None] {server aggregate_defaults: commission_total order_count } id: None, type: hourly, name: Dues Rate 1797348362470, dept_id: 104, salary: 0, hours_worked: 40.0, hourly_rate: 25.0, union_id: 16, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f2120  session: 0x10e631d00  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,471 - logic_logger - INFO
-..Employee[None] {Formula salary} id: None, type: hourly, name: Dues Rate 1797348362470, dept_id: 104, salary: 1000.00, hours_worked: 40.0, hourly_rate: 25.0, union_id: 16, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f2120  session: 0x10e631d00  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,471 - logic_logger - INFO
-..Employee[None] {Formula union_dues} id: None, type: hourly, name: Dues Rate 1797348362470, dept_id: 104, salary: 1000.00, hours_worked: 40.0, hourly_rate: 25.0, union_id: 16, union_dues: 100.00, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f2120  session: 0x10e631d00  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,471 - logic_logger - INFO
-..Employee[None] {Formula total_compensation} id: None, type: hourly, name: Dues Rate 1797348362470, dept_id: 104, salary: 1000.00, hours_worked: 40.0, hourly_rate: 25.0, union_id: 16, union_dues: 100.00, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 1000.00  row: 0x10e5f2120  session: 0x10e631d00  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,471 - logic_logger - INFO
-....Department[104] {Update - Adjusting dept: total_salary} id: 104, name: Dept 1797348362465, budget: 1000000.00, total_salary:  [0.00-->] 1000.00  row: 0x10e621860  session: 0x10e631d00  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,471 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10e631d00)   										 - 2026-12-15 07:26:02,472 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e631d00)   										 - 2026-12-15 07:26:02,472 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x109de9d00, at=21:59:58.481, user=u2, request=POST /api/Employee/) (sqlalchemy before_flush)			 - 2026-12-30 21:59:58,481 - logic_logger - INFO
+..Employee[None] {Insert - client} name: Emp 1798696798480442000-56, dept_id: 26, type: hourly, hours_worked: 40.0, hourly_rate: 50.0  (+13 not shown)
+..Employee[None] {server_defaults: salary union_dues commission_total order_count military military_stipend total_compensation } name: Emp 1798696798480442000-56, dept_id: 26, type: hourly, salary: 0, hours_worked: 40.0, hourly_rate: 50.0, union_dues: 0, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 0  (+6 not shown)
+..Employee[None] {server aggregate_defaults: commission_total order_count } name: Emp 1798696798480442000-56, dept_id: 26, type: hourly, salary: 0, hours_worked: 40.0, hourly_rate: 50.0, union_dues: 0, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 0  (+6 not shown)
+..Employee[None] {Formula salary} name: Emp 1798696798480442000-56, dept_id: 26, type: hourly, salary: 2000.00, hours_worked: 40.0, hourly_rate: 50.0, union_dues: 0, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 0  (+6 not shown)
+..Employee[None] {Formula total_compensation} name: Emp 1798696798480442000-56, dept_id: 26, type: hourly, salary: 2000.00, hours_worked: 40.0, hourly_rate: 50.0, union_dues: 0, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 2000.00  (+6 not shown)
+....Department[26] {Update - Adjusting dept: total_salary} id: 26, name: Dept 1798696798476764000-55, budget: 100000.00, total_salary:  [0.00-->] 2000.00  row: 0x109e88210  session: 0x109de9d00  ins_upd_dlt: upd, initial: upd - 2026-12-30 21:59:58,482 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x109de9d00, at=21:59:58.483, user=u2, request=POST /api/Employee/)   										 - 2026-12-30 21:59:58,483 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109de9d00, at=21:59:58.483, user=u2, request=POST /api/Employee/)   										 - 2026-12-30 21:59:58,483 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x10e631f20) (sqlalchemy before_flush)			 - 2026-12-15 07:26:02,475 - logic_logger - INFO
-..LaborUnion[16] {Update - client} id: 16, name: Union 1797348362467, dues_rate:  [2.5-->] 5.0  row: 0x10e6217f0  session: 0x10e631f20  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,475 - logic_logger - INFO
-....Employee[86] {Update - Cascading union.dues_rate (,...)} id: 86, type: hourly, name: Dues Rate 1797348362470, dept_id: 104, salary: 1000.00, hours_worked: 40.0, hourly_rate: 25.0, union_id: 16, union_dues: 100.00, base_salary: None, commission_total: 0.00, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 1000.00  row: 0x10e5f15e0  session: 0x10e631f20  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,476 - logic_logger - INFO
-....Employee[86] {Prune Formula: salary [['type', 'hours_worked', 'hourly_rate', 'base_salary', 'commission_total', 'salary']]} id: 86, type: hourly, name: Dues Rate 1797348362470, dept_id: 104, salary: 1000.00, hours_worked: 40.0, hourly_rate: 25.0, union_id: 16, union_dues: 100.00, base_salary: None, commission_total: 0.00, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 1000.00  row: 0x10e5f15e0  session: 0x10e631f20  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,476 - logic_logger - INFO
-....Employee[86] {Formula union_dues} id: 86, type: hourly, name: Dues Rate 1797348362470, dept_id: 104, salary: 1000.00, hours_worked: 40.0, hourly_rate: 25.0, union_id: 16, union_dues:  [100.00-->] 200.00, base_salary: None, commission_total: 0.00, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 1000.00  row: 0x10e5f15e0  session: 0x10e631f20  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,476 - logic_logger - INFO
-....Employee[86] {Prune Formula: military_stipend [['military', 'service_years']]} id: 86, type: hourly, name: Dues Rate 1797348362470, dept_id: 104, salary: 1000.00, hours_worked: 40.0, hourly_rate: 25.0, union_id: 16, union_dues:  [100.00-->] 200.00, base_salary: None, commission_total: 0.00, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 1000.00  row: 0x10e5f15e0  session: 0x10e631f20  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,476 - logic_logger - INFO
-....Employee[86] {Prune Formula: total_compensation [['salary', 'military_stipend', 'military', 'salary']]} id: 86, type: hourly, name: Dues Rate 1797348362470, dept_id: 104, salary: 1000.00, hours_worked: 40.0, hourly_rate: 25.0, union_id: 16, union_dues:  [100.00-->] 200.00, base_salary: None, commission_total: 0.00, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 1000.00  row: 0x10e5f15e0  session: 0x10e631f20  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,476 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10e631f20)   										 - 2026-12-15 07:26:02,476 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e631f20)   										 - 2026-12-15 07:26:02,477 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x109de8c00, at=21:59:58.487, user=u2, request=POST /api/Order/) (sqlalchemy before_flush)			 - 2026-12-30 21:59:58,487 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, employee_id: 23, customer_name: Customer 1798696798486216000-57, amount: 500  row: 0x109e889f0  session: 0x109de8c00  ins_upd_dlt: ins, initial: ins - 2026-12-30 21:59:58,487 - logic_logger - INFO
+....Employee[23] {Update - Adjusting employee: commission_total, order_count} commission_total:  [0.00-->] 500.00, order_count:  [0-->] 1  (+16 not shown)
+....Employee[23] {Prune Formula: union_dues [['hours_worked', 'union.dues_rate', 'type', 'union_id']]} commission_total:  [0.00-->] 500.00, order_count:  [0-->] 1  (+16 not shown)
+....Employee[23] {Prune Formula: military_stipend [['service_years', 'military']]} commission_total:  [0.00-->] 500.00, order_count:  [0-->] 1  (+16 not shown)
+....Employee[23] {Prune Formula: total_compensation [['salary', 'military_stipend']]} commission_total:  [0.00-->] 500.00, order_count:  [0-->] 1  (+16 not shown)
+....Employee[23] {Constraint Failure (Employee.orders_commissioned_only): Only commissioned employees may have Orders} commission_total:  [0.00-->] 500.00, order_count:  [0-->] 1  (+16 not shown)
 
 ```
 </details>
@@ -1901,13 +1927,63 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e631f20)   										 - 2026-12-15 
 &nbsp;
 &nbsp;
 
-#### Scenario: Union dues follow a change of the union dues_rate ✅ (0.02 s)
-&emsp;  Scenario: Union dues follow a change of the union dues_rate  
-&emsp;&emsp;    Given a department with budget 1000000  
-&emsp;&emsp;    And a union with dues rate 2.5  
-&emsp;&emsp;    And an employee of type hourly with name="Dues Rate" hours_worked=40 hourly_rate=25 union_id=@union  
-&emsp;&emsp;    When the union dues_rate is changed to 5  
-&emsp;&emsp;    Then the employee union_dues is 200  
+### Feature: Military Compensation  
+
+&nbsp;
+&nbsp;
+
+#### Scenario: Military stipend is years times the rate ✅ (0.02 s)
+&emsp;  Scenario: Military stipend is years times the rate  
+&emsp;&emsp;    Given logged in as u2  
+&emsp;&emsp;    And a Department with budget 100000  
+&emsp;&emsp;    When a salaried Employee is added with salary=3000,military=yes,branch=Navy,rank=Lieutenant,service_years=4  
+&emsp;&emsp;    Then the Employee military_stipend is 400  
+&emsp;&emsp;    And the Employee total_compensation is 3400  
+
+<details markdown>
+<summary>Rules exercised and logic log (1 transaction)</summary>
+
+
+&nbsp;
+&nbsp;
+
+
+**Rules Used** in Scenario: Military stipend is years times the rate
+```
+  Department  
+    1. Derive Department.total_salary as Sum(Employee.salary Where  - None)  
+  Employee  
+    2. Derive Employee.salary as Formula (1): <function>  
+    3. Derive Employee.union_dues as Formula (2): Rule.formula(derive=models.Employee.union_dues, a [...]  
+    4. Derive Employee.total_compensation as Formula (4): Rule.formula(derive=models.Employee.total_compens [...]  
+    5. Derive Employee.military_stipend as Formula (3): Rule.formula(derive=models.Employee.military_stip [...]  
+```
+**Logic Log** in Scenario: Military stipend is years times the rate (1 transaction)
+```
+Logic Phase:		ROW LOGIC		(session=0x109deaad0, at=21:59:58.498, user=u2, request=POST /api/Employee/) (sqlalchemy before_flush)			 - 2026-12-30 21:59:58,498 - logic_logger - INFO
+..Employee[None] {Insert - client} name: Emp 1798696798496807000-59, dept_id: 27, type: salaried, salary: 3000, military: yes, branch: Navy, rank: Lieutenant, service_years: 4  (+10 not shown)
+..Employee[None] {server_defaults: union_dues commission_total order_count military_stipend total_compensation } name: Emp 1798696798496807000-59, dept_id: 27, type: salaried, salary: 3000, union_dues: 0, commission_total: 0, order_count: 0, military: yes, branch: Navy, rank: Lieutenant, service_years: 4, military_stipend: 0, total_compensation: 0  (+5 not shown)
+..Employee[None] {server aggregate_defaults: commission_total order_count } name: Emp 1798696798496807000-59, dept_id: 27, type: salaried, salary: 3000, union_dues: 0, commission_total: 0, order_count: 0, military: yes, branch: Navy, rank: Lieutenant, service_years: 4, military_stipend: 0, total_compensation: 0  (+5 not shown)
+..Employee[None] {Formula military_stipend} name: Emp 1798696798496807000-59, dept_id: 27, type: salaried, salary: 3000, union_dues: 0, commission_total: 0, order_count: 0, military: yes, branch: Navy, rank: Lieutenant, service_years: 4, military_stipend: 400.00, total_compensation: 0  (+5 not shown)
+..Employee[None] {Formula total_compensation} name: Emp 1798696798496807000-59, dept_id: 27, type: salaried, salary: 3000, union_dues: 0, commission_total: 0, order_count: 0, military: yes, branch: Navy, rank: Lieutenant, service_years: 4, military_stipend: 400.00, total_compensation: 3400.00  (+5 not shown)
+....Department[27] {Update - Adjusting dept: total_salary} id: 27, name: Dept 1798696798493550000-58, budget: 100000.00, total_salary:  [0.00-->] 3000.00  row: 0x109e5c520  session: 0x109deaad0  ins_upd_dlt: upd, initial: upd - 2026-12-30 21:59:58,498 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x109deaad0, at=21:59:58.499, user=u2, request=POST /api/Employee/)   										 - 2026-12-30 21:59:58,499 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109deaad0, at=21:59:58.500, user=u2, request=POST /api/Employee/)   										 - 2026-12-30 21:59:58,500 - logic_logger - INFO
+
+```
+</details>
+
+&nbsp;
+&nbsp;
+
+#### Scenario: Changing service years re-derives the stipend ✅ (0.02 s)
+&emsp;  Scenario: Changing service years re-derives the stipend  
+&emsp;&emsp;    Given logged in as u2  
+&emsp;&emsp;    And a Department with budget 100000  
+&emsp;&emsp;    And a salaried Employee is added with salary=3000,military=yes,branch=Army,rank=Sergeant,service_years=4  
+&emsp;&emsp;    When the Employee is changed with service_years=6  
+&emsp;&emsp;    Then the Employee military_stipend is 600  
+&emsp;&emsp;    And the Employee total_compensation is 3600  
 
 <details markdown>
 <summary>Rules exercised and logic log (2 transactions)</summary>
@@ -1917,39 +1993,37 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e631f20)   										 - 2026-12-15 
 &nbsp;
 
 
-**Rules Used** in Scenario: Union dues follow a change of the union dues_rate
+**Rules Used** in Scenario: Changing service years re-derives the stipend
 ```
   Department  
     1. Derive Department.total_salary as Sum(Employee.salary Where  - None)  
   Employee  
-    2. Derive Employee.union_dues as Formula (2): <function>  
-    3. Derive Employee.salary as Formula (1): <function>  
-    4. Derive Employee.military_stipend as Formula (3): <function>  
-    5. Derive Employee.total_compensation as Formula (4): as_expression=lambda row: row.salary + row.milita [...]  
+    2. Derive Employee.salary as Formula (1): <function>  
+    3. Derive Employee.union_dues as Formula (2): Rule.formula(derive=models.Employee.union_dues, a [...]  
+    4. Derive Employee.total_compensation as Formula (4): Rule.formula(derive=models.Employee.total_compens [...]  
+    5. Derive Employee.military_stipend as Formula (3): Rule.formula(derive=models.Employee.military_stip [...]  
 ```
-**Logic Log** in Scenario: Union dues follow a change of the union dues_rate (2 transactions)
+**Logic Log** in Scenario: Changing service years re-derives the stipend (2 transactions)
 ```
-Logic Phase:		ROW LOGIC		(session=0x10e631d00) (sqlalchemy before_flush)			 - 2026-12-15 07:26:02,470 - logic_logger - INFO
-..Employee[None] {Insert - client} id: None, type: hourly, name: Dues Rate 1797348362470, dept_id: 104, salary: None, hours_worked: 40.0, hourly_rate: 25.0, union_id: 16, union_dues: None, base_salary: None, commission_total: None, order_count: None, military: None, branch: None, rank: None, service_years: None, military_stipend: None, total_compensation: None  row: 0x10e5f2120  session: 0x10e631d00  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,470 - logic_logger - INFO
-..Employee[None] {server_defaults: salary union_dues commission_total order_count military_stipend total_compensation } id: None, type: hourly, name: Dues Rate 1797348362470, dept_id: 104, salary: 0, hours_worked: 40.0, hourly_rate: 25.0, union_id: 16, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f2120  session: 0x10e631d00  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,471 - logic_logger - INFO
-..Employee[None] {server aggregate_defaults: commission_total order_count } id: None, type: hourly, name: Dues Rate 1797348362470, dept_id: 104, salary: 0, hours_worked: 40.0, hourly_rate: 25.0, union_id: 16, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f2120  session: 0x10e631d00  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,471 - logic_logger - INFO
-..Employee[None] {Formula salary} id: None, type: hourly, name: Dues Rate 1797348362470, dept_id: 104, salary: 1000.00, hours_worked: 40.0, hourly_rate: 25.0, union_id: 16, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f2120  session: 0x10e631d00  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,471 - logic_logger - INFO
-..Employee[None] {Formula union_dues} id: None, type: hourly, name: Dues Rate 1797348362470, dept_id: 104, salary: 1000.00, hours_worked: 40.0, hourly_rate: 25.0, union_id: 16, union_dues: 100.00, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f2120  session: 0x10e631d00  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,471 - logic_logger - INFO
-..Employee[None] {Formula total_compensation} id: None, type: hourly, name: Dues Rate 1797348362470, dept_id: 104, salary: 1000.00, hours_worked: 40.0, hourly_rate: 25.0, union_id: 16, union_dues: 100.00, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 1000.00  row: 0x10e5f2120  session: 0x10e631d00  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,471 - logic_logger - INFO
-....Department[104] {Update - Adjusting dept: total_salary} id: 104, name: Dept 1797348362465, budget: 1000000.00, total_salary:  [0.00-->] 1000.00  row: 0x10e621860  session: 0x10e631d00  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,471 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10e631d00)   										 - 2026-12-15 07:26:02,472 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e631d00)   										 - 2026-12-15 07:26:02,472 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x109deaf10, at=21:59:58.514, user=u2, request=POST /api/Employee/) (sqlalchemy before_flush)			 - 2026-12-30 21:59:58,514 - logic_logger - INFO
+..Employee[None] {Insert - client} name: Emp 1798696798513218000-61, dept_id: 28, type: salaried, salary: 3000, military: yes, branch: Army, rank: Sergeant, service_years: 4  (+10 not shown)
+..Employee[None] {server_defaults: union_dues commission_total order_count military_stipend total_compensation } name: Emp 1798696798513218000-61, dept_id: 28, type: salaried, salary: 3000, union_dues: 0, commission_total: 0, order_count: 0, military: yes, branch: Army, rank: Sergeant, service_years: 4, military_stipend: 0, total_compensation: 0  (+5 not shown)
+..Employee[None] {server aggregate_defaults: commission_total order_count } name: Emp 1798696798513218000-61, dept_id: 28, type: salaried, salary: 3000, union_dues: 0, commission_total: 0, order_count: 0, military: yes, branch: Army, rank: Sergeant, service_years: 4, military_stipend: 0, total_compensation: 0  (+5 not shown)
+..Employee[None] {Formula military_stipend} name: Emp 1798696798513218000-61, dept_id: 28, type: salaried, salary: 3000, union_dues: 0, commission_total: 0, order_count: 0, military: yes, branch: Army, rank: Sergeant, service_years: 4, military_stipend: 400.00, total_compensation: 0  (+5 not shown)
+..Employee[None] {Formula total_compensation} name: Emp 1798696798513218000-61, dept_id: 28, type: salaried, salary: 3000, union_dues: 0, commission_total: 0, order_count: 0, military: yes, branch: Army, rank: Sergeant, service_years: 4, military_stipend: 400.00, total_compensation: 3400.00  (+5 not shown)
+....Department[28] {Update - Adjusting dept: total_salary} id: 28, name: Dept 1798696798509948000-60, budget: 100000.00, total_salary:  [0.00-->] 3000.00  row: 0x109e5f620  session: 0x109deaf10  ins_upd_dlt: upd, initial: upd - 2026-12-30 21:59:58,515 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x109deaf10, at=21:59:58.516, user=u2, request=POST /api/Employee/)   										 - 2026-12-30 21:59:58,516 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109deaf10, at=21:59:58.516, user=u2, request=POST /api/Employee/)   										 - 2026-12-30 21:59:58,516 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x10e631f20) (sqlalchemy before_flush)			 - 2026-12-15 07:26:02,475 - logic_logger - INFO
-..LaborUnion[16] {Update - client} id: 16, name: Union 1797348362467, dues_rate:  [2.5-->] 5.0  row: 0x10e6217f0  session: 0x10e631f20  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,475 - logic_logger - INFO
-....Employee[86] {Update - Cascading union.dues_rate (,...)} id: 86, type: hourly, name: Dues Rate 1797348362470, dept_id: 104, salary: 1000.00, hours_worked: 40.0, hourly_rate: 25.0, union_id: 16, union_dues: 100.00, base_salary: None, commission_total: 0.00, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 1000.00  row: 0x10e5f15e0  session: 0x10e631f20  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,476 - logic_logger - INFO
-....Employee[86] {Prune Formula: salary [['type', 'hours_worked', 'hourly_rate', 'base_salary', 'commission_total', 'salary']]} id: 86, type: hourly, name: Dues Rate 1797348362470, dept_id: 104, salary: 1000.00, hours_worked: 40.0, hourly_rate: 25.0, union_id: 16, union_dues: 100.00, base_salary: None, commission_total: 0.00, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 1000.00  row: 0x10e5f15e0  session: 0x10e631f20  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,476 - logic_logger - INFO
-....Employee[86] {Formula union_dues} id: 86, type: hourly, name: Dues Rate 1797348362470, dept_id: 104, salary: 1000.00, hours_worked: 40.0, hourly_rate: 25.0, union_id: 16, union_dues:  [100.00-->] 200.00, base_salary: None, commission_total: 0.00, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 1000.00  row: 0x10e5f15e0  session: 0x10e631f20  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,476 - logic_logger - INFO
-....Employee[86] {Prune Formula: military_stipend [['military', 'service_years']]} id: 86, type: hourly, name: Dues Rate 1797348362470, dept_id: 104, salary: 1000.00, hours_worked: 40.0, hourly_rate: 25.0, union_id: 16, union_dues:  [100.00-->] 200.00, base_salary: None, commission_total: 0.00, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 1000.00  row: 0x10e5f15e0  session: 0x10e631f20  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,476 - logic_logger - INFO
-....Employee[86] {Prune Formula: total_compensation [['salary', 'military_stipend', 'military', 'salary']]} id: 86, type: hourly, name: Dues Rate 1797348362470, dept_id: 104, salary: 1000.00, hours_worked: 40.0, hourly_rate: 25.0, union_id: 16, union_dues:  [100.00-->] 200.00, base_salary: None, commission_total: 0.00, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 1000.00  row: 0x10e5f15e0  session: 0x10e631f20  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,476 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10e631f20)   										 - 2026-12-15 07:26:02,476 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e631f20)   										 - 2026-12-15 07:26:02,477 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x109dea360, at=21:59:58.520, user=u2, request=PATCH /api/Employee/25/) (sqlalchemy before_flush)			 - 2026-12-30 21:59:58,520 - logic_logger - INFO
+..Employee[25] {Update - client} service_years:  [4-->] 6  (+17 not shown)
+..Employee[25] {Prune Formula: salary [['type', 'hours_worked', 'hourly_rate', 'type', 'base_salary', 'commission_total', 'salary']]} service_years:  [4-->] 6  (+17 not shown)
+..Employee[25] {Prune Formula: union_dues [['hours_worked', 'union.dues_rate', 'type', 'union_id']]} service_years:  [4-->] 6  (+17 not shown)
+..Employee[25] {Formula military_stipend} service_years:  [4-->] 6, military_stipend:  [400.00-->] 600.00  (+16 not shown)
+..Employee[25] {Formula total_compensation} service_years:  [4-->] 6, military_stipend:  [400.00-->] 600.00, total_compensation:  [3400.00-->] 3600.00  (+15 not shown)
+Logic Phase:		COMMIT LOGIC		(session=0x109dea360, at=21:59:58.521, user=u2, request=PATCH /api/Employee/25/)   										 - 2026-12-30 21:59:58,521 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109dea360, at=21:59:58.521, user=u2, request=PATCH /api/Employee/25/)   										 - 2026-12-30 21:59:58,521 - logic_logger - INFO
 
 ```
 </details>
@@ -1957,11 +2031,13 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e631f20)   										 - 2026-12-15 
 &nbsp;
 &nbsp;
 
-#### Scenario: Hourly employee with no union pays no dues ✅ (0.01 s)
-&emsp;  Scenario: Hourly employee with no union pays no dues  
-&emsp;&emsp;    Given a department with budget 1000000  
-&emsp;&emsp;    When an employee of type hourly is created with name="No Union" hours_worked=40 hourly_rate=25  
-&emsp;&emsp;    Then the employee union_dues is 0  
+#### Scenario: Non-military employee has no stipend ✅ (0.02 s)
+&emsp;  Scenario: Non-military employee has no stipend  
+&emsp;&emsp;    Given logged in as u2  
+&emsp;&emsp;    And a Department with budget 100000  
+&emsp;&emsp;    When a salaried Employee is added with salary=3000  
+&emsp;&emsp;    Then the Employee military_stipend is 0  
+&emsp;&emsp;    And the Employee total_compensation is 3000  
 
 <details markdown>
 <summary>Rules exercised and logic log (1 transaction)</summary>
@@ -1971,27 +2047,26 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e631f20)   										 - 2026-12-15 
 &nbsp;
 
 
-**Rules Used** in Scenario: Hourly employee with no union pays no dues
+**Rules Used** in Scenario: Non-military employee has no stipend
 ```
   Department  
     1. Derive Department.total_salary as Sum(Employee.salary Where  - None)  
   Employee  
-    2. Derive Employee.union_dues as Formula (2): <function>  
-    3. Derive Employee.salary as Formula (1): <function>  
-    4. Derive Employee.military_stipend as Formula (3): <function>  
-    5. Derive Employee.total_compensation as Formula (4): as_expression=lambda row: row.salary + row.milita [...]  
+    2. Derive Employee.salary as Formula (1): <function>  
+    3. Derive Employee.union_dues as Formula (2): Rule.formula(derive=models.Employee.union_dues, a [...]  
+    4. Derive Employee.total_compensation as Formula (4): Rule.formula(derive=models.Employee.total_compens [...]  
+    5. Derive Employee.military_stipend as Formula (3): Rule.formula(derive=models.Employee.military_stip [...]  
 ```
-**Logic Log** in Scenario: Hourly employee with no union pays no dues (1 transaction)
+**Logic Log** in Scenario: Non-military employee has no stipend (1 transaction)
 ```
-Logic Phase:		ROW LOGIC		(session=0x10e631150) (sqlalchemy before_flush)			 - 2026-12-15 07:26:02,484 - logic_logger - INFO
-..Employee[None] {Insert - client} id: None, type: hourly, name: No Union 1797348362483, dept_id: 105, salary: None, hours_worked: 40.0, hourly_rate: 25.0, union_id: None, union_dues: None, base_salary: None, commission_total: None, order_count: None, military: None, branch: None, rank: None, service_years: None, military_stipend: None, total_compensation: None  row: 0x10e5f1c70  session: 0x10e631150  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,484 - logic_logger - INFO
-..Employee[None] {server_defaults: salary union_dues commission_total order_count military_stipend total_compensation } id: None, type: hourly, name: No Union 1797348362483, dept_id: 105, salary: 0, hours_worked: 40.0, hourly_rate: 25.0, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f1c70  session: 0x10e631150  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,484 - logic_logger - INFO
-..Employee[None] {server aggregate_defaults: commission_total order_count } id: None, type: hourly, name: No Union 1797348362483, dept_id: 105, salary: 0, hours_worked: 40.0, hourly_rate: 25.0, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f1c70  session: 0x10e631150  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,484 - logic_logger - INFO
-..Employee[None] {Formula salary} id: None, type: hourly, name: No Union 1797348362483, dept_id: 105, salary: 1000.00, hours_worked: 40.0, hourly_rate: 25.0, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f1c70  session: 0x10e631150  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,484 - logic_logger - INFO
-..Employee[None] {Formula total_compensation} id: None, type: hourly, name: No Union 1797348362483, dept_id: 105, salary: 1000.00, hours_worked: 40.0, hourly_rate: 25.0, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 1000.00  row: 0x10e5f1c70  session: 0x10e631150  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,484 - logic_logger - INFO
-....Department[105] {Update - Adjusting dept: total_salary} id: 105, name: Dept 1797348362481, budget: 1000000.00, total_salary:  [0.00-->] 1000.00  row: 0x10e6200c0  session: 0x10e631150  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,484 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10e631150)   										 - 2026-12-15 07:26:02,485 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e631150)   										 - 2026-12-15 07:26:02,486 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x109deaf10, at=21:59:58.537, user=u2, request=POST /api/Employee/) (sqlalchemy before_flush)			 - 2026-12-30 21:59:58,537 - logic_logger - INFO
+..Employee[None] {Insert - client} name: Emp 1798696798535820000-63, dept_id: 29, type: salaried, salary: 3000  (+14 not shown)
+..Employee[None] {server_defaults: union_dues commission_total order_count military military_stipend total_compensation } name: Emp 1798696798535820000-63, dept_id: 29, type: salaried, salary: 3000, union_dues: 0, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 0  (+8 not shown)
+..Employee[None] {server aggregate_defaults: commission_total order_count } name: Emp 1798696798535820000-63, dept_id: 29, type: salaried, salary: 3000, union_dues: 0, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 0  (+8 not shown)
+..Employee[None] {Formula total_compensation} name: Emp 1798696798535820000-63, dept_id: 29, type: salaried, salary: 3000, union_dues: 0, commission_total: 0, order_count: 0, military: no, military_stipend: 0, total_compensation: 3000  (+8 not shown)
+....Department[29] {Update - Adjusting dept: total_salary} id: 29, name: Dept 1798696798532383000-62, budget: 100000.00, total_salary:  [0.00-->] 3000.00  row: 0x109e5e3c0  session: 0x109deaf10  ins_upd_dlt: upd, initial: upd - 2026-12-30 21:59:58,537 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x109deaf10, at=21:59:58.538, user=u2, request=POST /api/Employee/)   										 - 2026-12-30 21:59:58,538 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x109deaf10, at=21:59:58.538, user=u2, request=POST /api/Employee/)   										 - 2026-12-30 21:59:58,538 - logic_logger - INFO
 
 ```
 </details>
@@ -1999,67 +2074,12 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e631150)   										 - 2026-12-15 
 &nbsp;
 &nbsp;
 
-#### Scenario: Removing the union resets dues to zero ✅ (0.01 s)
-&emsp;  Scenario: Removing the union resets dues to zero  
-&emsp;&emsp;    Given a department with budget 1000000  
-&emsp;&emsp;    And a union with dues rate 2.5  
-&emsp;&emsp;    And an employee of type hourly with name="Leave Union" hours_worked=40 hourly_rate=25 union_id=@union  
-&emsp;&emsp;    When the employee union_id is changed to null  
-&emsp;&emsp;    Then the employee union_dues is 0  
-
-<details markdown>
-<summary>Rules exercised and logic log (2 transactions)</summary>
-
-
-&nbsp;
-&nbsp;
-
-
-**Rules Used** in Scenario: Removing the union resets dues to zero
-```
-  Department  
-    1. Derive Department.total_salary as Sum(Employee.salary Where  - None)  
-  Employee  
-    2. Derive Employee.union_dues as Formula (2): <function>  
-    3. Derive Employee.salary as Formula (1): <function>  
-    4. Derive Employee.military_stipend as Formula (3): <function>  
-    5. Derive Employee.total_compensation as Formula (4): as_expression=lambda row: row.salary + row.milita [...]  
-```
-**Logic Log** in Scenario: Removing the union resets dues to zero (2 transactions)
-```
-Logic Phase:		ROW LOGIC		(session=0x10e631260) (sqlalchemy before_flush)			 - 2026-12-15 07:26:02,495 - logic_logger - INFO
-..Employee[None] {Insert - client} id: None, type: hourly, name: Leave Union 1797348362494, dept_id: 106, salary: None, hours_worked: 40.0, hourly_rate: 25.0, union_id: 17, union_dues: None, base_salary: None, commission_total: None, order_count: None, military: None, branch: None, rank: None, service_years: None, military_stipend: None, total_compensation: None  row: 0x10e5f2c60  session: 0x10e631260  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,495 - logic_logger - INFO
-..Employee[None] {server_defaults: salary union_dues commission_total order_count military_stipend total_compensation } id: None, type: hourly, name: Leave Union 1797348362494, dept_id: 106, salary: 0, hours_worked: 40.0, hourly_rate: 25.0, union_id: 17, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f2c60  session: 0x10e631260  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,495 - logic_logger - INFO
-..Employee[None] {server aggregate_defaults: commission_total order_count } id: None, type: hourly, name: Leave Union 1797348362494, dept_id: 106, salary: 0, hours_worked: 40.0, hourly_rate: 25.0, union_id: 17, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f2c60  session: 0x10e631260  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,495 - logic_logger - INFO
-..Employee[None] {Formula salary} id: None, type: hourly, name: Leave Union 1797348362494, dept_id: 106, salary: 1000.00, hours_worked: 40.0, hourly_rate: 25.0, union_id: 17, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f2c60  session: 0x10e631260  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,496 - logic_logger - INFO
-..Employee[None] {Formula union_dues} id: None, type: hourly, name: Leave Union 1797348362494, dept_id: 106, salary: 1000.00, hours_worked: 40.0, hourly_rate: 25.0, union_id: 17, union_dues: 100.00, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f2c60  session: 0x10e631260  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,496 - logic_logger - INFO
-..Employee[None] {Formula total_compensation} id: None, type: hourly, name: Leave Union 1797348362494, dept_id: 106, salary: 1000.00, hours_worked: 40.0, hourly_rate: 25.0, union_id: 17, union_dues: 100.00, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 1000.00  row: 0x10e5f2c60  session: 0x10e631260  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,496 - logic_logger - INFO
-....Department[106] {Update - Adjusting dept: total_salary} id: 106, name: Dept 1797348362489, budget: 1000000.00, total_salary:  [0.00-->] 1000.00  row: 0x10e621a90  session: 0x10e631260  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,496 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10e631260)   										 - 2026-12-15 07:26:02,497 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e631260)   										 - 2026-12-15 07:26:02,497 - logic_logger - INFO
-
-
-Logic Phase:		ROW LOGIC		(session=0x10e6309e0) (sqlalchemy before_flush)			 - 2026-12-15 07:26:02,499 - logic_logger - INFO
-..Employee[88] {Update - client} id: 88, type: hourly, name: Leave Union 1797348362494, dept_id: 106, salary: 1000.00, hours_worked: 40.0, hourly_rate: 25.0, union_id:  [17-->] None, union_dues: 100.00, base_salary: None, commission_total: 0.00, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 1000.00  row: 0x10e5f24e0  session: 0x10e6309e0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,499 - logic_logger - INFO
-..Employee[88] {Prune Formula: salary [['type', 'hours_worked', 'hourly_rate', 'base_salary', 'commission_total', 'salary']]} id: 88, type: hourly, name: Leave Union 1797348362494, dept_id: 106, salary: 1000.00, hours_worked: 40.0, hourly_rate: 25.0, union_id:  [17-->] None, union_dues: 100.00, base_salary: None, commission_total: 0.00, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 1000.00  row: 0x10e5f24e0  session: 0x10e6309e0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,499 - logic_logger - INFO
-..Employee[88] {Formula union_dues} id: 88, type: hourly, name: Leave Union 1797348362494, dept_id: 106, salary: 1000.00, hours_worked: 40.0, hourly_rate: 25.0, union_id:  [17-->] None, union_dues:  [100.00-->] 0, base_salary: None, commission_total: 0.00, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 1000.00  row: 0x10e5f24e0  session: 0x10e6309e0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,500 - logic_logger - INFO
-..Employee[88] {Prune Formula: military_stipend [['military', 'service_years']]} id: 88, type: hourly, name: Leave Union 1797348362494, dept_id: 106, salary: 1000.00, hours_worked: 40.0, hourly_rate: 25.0, union_id:  [17-->] None, union_dues:  [100.00-->] 0, base_salary: None, commission_total: 0.00, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 1000.00  row: 0x10e5f24e0  session: 0x10e6309e0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,500 - logic_logger - INFO
-..Employee[88] {Prune Formula: total_compensation [['salary', 'military_stipend', 'military', 'salary']]} id: 88, type: hourly, name: Leave Union 1797348362494, dept_id: 106, salary: 1000.00, hours_worked: 40.0, hourly_rate: 25.0, union_id:  [17-->] None, union_dues:  [100.00-->] 0, base_salary: None, commission_total: 0.00, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 1000.00  row: 0x10e5f24e0  session: 0x10e6309e0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,500 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10e6309e0)   										 - 2026-12-15 07:26:02,500 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e6309e0)   										 - 2026-12-15 07:26:02,500 - logic_logger - INFO
-
-```
-</details>
-
-&nbsp;
-&nbsp;
-
-#### Scenario: Hourly salary equal to 5000 is accepted ✅ (0.01 s)
-&emsp;  Scenario: Hourly salary equal to 5000 is accepted  
-&emsp;&emsp;    Given a department with budget 1000000  
-&emsp;&emsp;    When an employee of type hourly is created with name="Cap Emp" hours_worked=100 hourly_rate=50  
-&emsp;&emsp;    Then the request is accepted  
-&emsp;&emsp;    And the employee salary is 5000  
+#### Scenario: Military flag must be yes or no ✅ (0.01 s)
+&emsp;  Scenario: Military flag must be yes or no  
+&emsp;&emsp;    Given logged in as u2  
+&emsp;&emsp;    And a Department with budget 100000  
+&emsp;&emsp;    When a salaried Employee is added with salary=3000,military=maybe  
+&emsp;&emsp;    Then it is rejected with "Military must be yes or no"  
 
 <details markdown>
 <summary>Rules exercised and logic log (1 transaction)</summary>
@@ -2069,27 +2089,26 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e6309e0)   										 - 2026-12-15 
 &nbsp;
 
 
-**Rules Used** in Scenario: Hourly salary equal to 5000 is accepted
+**Rules Used** in Scenario: Military flag must be yes or no
 ```
   Department  
     1. Derive Department.total_salary as Sum(Employee.salary Where  - None)  
   Employee  
-    2. Derive Employee.union_dues as Formula (2): <function>  
-    3. Derive Employee.salary as Formula (1): <function>  
-    4. Derive Employee.military_stipend as Formula (3): <function>  
-    5. Derive Employee.total_compensation as Formula (4): as_expression=lambda row: row.salary + row.milita [...]  
+    2. Derive Employee.salary as Formula (1): <function>  
+    3. Derive Employee.union_dues as Formula (2): Rule.formula(derive=models.Employee.union_dues, a [...]  
+    4. Derive Employee.total_compensation as Formula (4): Rule.formula(derive=models.Employee.total_compens [...]  
+    5. Derive Employee.military_stipend as Formula (3): Rule.formula(derive=models.Employee.military_stip [...]  
+    6. Constraint Employee.valid_military  
 ```
-**Logic Log** in Scenario: Hourly salary equal to 5000 is accepted (1 transaction)
+**Logic Log** in Scenario: Military flag must be yes or no (1 transaction)
 ```
-Logic Phase:		ROW LOGIC		(session=0x10e6307c0) (sqlalchemy before_flush)			 - 2026-12-15 07:26:02,508 - logic_logger - INFO
-..Employee[None] {Insert - client} id: None, type: hourly, name: Cap Emp 1797348362507, dept_id: 107, salary: None, hours_worked: 100.0, hourly_rate: 50.0, union_id: None, union_dues: None, base_salary: None, commission_total: None, order_count: None, military: None, branch: None, rank: None, service_years: None, military_stipend: None, total_compensation: None  row: 0x10e5f1e50  session: 0x10e6307c0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,508 - logic_logger - INFO
-..Employee[None] {server_defaults: salary union_dues commission_total order_count military_stipend total_compensation } id: None, type: hourly, name: Cap Emp 1797348362507, dept_id: 107, salary: 0, hours_worked: 100.0, hourly_rate: 50.0, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f1e50  session: 0x10e6307c0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,508 - logic_logger - INFO
-..Employee[None] {server aggregate_defaults: commission_total order_count } id: None, type: hourly, name: Cap Emp 1797348362507, dept_id: 107, salary: 0, hours_worked: 100.0, hourly_rate: 50.0, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f1e50  session: 0x10e6307c0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,508 - logic_logger - INFO
-..Employee[None] {Formula salary} id: None, type: hourly, name: Cap Emp 1797348362507, dept_id: 107, salary: 5000.00, hours_worked: 100.0, hourly_rate: 50.0, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f1e50  session: 0x10e6307c0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,508 - logic_logger - INFO
-..Employee[None] {Formula total_compensation} id: None, type: hourly, name: Cap Emp 1797348362507, dept_id: 107, salary: 5000.00, hours_worked: 100.0, hourly_rate: 50.0, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 5000.00  row: 0x10e5f1e50  session: 0x10e6307c0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,508 - logic_logger - INFO
-....Department[107] {Update - Adjusting dept: total_salary} id: 107, name: Dept 1797348362504, budget: 1000000.00, total_salary:  [0.00-->] 5000.00  row: 0x10e74cec0  session: 0x10e6307c0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,508 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10e6307c0)   										 - 2026-12-15 07:26:02,509 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e6307c0)   										 - 2026-12-15 07:26:02,510 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x109deb020, at=21:59:58.553, user=u2, request=POST /api/Employee/) (sqlalchemy before_flush)			 - 2026-12-30 21:59:58,553 - logic_logger - INFO
+..Employee[None] {Insert - client} name: Emp 1798696798551912000-65, dept_id: 30, type: salaried, salary: 3000, military: maybe  (+13 not shown)
+..Employee[None] {server_defaults: union_dues commission_total order_count military_stipend total_compensation } name: Emp 1798696798551912000-65, dept_id: 30, type: salaried, salary: 3000, union_dues: 0, commission_total: 0, order_count: 0, military: maybe, military_stipend: 0, total_compensation: 0  (+8 not shown)
+..Employee[None] {server aggregate_defaults: commission_total order_count } name: Emp 1798696798551912000-65, dept_id: 30, type: salaried, salary: 3000, union_dues: 0, commission_total: 0, order_count: 0, military: maybe, military_stipend: 0, total_compensation: 0  (+8 not shown)
+..Employee[None] {Formula total_compensation} name: Emp 1798696798551912000-65, dept_id: 30, type: salaried, salary: 3000, union_dues: 0, commission_total: 0, order_count: 0, military: maybe, military_stipend: 0, total_compensation: 3000  (+8 not shown)
+....Department[30] {Update - Adjusting dept: total_salary} id: 30, name: Dept 1798696798548765000-64, budget: 100000.00, total_salary:  [0.00-->] 3000.00  row: 0x109e5da20  session: 0x109deb020  ins_upd_dlt: upd, initial: upd - 2026-12-30 21:59:58,553 - logic_logger - INFO
+..Employee[None] {Constraint Failure (Employee.valid_military): Military must be yes or no, not maybe} name: Emp 1798696798551912000-65, dept_id: 30, type: salaried, salary: 3000, union_dues: 0, commission_total: 0, order_count: 0, military: maybe, military_stipend: 0, total_compensation: 3000  (+8 not shown)
 
 ```
 </details>
@@ -2097,11 +2116,12 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e6307c0)   										 - 2026-12-15 
 &nbsp;
 &nbsp;
 
-#### Scenario: Hourly salary above 5000 is rejected ✅ (0.01 s)
-&emsp;  Scenario: Hourly salary above 5000 is rejected  
-&emsp;&emsp;    Given a department with budget 1000000  
-&emsp;&emsp;    When an employee of type hourly is created with name="Cap Over" hours_worked=100 hourly_rate=50.01  
-&emsp;&emsp;    Then the request is rejected with "Hourly salary"  
+#### Scenario: Non-military employee with a branch is rejected ✅ (0.01 s)
+&emsp;  Scenario: Non-military employee with a branch is rejected  
+&emsp;&emsp;    Given logged in as u2  
+&emsp;&emsp;    And a Department with budget 100000  
+&emsp;&emsp;    When a salaried Employee is added with salary=3000,branch=Navy  
+&emsp;&emsp;    Then it is rejected with "Only military employees have a branch"  
 
 <details markdown>
 <summary>Rules exercised and logic log (1 transaction)</summary>
@@ -2111,405 +2131,26 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e6307c0)   										 - 2026-12-15 
 &nbsp;
 
 
-**Rules Used** in Scenario: Hourly salary above 5000 is rejected
+**Rules Used** in Scenario: Non-military employee with a branch is rejected
 ```
   Department  
     1. Derive Department.total_salary as Sum(Employee.salary Where  - None)  
   Employee  
-    2. Derive Employee.union_dues as Formula (2): <function>  
-    3. Derive Employee.salary as Formula (1): <function>  
-    4. Constraint Employee._hourly_salary_within_cap Function: _hourly_salary_within_cap  
-    5. Derive Employee.military_stipend as Formula (3): <function>  
-    6. Derive Employee.total_compensation as Formula (4): as_expression=lambda row: row.salary + row.milita [...]  
+    2. Derive Employee.salary as Formula (1): <function>  
+    3. Derive Employee.union_dues as Formula (2): Rule.formula(derive=models.Employee.union_dues, a [...]  
+    4. Derive Employee.total_compensation as Formula (4): Rule.formula(derive=models.Employee.total_compens [...]  
+    5. Derive Employee.military_stipend as Formula (3): Rule.formula(derive=models.Employee.military_stip [...]  
+    6. Constraint Employee.military_columns  
 ```
-**Logic Log** in Scenario: Hourly salary above 5000 is rejected (1 transaction)
+**Logic Log** in Scenario: Non-military employee with a branch is rejected (1 transaction)
 ```
-Logic Phase:		ROW LOGIC		(session=0x10e4c3bd0) (sqlalchemy before_flush)			 - 2026-12-15 07:26:02,517 - logic_logger - INFO
-..Employee[None] {Insert - client} id: None, type: hourly, name: Cap Over 1797348362516, dept_id: 108, salary: None, hours_worked: 100.0, hourly_rate: 50.01, union_id: None, union_dues: None, base_salary: None, commission_total: None, order_count: None, military: None, branch: None, rank: None, service_years: None, military_stipend: None, total_compensation: None  row: 0x10e5f2e40  session: 0x10e4c3bd0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,517 - logic_logger - INFO
-..Employee[None] {server_defaults: salary union_dues commission_total order_count military_stipend total_compensation } id: None, type: hourly, name: Cap Over 1797348362516, dept_id: 108, salary: 0, hours_worked: 100.0, hourly_rate: 50.01, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f2e40  session: 0x10e4c3bd0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,517 - logic_logger - INFO
-..Employee[None] {server aggregate_defaults: commission_total order_count } id: None, type: hourly, name: Cap Over 1797348362516, dept_id: 108, salary: 0, hours_worked: 100.0, hourly_rate: 50.01, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f2e40  session: 0x10e4c3bd0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,517 - logic_logger - INFO
-..Employee[None] {Formula salary} id: None, type: hourly, name: Cap Over 1797348362516, dept_id: 108, salary: 5001.00, hours_worked: 100.0, hourly_rate: 50.01, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f2e40  session: 0x10e4c3bd0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,518 - logic_logger - INFO
-..Employee[None] {Formula total_compensation} id: None, type: hourly, name: Cap Over 1797348362516, dept_id: 108, salary: 5001.00, hours_worked: 100.0, hourly_rate: 50.01, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 5001.00  row: 0x10e5f2e40  session: 0x10e4c3bd0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,518 - logic_logger - INFO
-....Department[108] {Update - Adjusting dept: total_salary} id: 108, name: Dept 1797348362514, budget: 1000000.00, total_salary:  [0.00-->] 5001.00  row: 0x10e620360  session: 0x10e4c3bd0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,518 - logic_logger - INFO
-..Employee[None] {Constraint Failure (Employee._hourly_salary_within_cap): Hourly salary (5001.00) exceeds the weekly maximum} id: None, type: hourly, name: Cap Over 1797348362516, dept_id: 108, salary: 5001.00, hours_worked: 100.0, hourly_rate: 50.01, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 5001.00  row: 0x10e5f2e40  session: 0x10e4c3bd0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,519 - logic_logger - INFO
-
-```
-</details>
-
-&nbsp;
-&nbsp;
-
-#### Scenario: Only hourly employees may have a union ✅ (0.01 s)
-&emsp;  Scenario: Only hourly employees may have a union  
-&emsp;&emsp;    Given a department with budget 1000000  
-&emsp;&emsp;    And a union with dues rate 2.5  
-&emsp;&emsp;    When an employee of type salaried is created with name="Union Sal" salary=1000 union_id=@union  
-&emsp;&emsp;    Then the request is rejected with "Only hourly employees may have a union_id"  
-
-<details markdown>
-<summary>Rules exercised and logic log (1 transaction)</summary>
-
-
-&nbsp;
-&nbsp;
-
-
-**Rules Used** in Scenario: Only hourly employees may have a union
-```
-  Department  
-    1. Derive Department.total_salary as Sum(Employee.salary Where  - None)  
-  Employee  
-    2. Derive Employee.union_dues as Formula (2): <function>  
-    3. Derive Employee.salary as Formula (1): <function>  
-    4. Constraint Function: None  
-    5. Derive Employee.military_stipend as Formula (3): <function>  
-    6. Derive Employee.total_compensation as Formula (4): as_expression=lambda row: row.salary + row.milita [...]  
-```
-**Logic Log** in Scenario: Only hourly employees may have a union (1 transaction)
-```
-Logic Phase:		ROW LOGIC		(session=0x10e4c3240) (sqlalchemy before_flush)			 - 2026-12-15 07:26:02,526 - logic_logger - INFO
-..Employee[None] {Insert - client} id: None, type: salaried, name: Union Sal 1797348362526, dept_id: 109, salary: 1000, hours_worked: None, hourly_rate: None, union_id: 18, union_dues: None, base_salary: None, commission_total: None, order_count: None, military: None, branch: None, rank: None, service_years: None, military_stipend: None, total_compensation: None  row: 0x10e5f15e0  session: 0x10e4c3240  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,526 - logic_logger - INFO
-..Employee[None] {server_defaults: union_dues commission_total order_count military_stipend total_compensation } id: None, type: salaried, name: Union Sal 1797348362526, dept_id: 109, salary: 1000, hours_worked: None, hourly_rate: None, union_id: 18, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f15e0  session: 0x10e4c3240  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,527 - logic_logger - INFO
-..Employee[None] {server aggregate_defaults: commission_total order_count } id: None, type: salaried, name: Union Sal 1797348362526, dept_id: 109, salary: 1000, hours_worked: None, hourly_rate: None, union_id: 18, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f15e0  session: 0x10e4c3240  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,527 - logic_logger - INFO
-..Employee[None] {Formula total_compensation} id: None, type: salaried, name: Union Sal 1797348362526, dept_id: 109, salary: 1000, hours_worked: None, hourly_rate: None, union_id: 18, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 1000  row: 0x10e5f15e0  session: 0x10e4c3240  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,527 - logic_logger - INFO
-....Department[109] {Update - Adjusting dept: total_salary} id: 109, name: Dept 1797348362521, budget: 1000000.00, total_salary:  [0.00-->] 1000.00  row: 0x10e6214e0  session: 0x10e4c3240  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,527 - logic_logger - INFO
-..Employee[None] {Constraint Failure: Only hourly employees may have a union_id} id: None, type: salaried, name: Union Sal 1797348362526, dept_id: 109, salary: 1000, hours_worked: None, hourly_rate: None, union_id: 18, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 1000  row: 0x10e5f15e0  session: 0x10e4c3240  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,528 - logic_logger - INFO
-
-```
-</details>
-
-&nbsp;
-&nbsp;
-
-#### Scenario: Hourly employee may have a union ✅ (0.01 s)
-&emsp;  Scenario: Hourly employee may have a union  
-&emsp;&emsp;    Given a department with budget 1000000  
-&emsp;&emsp;    And a union with dues rate 2.5  
-&emsp;&emsp;    When an employee of type hourly is created with name="Union Hour" hours_worked=1 hourly_rate=1 union_id=@union  
-&emsp;&emsp;    Then the request is accepted  
-
-<details markdown>
-<summary>Rules exercised and logic log (1 transaction)</summary>
-
-
-&nbsp;
-&nbsp;
-
-
-**Rules Used** in Scenario: Hourly employee may have a union
-```
-  Department  
-    1. Derive Department.total_salary as Sum(Employee.salary Where  - None)  
-  Employee  
-    2. Derive Employee.union_dues as Formula (2): <function>  
-    3. Derive Employee.salary as Formula (1): <function>  
-    4. Derive Employee.military_stipend as Formula (3): <function>  
-    5. Derive Employee.total_compensation as Formula (4): as_expression=lambda row: row.salary + row.milita [...]  
-```
-**Logic Log** in Scenario: Hourly employee may have a union (1 transaction)
-```
-Logic Phase:		ROW LOGIC		(session=0x10e631480) (sqlalchemy before_flush)			 - 2026-12-15 07:26:02,536 - logic_logger - INFO
-..Employee[None] {Insert - client} id: None, type: hourly, name: Union Hour 1797348362535, dept_id: 110, salary: None, hours_worked: 1.0, hourly_rate: 1.0, union_id: 19, union_dues: None, base_salary: None, commission_total: None, order_count: None, military: None, branch: None, rank: None, service_years: None, military_stipend: None, total_compensation: None  row: 0x10e5f2d50  session: 0x10e631480  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,536 - logic_logger - INFO
-..Employee[None] {server_defaults: salary union_dues commission_total order_count military_stipend total_compensation } id: None, type: hourly, name: Union Hour 1797348362535, dept_id: 110, salary: 0, hours_worked: 1.0, hourly_rate: 1.0, union_id: 19, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f2d50  session: 0x10e631480  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,536 - logic_logger - INFO
-..Employee[None] {server aggregate_defaults: commission_total order_count } id: None, type: hourly, name: Union Hour 1797348362535, dept_id: 110, salary: 0, hours_worked: 1.0, hourly_rate: 1.0, union_id: 19, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f2d50  session: 0x10e631480  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,536 - logic_logger - INFO
-..Employee[None] {Formula salary} id: None, type: hourly, name: Union Hour 1797348362535, dept_id: 110, salary: 1.00, hours_worked: 1.0, hourly_rate: 1.0, union_id: 19, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f2d50  session: 0x10e631480  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,536 - logic_logger - INFO
-..Employee[None] {Formula union_dues} id: None, type: hourly, name: Union Hour 1797348362535, dept_id: 110, salary: 1.00, hours_worked: 1.0, hourly_rate: 1.0, union_id: 19, union_dues: 2.50, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f2d50  session: 0x10e631480  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,536 - logic_logger - INFO
-..Employee[None] {Formula total_compensation} id: None, type: hourly, name: Union Hour 1797348362535, dept_id: 110, salary: 1.00, hours_worked: 1.0, hourly_rate: 1.0, union_id: 19, union_dues: 2.50, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 1.00  row: 0x10e5f2d50  session: 0x10e631480  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,536 - logic_logger - INFO
-....Department[110] {Update - Adjusting dept: total_salary} id: 110, name: Dept 1797348362530, budget: 1000000.00, total_salary:  [0.00-->] 1.00  row: 0x10e621b00  session: 0x10e631480  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,536 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10e631480)   										 - 2026-12-15 07:26:02,537 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e631480)   										 - 2026-12-15 07:26:02,538 - logic_logger - INFO
-
-```
-</details>
-
-&nbsp;
-&nbsp;
-
-#### Scenario: Hours worked are rejected for a non-hourly employee ✅ (0.01 s)
-&emsp;  Scenario: Hours worked are rejected for a non-hourly employee  
-&emsp;&emsp;    Given a department with budget 1000000  
-&emsp;&emsp;    When an employee of type salaried is created with name="Hours Sal" salary=1000 hours_worked=5  
-&emsp;&emsp;    Then the request is rejected with "apply only to hourly employees"  
-
-<details markdown>
-<summary>Rules exercised and logic log (1 transaction)</summary>
-
-
-&nbsp;
-&nbsp;
-
-
-**Rules Used** in Scenario: Hours worked are rejected for a non-hourly employee
-```
-  Department  
-    1. Derive Department.total_salary as Sum(Employee.salary Where  - None)  
-  Employee  
-    2. Derive Employee.union_dues as Formula (2): <function>  
-    3. Derive Employee.salary as Formula (1): <function>  
-    4. Derive Employee.military_stipend as Formula (3): <function>  
-    5. Constraint Function: None  
-    6. Derive Employee.total_compensation as Formula (4): as_expression=lambda row: row.salary + row.milita [...]  
-```
-**Logic Log** in Scenario: Hours worked are rejected for a non-hourly employee (1 transaction)
-```
-Logic Phase:		ROW LOGIC		(session=0x10e6319d0) (sqlalchemy before_flush)			 - 2026-12-15 07:26:02,544 - logic_logger - INFO
-..Employee[None] {Insert - client} id: None, type: salaried, name: Hours Sal 1797348362543, dept_id: 111, salary: 1000, hours_worked: 5.0, hourly_rate: None, union_id: None, union_dues: None, base_salary: None, commission_total: None, order_count: None, military: None, branch: None, rank: None, service_years: None, military_stipend: None, total_compensation: None  row: 0x10e5f14f0  session: 0x10e6319d0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,544 - logic_logger - INFO
-..Employee[None] {server_defaults: union_dues commission_total order_count military_stipend total_compensation } id: None, type: salaried, name: Hours Sal 1797348362543, dept_id: 111, salary: 1000, hours_worked: 5.0, hourly_rate: None, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f14f0  session: 0x10e6319d0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,544 - logic_logger - INFO
-..Employee[None] {server aggregate_defaults: commission_total order_count } id: None, type: salaried, name: Hours Sal 1797348362543, dept_id: 111, salary: 1000, hours_worked: 5.0, hourly_rate: None, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f14f0  session: 0x10e6319d0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,544 - logic_logger - INFO
-..Employee[None] {Formula total_compensation} id: None, type: salaried, name: Hours Sal 1797348362543, dept_id: 111, salary: 1000, hours_worked: 5.0, hourly_rate: None, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 1000  row: 0x10e5f14f0  session: 0x10e6319d0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,544 - logic_logger - INFO
-....Department[111] {Update - Adjusting dept: total_salary} id: 111, name: Dept 1797348362540, budget: 1000000.00, total_salary:  [0.00-->] 1000.00  row: 0x10e621940  session: 0x10e6319d0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,544 - logic_logger - INFO
-..Employee[None] {Constraint Failure: hours_worked and hourly_rate apply only to hourly employees} id: None, type: salaried, name: Hours Sal 1797348362543, dept_id: 111, salary: 1000, hours_worked: 5.0, hourly_rate: None, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 1000  row: 0x10e5f14f0  session: 0x10e6319d0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,545 - logic_logger - INFO
-
-```
-</details>
-
-&nbsp;
-&nbsp;
-
-### Feature: Military Employees  
-
-&nbsp;
-&nbsp;
-
-#### Scenario: Military stipend is service_years times 100 ✅ (0.01 s)
-&emsp;  Scenario: Military stipend is service_years times 100  
-&emsp;&emsp;    Given a department with budget 1000000  
-&emsp;&emsp;    When an employee of type salaried is created with name="Mil Emp" salary=50000 military="yes" branch="Navy" rank="Captain" service_years=8  
-&emsp;&emsp;    Then the employee military_stipend is 800  
-&emsp;&emsp;    And the employee total_compensation is 50800  
-
-<details markdown>
-<summary>Rules exercised and logic log (1 transaction)</summary>
-
-
-&nbsp;
-&nbsp;
-
-
-**Rules Used** in Scenario: Military stipend is service_years times 100
-```
-  Department  
-    1. Derive Department.total_salary as Sum(Employee.salary Where  - None)  
-  Employee  
-    2. Derive Employee.union_dues as Formula (2): <function>  
-    3. Derive Employee.salary as Formula (1): <function>  
-    4. Derive Employee.military_stipend as Formula (3): <function>  
-    5. Derive Employee.total_compensation as Formula (4): as_expression=lambda row: row.salary + row.milita [...]  
-```
-**Logic Log** in Scenario: Military stipend is service_years times 100 (1 transaction)
-```
-Logic Phase:		ROW LOGIC		(session=0x10e631bf0) (sqlalchemy before_flush)			 - 2026-12-15 07:26:02,551 - logic_logger - INFO
-..Employee[None] {Insert - client} id: None, type: salaried, name: Mil Emp 1797348362550, dept_id: 112, salary: 50000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: None, base_salary: None, commission_total: None, order_count: None, military: yes, branch: Navy, rank: Captain, service_years: 8, military_stipend: None, total_compensation: None  row: 0x10e5f3110  session: 0x10e631bf0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,551 - logic_logger - INFO
-..Employee[None] {server_defaults: union_dues commission_total order_count military_stipend total_compensation } id: None, type: salaried, name: Mil Emp 1797348362550, dept_id: 112, salary: 50000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: yes, branch: Navy, rank: Captain, service_years: 8, military_stipend: 0, total_compensation: 0  row: 0x10e5f3110  session: 0x10e631bf0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,551 - logic_logger - INFO
-..Employee[None] {server aggregate_defaults: commission_total order_count } id: None, type: salaried, name: Mil Emp 1797348362550, dept_id: 112, salary: 50000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: yes, branch: Navy, rank: Captain, service_years: 8, military_stipend: 0, total_compensation: 0  row: 0x10e5f3110  session: 0x10e631bf0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,551 - logic_logger - INFO
-..Employee[None] {Formula military_stipend} id: None, type: salaried, name: Mil Emp 1797348362550, dept_id: 112, salary: 50000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: yes, branch: Navy, rank: Captain, service_years: 8, military_stipend: 800.00, total_compensation: 0  row: 0x10e5f3110  session: 0x10e631bf0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,552 - logic_logger - INFO
-..Employee[None] {Formula total_compensation} id: None, type: salaried, name: Mil Emp 1797348362550, dept_id: 112, salary: 50000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: yes, branch: Navy, rank: Captain, service_years: 8, military_stipend: 800.00, total_compensation: 50800.00  row: 0x10e5f3110  session: 0x10e631bf0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,552 - logic_logger - INFO
-....Department[112] {Update - Adjusting dept: total_salary} id: 112, name: Dept 1797348362548, budget: 1000000.00, total_salary:  [0.00-->] 50000.00  row: 0x10e74d7f0  session: 0x10e631bf0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,552 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10e631bf0)   										 - 2026-12-15 07:26:02,552 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e631bf0)   										 - 2026-12-15 07:26:02,553 - logic_logger - INFO
-
-```
-</details>
-
-&nbsp;
-&nbsp;
-
-#### Scenario: Stipend follows a change of service_years ✅ (0.01 s)
-&emsp;  Scenario: Stipend follows a change of service_years  
-&emsp;&emsp;    Given a department with budget 1000000  
-&emsp;&emsp;    And an employee of type salaried with name="Mil Years" salary=50000 military="yes" branch="Army" rank="Major" service_years=8  
-&emsp;&emsp;    When the employee service_years is changed to 10  
-&emsp;&emsp;    Then the employee military_stipend is 1000  
-&emsp;&emsp;    And the employee total_compensation is 51000  
-
-<details markdown>
-<summary>Rules exercised and logic log (2 transactions)</summary>
-
-
-&nbsp;
-&nbsp;
-
-
-**Rules Used** in Scenario: Stipend follows a change of service_years
-```
-  Department  
-    1. Derive Department.total_salary as Sum(Employee.salary Where  - None)  
-  Employee  
-    2. Derive Employee.union_dues as Formula (2): <function>  
-    3. Derive Employee.salary as Formula (1): <function>  
-    4. Derive Employee.military_stipend as Formula (3): <function>  
-    5. Derive Employee.total_compensation as Formula (4): as_expression=lambda row: row.salary + row.milita [...]  
-```
-**Logic Log** in Scenario: Stipend follows a change of service_years (2 transactions)
-```
-Logic Phase:		ROW LOGIC		(session=0x10e630490) (sqlalchemy before_flush)			 - 2026-12-15 07:26:02,561 - logic_logger - INFO
-..Employee[None] {Insert - client} id: None, type: salaried, name: Mil Years 1797348362560, dept_id: 113, salary: 50000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: None, base_salary: None, commission_total: None, order_count: None, military: yes, branch: Army, rank: Major, service_years: 8, military_stipend: None, total_compensation: None  row: 0x10e5f32f0  session: 0x10e630490  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,561 - logic_logger - INFO
-..Employee[None] {server_defaults: union_dues commission_total order_count military_stipend total_compensation } id: None, type: salaried, name: Mil Years 1797348362560, dept_id: 113, salary: 50000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: yes, branch: Army, rank: Major, service_years: 8, military_stipend: 0, total_compensation: 0  row: 0x10e5f32f0  session: 0x10e630490  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,561 - logic_logger - INFO
-..Employee[None] {server aggregate_defaults: commission_total order_count } id: None, type: salaried, name: Mil Years 1797348362560, dept_id: 113, salary: 50000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: yes, branch: Army, rank: Major, service_years: 8, military_stipend: 0, total_compensation: 0  row: 0x10e5f32f0  session: 0x10e630490  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,561 - logic_logger - INFO
-..Employee[None] {Formula military_stipend} id: None, type: salaried, name: Mil Years 1797348362560, dept_id: 113, salary: 50000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: yes, branch: Army, rank: Major, service_years: 8, military_stipend: 800.00, total_compensation: 0  row: 0x10e5f32f0  session: 0x10e630490  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,562 - logic_logger - INFO
-..Employee[None] {Formula total_compensation} id: None, type: salaried, name: Mil Years 1797348362560, dept_id: 113, salary: 50000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: yes, branch: Army, rank: Major, service_years: 8, military_stipend: 800.00, total_compensation: 50800.00  row: 0x10e5f32f0  session: 0x10e630490  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,562 - logic_logger - INFO
-....Department[113] {Update - Adjusting dept: total_salary} id: 113, name: Dept 1797348362558, budget: 1000000.00, total_salary:  [0.00-->] 50000.00  row: 0x10e74da20  session: 0x10e630490  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,562 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10e630490)   										 - 2026-12-15 07:26:02,563 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e630490)   										 - 2026-12-15 07:26:02,563 - logic_logger - INFO
-
-
-Logic Phase:		ROW LOGIC		(session=0x10e632250) (sqlalchemy before_flush)			 - 2026-12-15 07:26:02,565 - logic_logger - INFO
-..Employee[92] {Update - client} id: 92, type: salaried, name: Mil Years 1797348362560, dept_id: 113, salary: 50000.00, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary: None, commission_total: 0.00, order_count: 0, military: yes, branch: Army, rank: Major, service_years:  [8-->] 10, military_stipend: 800.00, total_compensation: 50800.00  row: 0x10e5f34d0  session: 0x10e632250  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,565 - logic_logger - INFO
-..Employee[92] {Prune Formula: salary [['type', 'hours_worked', 'hourly_rate', 'base_salary', 'commission_total', 'salary']]} id: 92, type: salaried, name: Mil Years 1797348362560, dept_id: 113, salary: 50000.00, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary: None, commission_total: 0.00, order_count: 0, military: yes, branch: Army, rank: Major, service_years:  [8-->] 10, military_stipend: 800.00, total_compensation: 50800.00  row: 0x10e5f34d0  session: 0x10e632250  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,565 - logic_logger - INFO
-..Employee[92] {Prune Formula: union_dues [['type', 'hours_worked', 'union', 'union.dues_rate']]} id: 92, type: salaried, name: Mil Years 1797348362560, dept_id: 113, salary: 50000.00, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary: None, commission_total: 0.00, order_count: 0, military: yes, branch: Army, rank: Major, service_years:  [8-->] 10, military_stipend: 800.00, total_compensation: 50800.00  row: 0x10e5f34d0  session: 0x10e632250  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,565 - logic_logger - INFO
-..Employee[92] {Formula military_stipend} id: 92, type: salaried, name: Mil Years 1797348362560, dept_id: 113, salary: 50000.00, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary: None, commission_total: 0.00, order_count: 0, military: yes, branch: Army, rank: Major, service_years:  [8-->] 10, military_stipend:  [800.00-->] 1000.00, total_compensation: 50800.00  row: 0x10e5f34d0  session: 0x10e632250  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,566 - logic_logger - INFO
-..Employee[92] {Formula total_compensation} id: 92, type: salaried, name: Mil Years 1797348362560, dept_id: 113, salary: 50000.00, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary: None, commission_total: 0.00, order_count: 0, military: yes, branch: Army, rank: Major, service_years:  [8-->] 10, military_stipend:  [800.00-->] 1000.00, total_compensation:  [50800.00-->] 51000.00  row: 0x10e5f34d0  session: 0x10e632250  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,566 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10e632250)   										 - 2026-12-15 07:26:02,566 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e632250)   										 - 2026-12-15 07:26:02,566 - logic_logger - INFO
-
-```
-</details>
-
-&nbsp;
-&nbsp;
-
-#### Scenario: Leaving the military removes the stipend ✅ (0.01 s)
-&emsp;  Scenario: Leaving the military removes the stipend  
-&emsp;&emsp;    Given a department with budget 1000000  
-&emsp;&emsp;    And an employee of type salaried with name="Mil Leave" salary=50000 military="yes" branch="Marines" rank="Sergeant" service_years=4  
-&emsp;&emsp;    When the employee leaves the military  
-&emsp;&emsp;    Then the employee military_stipend is 0  
-&emsp;&emsp;    And the employee total_compensation is 50000  
-
-<details markdown>
-<summary>Rules exercised and logic log (2 transactions)</summary>
-
-
-&nbsp;
-&nbsp;
-
-
-**Rules Used** in Scenario: Leaving the military removes the stipend
-```
-  Department  
-    1. Derive Department.total_salary as Sum(Employee.salary Where  - None)  
-  Employee  
-    2. Derive Employee.union_dues as Formula (2): <function>  
-    3. Derive Employee.salary as Formula (1): <function>  
-    4. Derive Employee.military_stipend as Formula (3): <function>  
-    5. Derive Employee.total_compensation as Formula (4): as_expression=lambda row: row.salary + row.milita [...]  
-```
-**Logic Log** in Scenario: Leaving the military removes the stipend (2 transactions)
-```
-Logic Phase:		ROW LOGIC		(session=0x10e6327a0) (sqlalchemy before_flush)			 - 2026-12-15 07:26:02,575 - logic_logger - INFO
-..Employee[None] {Insert - client} id: None, type: salaried, name: Mil Leave 1797348362574, dept_id: 114, salary: 50000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: None, base_salary: None, commission_total: None, order_count: None, military: yes, branch: Marines, rank: Sergeant, service_years: 4, military_stipend: None, total_compensation: None  row: 0x10e5f35c0  session: 0x10e6327a0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,575 - logic_logger - INFO
-..Employee[None] {server_defaults: union_dues commission_total order_count military_stipend total_compensation } id: None, type: salaried, name: Mil Leave 1797348362574, dept_id: 114, salary: 50000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: yes, branch: Marines, rank: Sergeant, service_years: 4, military_stipend: 0, total_compensation: 0  row: 0x10e5f35c0  session: 0x10e6327a0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,575 - logic_logger - INFO
-..Employee[None] {server aggregate_defaults: commission_total order_count } id: None, type: salaried, name: Mil Leave 1797348362574, dept_id: 114, salary: 50000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: yes, branch: Marines, rank: Sergeant, service_years: 4, military_stipend: 0, total_compensation: 0  row: 0x10e5f35c0  session: 0x10e6327a0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,575 - logic_logger - INFO
-..Employee[None] {Formula military_stipend} id: None, type: salaried, name: Mil Leave 1797348362574, dept_id: 114, salary: 50000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: yes, branch: Marines, rank: Sergeant, service_years: 4, military_stipend: 400.00, total_compensation: 0  row: 0x10e5f35c0  session: 0x10e6327a0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,576 - logic_logger - INFO
-..Employee[None] {Formula total_compensation} id: None, type: salaried, name: Mil Leave 1797348362574, dept_id: 114, salary: 50000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: yes, branch: Marines, rank: Sergeant, service_years: 4, military_stipend: 400.00, total_compensation: 50400.00  row: 0x10e5f35c0  session: 0x10e6327a0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,576 - logic_logger - INFO
-....Department[114] {Update - Adjusting dept: total_salary} id: 114, name: Dept 1797348362571, budget: 1000000.00, total_salary:  [0.00-->] 50000.00  row: 0x10e4bbd20  session: 0x10e6327a0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,576 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10e6327a0)   										 - 2026-12-15 07:26:02,577 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e6327a0)   										 - 2026-12-15 07:26:02,577 - logic_logger - INFO
-
-
-Logic Phase:		ROW LOGIC		(session=0x10e4c2470) (sqlalchemy before_flush)			 - 2026-12-15 07:26:02,579 - logic_logger - INFO
-..Employee[93] {Update - client} id: 93, type: salaried, name: Mil Leave 1797348362574, dept_id: 114, salary: 50000.00, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary: None, commission_total: 0.00, order_count: 0, military:  [yes-->] no, branch:  [Marines-->] None, rank:  [Sergeant-->] None, service_years:  [4-->] None, military_stipend: 400.00, total_compensation: 50400.00  row: 0x10e5f33e0  session: 0x10e4c2470  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,580 - logic_logger - INFO
-..Employee[93] {Prune Formula: salary [['type', 'hours_worked', 'hourly_rate', 'base_salary', 'commission_total', 'salary']]} id: 93, type: salaried, name: Mil Leave 1797348362574, dept_id: 114, salary: 50000.00, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary: None, commission_total: 0.00, order_count: 0, military:  [yes-->] no, branch:  [Marines-->] None, rank:  [Sergeant-->] None, service_years:  [4-->] None, military_stipend: 400.00, total_compensation: 50400.00  row: 0x10e5f33e0  session: 0x10e4c2470  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,580 - logic_logger - INFO
-..Employee[93] {Prune Formula: union_dues [['type', 'hours_worked', 'union', 'union.dues_rate']]} id: 93, type: salaried, name: Mil Leave 1797348362574, dept_id: 114, salary: 50000.00, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary: None, commission_total: 0.00, order_count: 0, military:  [yes-->] no, branch:  [Marines-->] None, rank:  [Sergeant-->] None, service_years:  [4-->] None, military_stipend: 400.00, total_compensation: 50400.00  row: 0x10e5f33e0  session: 0x10e4c2470  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,580 - logic_logger - INFO
-..Employee[93] {Formula military_stipend} id: 93, type: salaried, name: Mil Leave 1797348362574, dept_id: 114, salary: 50000.00, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary: None, commission_total: 0.00, order_count: 0, military:  [yes-->] no, branch:  [Marines-->] None, rank:  [Sergeant-->] None, service_years:  [4-->] None, military_stipend:  [400.00-->] 0, total_compensation: 50400.00  row: 0x10e5f33e0  session: 0x10e4c2470  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,580 - logic_logger - INFO
-..Employee[93] {Formula total_compensation} id: 93, type: salaried, name: Mil Leave 1797348362574, dept_id: 114, salary: 50000.00, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0.00, base_salary: None, commission_total: 0.00, order_count: 0, military:  [yes-->] no, branch:  [Marines-->] None, rank:  [Sergeant-->] None, service_years:  [4-->] None, military_stipend:  [400.00-->] 0, total_compensation:  [50400.00-->] 50000.00  row: 0x10e5f33e0  session: 0x10e4c2470  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,580 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10e4c2470)   										 - 2026-12-15 07:26:02,580 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e4c2470)   										 - 2026-12-15 07:26:02,581 - logic_logger - INFO
-
-```
-</details>
-
-&nbsp;
-&nbsp;
-
-#### Scenario: Non-military total compensation equals salary ✅ (0.01 s)
-&emsp;  Scenario: Non-military total compensation equals salary  
-&emsp;&emsp;    Given a department with budget 1000000  
-&emsp;&emsp;    When an employee of type salaried is created with name="Civ Emp" salary=50000  
-&emsp;&emsp;    Then the employee total_compensation is 50000  
-
-<details markdown>
-<summary>Rules exercised and logic log (1 transaction)</summary>
-
-
-&nbsp;
-&nbsp;
-
-
-**Rules Used** in Scenario: Non-military total compensation equals salary
-```
-  Department  
-    1. Derive Department.total_salary as Sum(Employee.salary Where  - None)  
-  Employee  
-    2. Derive Employee.union_dues as Formula (2): <function>  
-    3. Derive Employee.salary as Formula (1): <function>  
-    4. Derive Employee.military_stipend as Formula (3): <function>  
-    5. Derive Employee.total_compensation as Formula (4): as_expression=lambda row: row.salary + row.milita [...]  
-```
-**Logic Log** in Scenario: Non-military total compensation equals salary (1 transaction)
-```
-Logic Phase:		ROW LOGIC		(session=0x10e4c3ac0) (sqlalchemy before_flush)			 - 2026-12-15 07:26:02,588 - logic_logger - INFO
-..Employee[None] {Insert - client} id: None, type: salaried, name: Civ Emp 1797348362588, dept_id: 115, salary: 50000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: None, base_salary: None, commission_total: None, order_count: None, military: None, branch: None, rank: None, service_years: None, military_stipend: None, total_compensation: None  row: 0x10e5f36b0  session: 0x10e4c3ac0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,588 - logic_logger - INFO
-..Employee[None] {server_defaults: union_dues commission_total order_count military_stipend total_compensation } id: None, type: salaried, name: Civ Emp 1797348362588, dept_id: 115, salary: 50000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f36b0  session: 0x10e4c3ac0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,589 - logic_logger - INFO
-..Employee[None] {server aggregate_defaults: commission_total order_count } id: None, type: salaried, name: Civ Emp 1797348362588, dept_id: 115, salary: 50000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f36b0  session: 0x10e4c3ac0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,589 - logic_logger - INFO
-..Employee[None] {Formula total_compensation} id: None, type: salaried, name: Civ Emp 1797348362588, dept_id: 115, salary: 50000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 50000  row: 0x10e5f36b0  session: 0x10e4c3ac0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,589 - logic_logger - INFO
-....Department[115] {Update - Adjusting dept: total_salary} id: 115, name: Dept 1797348362585, budget: 1000000.00, total_salary:  [0.00-->] 50000.00  row: 0x10e6204b0  session: 0x10e4c3ac0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,589 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10e4c3ac0)   										 - 2026-12-15 07:26:02,590 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e4c3ac0)   										 - 2026-12-15 07:26:02,590 - logic_logger - INFO
-
-```
-</details>
-
-&nbsp;
-&nbsp;
-
-#### Scenario: Military total compensation follows a salary change ✅ (0.01 s)
-&emsp;  Scenario: Military total compensation follows a salary change  
-&emsp;&emsp;    Given a department with budget 1000000  
-&emsp;&emsp;    And an employee of type hourly with name="Mil Hourly" hours_worked=10 hourly_rate=10 military="yes" branch="Air Force" rank="Airman" service_years=2  
-&emsp;&emsp;    When the employee hours_worked is changed to 20  
-&emsp;&emsp;    Then the employee total_compensation is 400  
-
-<details markdown>
-<summary>Rules exercised and logic log (2 transactions)</summary>
-
-
-&nbsp;
-&nbsp;
-
-
-**Rules Used** in Scenario: Military total compensation follows a salary change
-```
-  Department  
-    1. Derive Department.total_salary as Sum(Employee.salary Where  - None)  
-  Employee  
-    2. Derive Employee.union_dues as Formula (2): <function>  
-    3. Derive Employee.salary as Formula (1): <function>  
-    4. Derive Employee.military_stipend as Formula (3): <function>  
-    5. Derive Employee.total_compensation as Formula (4): as_expression=lambda row: row.salary + row.milita [...]  
-```
-**Logic Log** in Scenario: Military total compensation follows a salary change (2 transactions)
-```
-Logic Phase:		ROW LOGIC		(session=0x10e4c3680) (sqlalchemy before_flush)			 - 2026-12-15 07:26:02,597 - logic_logger - INFO
-..Employee[None] {Insert - client} id: None, type: hourly, name: Mil Hourly 1797348362596, dept_id: 116, salary: None, hours_worked: 10.0, hourly_rate: 10.0, union_id: None, union_dues: None, base_salary: None, commission_total: None, order_count: None, military: yes, branch: Air Force, rank: Airman, service_years: 2, military_stipend: None, total_compensation: None  row: 0x10e5f3890  session: 0x10e4c3680  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,597 - logic_logger - INFO
-..Employee[None] {server_defaults: salary union_dues commission_total order_count military_stipend total_compensation } id: None, type: hourly, name: Mil Hourly 1797348362596, dept_id: 116, salary: 0, hours_worked: 10.0, hourly_rate: 10.0, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: yes, branch: Air Force, rank: Airman, service_years: 2, military_stipend: 0, total_compensation: 0  row: 0x10e5f3890  session: 0x10e4c3680  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,597 - logic_logger - INFO
-..Employee[None] {server aggregate_defaults: commission_total order_count } id: None, type: hourly, name: Mil Hourly 1797348362596, dept_id: 116, salary: 0, hours_worked: 10.0, hourly_rate: 10.0, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: yes, branch: Air Force, rank: Airman, service_years: 2, military_stipend: 0, total_compensation: 0  row: 0x10e5f3890  session: 0x10e4c3680  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,597 - logic_logger - INFO
-..Employee[None] {Formula salary} id: None, type: hourly, name: Mil Hourly 1797348362596, dept_id: 116, salary: 100.00, hours_worked: 10.0, hourly_rate: 10.0, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: yes, branch: Air Force, rank: Airman, service_years: 2, military_stipend: 0, total_compensation: 0  row: 0x10e5f3890  session: 0x10e4c3680  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,598 - logic_logger - INFO
-..Employee[None] {Formula military_stipend} id: None, type: hourly, name: Mil Hourly 1797348362596, dept_id: 116, salary: 100.00, hours_worked: 10.0, hourly_rate: 10.0, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: yes, branch: Air Force, rank: Airman, service_years: 2, military_stipend: 200.00, total_compensation: 0  row: 0x10e5f3890  session: 0x10e4c3680  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,598 - logic_logger - INFO
-..Employee[None] {Formula total_compensation} id: None, type: hourly, name: Mil Hourly 1797348362596, dept_id: 116, salary: 100.00, hours_worked: 10.0, hourly_rate: 10.0, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: yes, branch: Air Force, rank: Airman, service_years: 2, military_stipend: 200.00, total_compensation: 300.00  row: 0x10e5f3890  session: 0x10e4c3680  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,598 - logic_logger - INFO
-....Department[116] {Update - Adjusting dept: total_salary} id: 116, name: Dept 1797348362594, budget: 1000000.00, total_salary:  [0.00-->] 100.00  row: 0x10e621780  session: 0x10e4c3680  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,598 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10e4c3680)   										 - 2026-12-15 07:26:02,599 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e4c3680)   										 - 2026-12-15 07:26:02,599 - logic_logger - INFO
-
-
-Logic Phase:		ROW LOGIC		(session=0x10e4c3bd0) (sqlalchemy before_flush)			 - 2026-12-15 07:26:02,602 - logic_logger - INFO
-..Employee[95] {Update - client} id: 95, type: hourly, name: Mil Hourly 1797348362596, dept_id: 116, salary: 100.00, hours_worked:  [10.0-->] 20.0, hourly_rate: 10.0, union_id: None, union_dues: 0.00, base_salary: None, commission_total: 0.00, order_count: 0, military: yes, branch: Air Force, rank: Airman, service_years: 2, military_stipend: 200.00, total_compensation: 300.00  row: 0x10e5f32f0  session: 0x10e4c3bd0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,602 - logic_logger - INFO
-..Employee[95] {Formula salary} id: 95, type: hourly, name: Mil Hourly 1797348362596, dept_id: 116, salary:  [100.00-->] 200.00, hours_worked:  [10.0-->] 20.0, hourly_rate: 10.0, union_id: None, union_dues: 0.00, base_salary: None, commission_total: 0.00, order_count: 0, military: yes, branch: Air Force, rank: Airman, service_years: 2, military_stipend: 200.00, total_compensation: 300.00  row: 0x10e5f32f0  session: 0x10e4c3bd0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,602 - logic_logger - INFO
-..Employee[95] {Prune Formula: military_stipend [['military', 'service_years']]} id: 95, type: hourly, name: Mil Hourly 1797348362596, dept_id: 116, salary:  [100.00-->] 200.00, hours_worked:  [10.0-->] 20.0, hourly_rate: 10.0, union_id: None, union_dues: 0.00, base_salary: None, commission_total: 0.00, order_count: 0, military: yes, branch: Air Force, rank: Airman, service_years: 2, military_stipend: 200.00, total_compensation: 300.00  row: 0x10e5f32f0  session: 0x10e4c3bd0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,602 - logic_logger - INFO
-..Employee[95] {Formula total_compensation} id: 95, type: hourly, name: Mil Hourly 1797348362596, dept_id: 116, salary:  [100.00-->] 200.00, hours_worked:  [10.0-->] 20.0, hourly_rate: 10.0, union_id: None, union_dues: 0.00, base_salary: None, commission_total: 0.00, order_count: 0, military: yes, branch: Air Force, rank: Airman, service_years: 2, military_stipend: 200.00, total_compensation:  [300.00-->] 400.00  row: 0x10e5f32f0  session: 0x10e4c3bd0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,602 - logic_logger - INFO
-....Department[116] {Update - Adjusting dept: total_salary} id: 116, name: Dept 1797348362594, budget: 1000000.00, total_salary:  [100.00-->] 200.00  row: 0x10e6216a0  session: 0x10e4c3bd0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,602 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10e4c3bd0)   										 - 2026-12-15 07:26:02,603 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e4c3bd0)   										 - 2026-12-15 07:26:02,603 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x109de98c0, at=21:59:58.563, user=u2, request=POST /api/Employee/) (sqlalchemy before_flush)			 - 2026-12-30 21:59:58,563 - logic_logger - INFO
+..Employee[None] {Insert - client} name: Emp 1798696798562134000-67, dept_id: 31, type: salaried, salary: 3000, branch: Navy  (+13 not shown)
+..Employee[None] {server_defaults: union_dues commission_total order_count military military_stipend total_compensation } name: Emp 1798696798562134000-67, dept_id: 31, type: salaried, salary: 3000, union_dues: 0, commission_total: 0, order_count: 0, military: no, branch: Navy, military_stipend: 0, total_compensation: 0  (+7 not shown)
+..Employee[None] {server aggregate_defaults: commission_total order_count } name: Emp 1798696798562134000-67, dept_id: 31, type: salaried, salary: 3000, union_dues: 0, commission_total: 0, order_count: 0, military: no, branch: Navy, military_stipend: 0, total_compensation: 0  (+7 not shown)
+..Employee[None] {Formula total_compensation} name: Emp 1798696798562134000-67, dept_id: 31, type: salaried, salary: 3000, union_dues: 0, commission_total: 0, order_count: 0, military: no, branch: Navy, military_stipend: 0, total_compensation: 3000  (+7 not shown)
+....Department[31] {Update - Adjusting dept: total_salary} id: 31, name: Dept 1798696798558787000-66, budget: 100000.00, total_salary:  [0.00-->] 3000.00  row: 0x109cb6510  session: 0x109de98c0  ins_upd_dlt: upd, initial: upd - 2026-12-30 21:59:58,564 - logic_logger - INFO
+..Employee[None] {Constraint Failure (Employee.military_columns): Only military employees have a branch, rank and service years} name: Emp 1798696798562134000-67, dept_id: 31, type: salaried, salary: 3000, union_dues: 0, commission_total: 0, order_count: 0, military: no, branch: Navy, military_stipend: 0, total_compensation: 3000  (+7 not shown)
 
 ```
 </details>
@@ -2519,9 +2160,10 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e4c3bd0)   										 - 2026-12-15 
 
 #### Scenario: Unknown branch is rejected ✅ (0.01 s)
 &emsp;  Scenario: Unknown branch is rejected  
-&emsp;&emsp;    Given a department with budget 1000000  
-&emsp;&emsp;    When an employee of type salaried is created with name="Bad Branch" salary=1000 military="yes" branch="Space Force" rank="Cadet" service_years=1  
-&emsp;&emsp;    Then the request is rejected with "must be Army, Navy"  
+&emsp;&emsp;    Given logged in as u2  
+&emsp;&emsp;    And a Department with budget 100000  
+&emsp;&emsp;    When a salaried Employee is added with salary=3000,military=yes,branch=Space,rank=Captain,service_years=2  
+&emsp;&emsp;    Then it is rejected with "Branch must be"  
 
 <details markdown>
 <summary>Rules exercised and logic log (1 transaction)</summary>
@@ -2536,111 +2178,29 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10e4c3bd0)   										 - 2026-12-15 
   Department  
     1. Derive Department.total_salary as Sum(Employee.salary Where  - None)  
   Employee  
-    2. Derive Employee.union_dues as Formula (2): <function>  
-    3. Derive Employee.salary as Formula (1): <function>  
-    4. Derive Employee.military_stipend as Formula (3): <function>  
-    5. Derive Employee.total_compensation as Formula (4): as_expression=lambda row: row.salary + row.milita [...]  
-    6. Constraint Function: None  
+    2. Derive Employee.salary as Formula (1): <function>  
+    3. Derive Employee.union_dues as Formula (2): Rule.formula(derive=models.Employee.union_dues, a [...]  
+    4. Derive Employee.total_compensation as Formula (4): Rule.formula(derive=models.Employee.total_compens [...]  
+    5. Derive Employee.military_stipend as Formula (3): Rule.formula(derive=models.Employee.military_stip [...]  
+    6. Constraint Employee.valid_branch  
 ```
 **Logic Log** in Scenario: Unknown branch is rejected (1 transaction)
 ```
-Logic Phase:		ROW LOGIC		(session=0x10e632360) (sqlalchemy before_flush)			 - 2026-12-15 07:26:02,610 - logic_logger - INFO
-..Employee[None] {Insert - client} id: None, type: salaried, name: Bad Branch 1797348362610, dept_id: 117, salary: 1000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: None, base_salary: None, commission_total: None, order_count: None, military: yes, branch: Space Force, rank: Cadet, service_years: 1, military_stipend: None, total_compensation: None  row: 0x10e5f37a0  session: 0x10e632360  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,611 - logic_logger - INFO
-..Employee[None] {server_defaults: union_dues commission_total order_count military_stipend total_compensation } id: None, type: salaried, name: Bad Branch 1797348362610, dept_id: 117, salary: 1000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: yes, branch: Space Force, rank: Cadet, service_years: 1, military_stipend: 0, total_compensation: 0  row: 0x10e5f37a0  session: 0x10e632360  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,611 - logic_logger - INFO
-..Employee[None] {server aggregate_defaults: commission_total order_count } id: None, type: salaried, name: Bad Branch 1797348362610, dept_id: 117, salary: 1000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: yes, branch: Space Force, rank: Cadet, service_years: 1, military_stipend: 0, total_compensation: 0  row: 0x10e5f37a0  session: 0x10e632360  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,611 - logic_logger - INFO
-..Employee[None] {Formula military_stipend} id: None, type: salaried, name: Bad Branch 1797348362610, dept_id: 117, salary: 1000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: yes, branch: Space Force, rank: Cadet, service_years: 1, military_stipend: 100.00, total_compensation: 0  row: 0x10e5f37a0  session: 0x10e632360  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,611 - logic_logger - INFO
-..Employee[None] {Formula total_compensation} id: None, type: salaried, name: Bad Branch 1797348362610, dept_id: 117, salary: 1000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: yes, branch: Space Force, rank: Cadet, service_years: 1, military_stipend: 100.00, total_compensation: 1100.00  row: 0x10e5f37a0  session: 0x10e632360  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,611 - logic_logger - INFO
-....Department[117] {Update - Adjusting dept: total_salary} id: 117, name: Dept 1797348362607, budget: 1000000.00, total_salary:  [0.00-->] 1000.00  row: 0x10e621240  session: 0x10e632360  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,611 - logic_logger - INFO
-..Employee[None] {Constraint Failure: branch (Space Force) must be Army, Navy, Air Force, Marines or Coast Guard} id: None, type: salaried, name: Bad Branch 1797348362610, dept_id: 117, salary: 1000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: yes, branch: Space Force, rank: Cadet, service_years: 1, military_stipend: 100.00, total_compensation: 1100.00  row: 0x10e5f37a0  session: 0x10e632360  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,612 - logic_logger - INFO
-
-```
-</details>
-
-&nbsp;
-&nbsp;
-
-#### Scenario: Military columns on a non-military employee are rejected ✅ (0.01 s)
-&emsp;  Scenario: Military columns on a non-military employee are rejected  
-&emsp;&emsp;    Given a department with budget 1000000  
-&emsp;&emsp;    When an employee of type salaried is created with name="Civ Branch" salary=1000 branch="Navy"  
-&emsp;&emsp;    Then the request is rejected with "apply only to military employees"  
-
-<details markdown>
-<summary>Rules exercised and logic log (1 transaction)</summary>
-
-
-&nbsp;
-&nbsp;
-
-
-**Rules Used** in Scenario: Military columns on a non-military employee are rejected
-```
-  Department  
-    1. Derive Department.total_salary as Sum(Employee.salary Where  - None)  
-  Employee  
-    2. Derive Employee.union_dues as Formula (2): <function>  
-    3. Derive Employee.salary as Formula (1): <function>  
-    4. Derive Employee.military_stipend as Formula (3): <function>  
-    5. Derive Employee.total_compensation as Formula (4): as_expression=lambda row: row.salary + row.milita [...]  
-    6. Constraint Function: None  
-```
-**Logic Log** in Scenario: Military columns on a non-military employee are rejected (1 transaction)
-```
-Logic Phase:		ROW LOGIC		(session=0x10e6316a0) (sqlalchemy before_flush)			 - 2026-12-15 07:26:02,618 - logic_logger - INFO
-..Employee[None] {Insert - client} id: None, type: salaried, name: Civ Branch 1797348362617, dept_id: 118, salary: 1000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: None, base_salary: None, commission_total: None, order_count: None, military: None, branch: Navy, rank: None, service_years: None, military_stipend: None, total_compensation: None  row: 0x10e5f3020  session: 0x10e6316a0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,618 - logic_logger - INFO
-..Employee[None] {server_defaults: union_dues commission_total order_count military_stipend total_compensation } id: None, type: salaried, name: Civ Branch 1797348362617, dept_id: 118, salary: 1000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: Navy, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f3020  session: 0x10e6316a0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,618 - logic_logger - INFO
-..Employee[None] {server aggregate_defaults: commission_total order_count } id: None, type: salaried, name: Civ Branch 1797348362617, dept_id: 118, salary: 1000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: Navy, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f3020  session: 0x10e6316a0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,618 - logic_logger - INFO
-..Employee[None] {Formula total_compensation} id: None, type: salaried, name: Civ Branch 1797348362617, dept_id: 118, salary: 1000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: Navy, rank: None, service_years: None, military_stipend: 0, total_compensation: 1000  row: 0x10e5f3020  session: 0x10e6316a0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,618 - logic_logger - INFO
-....Department[118] {Update - Adjusting dept: total_salary} id: 118, name: Dept 1797348362614, budget: 1000000.00, total_salary:  [0.00-->] 1000.00  row: 0x10e621a90  session: 0x10e6316a0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,619 - logic_logger - INFO
-..Employee[None] {Constraint Failure: branch, rank and service_years apply only to military employees} id: None, type: salaried, name: Civ Branch 1797348362617, dept_id: 118, salary: 1000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: None, branch: Navy, rank: None, service_years: None, military_stipend: 0, total_compensation: 1000  row: 0x10e5f3020  session: 0x10e6316a0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,619 - logic_logger - INFO
-
-```
-</details>
-
-&nbsp;
-&nbsp;
-
-#### Scenario: Unknown military value is rejected ✅ (0.01 s)
-&emsp;  Scenario: Unknown military value is rejected  
-&emsp;&emsp;    Given a department with budget 1000000  
-&emsp;&emsp;    When an employee of type salaried is created with name="Bad Mil" salary=1000 military="maybe"  
-&emsp;&emsp;    Then the request is rejected with "military must be yes or no"  
-
-<details markdown>
-<summary>Rules exercised and logic log (1 transaction)</summary>
-
-
-&nbsp;
-&nbsp;
-
-
-**Rules Used** in Scenario: Unknown military value is rejected
-```
-  Department  
-    1. Derive Department.total_salary as Sum(Employee.salary Where  - None)  
-  Employee  
-    2. Derive Employee.union_dues as Formula (2): <function>  
-    3. Derive Employee.salary as Formula (1): <function>  
-    4. Constraint Employee._military_valid Function: _military_valid  
-    5. Derive Employee.military_stipend as Formula (3): <function>  
-    6. Derive Employee.total_compensation as Formula (4): as_expression=lambda row: row.salary + row.milita [...]  
-```
-**Logic Log** in Scenario: Unknown military value is rejected (1 transaction)
-```
-Logic Phase:		ROW LOGIC		(session=0x10e6317b0) (sqlalchemy before_flush)			 - 2026-12-15 07:26:02,625 - logic_logger - INFO
-..Employee[None] {Insert - client} id: None, type: salaried, name: Bad Mil 1797348362624, dept_id: 119, salary: 1000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: None, base_salary: None, commission_total: None, order_count: None, military: maybe, branch: None, rank: None, service_years: None, military_stipend: None, total_compensation: None  row: 0x10e5f1c70  session: 0x10e6317b0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,625 - logic_logger - INFO
-..Employee[None] {server_defaults: union_dues commission_total order_count military_stipend total_compensation } id: None, type: salaried, name: Bad Mil 1797348362624, dept_id: 119, salary: 1000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: maybe, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f1c70  session: 0x10e6317b0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,625 - logic_logger - INFO
-..Employee[None] {server aggregate_defaults: commission_total order_count } id: None, type: salaried, name: Bad Mil 1797348362624, dept_id: 119, salary: 1000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: maybe, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10e5f1c70  session: 0x10e6317b0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,625 - logic_logger - INFO
-..Employee[None] {Formula total_compensation} id: None, type: salaried, name: Bad Mil 1797348362624, dept_id: 119, salary: 1000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: maybe, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 1000  row: 0x10e5f1c70  session: 0x10e6317b0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,625 - logic_logger - INFO
-....Department[119] {Update - Adjusting dept: total_salary} id: 119, name: Dept 1797348362622, budget: 1000000.00, total_salary:  [0.00-->] 1000.00  row: 0x10e74d240  session: 0x10e6317b0  ins_upd_dlt: upd, initial: upd - 2026-12-15 07:26:02,626 - logic_logger - INFO
-..Employee[None] {Constraint Failure (Employee._military_valid): military must be yes or no} id: None, type: salaried, name: Bad Mil 1797348362624, dept_id: 119, salary: 1000, hours_worked: None, hourly_rate: None, union_id: None, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: maybe, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 1000  row: 0x10e5f1c70  session: 0x10e6317b0  ins_upd_dlt: ins, initial: ins - 2026-12-15 07:26:02,626 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x109dea250, at=21:59:58.573, user=u2, request=POST /api/Employee/) (sqlalchemy before_flush)			 - 2026-12-30 21:59:58,574 - logic_logger - INFO
+..Employee[None] {Insert - client} name: Emp 1798696798572628000-69, dept_id: 32, type: salaried, salary: 3000, military: yes, branch: Space, rank: Captain, service_years: 2  (+10 not shown)
+..Employee[None] {server_defaults: union_dues commission_total order_count military_stipend total_compensation } name: Emp 1798696798572628000-69, dept_id: 32, type: salaried, salary: 3000, union_dues: 0, commission_total: 0, order_count: 0, military: yes, branch: Space, rank: Captain, service_years: 2, military_stipend: 0, total_compensation: 0  (+5 not shown)
+..Employee[None] {server aggregate_defaults: commission_total order_count } name: Emp 1798696798572628000-69, dept_id: 32, type: salaried, salary: 3000, union_dues: 0, commission_total: 0, order_count: 0, military: yes, branch: Space, rank: Captain, service_years: 2, military_stipend: 0, total_compensation: 0  (+5 not shown)
+..Employee[None] {Formula military_stipend} name: Emp 1798696798572628000-69, dept_id: 32, type: salaried, salary: 3000, union_dues: 0, commission_total: 0, order_count: 0, military: yes, branch: Space, rank: Captain, service_years: 2, military_stipend: 200.00, total_compensation: 0  (+5 not shown)
+..Employee[None] {Formula total_compensation} name: Emp 1798696798572628000-69, dept_id: 32, type: salaried, salary: 3000, union_dues: 0, commission_total: 0, order_count: 0, military: yes, branch: Space, rank: Captain, service_years: 2, military_stipend: 200.00, total_compensation: 3200.00  (+5 not shown)
+....Department[32] {Update - Adjusting dept: total_salary} id: 32, name: Dept 1798696798569445000-68, budget: 100000.00, total_salary:  [0.00-->] 3000.00  row: 0x109e88a60  session: 0x109dea250  ins_upd_dlt: upd, initial: upd - 2026-12-30 21:59:58,574 - logic_logger - INFO
+..Employee[None] {Constraint Failure (Employee.valid_branch): Branch must be Army, Navy, Air Force, Marines or Coast Guard, not Space} name: Emp 1798696798572628000-69, dept_id: 32, type: salaried, salary: 3000, union_dues: 0, commission_total: 0, order_count: 0, military: yes, branch: Space, rank: Captain, service_years: 2, military_stipend: 200.00, total_compensation: 3200.00  (+5 not shown)
 
 ```
 </details>
 
 &nbsp;&nbsp;  
-/Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/samples/data_modeling/demo_emp_types/test/api_logic_server_behave/behave_run.py completed at December 15, 2026 07:26:02  
-Behave run time: 0.517 s  
+/Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/trial_emp_types_ir/test/api_logic_server_behave/behave_run.py completed at December 30, 2026 21:59:58  
+Behave run time: 0.700 s  
 
 </details>
 
@@ -2653,14 +2213,13 @@ Behave run time: 0.517 s
 
 | Item | Value |
 |---|---|
-| Generated | December 15, 2026 09:44 |
-| Generator | `requirements_traceability_report.py` 2.41 |
-| Report text from | reports/Requirements Traceability Report Template.md (sha256 41a5610aa4f5) |
-| Tests last ran | December 15, 2026 07:26 |
+| Generated | December 30, 2026 22:04 |
+| Generator | `requirements_traceability_report.py` 2.45 |
+| Report text from | reports/Requirements Traceability Report Template.md (sha256 9cb7ea3d8f0e) |
+| Tests last ran | December 30, 2026 22:04 |
 | Project | demo_emp_types |
-| Source commit | d0273b60 (uncommitted changes) |
-| Project created | November 07, 2026 16:48:14 |
-| Requirement files read | `docs/requirements/commissioned_employees/requirements.md` (sha256 803ea47d)<br>`docs/requirements/department_budget/requirements.md` (sha256 5fb1d5be)<br>`docs/requirements/employee_types/requirements.md` (sha256 e1db62b0)<br>`docs/requirements/hourly_employees/requirements.md` (sha256 cbcf40c7)<br>`docs/requirements/military_employees/requirements.md` (sha256 84868c7a) |
+| Project created | December 30, 2026 21:51:10 |
+| Requirement files read | `docs/requirements/department_budget/requirements.md` (sha256 a2d9e925)<br>`docs/requirements/employee_pay/requirements.md` (sha256 bcef22bb)<br>`docs/requirements/military_compensation/requirements.md` (sha256 bd32af9a) |
 | Regenerate | `python requirements_traceability_report.py run`, from `test/api_logic_server_behave` |
 
 _The report is derived from the project's files and the last test run; nothing in it is stored anywhere else, so regenerating it always reflects the project as it is now._
