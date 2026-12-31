@@ -217,7 +217,7 @@ function prompt() {                                  // the whole prompt: light 
   const [intro, reqs, steps] = SRC.prompt.replace(/^# .*$/m, '').split(/^## .*$/m);
   const body = reqs.trim().split(/\n(?=\*\*)/).map(part => { const kind = KINDS[part.match(/^\*\*(.+?):?\*\*/)?.[1]] || '';
     return `<div class="part ${kind}">${kind ? chip(kind) + ' ' : ''}${list(part)}</div>` }).join('');
-  return `<h2>What you write: one page</h2><p>${md(intro.trim())}</p>${body}<h2>Build steps</h2><div class="part">${list(steps)}</div>`;
+  return `<h2>This is the prompt: one page</h2><p>${md(intro.trim())}</p>${body}<h2>Build steps</h2><div class="part">${list(steps)}</div>`;
 }
 function ruleText(file, key) {                       // the whole rule, even when it is written over several lines
   const lines = SRC[file].split('\n'), i = lines.findIndex(l => l.includes(key) && l.includes('Rule.')); if (i < 0) return key + ': not found in ' + file;
@@ -296,7 +296,7 @@ const message = () => rules('One more rule: tell the shipping company (app_integ
 /* the pages: the key ideas, one per page, in about 3 minutes. The detail is in walkthrough.md */
 const BEATS = [
   { stop: 'Welcome', title: 'From one page to a running system', full: true, doc: prompt, next: 'Start', leave: begin,
-    text: () => `<p><b>This page is all you write.</b> We call it Executable Requirements.</p><p>From it, you get a running system: database, business logic, <b>security</b>, screens, API <b>and messaging</b>.</p><p>It asks for three kinds of logic:</p>
+    text: () => `<p><b>This prompt is all you write.</b> We call it Executable Requirements.</p><p>From it, you get a running system: database, business logic, <b>security</b>, screens, API <b>and messaging</b>.</p><p>It asks for three kinds of logic:</p>
       <p>${chip('transaction')} What must be true.</p><p>${chip('process')} Who does what next.</p><p>${chip('integration')} Telling other systems.</p><p><b>Sit back: the demo presses the buttons.</b> You can, too: it's live.</p>` },
   { stop: 'Step 1 of 4', kind: 'transaction', title: '1. Requirements become rules', ...CREDIT_TABLES, doc: CODE, docWhenDone: true, file: true, next: 'Show me the rules',
     enter: async () => {                             // the Order through the API, as sam (quick); its Item in the app, to watch the rules work
@@ -320,7 +320,7 @@ const BEATS = [
   { stop: 'Step 2 of 4', kind: 'transaction', title: '2. How it works', ...CREDIT_TABLES, doc: trusted, tall: true, done: true,
     text: () => `<div class="see"><span class="kta">You can trust the rules: the engine guarantees they run.</span></div><p><b>No AI is running here.</b> The same change gets the same result, every time.</p><p class="kta">But what about the AI that <i>wrote</i> them?</p>${talk('<p><b>Let\'s ask AI.</b></p><p>It filled in gaps you left. See what it decided, and what you should check.</p>', 'what did AI decide for me?')}` },
   { stop: 'Step 3 of 4', kind: 'transaction', title: '3. A month later, the business changes', ...CREDIT_TABLES, full: true, doc: agent, done: true,
-    text: () => `<div class="see"><span class="kta">You just change the requirement.</span></div><p>The left shows a real conversation, in VS Code's Agent window. The business asks for a discount <b>in one sentence</b>, at the top.</p><p>In under 2 minutes, AI:</p><ul><li>Added the <b>missing column</b></li><li>Changed the <b>rules</b>, and ran the 62 tests</li><li>Asked what only you know: <b>which products?</b></li></ul><p><b>So business users can prototype,</b> in the same project your developers use. <b>Not shadow IT.</b></p><p class="more">Your AI partner can tell you more: what about existing Orders? Can my users ask for changes?</p>` },
+    text: () => `<div class="see"><span class="kta">You just change the requirement.</span></div><p>The left shows a real conversation, in VS Code's Agent window. The business asks for a discount <b>in one sentence</b>, at the top.</p><p>In under 2 minutes, AI:</p><ul><li>Added the <b>missing column</b></li><li>Changed the <b>rules</b>, and ran the 62 tests</li><li><b>Asked you</b>, where it wasn't sure</li></ul><p><b>So business users can prototype,</b> in the same project your developers use. <b>Not shadow IT.</b></p><p class="more">Your AI partner can tell you more: what about existing Orders? Can my users ask for changes?</p>` },
   { stop: 'Step 4 of 4', kind: 'integration', arrows: ['submit', 'approve', 'ship', 'notify'], also: 'others', title: '4. Process rules move the work through the organization', doc: message, docWhenDone: true,
     text: () => { if (S.done) return ''
       const at = ['Started', 'Awaiting Approval', 'Ready to Ship', 'Shipped'].indexOf(S.status), step = (n, words) => `<li class="${!S.busy ? '' : n < at ? '' : n === at ? 'now' : 'wait'}"><i>${n < at ? '✓' : S.busy && n === at ? SPIN : '·'}</i>${words}</li>`;

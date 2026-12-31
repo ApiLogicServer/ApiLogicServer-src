@@ -1,0 +1,13 @@
+# Notes only: the videos themselves are not stored in git
+*.mp4
+*.mov
+*.m4v
+*.webm
+*.avi
+*.wav
+*.mp3
+*.m4a
+# Camtasia projects and recordings (Mac projects are folders)
+*.cmproj
+*.tscproj
+*.trec

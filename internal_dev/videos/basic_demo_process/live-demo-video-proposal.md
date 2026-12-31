@@ -1,6 +1,13 @@
 # Proposal: Live Demo videos
 
-*(Dec 26 2026: the Live Tour is now the Live Demo, and is much shorter, about 3 minutes; the timings below are for the earlier, longer version.)*
+> **Out of date (Dec 30 2026):** the shot lists, chapters and timings below describe the earlier, longer Live Tour. The two-video
+> idea still stands. Write a new shot list from the current Live Demo once its wording is final. Likely moments: about 200
+> lines of AI-written code beside the five rules, and the business change made in one sentence.
+>
+> **Decided (Dec 30 2026):** a recording of the real demo, inside VS Code, with a voice over it. Not slides. Val played the first
+> test take, and it looks fine. Words: [voiceover-script.md](voiceover-script.md).
+>
+> **Recording:** see [recording-notes.md](recording-notes.md).
 
 **Status:** proposed 12/26/2026. Nothing here is built yet.
 

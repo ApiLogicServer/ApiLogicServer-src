@@ -33,11 +33,21 @@ if($IDE -eq "") {
     Write-Output "   > mkdir ApiLogicServer"
     Write-Output "   > pip install ApiLogicServer"
     Write-Output " "
-    Write-Output "   > .\system\install-ApiLogicServer-dev\install-ApiLogicServer-dev.ps1 vscode"
+    Write-Output "   > .\system\ApiLogicServer-Internal-Dev\install-ApiLogicServer-dev.ps1 vscode"
+    Write-Output " "
+    Write-Output "Heads up:"
+    Write-Output "  * With vscode, this opens one VS Code window when it finishes: org_git/org_git.code-workspace"
+    Write-Output "      (needs the VS Code 'code' command; with pycharm or x, open the workspace yourself)"
+    Write-Output "  * Its genai-logic folder (the BLT Manager) shows as missing until you run your first BLT"
     Write-Output " "
     Exit
 }
 ls
+Write-Output " "
+Write-Output "Heads up:"
+Write-Output "  * With vscode, this opens one VS Code window when it finishes: org_git/org_git.code-workspace"
+Write-Output "      (needs the VS Code 'code' command; with pycharm or x, open the workspace yourself)"
+Write-Output "  * Its genai-logic folder (the BLT Manager) shows as missing until you run your first BLT"
 Write-Output " "
 $Ready= Read-Host -Prompt "Verify $((Get-Location).Path)\ApiLogicServer-dev does not exist, and [Enter] install *dev* version of ApiLogicServer for $IDE> "
 Set-PSDebug -Trace 0
@@ -108,7 +118,7 @@ if (Get-Command npm -ErrorAction SilentlyContinue) {
     Write-Output "(npm not found: genai-logic-admin cloned, not built - later: npm ci, then npm run build)"
 }
 
-# VSCode workspace: all the repos in one window (gold: system/ApiLogicServer-Internal-Dev/org_git.code-workspace)
+# VSCode workspace: the BLT Manager and all the repos in one window (gold: system/ApiLogicServer-Internal-Dev/org_git.code-workspace)
 $workspaceTemplate = Join-Path $mgrRoot "system/ApiLogicServer-Internal-Dev/org_git.code-workspace"
 if (Test-Path -Path $workspaceTemplate) {
     Copy-Item $workspaceTemplate org_git.code-workspace
@@ -139,12 +149,16 @@ if ($IDE -eq "vscode") {
     # ls
     venv\Scripts\activate
     python -m pip install -r requirements.txt
-    code .vscode/ApiLogicServerDev.code-workspace
+    if (Test-Path -Path ..\org_git.code-workspace) {
+        code ..\org_git.code-workspace
+    } else {
+        code .vscode/ApiLogicServerDev.code-workspace   # just this repo
+    }
     Set-PSDebug -Trace 0
     Write-Output ""
-    Write-Output "Workspace opened; use pre-created Launch Configurations:"
-    Write-Output "  * Run 1 - Create ApiLogicProject, then..."
-    Write-Output "  * Run 2 - RUN ApiLogicProject"
+    Write-Output "Workspace opened. Its genai-logic folder (the BLT Manager) does not exist yet. To create it:"
+    Write-Output "  * Run and Debug > Build Load & Test (ApiLogicServer-src)"
+    Write-Output "  * then Ctrl+Shift+P > Developer: Reload Window"
 } elseif ($IDE -eq "pycharm") {
     charm .
     Set-PSDebug -Trace 0
@@ -158,7 +172,7 @@ if ($IDE -eq "vscode") {
 Write-Output ""
 Write-Output "IDEs are preconfigured with run/launch commands to create and run the sample"
 Write-Output ""
-Write-Output "To edit all the repos in one VSCode window: open ApiLogicServer-dev/org_git/org_git.code-workspace"
+Write-Output "The BLT Manager and all the repos, in one VSCode window: open ApiLogicServer-dev/org_git/org_git.code-workspace"
 Write-Output ""
 Write-Output "If a sample uses docker/podman (Kafka, Keycloak), see container-volumes/readme.md - it's a"
 Write-Output "rebuild-safe place for volumes that must survive a Manager/BLT rebuild"

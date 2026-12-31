@@ -4,8 +4,11 @@ Description: Enables AI assistants to be co-designers for GenAI-Logic features
 Source: ApiLogicServer-src/prototypes/manager/system/ApiLogicServer-Internal-Dev/dev-architecture.md
 Propagation: BLT process → Manager workspace
 Usage: AI assistants read this to understand project structure, development workflow, and recent additions
-version: 2.53
+version: 2.54
 changelog:
+  - 2.54 (Dec 30 2026) - One VS Code window: org_git/org_git.code-workspace now also holds the BLT Manager (genai-logic, first),
+    and the dev installers open it. Run projects with the genai-logic entry (codespaces_mgr has one with the same name);
+    run "Developer: Reload Window" after a BLT.
   - 2.53 (Dec 25 2026) - GLA (genai-logic-admin) is the default Admin App for new projects (`admin_app: gla` in the Manager's
     system/style-guide.yaml), and for nw_sample. When no `admin_app` is set (existing projects), it is still SRA.
   - 2.52 (Dec 24 2026) - "How the Admin App is located" rewritten: the Admin App is configurable (`admin_app` in the Manager's
@@ -638,7 +641,7 @@ ApiLogicServer-dev/                               # dev root (created by install
     ├── LogicBank/                                 # Rule engine source (sibling, cloned for dev convenience)
     ├── Docs/                                     # Documentation project
     ├── genai-logic-admin/                        # GLA: default Admin App for new projects, own CLAUDE.md (say dev-arch there)
-    ├── org_git.code-workspace                    # VSCode: the cloned repos in one window (installer creates it)
+    ├── org_git.code-workspace                    # VSCode: the BLT Manager and the cloned repos in one window (installer creates and opens it)
     └── codespaces_mgr/                           # Codespaces trial repo (see below)
 ```
 

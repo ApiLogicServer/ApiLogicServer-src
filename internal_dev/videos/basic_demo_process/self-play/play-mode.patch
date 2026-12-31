@@ -1,0 +1,23 @@
+--- a/ui/tour/index.html
++++ b/ui/tour/index.html
+@@ -393,4 +393,20 @@
+   e.target.onpointermove = m => split.style.setProperty('--at', Math.min(88, Math.max(4, (m.clientX - box.left) / box.width * 100)) + '%'); e.target.onpointerup = () => { e.target.onpointermove = null };
+ });
+ window.tour = S; fetch('/tour/source').then(r => r.json()).then(j => { SRC = j; run(openApp) });
++
++/* ---------- play mode, for filming: /tour?play presses the guide's own buttons, and notes when (window.marks) ----------
++   Pauses are short: self-play/fit.py stretches each page to fit the voice. ?play=<seconds per page>, default 2 */
++async function play(pause) {
++  const marks = window.marks = [], mark = (what, i) => marks.push([Date.now() / 1000, what, i]), main = () => $('bar').querySelector('.main');
++  const add = BEATS[1], real = add.do;               // after the Item is saved, stay a moment on the diagram before the code covers the app
++  add.do = async () => { await real(); await until('the total', async () => { await look(); return S.total === 1500 }); await sleep(700); mark('watch', 1); await sleep(1500) };
++  for (let i = 0; ; i++) {
++    while (!window.tour || S.busy || !main() || !SRC) await sleep(50);
++    if (S.note) return;                              // something went wrong: stop here, so it shows
++    document.activeElement?.blur(); await sleep(400); mark('ready', i); await sleep(pause * 1000);
++    if (S.beat === BEATS.length - 1) { mark('end', i); document.title = 'played'; return }
++    const b = main(); mark('ring', i); b.style.boxShadow = '0 0 0 4px #e65100'; await sleep(900); mark('click', i); b.click(); await sleep(200);
++  }
++}
++if (/[?&]play\b/.test(location.search)) play(+new URLSearchParams(location.search).get('play') || 2);
+ </script></body></html>

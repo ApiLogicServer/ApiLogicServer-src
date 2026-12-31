@@ -32,7 +32,8 @@ sh system/ApiLogicServer-Internal-Dev/install-ApiLogicServer-dev.sh [ vscode | c
 ```
 
 It creates `ApiLogicServer-dev/` with the folders above, and seeds `container-volumes/` from `container-volumes-template/`. It refuses to run
-if `ApiLogicServer-dev/` already exists. Gold:
+if `ApiLogicServer-dev/` already exists. With `vscode`, it opens `org_git/org_git.code-workspace`: one window with the BLT
+Manager (`genai-logic`) and all the repos. Gold:
 [installers and template](../api_logic_server_cli/prototypes/manager/system/ApiLogicServer-Internal-Dev/).
 
 ## Run BLT (Build, Load and Test)
@@ -51,6 +52,13 @@ BLT builds the product into a clean Manager and runs the tests against it. From 
 Which tests run comes from the **platform file** (`tests/build_and_test/env_mac.py`, `env_win.py` or `env_linux.py`,
 picked automatically), with your optional **`env.py`** (personal, gitignored) layered on top. BLT prints which it used
 (`BLT env: ...`). Details in "Stages" below.
+
+In the one-window workspace, stop any running project before a BLT (it rebuilds the `genai-logic` folder), and run
+**Developer: Reload Window** after it.
+
+**To run any project in the BLT Manager:** right-click its folder, choose **Copy Relative Path**, press **F5**, and paste.
+It uses the Manager's `venv`, so there is no need to open the project or activate anything. The first time, choose the
+**API Logic Server Run** entry for `genai-logic`: `codespaces_mgr` has one with the same name.
 
 BLT builds from the working tree of this repo, committed or not. Details: dev-architecture.md, "BLT" section.
 

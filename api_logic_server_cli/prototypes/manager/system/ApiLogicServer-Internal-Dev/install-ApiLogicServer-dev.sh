@@ -40,11 +40,21 @@ if [ $# -eq 0 ]
     echo "  .. Installer Version 14.05.04 - copies sra from mgr venv -> dev src"
     echo " "
     echo "   > cd manager # you are probably already there"
-    echo "   > sh system/install-ApiLogicServer-dev/install-ApiLogicServer-dev.sh [ vscode | charm | x ]"
+    echo "   > sh system/ApiLogicServer-Internal-Dev/install-ApiLogicServer-dev.sh [ vscode | charm | x ]"
+    echo " "
+    echo "Heads up:"
+    echo "  * With vscode, this opens one VS Code window when it finishes: org_git/org_git.code-workspace"
+    echo "      (needs the VS Code 'code' command; with charm or x, open the workspace yourself)"
+    echo "  * Its genai-logic folder (the BLT Manager) shows as missing until you run your first BLT"
     echo " "
     exit 0
   else
     ls
+    echo " "
+    echo "Heads up:"
+    echo "  * With vscode, this opens one VS Code window when it finishes: org_git/org_git.code-workspace"
+    echo "      (needs the VS Code 'code' command; with charm or x, open the workspace yourself)"
+    echo "  * Its genai-logic folder (the BLT Manager) shows as missing until you run your first BLT"
     echo " "
     read -p "Verify $(pwd)/ApiLogicServer-dev does not exist, and [Enter] install *dev* version of ApiLogicServer for $1> "
     if [ -d "ApiLogicServer-dev" ] 
@@ -110,7 +120,7 @@ if [ $# -eq 0 ]
         echo "(npm not found: genai-logic-admin cloned, not built - later: npm ci && npm run build)"
     fi
 
-    # VSCode workspace: all the repos in one window (gold: system/ApiLogicServer-Internal-Dev/org_git.code-workspace)
+    # VSCode workspace: the BLT Manager and all the repos in one window (gold: system/ApiLogicServer-Internal-Dev/org_git.code-workspace)
     if [ -f "$mgr_root/system/ApiLogicServer-Internal-Dev/org_git.code-workspace" ]
     then
         cp "$mgr_root/system/ApiLogicServer-Internal-Dev/org_git.code-workspace" org_git.code-workspace
@@ -149,12 +159,17 @@ if [ $# -eq 0 ]
         . venv/bin/activate
         # read -p "venv created; do optional pre-installs now $1> "
         python3 -m pip install -r requirements.txt    # you may need to use pip3, or restart your terminal session
-        code .vscode/ApiLogicServerDev.code-workspace
+        if [ -f ../org_git.code-workspace ]
+        then
+            code ../org_git.code-workspace
+        else
+            code .vscode/ApiLogicServerDev.code-workspace   # just this repo
+        fi
         set +x
         echo ""
-        echo "Workspace opened; use pre-created Launch Configurations:"
-        echo "  * Run 1 - Create ApiLogicProject, then..."
-        echo "  * Run 2 - RUN ApiLogicProject"
+        echo "Workspace opened. Its genai-logic folder (the BLT Manager) does not exist yet. To create it:"
+        echo "  * Run and Debug > Build Load & Test (ApiLogicServer-src)"
+        echo "  * then Cmd/Ctrl+Shift+P > Developer: Reload Window"
     elif [ "$1" = "charm" ]
     then
         charm .
@@ -171,7 +186,7 @@ if [ $# -eq 0 ]
     echo ""
     echo "ApiLogicServer/react-admin contains shell burn-and-rebuild-react-admin"
     echo ""
-    echo "To edit all the repos in one VSCode window: open ApiLogicServer-dev/org_git/org_git.code-workspace"
+    echo "The BLT Manager and all the repos, in one VSCode window: open ApiLogicServer-dev/org_git/org_git.code-workspace"
     echo ""
     echo "If a sample uses docker/podman (Kafka, Keycloak), see container-volumes/readme.md - it's a"
     echo "rebuild-safe place for volumes that must survive a Manager/BLT rebuild"
