@@ -42,7 +42,7 @@ def kafka_consumer(safrs_api: safrs.SAFRSAPI = None):
     """
 
     if not Args.instance.kafka_consumer:
-        logger.info(f'Kafka mode: FALLBACK — KAFKA_SERVER not configured; running debug endpoint only')
+        logger.info(f'Kafka consumer: not configured (KAFKA_CONSUMER); subscribe handlers run only through the debug endpoint')
         return
 
     conf = Args.instance.kafka_consumer

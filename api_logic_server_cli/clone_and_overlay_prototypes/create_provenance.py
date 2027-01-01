@@ -31,7 +31,13 @@ def _scaffold_source_lines(project, api_logic_server_dir_str: str) -> str:
         lines.append(f"- **Overlay ({where}):** `{project.from_git}` "
                       f"(your files, applied on top of base - same mechanism as the built-in "
                       f"nw/allocation/BudgetApp sample overlays)")
-    else:
+    name = project.project_name_last_node
+    name_overlays = [proto for prefix, proto in (('basic_demo', 'basic_demo'), ('demo_eai', 'demo_eai'))
+                     if name.startswith(prefix) and Path(api_logic_server_dir_str).joinpath(f'prototypes/{proto}').exists()]
+    for proto in name_overlays:   # create_readme.py copies these by project name (eg tutor.md for basic_demo*)
+        lines.append(f"- **Overlay (by project name, `{name}`):** `{Path(api_logic_server_dir_str).joinpath(f'prototypes/{proto}')}` "
+                      f"(a name starting with `{proto}` adds that sample's files, eg tutor.md for basic_demo)")
+    if not project.from_git and not name_overlays:
         lines.append("- **Overlay:** none - this project is the unmodified base template")
     pce_source_dir = Path.cwd() / 'system' / 'project_context_engineering'
     # every Manager has this folder with just its $readme.md: an overlay is there only when it holds other files
@@ -65,7 +71,7 @@ def create_provenance(project, api_logic_server_dir_str: str):
     Writes docs/requirements/project_creation_prompt.md and docs/requirements/project_creation_report.md
     for every created project (all methods) - the baseline provenance record.
 
-    Does NOT overwrite project_creation_prompt.md if it already exists (e.g. Method 4 has already
+    Does NOT overwrite project_creation_prompt.md if it already exists (e.g. From Requirements has already
     copied the real originating prompt verbatim before this runs) - the CLI floor
     only fills in what's missing, never clobbers a real prompt with an inferred one.
 
@@ -89,13 +95,83 @@ def create_provenance(project, api_logic_server_dir_str: str):
     scaffold_section = _scaffold_source_lines(project, api_logic_server_dir_str)
     created_date = str(datetime.datetime.now().strftime("%B %d, %Y %H:%M:%S"))
 
-    report_content = f"""# Project Creation Report
+    starter = 'starter.sqlite' in project.db_url
+    where_you_start = ("An idea, no database: created from the starter database (`samples/dbs/starter.sqlite`)."
+                       if starter else f"An existing database: `{project.db_url}`.")
+    start_path = "Req,Start,Starter" if starter else "Req,Start,FromDB"
+    not_run = "*(not run yet: `genai-logic create` made the project; an AI build fills this in)*"
 
-This project was created by `genai-logic create`.
+    report_content = f"""# Project Creation Report
 
 - **Project name:** {project.project_name_last_node}
 - **Database:** `{project.db_url}`
-- **Created:** {created_date}
+- **Created:** {created_date}, by `genai-logic create`
+
+## Build
+
+The steps of *Create a system*, as in Docs "Building from Requirements". The path this build took is highlighted;
+a step it did not run is greyed.
+
+```mermaid
+flowchart TD
+  Req([Your requirements]) --> Start{{Where you start}}
+  Start -->|An idea, no database| Starter[Create the project<br>from a starter database]
+  Start -->|An existing database| FromDB[Create the project<br>from your database]
+  Starter --> Ask
+  FromDB --> Ask
+  Ask[Ask about the decisions<br>that shape it] --> Model{{Data model}}
+  Model -->|No database| Design[Design every table, then<br>load sample data]
+  Model -->|Your database| Add[Add only what the<br>requirements need]
+  Design --> Derived
+  Add --> Derived
+  Derived[Add the derived columns<br>the rules fill] --> Rules
+  Rules[Write the rules,<br>one file per requirement] --> Check[Check the rules run]
+  Check --> Guesses[List the guesses]
+  Guesses --> Summary[Write the summary<br>and walkthrough]
+  Summary --> Tests[Tests and traceability]
+  classDef taken fill:#c8e6c9,stroke:#2e7d32,stroke-width:2px
+  classDef skipped fill:#eeeeee,stroke:#9e9e9e,color:#9e9e9e,stroke-dasharray:4
+  %% BUILD PATH: the AI build adds the steps it ran to "taken", and the ones it did not run to "skipped"
+  class {start_path} taken
+```
+
+### Where you start
+{where_you_start}
+
+### Ask about the decisions that shape it
+{not_run}
+
+### Data model
+{not_run}
+
+### Add the derived columns
+{not_run}
+
+### Write the rules
+{not_run}
+
+### Check the rules run
+{not_run}
+
+### List the guesses
+{not_run}
+
+### Write the summary and walkthrough
+{not_run}
+
+### Tests and traceability
+{not_run}
+
+## Changes
+
+*(each "implement reqs" on an existing project adds a dated section here, in the steps of *Change a system*:
+Find the rules the requirement already has, Ask about the decisions that shape it, Data model, Add the derived
+columns, Write the rules
+(change only what changed), Check the rules run, List the guesses)*
+
+## Use Cases
+
+*(each `impl req` run appends a link here to its `docs/requirements/<use_case>/ad-libs.md`)*
 
 ## Scaffold
 
@@ -104,34 +180,15 @@ This project's scaffold:
 
 {scaffold_section}
 
-The scaffold provides, out of the box:
+The scaffold provides, out of the box: SQLAlchemy ORM models, the Admin App, JSON:API endpoints with MCP support and
+Swagger docs, the LogicBank rules engine, and wiring for security, Kafka messaging and AI rules. See the project's
+readme (`readme.md`, or `readme_standard.md` for demo-named projects) for what was generated.
 
-* SQLAlchemy ORM models
-* Admin Web App
-* JSON:API endpoints, MCP Support, and Swagger docs
-* LogicBank rules engine
-* Framework wiring for security/RBAC, Kafka Message Integration, and AI Rules
+The scaffold is extensible: `--from_git=<git-url-or-directory>` overlays your own files on top of base at creation
+time - see [github.com/ApiLogicServer/scaffold-sample](https://github.com/ApiLogicServer/scaffold-sample).
 
-See this project's root readme (`readme.md`, or `readme_standard.md` for
-demo-named projects where a demo-specific readme replaces it) for what was
-actually generated.
-
-The scaffold is extensible: `--from_git=<git-url-or-directory>` overlays your own files
-on top of base at creation time - see
-[github.com/ApiLogicServer/scaffold-sample](https://github.com/ApiLogicServer/scaffold-sample)
-for a minimal example you can clone and extend.
-
-## Next steps
-
-See `project_creation_prompt.md` in this folder for what was requested (inferred from
-the create command, unless a real requirements prompt was supplied).
-
-You can still add business logic at any time - say **"implement requirements"** (or
-"impl req") to an AI assistant, or write rules directly in `logic/logic_discovery/`.
-
-## Use Cases
-
-*(each `impl req` run appends a link here to its `docs/requirements/<use_case>/ad-libs.md`)*
+See `project_creation_prompt.md` in this folder for what was requested (inferred from the create command, unless a
+real requirements prompt was supplied). To add business logic, say **"implement requirements"** to an AI assistant.
 """
     log.debug(f".. ..Writing {report_path}")
     report_path.write_text(report_content)

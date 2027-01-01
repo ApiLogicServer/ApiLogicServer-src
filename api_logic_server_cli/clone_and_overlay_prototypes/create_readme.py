@@ -151,7 +151,7 @@ def fill_tldr(project: Project, tables: list):
 
     Called after the models are built (create, and rebuild-from-database), so the table list is current.
     Touches readme.md and readme_standard.md: a demo readme fetched from Docs has its own TL;DR and no marker,
-    so it is left alone; Method 4 and "implement reqs" replace "What it is" and remove the marker.
+    so it is left alone; From Requirements and "implement reqs" replace "What it is" and remove the marker.
     The same TL;DR is shown by the Admin App's home page and opens the Requirements Traceability Report.
     """
     import re

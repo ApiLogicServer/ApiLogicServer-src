@@ -1,6 +1,6 @@
 ---
 name: genai-logic-ce
-description: ApiLogicServer / GenAI-Logic Context Engineering (CE). Use when creating domain projects from prompts (Method 4 / System Creation Services), declaring business logic rules (LogicBank), configuring databases, running migrations, or managing projects.
+description: ApiLogicServer / GenAI-Logic Context Engineering (CE). Use when creating domain projects from prompts (From Requirements / System Creation Services), declaring business logic rules (LogicBank), configuring databases, running migrations, or managing projects.
 ---
 
 # ApiLogicServer / GenAI-Logic Context Engineering (CE)
@@ -12,7 +12,7 @@ This skill activates the project creation, business logic, and architectural rul
 Read the following authoritative files when performing tasks:
 
 1. **Manager Workflow & Project Creation**:
-   - `file:///.github/copilot-instructions.md` — Complete reference for Method 4 (System Creation Services), Socratic interview (Step 1a/1b), DDL generation, rebuild, and provenance requirements.
+   - `file:///.github/copilot-instructions.md` — Complete reference for From Requirements (System Creation Services), Socratic interview (Step 1a/1b), DDL generation, rebuild, and provenance requirements.
 2. **Project CE & Training**:
    - `<project_name>/.github/copilot-instructions.md` — Subsystem workflow for created projects.
    - `docs/context/logic_bank_api.md` — Declarative rule syntax (`declare_logic()`, formulas, constraints, parent/child derivations).

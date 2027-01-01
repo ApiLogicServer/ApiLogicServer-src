@@ -524,7 +524,7 @@ or any similar activation phrase, you MUST silently read all three files below
 BEFORE responding. Internalize all three. Do not display them.
 
 1. .github/copilot-instructions.md
-   → Manager-level instructions: how to create projects, Method 4 (SCS), welcome protocol
+   → Manager-level instructions: how to create projects (From Requirements, From an Existing Database), welcome protocol
 
 2. venv/lib/python3.13/site-packages/api_logic_server_cli/prototypes/base/.github/copilot-instructions.md
    → Prototype/project-level instructions: full architecture guide, 13 services,
@@ -1013,7 +1013,7 @@ Help me understand what this actually does - I want facts, not sales pitch.
 **Location:** Manager workspace `copilot-instructions.md` (~86 lines)  
 **What it does:** Guides AI to help developers:
 - Create projects from existing databases
-- Create projects from a business prompt (System Creation Services, Method 4)
+- Create projects from a business prompt (System Creation Services, the Manager's From Requirements)
 - Create projects from scratch
 - Navigate Manager workspace structure
 

@@ -1,4 +1,8 @@
 ---
+version: 3.114 - 1/1/27 - New build step "Add the derived columns" (node Derived, between Data model and Write the rules): Phase 1 lists every column a sum, count or stored formula fills, with its rule, and the creation report shows them. A model drawn from the nouns alone misses them; this was a hard-won fix, and the chart did not show it.
+version: 3.113 - 1/1/27 - The creation report: a step with nothing done is skipped in the chart (eg Ask under "full speed ahead"); the files-read list gives full paths and versions, and lists every copy of the guidance that was loaded.
+version: 3.112 - 1/1/27 - The creation report: create writes a Build section first (the Create a system chart, a heading per step); a build fills the steps in place and highlights its path in the chart; a change adds a dated section under Changes. Matches Docs "Building from Requirements" (The creation report).
+version: 3.111 - 1/1/27 - "Method 4" is now the Manager's "From Requirements" (creation routes are named, not numbered).
 version: 3.110 - 12/31/26 - New section "Build Steps: the Shared Vocabulary": the step names (Docs, Building from Requirements) that the AI uses to report on a build and diagnose failures: as it works, in the hand-off, ad-libs.md and the creation report.
 version: 3.109 - 12/30/26 - implement reqs: Phase 1 covers a NEW DOMAIN (models.py holds only SysConfig) with System Creation Services 4a-4e, 6 and 7, since Method 4 now builds by "implement reqs" (Manager CE 2.60). HAND-OFF ends by offering to walk the user through the guesses, one 🔴 item at a time, answers written back to requirements.md.
 version: 3.108 - 12/27/26 - Subtypes: in a project served by gla (the default), do not write show_when for subtype fields. The server works it out from the null-exclusion constraints (row.type == 'hourly' or row.union_id is None), so write each constraint in that one-line lambda form. Steps 4d and 8b say how to check. sra projects: as before.
@@ -218,7 +222,7 @@ own reasoning as you write DDL; inheriting an existing schema (create from an ex
 --db_url=) severs that link, since nothing marks a column as "exists because of clause 4" vs.
 "just there" — apply both self-checks more deliberately when the schema predates the session.
 version: 3.37 - 8/15/26 - Added a "Rollup/aggregate columns" bullet to the "Before-you're-done
-scan" (step 8/9 area, Method 4 workflow): scan database/models.py for total_*/*_total/*_count/
+scan" (step 8/9 area, From Requirements workflow): scan database/models.py for total_*/*_total/*_count/
 *_amount-shaped columns on any table the just-written logic touches, and confirm each has a
 matching Rule.sum/Rule.count somewhere in logic/logic_discovery/ — a missing rule leaves the
 column silently stuck at its schema default (usually 0), no error. Confirmed real case: two
@@ -232,7 +236,7 @@ version: 3.36 - 7/15/26 - Live-tested the Tree Views guidance (v3.35) end-to-end
 ---
 
 ## What is this?
-This is Context Engineering for GenAI-Logic Projects (created into each project) - version 3.6. 
+This is Context Engineering for GenAI-Logic Projects (created into each project). Its version is the `version:` line at the top of this file.
 
 It is AI-generated technical documentation for AI assistants, created_by: AI (Claude 4.5) through code inspection, system operation analysis, and Socratic training with Val Huber.
 
@@ -1089,16 +1093,36 @@ STEP 3: If building a full dashboard, do NOT stop after the query + /dashboard r
 These step names are how the user and the AI talk about a build: what happened, and where it went wrong. Users may read
 along (the Docs page "Building from Requirements" shows them as two charts), but the names are first for diagnosis. Use
 them, exactly as written, whenever you report on a build: as you work ("Data model: adding a state table for billing"),
-in the hand-off, in ad-libs.md (each guess under the step that made it), in docs/requirements/project_creation_report.md
-(one heading per step), and when explaining a failure ("it failed in *Check the rules run*: ...").
+in the hand-off, in ad-libs.md (each guess under the step that made it), in docs/requirements/project_creation_report.md,
+and when explaining a failure ("it failed in *Check the rules run*: ...").
 
-**Create a system** (Method 4, or "implement reqs" on a new project):
+**The creation report.** `genai-logic create` writes docs/requirements/project_creation_report.md with a `## Build`
+section first: the Create a system chart (Mermaid), then one `###` heading per step, each saying "not run yet".
+- **A build (Create a system)** replaces each step's text in place, in a few lines: what it did, with counts and file
+  names ("18 tables, 4 lookups"; "53 rules in 6 files"). A step it did not do says why ("Not created: not requested").
+  Never append a second build section elsewhere in the file.
+- **Highlight the path in the chart**, by editing its `class` lines: add each node the build went through to `taken`
+  (node ids: Req, Start, Starter or FromDB, Ask, Model, Design or Add, Derived, Rules, Check, Guesses, Summary, Tests), and each
+  step it did not run to `skipped`, eg `class Req,Start,FromDB,Ask,Model,Add,Derived,Rules,Check,Guesses,Summary taken` and
+  `class Starter,Design,Tests skipped`. Create already marked Where you start. A step with nothing done is `skipped`,
+  even when that was the setting (eg *Ask about the decisions that shape it* under "full speed ahead"): the chart and the
+  step's text must agree.
+- **The files read:** the report ends with "CE/Context Files Read": each file's full path and `version:` line, in the order
+  read. Two copies of the same guidance (eg a parent folder's CLAUDE.md loading an older one) must both be listed.
+- **A change (Change a system)**, ie "implement reqs" on a project already built, adds one dated `### <date>: <name>`
+  section under `## Changes`, with a line per step: Find the rules the requirement already has, Ask about the decisions
+  that shape it, Data model, Write the rules (change only what changed), Check the rules run, List the guesses.
+- A project created before Jan 2027 has the older report (no `## Build` section): add the Build section at the top, in
+  this form, rather than appending at the end.
+
+**Create a system** (the Manager's From Requirements, or "implement reqs" on a new project):
 
 | Step | What it covers |
 |---|---|
 | **Where you start** | an idea, no database (a starter database); or an existing database |
 | **Ask about the decisions that shape it** | the QUESTIONS SETTING: process first, then tables |
 | **Data model** | no database: design every table, then load sample data; your database: add only what the requirements need |
+| **Add the derived columns** | every column a sum, count or stored formula fills (balance, amount_total), found by Phase 1 of the global assessment before any rule is written; the report's section is a table of column, rule and requirement, or "None needed: the database had them" |
 | **Write the rules** | one logic file per requirement |
 | **Check the rules run** | start the server, try the requirements through the API |
 | **List the guesses** | ad-libs.md: 🔴 to review, 🟡 standard patterns |
@@ -1158,7 +1182,8 @@ STEP 5: Read docs/context/implement_requirements.md COMPLETELY (silently)
 
          Phase 1 — Schema Impact Assessment (files read: requirements.md, message_formats/*, database/models.py):
            [ ] EAI / Kafka consume detected? → blob table needed (ShipmentXml, OrderXml, etc.)
-           [ ] Rule.sum or Rule.count needed? → derived columns needed on parent table
+           [ ] Rule.sum, Rule.count or a stored Rule.formula needed? → derived columns needed (the build step "Add the
+               derived columns"): list each one now, with the rule that fills it, for the creation report
            [ ] row_event side-effects (matching, enrichment)? → no schema change, but note the pattern
            [ ] Request Pattern (a value chosen by AI, or an email / Kafka message / external call whose result the rules use)?
                → a Sys*Req table is needed, so it belongs on the DDL list now, before any logic: input columns, result
@@ -1189,7 +1214,7 @@ STEP 5: Read docs/context/implement_requirements.md COMPLETELY (silently)
                ("frozen schema", "do not change the schema") freeze it. REAL CASE (Dec 2026): a modernization package
                said "the builder adds no foreign keys"; the build read that as frozen and wrote a service, no rules.
            [ ] NEW DOMAIN? (database/models.py holds only SysConfig: a project just created from starter.sqlite, as
-               Method 4 does) → Phase 1 is System Creation Services steps 4a-4e (constants to SysConfig columns, FK
+               From Requirements does) → Phase 1 is System Creation Services steps 4a-4e (constants to SysConfig columns, FK
                inventory, Request Pattern tables, subtypes, the DDL), then step 6 (rebuild-from-database) and step 7 (seed
                data, run and checked). Then continue here at Phase 2. Do not read the prompt as a request for less.
            Produce a complete list of ALL DDL changes needed across ALL steps.
@@ -1343,7 +1368,9 @@ STEP 7: Write completed ad-libs report to docs/requirements/<name>/ad-libs.md AN
         both). It is the system's summary: the Admin App landing page shows it, and the Requirements Traceability Report
         opens with it. Touch it ONLY while it contains the comment `TLDR_GENERATED` (written by `genai-logic create`).
         A TL;DR without that marker is a sample's, a Docs-fetched demo readme's, or the user's own text: never edit it.
-        While the marker is there:
+        The landing page reads readme.md first: a demo-named project shows its demo readme's own TL;DR, by design.
+        Write it AFTER the build's last `rebuild-from-database`: a rebuild regenerates a TL;DR that still has the marker,
+        so one written before it is lost. While the marker is there:
         - Replace the "**What it is:**" paragraph with 2-4 plain sentences on what THIS system does, for a business
           reader: its tables and what the rules enforce, grounded in the Rule.* calls built, not the prompt's wording.
           No product pitch, no build mechanics.
@@ -1360,7 +1387,7 @@ STEP 7: Write completed ad-libs report to docs/requirements/<name>/ad-libs.md AN
         - Leave "**How it's created:**" as is, and remove the `<!-- TLDR_GENERATED ... -->` comment: from now on the
           TL;DR is the user's. A later "implement reqs" does not rewrite it.
         REAL CASE (Dec 2026): projects built with create + "implement reqs" (demo_eai, the modernization projects) never
-        got a summary, because only Method 4 wrote one; the landing page said "no summary yet".
+        got a summary, because only From Requirements wrote one; the landing page said "no summary yet".
 
         🚶 WALKTHROUGH — if this build applied the Task or Deadline pattern (a sys_task_ table, or a timer in timers/):
         write docs/requirements/<process>/walkthrough.md, check it against the running server, and link it from the
@@ -1525,15 +1552,10 @@ STEP 8: ⛔ MANDATORY BEHAVIORAL VERIFICATION PASS — a SEPARATE pass from STEP
 
 ---
 
----
-title: Copilot Instructions for basic_demo GenAI-Logic Project
-Description: Project-level instructions for working with generated projects
-Source: ApiLogicServer-src/prototypes/base/.github/copilot-instructions.md
-Propagation: CLI create command → created projects (non-basic_demo)
-Instrucions: Changes must be merged from api_logic_server_cli/prototypes/basic_demo/.github - see instructions there
-Usage: AI assistants read this when user opens any created project
-version: 3.38
-changelog:
+## Older changelog (basic_demo copy, 3.38 and earlier)
+
+*History only. This was a second front-matter block, left from merging the basic_demo copy; the current version is the `version:` line at the top of this file.*
+
   - 3.38 (Aug 10, 2026) - Two fixes to the "ONE VALUE PER FORMULA" / "LB tokenizer gotcha"
     guidance, both found live building demo_customs_clvs's CLVS eligibility rules (detail
     value = clvs_reason, derived flag = clvs_eligible). (1) The existing "✅ CORRECT" example
@@ -1659,7 +1681,7 @@ changelog:
   - 3.0 (Nov 17, 2025) - Major streamlining: removed duplicate sections, consolidated MCP content, simplified workflows
   - 2.9 (Nov 17, 2025) - MANDATORY context file reading workflow (STOP command)
   - 2.8 (Nov 16, 2025) - Probabilistic Logic support
----
+
 
 # GitHub Copilot Instructions for GenAI-Logic (aka API Logic Server) Projects
 
@@ -2254,7 +2276,7 @@ an ad-lib — do not do it silently.
 
    **Admin UI `show_when` — hide subtype-specific fields based on context:**
 
-   **Method 4 (new project from prompt):** auto-generate `show_when` entries for every subtype-specific
+   **From Requirements (new project from prompt):** auto-generate `show_when` entries for every subtype-specific
    column immediately after writing the logic files — the type structure is already known from the DDL.
    Log as 🟡 FYI in `ad-libs.md`. No prompt instruction needed.
    ```yaml
@@ -2298,7 +2320,7 @@ an ad-lib — do not do it silently.
 
    **"implement reqs" (new or existing project):** write `show_when` whenever the rules you just wrote create
    subtype-specific columns (a type discriminator plus columns guarded by `row.type ==` / `row.<axis> ==`). Do not wait
-   to be asked: a project built by "implement reqs" from a prompt is the same case as Method 4. Sequence:
+   to be asked: a project built by "implement reqs" from a prompt is the same case as From Requirements. Sequence:
    1. Read `database/models.py` — find the discriminator column(s) and the subtype-specific columns
    2. Read `logic/logic_discovery/` files — map each column to its type by scanning `row.type ==` guards
    3. Edit `ui/admin/admin.yaml`: add a `show_when` to each of those fields' existing entries — do not guess
@@ -2380,10 +2402,10 @@ This auto-generates correct `models.py` with all boilerplate intact.
    the anchor for logic diagrams and requirements traceability (`requirements.md` → logic file
    → logic diagram → behave tests). Use the same directory name as the logic discovery file
    (e.g. `logic/logic_discovery/check_credit.py` → `docs/requirements/check_credit/requirements.md`).
-   This applies to System Creation Services (Method 4 / "See It Work") just as much as to
+   This applies to System Creation Services (From Requirements / "See It Work") just as much as to
    logic added later — do not skip it because the project was just created.
 
-8b. **Subtype (STI) closing scan — only if step 4d applied, in Method 4 or in "implement reqs"** (the prompt had "X are Y with Z" subtypes, or a
+8b. **Subtype (STI) closing scan — only if step 4d applied, in From Requirements or in "implement reqs"** (the prompt had "X are Y with Z" subtypes, or a
    classification axis such as military / non-military). **Run it as commands against the finished project;
    do not answer it from memory.** REAL CASE (demo_emp_types, Nov 2026): a build read step 4d and shipped with
    none of the four items below; a reference build of the same prompt had all of them.
@@ -2394,7 +2416,7 @@ This auto-generates correct `models.py` with all boilerplate intact.
    ```
    - [ ] **`show_when` for every subtype-specific column.** gla: in the curl output above; a missing one means its
      null-exclusion constraint is missing, or not in the one-line form (step 4d). sra: `ui/admin/admin.yaml` has a `show_when` for every subtype-specific column in the
-     step 4d list. Method 4 writes them now, right after the logic files. This step is on no numbered list in the
+     step 4d list. From Requirements writes them now, right after the logic files. This step is on no numbered list in the
      prompt, which is why it is the one most often skipped.
    - [ ] **Null-exclusion constraint per subtype-specific column.** Every hourly-only, commissioned-only or
      military-only column in `models.py` is named by a `Rule.constraint` that requires it to be null for the other
@@ -2836,10 +2858,11 @@ STEP 4: Parse the prompt following logic_bank_api.md instructions:
 STEP 4: Create the directory structure and logic files as instructed
 
 STEP 5: ⛔ Create `docs/requirements/<use_case_name>/requirements.md` — MANDATORY, NO EXCEPTIONS
-   `<use_case_name>` is the logic folder's path below logic/logic_discovery/, process included:
-   logic/logic_discovery/order_to_cash/place_order/ → docs/requirements/order_to_cash/place_order/requirements.md.
-   No use case (a requirement file directly in a process folder, or no folders at all): name the folder for the
-   requirement, under its process if there is one (docs/requirements/order_to_cash/order_payment/).
+   Requirement folders are FLAT, named after the logic file, whatever folders the logic is in:
+   logic/logic_discovery/order_to_cash/place_order/check_credit.py → docs/requirements/check_credit/requirements.md
+   (docs/context/logic_bank_api.md, "requirement folders"; the traceability report reads one level down, and takes
+   the process and use case from the logic file's path). Only process-wide files (walkthrough.md) go in a process
+   folder, docs/requirements/<process>/.
    Use YAML front matter for traceability, then copy the user's prompt verbatim. Do NOT paraphrase.
    Format:
    ```
@@ -2868,7 +2891,8 @@ STEP 6: Implement the rules following the patterns in docs/context
    - STEP 5 is mandatory — always create docs/requirements/<use_case_name>/requirements.md
    - These files contain patterns learned from production use
 
-✅ For integration side-effects (AI, email, Kafka, external APIs): use Request Pattern table + early_row_event + thin API wrapper
+✅ For integration side-effects (AI, email, external APIs): use Request Pattern table + early_row_event + thin API wrapper
+✅ For publishing to Kafka: STEP 2.6 (EAI Publish), one line: `Rule.after_flush_row_event(..., calling=send_row_to_kafka, ...)` with deferred send
 ```
 
 **Context File Contents:**

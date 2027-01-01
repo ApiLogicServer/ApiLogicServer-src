@@ -23,8 +23,13 @@ Source: ApiLogicServer-src/prototypes/manager/.github/copilot-instructions.md
 Propagation: BLT process → Manager workspace
 Usage: AI assistants read this when user opens Manager workspace
 User Activation: Say "What can I do here?" or "Help me get started"
-version: 2.62
+version: 2.67
 changelog:
+  - 2.67 (Jan 1 2027) - Level 1 verdict: a failed scenario counts even when it tests the build's own guess (it found a real security gap). From Requirements STEP 1b/1a: the transcript is written after STEP 2 creates the project.
+  - 2.66 (Jan 1 2027) - STEP 5d: each file in the CE/Context Files Read list gives its full path and version. A test run read an older copy of this guidance (2.38, from a parent folder's CLAUDE.md) beside the current one, and nothing in the report showed it.
+  - 2.65 (Jan 1 2027) - STEP 5b fills in the creation report's Build section (written by create: the chart and one heading per step) in place, highlighting the path taken; a blind run had appended its steps at the end, below the scaffold text, with no chart.
+  - 2.64 (Jan 1 2027) - From Requirements STEP 5c checks <name>/ad-libs.md (written by implement reqs) instead of writing a second docs/requirements/ad-libs.md; the NOTE before it and 5c contradicted each other (found by a blind basic_demo_existing_db run).
+  - 2.63 (Jan 1 2027) - Creation routes have names, not numbers (as in Docs "Building from Requirements"): From an Existing Database, From Requirements, A Hand-Made Database, Retired: genai-logic genai. A prompt that names a database AND lists requirements is From Requirements created from THAT database (so "implement reqs" runs), never starter.sqlite. From a Codespace run of samples/prompts/basic_demo_existing_db.prompt, taken as From an Existing Database only: created from the right database, then rules written ad hoc, with no implement reqs, no ad-libs, and a transcript that misstated the database.
   - 2.62 (Dec 31 2026) - Method 4 reports in the project CE's build step names ("Build Steps: the Shared Vocabulary", project CE 3.110), the shared language for what happened in a build.
   - 2.61 (Dec 31 2026) - QUESTIONS SETTING, "key decisions": ask about guesses that shape the process (when a workflow starts, its states, who decides, what a rejection does) before those that shape the tables. A blind CRM build asked three table questions and guessed when approval starts.
   - 2.60 (Dec 30 2026) - Method 4 runs "implement reqs" (STEP 4): the prompt is saved as docs/requirements/<name>/requirements.md and built by the project CE's Executable Requirements, STEPs 1-8; a new domain is its Phase 1 (System Creation Services 4a-4e, 6, 7). STEP 5 no longer writes a second ad-libs. "use System Creation Services" keeps the old route for now. New QUESTIONS SETTING (STEP 1): full speed ahead (default), key decisions, interview; prompt words, then system/style-guide.yaml. From trials of three prompts by both routes.
@@ -201,7 +206,7 @@ User: "load .github/copilot-instructions.md"
 
 ## Technical Reference (For AI - Do Not Present Unless Asked)
 
-**Pasted scripts and prompts:** a line starting with `//` is a note for the human reader. Read it for context, never execute it, and do not mention needing to act on it. This holds for every script (for example `create_script_no_container.txt` documents itself this way), not only Method 4 (see its STEP 0).
+**Pasted scripts and prompts:** a line starting with `//` is a note for the human reader. Read it for context, never execute it, and do not mention needing to act on it. This holds for every script (for example `create_script_no_container.txt` documents itself this way), not only From Requirements (see its STEP 0).
 
 <br>
 
@@ -289,7 +294,7 @@ Taken together: 40x less code to write, maintain, and debug — see the [A/B tes
 **FOLLOW-UP OFFER**: "Would you like to see how the engine works under the hood, or see the rules for this project?"
 
 **WHEN USER ASKS: "how do I customize", "how do I extend", "customization", "extensibility", "is it extensible", "customize vs extend", "plug-ins", "can I change what gets generated", "project templates", "can I add my own rule type"**
-(Questions about what is possible. A task is not this trigger: "create a project from my database" is Method 1, do it.)
+(Questions about what is possible. A task is not this trigger: "create a project from my database" is From an Existing Database, do it.)
 **PRIMARY ANSWER**: Respond with exactly this:
 
 ---
@@ -476,11 +481,13 @@ STEP 5: Write the report to demo_eai/docs/requirements/level1_diagnostic.md and 
 2. **Steps**: a table of script step, start, end, duration, status (✅ done as written / ⚠ done with a deviation / ❌ failed or skipped).
 3. **Results**: from Behave and the Requirements Traceability Report: scenarios passed / failed / skipped, requirements implemented and tested, the report's Kafka line (simulated or live), the ad-libs 🔴 items count.
 4. **Deviations**: every improvisation or workaround from STEP 4 (or "None"). This is the section that matters most.
-5. **CE files read**: the CE and context files actually loaded, in order (the same self-report as STEP 5d of Method 4; do not open files only to list them).
+5. **CE files read**: the CE and context files actually loaded, in order (the same self-report as From Requirements STEP 5d; do not open files only to list them).
 6. **Verdict**:
    - **PASS**: FULL run, every step ✅, all scenarios pass, none skipped, no deviations.
    - **DEGRADED**: all scenarios that ran pass, but it was a NO-CONTAINER run, or a step was skipped, or deviations were needed.
    - **FAIL**: a scenario failed, the server would not start, or a step the script requires could not be completed.
+     A failed scenario counts even when it tests one of the build's own guesses (an ad-lib): it found the build and its
+     guess disagree. REAL CASE (Jan 2027): a "sales is read-only" guess failed its test, and the cause was a real security gap.
 
 Finish by printing exactly one line: `Level 1 diagnostic: <PASS|DEGRADED|FAIL> in <N> min (<FULL|NO-CONTAINER>) - report: demo_eai/docs/requirements/level1_diagnostic.md`
 For DEGRADED or FAIL, put the reason in the line, in a few words, before `in <N> min`: `Level 1 diagnostic: DEGRADED (NO-CONTAINER run; 2 deviations) in 9 min (NO-CONTAINER) - report: ...`. The reason is the first condition from the Verdict rules that applies, plus the number of deviations.
@@ -568,8 +575,14 @@ that Keycloak (skip `docker compose up`) and run `add-auth` as above.
 needs something that is missing, skip it with a one-line note ("skip if ... is not available" in a script is that
 permission) or stop and ask.
 
-**"create project <name> from <database>"** (an existing database is named): Method 1 below
-(`genai-logic create --project_name=<name> --db_url=sqlite:///<database>`), not Method 4.
+**"create project <name> from <database>"** (an existing database is named):
+- with nothing more: From an Existing Database below (`genai-logic create --project_name=<name> --db_url=sqlite:///<database>`).
+- with requirements after it (rules, use cases, columns to add, as in `samples/prompts/basic_demo_existing_db.prompt`):
+  From Requirements below, created from THAT database (its STEP 2), never from starter.sqlite: it runs "implement
+  reqs", so the build gets its ad-libs, tests and report. REAL CASE (Codespace, Jan 2027): this prompt was taken as
+  From an Existing Database only. The project was created from the right database, then rules were written ad hoc:
+  "implement reqs" never ran (the creation report listed no use cases, and there was no ad-libs.md), and the
+  hand-written transcript misstated the database and its tables while reporting every check as passing.
 
 ---
 
@@ -587,13 +600,14 @@ All file operations use the project subdirectory as prefix — you are running f
 
 ## Creating Projects
 
-There are multiple ways to create projects (aka systems, microservices) - see the subsections below.
+There are several ways to create projects (aka systems, microservices), each named for where you start, as in Docs
+"Building from Requirements" (Where you start). Refer to them by these names, never by number.
 
 **KEY DISTINCTION:**
 - `genai-logic create` - Creates infrastructure only (API, UI, models) - **NO business logic rules**
-- `genai-logic genai` - ⛔ RETIRED (command removed), see Method 2 below
+- `genai-logic genai` - ⛔ RETIRED (command removed), see Retired: genai-logic genai, below
 
-### Method 1: Create Projects from an existing database (Infrastructure Only)
+### From an Existing Database (infrastructure only)
 
 If you have a database reference, I can create a project from it. (Sample databases are in `samples/dbs`). 
 
@@ -603,15 +617,17 @@ genai-logic create  --project_name=nw --db_url=sqlite:///samples/dbs/nw.sqlite
 
 **Important:** This creates the project structure, API, Admin App, and database models, but **NO business logic rules**.
 
-**To add logic:** We can add rules together using natural language in `logic/declare_logic.py`, or you can code them manually with IDE autocomplete.
+**To add logic:** if the user has requirements, use From Requirements below, created from this database (it runs
+"implement reqs", whose Phase 1 adds only what the database lacks). Logic goes in `logic/logic_discovery/`, never
+`logic/declare_logic.py` (a stub).
 
-### Method 2: Create Projects with GenAI — ⛔ RETIRED (command removed)
+### Retired: genai-logic genai (command removed)
 
-The `genai-logic genai` family (genai, genai-utils, genai-logic, genai-graphics, genai-add-app, genai-iterate) no longer exists. `genai-create` prints a "retired - use your IDE coding assistant" message and exits. Do not try to run any of them; use Method 4.
+The `genai-logic genai` family (genai, genai-utils, genai-logic, genai-graphics, genai-add-app, genai-iterate) no longer exists. `genai-create` prints a "retired - use your IDE coding assistant" message and exits. Do not try to run any of them; use From Requirements.
 
-**Use Method 4 (System Creation Services) instead** for any domain project with database + business logic requirements.
+**Use From Requirements instead** for any domain project with database + business logic requirements.
 
-### Method 3: Create Projects with new databases (Manual Approach)
+### A Hand-Made Database (older route; prefer From Requirements)
 
 If you provide a description but want to create the database manually:
 
@@ -619,7 +635,7 @@ If you provide a description but want to create the database manually:
 2. Then, I'll use the `genai-logic create` command above.
 3. If you have logic requirements, we can translate them together using `system/genai/learning_requests/logic_bank_api.prompt`.
 
-### Method 4: New Domain Project from Business Prompt (System Creation Services)
+### From Requirements (a new system from a prompt; formerly "Method 4")
 
 **TRIGGER:** User provides a business domain prompt (multi-line description of tables, rules, constraints) — OR asks to start a new system with no prompt in hand yet (STEP 1 forks below).
 
@@ -731,6 +747,7 @@ STEP 1b: Partial interview (only when a supplied prompt explicitly asks for one)
      clause's fate, not adjudicated silently in favor of whichever option is
      less code to write.
    - Write the scoped Q&A to `<name>/docs/requirements/<name>-transcript.md`, same file
+     (the project does not exist yet during the interview: keep the Q&A, and write this file right after STEP 2 creates it)
      STEP 1a would use — if STEP 1a's full-domain interview never ran, this is the first
      and only transcript for the project; if it's layered on top of an already-interviewed
      project, append to the existing transcript rather than overwriting it. Format: read
@@ -758,6 +775,7 @@ STEP 1a: Socratic interview (only when the user chose "discuss" above)
    proceed to STEP 2, and it becomes the verbatim content STEP 5a writes to
    project_creation_prompt.md.
    ⛔ ALSO write the raw Q&A transcript to <name>/docs/requirements/<name>-transcript.md
+      (the project does not exist yet during the interview: keep the Q&A, and write this file right after STEP 2 creates it)
       — once, at the end, after the interview is confirmed (not incrementally per turn).
       This is a companion record showing HOW the requirements were derived (which answer
       surfaced which rule) — do not skip it on the assumption that requirements.md alone
@@ -785,6 +803,10 @@ STEP 1a: Socratic interview (only when the user chose "discuss" above)
 STEP 2: Create the nearly-empty project:
    source venv/bin/activate  # local Manager only — skip if venv/ does not exist (e.g. Codespaces/Docker, where genai-logic is pre-installed globally)
    genai-logic create --project-name=<name> --db_url=sqlite:///samples/dbs/starter.sqlite
+   NOTE: a name that starts with basic_demo also gets the basic_demo tour files (tutor.md, a demo readme fetched from
+   Docs), even from starter.sqlite. That is by design; the build's own summary then goes in readme_standard.md.
+   ⚠️ If the prompt names a database ("Create <name> from samples/dbs/basic_demo.sqlite"), use THAT database in
+      --db_url instead of starter.sqlite; STEP 4's "implement reqs" then adds only what it lacks (eg a notes column).
    (Manager convention: use shared Manager venv; do NOT create a per-project `.venv` unless user explicitly asks)
    ⚠️ If `<name>/` already exists, STOP and ask the user before overwriting —
       do not silently proceed into an existing directory.
@@ -804,7 +826,8 @@ STEP 4: Save the prompt as a requirements set, then run "implement reqs" on it. 
         projects: every lesson in the project CE's Executable Requirements (the pattern scan, existing rule first, task
         guards, "Why not rules", STEP 8) applies to a new system too.
         4a. Copy the domain prompt VERBATIM to <name>/docs/requirements/<name>/requirements.md (`//` lines included: STEP 0
-            applies to them as before). "implement reqs" STEP 1 keeps requirements_as_given.md if it restructures the file.
+            applies to them as before). After a STEP 1a/1b interview: requirements_as_given.md keeps the prompt verbatim, and
+            requirements.md holds it with the confirmed answers merged in. "implement reqs" STEP 1 keeps requirements_as_given.md if it restructures the file.
         4b. Run the project CE's "implement reqs <name>" in full, STEPs 1-8, prefixing paths with <name>/. A new domain
             (models.py holds only SysConfig) is covered by its Phase 1: System Creation Services steps 4a-4e, 6 and 7
             (constants to SysConfig, FK inventory, Request Pattern, subtypes, DDL, rebuild-from-database, seed).
@@ -843,18 +866,20 @@ STEP 5: ⛔ MANDATORY PROVENANCE — before telling the user the project is done
       inferred one-liner if no real prompt exists yet. STEP 5a here OVERWRITES it
       with the real prompt, verbatim — do not skip this step just because the file
       already exists from STEP 2.
-   b. Write <name>/docs/requirements/project_creation_report.md (provenance: source
-      path, date, model, creation commands, schema decisions) — may reference
-      project_creation_prompt.md instead of re-explaining what was asked.
-      NOTE: `genai-logic create` (STEP 2) already writes a baseline version of this
-      file too; STEP 5b here enriches it with the real details listed above.
+   b. Fill in <name>/docs/requirements/project_creation_report.md. `genai-logic create` (STEP 2) wrote it with a
+      "## Build" section: the Create a system chart and one heading per build step, each saying "not run yet". Replace
+      each step's text in place (what happened, in a few lines: source path, date, model, commands, schema decisions,
+      counts), and highlight the path in the chart, as the project CE's "Build Steps: the Shared Vocabulary" says.
+      Never append a second build section at the end. May reference project_creation_prompt.md instead of
+      re-explaining what was asked.
    NOTE: "implement reqs" (STEP 4) already wrote docs/requirements/<name>/ad-libs.md (with its "Patterns recognized"
    table), the README TL;DR and any walkthrough. Check that each exists; do not write second copies. Only (a), (b), (d)
    are new here.
-   c. Write <name>/docs/requirements/ad-libs.md (every assumption or guess made
-      beyond the prompt spec), in the format of the project's docs/context/implement_requirements.md,
-      INCLUDING its "Patterns recognized" table (each pattern from docs/context/logic_patterns.md the build
-      applied, with the phrase that matched; or "None"). A pattern mentioned only among the FYIs is not enough.
+   c. Check (do not write) <name>/docs/requirements/<name>/ad-libs.md, which "implement reqs" wrote: every assumption
+      or guess beyond the prompt, in the format of docs/context/implement_requirements.md, INCLUDING its "Patterns
+      recognized" table (each pattern from docs/context/logic_patterns.md the build applied, with the phrase that
+      matched; or "None"). A pattern mentioned only among the FYIs is not enough. If it is missing, write it there,
+      never a second copy at docs/requirements/ad-libs.md.
    Do NOT skip (a) even if per-use-case docs/requirements/<use_case>/requirements.md
    excerpts already exist (STEP 4) — those are partial, per-rule-file excerpts;
    project_creation_prompt.md is the complete original text, preserved once at the
@@ -873,7 +898,8 @@ STEP 5: ⛔ MANDATORY PROVENANCE — before telling the user the project is done
 
    d. Append a "CE/Context Files Read" list to project_creation_report.md — a
       lightweight self-report of which CE and context files this run actually
-      loaded, in order, with approximate size (e.g. "docs/context/logic_bank_api.md
+      loaded, in order, with the FULL PATH of each and its `version:` line (as "show ce info" reports; "no version
+      line" if it has none), and approximate size (e.g. "docs/context/logic_bank_api.md
       — read at STEP 4, ~15 KB"). This is a log of files ALREADY READ during this
       run — do not open, re-open, or measure any file specifically to produce this
       list; that would add exactly the reading overhead this is meant to make

@@ -3,11 +3,12 @@ title: Security - Role-Based Access Control
 description: Translate NL security requirements into declare_security.py declarations
 source: Generic training for ApiLogicServer projects
 usage: AI assistants read this before implementing security declarations
-version: 1.3
-date: Dec 31, 2026
+version: 1.4
+date: Jan 1, 2027
 related:
   - logic_bank_patterns.md (analogous pattern for logic declarations)
 changelog:
+  - 1.4 (Jan 1, 2027): Keycloak's default roles (default-roles-kcals, uma_authorization) are read only in the template; with insert and update they widened every role, since permissions are OR'd. From a level 1 diagnostic whose "sales cannot change a customer" test found a sales user changing a credit limit.
   - 1.3 (Dec 31, 2026): Grant defaults every permission to True, and permissions are OR'd with DefaultRolePermission: a Grant written only to filter rows also grants insert, update and delete. Section 3 now says so, with an example. From a blind CRM build whose "sales cannot delete" test found a sales user deleting an opportunity.
   - 1.2 (Dec 11, 2026): Roles inside business rules: call `Security.current_user_has_role()` directly (it returns False with no user; it used to raise, so every rule wrapped it in a per-project helper). New `Security.current_user_name()` for who-did-it columns. From basic_demo_states.
   - 1.1 (Oct 29, 2026): New section "Roles inside business rules": `Security.current_user_has_role(name)` in a rule or event (a role may exceed a limit, approve, bypass). It existed in every generated project but no doc mentioned it for business rules; a blind run found it only by reading security/system/authorization.py. Includes the no-user case (the call raises).
@@ -165,6 +166,10 @@ Its "sales cannot delete" test caught it. Test each "cannot" with a login, not j
 - Always include `filter_debug` — it appears in logs for diagnosing access issues
 - Filters on related entities are applied automatically via SQLAlchemy joins
 - `sa` (super-admin) role bypasses all grants — no Grant needed
+- **Keycloak gives every user two more roles, `default-roles-kcals` and `uma_authorization`.** Their
+  DefaultRolePermission is read only (the template, since Jan 2027), and must stay that way: permissions across a
+  user's roles are OR'd, so a write permission on either role is a write permission for every user, and no role can
+  then be read only. A project created before Jan 2027 gives them insert and update: set both to False.
 
 ---
 

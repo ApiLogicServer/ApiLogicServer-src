@@ -3,7 +3,7 @@ title: EAI Consume Pattern — Kafka + XML/JSON → DB
 description: Two-message Kafka consume pattern with generic by-name XML/JSON mapper. Covers blob-row bridge, 3-tier mapping contract, local debug mode, and generated test data.
 source: Generic training for ApiLogicServer projects with GenAI integration
 usage: AI assistants read this when detecting Kafka consume, EAI, or XML/JSON-to-DB patterns in a user prompt
-version: 1.10
+version: 1.11
 date: December 9, 2026
 related:
   - implement_requirements.md (Kafka outbound, row_event patterns)
@@ -136,6 +136,10 @@ class XyzMessage(Base):
 `received_at` is set on insert (Tx 1). `is_processed` flips to `True` when consumer 2
 commits successfully (Tx 2). On parse failure Tx 2 rolls back — blob stays `False`,
 queryable for retry: `SELECT * FROM xyz_message WHERE is_processed = 0`.
+
+If a dashboard charts messages received per day, the blob table also needs the stamping columns: `CreatedOn` and
+`CreatedOnDay` (queries_dashboards.md, "daily totals"). `received_at` stays as the audit column; stamping does not
+read it.
 
 > 🚨 **`error_text` is mandatory — as mandatory as the 2-message pattern itself.**
 > A failed Tx 2 must never fail *silently* onto the blob row. (It is written by `EaiSubscribeMapper.record_error_text`, system code.) `is_processed = False` alone

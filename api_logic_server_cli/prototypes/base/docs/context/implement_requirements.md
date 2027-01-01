@@ -489,7 +489,7 @@ _LOW_VALUE_CAD = 5_000.0
 _EFFECTIVE_DATE = "2025-07-31"
 ```
 
-**✅ CORRECT — columns on `sys_config`, copied to transactional rows:**
+**✅ CORRECT — columns on `sys_config`, read with `SysConfig.current()`:**
 
 **Step 1: Add domain columns to `SysConfig` in `models.py`:**
 ```python
@@ -502,46 +502,26 @@ class SysConfig(Base):
     effective_date  = Column(Text, server_default=text("'2025-07-31'"))
 ```
 
-**Step 2: Add FK to the transactional header table + copy columns down:**
-```python
-class CustomsDeclaration(Base):
-    sys_config_id   = Column(ForeignKey('sys_config.id'), server_default=text("1"))
-    # Copied from SysConfig — LB owns the dependency
-    surtax_rate     = Column(Numeric(8, 6))
-    low_value_cad   = Column(Numeric(15, 2))
-    effective_date  = Column(Text)
-
-    sys_config : Mapped["SysConfig"] = relationship(back_populates="CustomsDeclarationList")
-```
-
-**Step 3: `Rule.copy` brings values down — LB tracks the dependency:**
-```python
-Rule.copy(derive=models.CustomsDeclaration.surtax_rate,
-          from_parent=models.SysConfig.surtax_rate)
-Rule.copy(derive=models.CustomsDeclaration.low_value_cad,
-          from_parent=models.SysConfig.low_value_cad)
-Rule.copy(derive=models.CustomsDeclaration.effective_date,
-          from_parent=models.SysConfig.effective_date)
-```
-
-**Step 4: Entry-level formulas reference the declaration's copied values:**
+**Step 2: Formulas read the current values with `SysConfig.current()`:**
 ```python
 Rule.formula(derive=models.CustomsEntry.cn2528_surtax_amount,
-    as_expression=lambda row: row.value_for_duty * row.declaration.surtax_rate
+    as_expression=lambda row: row.value_for_duty * models.SysConfig.current().surtax_rate
         if row.cn2528_applicable else Decimal(0))
 ```
+In a `calling=` function, pass the session: `models.SysConfig.current(logic_row.session).surtax_rate`.
+`SysConfig.current()` is defined in every project's `database/customize_models.py`; it raises if the row is missing.
+Never write a `... if config else <default>` fallback.
 
-**Why FK + Rule.copy — not a session query or module-level cache:**
+**No foreign key to `sys_config`.** It is a one-row settings table, not a lookup: an FK from every transactional
+table to it models no relationship (the project CE, "THE FK-vs-`SysConfig.current()` DECISION"). No `sys_config_id`
+column, and no `Rule.copy` from it.
 
-| Approach | DB reads | LB tracking | Rate change propagates |
-|---|---|---|---|
-| `session.query(SysConfig)` in formula | 1/txn (session cache) | ❌ hidden from LB | ❌ requires app restart |
-| Module-level cache | 1/app lifetime | ❌ hidden from LB | ❌ requires app restart |
-| **FK + `Rule.copy`** | 1/txn (session cache) | ✅ LB sees dependency | ✅ updating `sys_config` row re-fires all affected rules |
+**Snapshot, only when the requirement asks for it.** If a row must keep the rate in force when it was created (an
+invoice keeps last year's tax rate), add the column to that table and set it once on insert, for example with an
+`early_row_event` that copies `SysConfig.current(logic_row.session).surtax_rate` when `logic_row.is_inserted()`.
+Say so as an ad-lib: it is a design choice, not the default.
 
-The FK approach costs nothing in performance (SQLAlchemy session cache — one DB read per transaction regardless of how many rules access it) and gains full LB dependency tracking. If the surtax rate changes from 25% to 30%, update the `sys_config` row and every affected declaration recalculates automatically.
-
-**Seeding:** The `alp_init.py` seed script should insert one `sys_config` row with current system values. The FK `server_default=text("1")` means new transactional rows auto-point to it — no user action required.
+**Seeding:** The `alp_init.py` seed script inserts the one `sys_config` row with current system values.
 
 ---
 
@@ -736,13 +716,14 @@ Events are appropriate for:
    `commit_row_event` that inserts the audit row with old and new values, who and when). Do NOT create a `Sys*Req` table
    and `session.add` it from an `early_row_event` for this: nobody inserts a request when a value is edited.
 
-2. **External Integrations** (Kafka, webhooks, email):
+2. **External Integrations** (Kafka, webhooks, email). For Kafka publish, use the one-line form the project CE
+   teaches (STEP 2.6, EAI Publish): an `after_flush_row_event`, so database-assigned keys exist, with deferred send
+   (the message is saved with the data and sent after the commit):
 ```python
-def send_kafka_message(row: models.Order, old_row, logic_row):
-    if row.date_shipped and not old_row.date_shipped:
-        kafka_producer.send('order_shipping', row)
-
-Rule.commit_row_event(on_class=models.Order, calling=send_kafka_message)
+Rule.after_flush_row_event(on_class=models.Order, calling=kafka_producer.send_row_to_kafka,
+                           when_condition=lambda row: row.date_shipped is not None,
+                           with_args={'topic': 'order_shipping', 'deferred': True},
+                           name='shipping_publish')
 ```
 
 > **Kafka Ingest (EAI) — use a 2-message design.** When *consuming* from Kafka (not just publishing), resist the temptation to save the raw payload and parse it in a single transaction. A failed parse mid-flush **poisons the SQLAlchemy session** — you cannot commit the blob after an exception in the same session. Instead: (1) consumer saves the raw XML/JSON blob to a `ShipmentXml`-style row and commits; (2) a `row_event` on that insert publishes to a second topic; (3) a second consumer parses and persists in its own transaction. Kafka becomes the durable commit boundary — the blob is always saved, and parse failures are fully isolated.
@@ -1045,73 +1026,18 @@ session.add(entry)  # all computed fields remain 0
 | A seed's update to a committed row runs, but rules that depend on the change do nothing (for example, setting `date_shipped` leaves the customer's balance as it was) | After a commit the object is expired; setting an attribute without reading it first gives the rules an `old_row` that already holds the new value, so they see no change | Read the attribute before setting it: `_ = order.date_shipped` then `order.date_shipped = ...` (Dec 2026, level 1 diagnostic) |
 | Every update in the seed raises `ALSError` (optimistic locking) | A script sends no client checksum | Set `os.environ["OPT_LOCKING"] = "ignored"` at the top of the seed script, for its own run only |
 | An update saves, but a `where=` count or sum on that column is not adjusted (no error) | The row was expired by an earlier `commit()`, and was updated without being read: LogicBank gets no old value, so it cannot see the change | Read the row before changing it after a commit (`session.refresh(row)`, or read any attribute first). REAL CASE (demo_eai, Dec 2026): a seed set `is_processed = True` after a commit and the daily processed counts stayed 0 |
+| Balances are all 0 and no credit check can fail (a test of the limit cannot be written) | Every seeded order was inserted already shipped (or paid), and the `where=` sum counts only unshipped ones | Seed some rows in the state the rules count (unshipped), so balances are real and near their limits. REAL CASE (demo_eai level 1, Jan 2027): the seed had to be redone |
 | Shell heredoc garbled (`cmdand heredoc>`) | Terminal tool mangles multi-line heredocs | Write a `.py` file with `create_file`, then run `python script.py` — never `sqlite3 db << 'SQL'` |
 
 ---
 
-## Part 6: Domain Automation Log
+## Part 6: Domain Automation Log (retired)
 
-### Create a `docs/domain_automations/` file for every subsystem
+### `docs/domain_automations/` (retired, Jan 2027)
 
-After completing a subsystem (logic working, seed data loaded), create a log file in `docs/domain_automations/`. This folder records **what was automated, when, and from what prompt** — so you can reproduce or extend any subsystem later.
-
-**Folder:** `docs/domain_automations/`
-
-**File name:** snake_case name of the use case, e.g. `cbsa_steel_surtax.md`, `check_credit.md`, `freight_estimate.md`.
-
-**Required contents:**
-
-```markdown
-# <Use Case Title>
-
-**Created:** <ISO date, e.g. 2026-03-07>
-**Tables:** <comma-separated list of tables created/modified>
-**Rules:** <count and types, e.g. "18 rules: 4 copy, 7 formula, 5 sum, 2 constraint">
-
-## Prompt
-
-<exact prompt used to generate this subsystem — paste verbatim>
-
-## Notes
-
-<optional: design decisions, deviations from prompt, known gaps>
-```
-
-**Why:**
-- Multiple subsystems accumulate in a project; the log makes each one reproducible
-- The prompt is the spec — capturing it prevents "what did we ask for?" questions later
-- Rule counts provide a quick sanity check if the subsystem is regenerated or extended
-- `docs/domain_automations/` is a natural place for a human or AI to discover what automations exist in the project
-
-**Example** — `docs/domain_automations/cbsa_steel_surtax.md`:
-
-```markdown
-# CBSA Steel Derivative Goods Surtax
-
-**Created:** 2026-03-07
-**Tables:** HsCodeRate, CountryOrigin, Province, SysConfig, CustomsEntry, SurtaxLineItem
-**Rules:** 18 rules: 4 copy, 7 formula, 5 sum, 2 constraint
-
-## Prompt
-
-Create a fully functional application and database
- for CBSA Steel Derivative Goods Surtax Order PC Number: 2025-0917
- on 2025-12-11 and annexed Steel Derivative Goods Surtax Order
- under subsection 53(2) and paragraph 79(a) of the
- Customs Tariff program code 25267A to calculate duties and taxes
- including provincial sales tax or HST where applicable when
- hs codes, country of origin, customs value, and province code and ship date >= '2025-12-26'
- and create runnable ui with examples from Germany, US, Japan and China
- Transactions are received as a CustomsEntry with multiple
- SurtaxLineItems, one per imported product HS code.
-
-## Notes
-
-- CountryOrigin.surtax_rate is a DECIMAL multiplier (0.0=exempt, 0.25=full) — supports fractional rates
-- Province uses single pre-combined tax_rate column (no gst/pst/hst split)
-- SysConfig carries effective_date and program_code; copied to CustomsEntry header via Rule.copy
-- CETA/CPTPP exemptions: Germany and Japan correctly modelled as surtax_rate=0.0
-```
+Do not write one. What it recorded (what was automated, when, with which rules and tables) is now in the project's own
+records: `docs/requirements/project_creation_report.md` (the build, step by step), `docs/requirements/<name>/`
+(requirements, ad-libs) and the Requirements Traceability Report. An older project may still have the folder: leave it.
 
 ---
 
@@ -1130,7 +1056,7 @@ Create a fully functional application and database
    - Create columns for derived values
    - Singular capitalized class names
    - **Lookup tables for rates, schedules, classifications** — seed with known values; transactional rows reference via FK
-   - **`sys_config` for system constants** (rates, thresholds, dates) — FK + `Rule.copy` to transactional header; never hardcode as Python constants
+   - **`sys_config` for system constants** (rates, thresholds, dates) — read with `SysConfig.current()`, no FK to it; never hardcode as Python constants
    - Lookup references: FK integers (`hs_code_id FK → HsCodeSchedule.id`), not string codes or boolean flags
    - Monetary amounts: `Numeric(15, 2)` — never `Float` (binary drift in financial calculations)
    - Rates as fractions: `Numeric(8, 6)`; rates as percentages: `Numeric(7, 4)`
@@ -1159,7 +1085,6 @@ Create a fully functional application and database
    - When uncertain, consult before implementing
 
 6. **Domain Automation Log:**
-   - After completing a subsystem, create `docs/domain_automations/<use_case_name>.md`
    - Include: created date, tables, rule counts, and the verbatim prompt
    - Multiple subsystems → multiple files; the folder is the project's automation index
 

@@ -49,8 +49,8 @@ DefaultRolePermission(to_role=Roles.teller, can_read=True, can_insert=True,can_u
 DefaultRolePermission(to_role=Roles.customer, can_read=True, can_insert=True,can_update=True, can_delete=False)
 DefaultRolePermission(to_role=Roles.read_only, can_read=True, can_insert=False,can_update=False, can_delete=False)
 DefaultRolePermission(to_role=Roles.public, can_read=True, can_insert=False,can_update=False, can_delete=False)
-DefaultRolePermission(to_role=Roles.default_roles_kcals, can_read=True, can_insert=True,can_update=True, can_delete=False)
-DefaultRolePermission(to_role=Roles.uma_authorization, can_read=True, can_insert=True,can_update=True, can_delete=False)
+DefaultRolePermission(to_role=Roles.default_roles_kcals, can_read=True, can_insert=False, can_update=False, can_delete=False)  # every Keycloak user has it: read only, so a role cannot be widened by it
+DefaultRolePermission(to_role=Roles.uma_authorization, can_read=True, can_insert=False, can_update=False, can_delete=False)     # every Keycloak user has it: read only
 
 # Order to Cash process roles (Users: docs/requirements/basic_demo_process/requirements_as_given.md).
 # Insert and update are needed for what the rules do on their behalf (a decision inserts the next task);

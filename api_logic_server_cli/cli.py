@@ -531,7 +531,7 @@ def genai_create(ctx, project_name: str, using: str):
     """
     print("\ngenai-create is retired - use your IDE coding assistant (Claude Code, Copilot, ...) "
           "with the project's context engineering.\n"
-          "From the Manager, see .github/copilot-instructions.md (Method 4: System Creation Services).\n")
+          "From the Manager, see .github/copilot-instructions.md (From Requirements).\n")
     exit(1)
 
 

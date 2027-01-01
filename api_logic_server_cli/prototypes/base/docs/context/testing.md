@@ -566,6 +566,13 @@ Scenario: Exceed Credit (Constraint FAIL - negative test)
 
 **CRITICAL:** When `SECURITY_ENABLED=True`, tests MUST obtain JWT token and include Authorization header.
 
+**Who logs in.** `test_utils.login()` defaults to `aneu`. Under Keycloak, a user's write access comes only from their own
+role: the Keycloak default roles every user has (`default-roles-kcals`, `uma_authorization`) are read-only (security.md,
+Key rules). So a step that writes logs in as a user whose role may write, usually `login('admin')`; a step that tests a
+role's limits logs in as a user of that role and expects the refusal. REAL CASE (demo_eai level 1, Jan 2027): steps that
+wrote as the default user passed only because those default roles could insert and update, which hid a read-only role
+that was not enforced.
+
 ```python
 from pathlib import Path
 import os
