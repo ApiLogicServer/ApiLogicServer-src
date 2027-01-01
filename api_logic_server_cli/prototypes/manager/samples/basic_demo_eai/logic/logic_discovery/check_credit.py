@@ -26,6 +26,9 @@ def declare_logic():
     #   Rule.formula referencing row.parent.attr = live (re-derives if parent changes)
     #   Change Rule.copy → Rule.formula where live propagation is required.
     Rule.copy(derive=models.Item.unit_price, from_parent=models.Product.unit_price)
+    Rule.constraint(validate=models.Item,   # the price comes from the Product (Rule.copy); a direct edit is refused
+        as_condition=lambda row, logic_row: not logic_row.are_attributes_changed([models.Item.unit_price]) or logic_row.are_attributes_changed([models.Item.product_id]),
+        error_msg="Item unit_price comes from the Product: it cannot be changed directly", name="unit_price_from_product")
     Rule.formula(derive=models.Item.amount, as_expression=lambda row: row.quantity * row.unit_price)
     Rule.sum(derive=models.Order.amount_total, as_sum_of=models.Item.amount)
     Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None)

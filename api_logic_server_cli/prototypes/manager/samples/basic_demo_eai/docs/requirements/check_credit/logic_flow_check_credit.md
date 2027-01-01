@@ -17,7 +17,8 @@
 2. `amount = quantity * unit_price`<br>
 3. `amount_total = sum(amount)`<br>
 4. `balance = sum(amount_total where date_shipped)`<br>
-5. constraint: `Customer`
+5. constraint: `Item`<br>
+6. constraint: `Customer`
 
 </td>
 </tr>
@@ -43,4 +44,4 @@ created_by: claude-opus-5-5
 ```
 
 ---
-_Generated 2026-12-20 16:58_
+_Generated 2027-01-01 09:23_

@@ -43,6 +43,13 @@ Feature: Check Credit
     And the order total is 180
     And the customer balance is 180
 
+  Scenario: An item's unit price cannot be set directly
+    Given a new customer with credit limit 2000
+    And an unshipped order with 2 Gadget
+    When the item unit price is set to 1
+    Then the change is rejected with "comes from the Product"
+    And the item unit price is 150
+
   Scenario: Adding an item adjusts the totals
     Given a new customer with credit limit 2000
     And an unshipped order with 2 Gadget

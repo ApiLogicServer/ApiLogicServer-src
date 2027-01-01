@@ -44,4 +44,4 @@ Feature: Order Flow Dashboard
 ```
 
 ---
-_Generated 2026-12-20 16:58_
+_Generated 2027-01-01 09:23_

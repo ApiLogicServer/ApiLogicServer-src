@@ -167,6 +167,12 @@ def step_impl(context, qty):
     context.change_status, context.change_text = r.status_code, r.text
 
 
+@when('the item unit price is set to {price:d}')
+def step_impl(context, price):
+    r = patch('Item', context.item_ids[0], {'unit_price': price})
+    context.change_status, context.change_text = r.status_code, r.text
+
+
 @when("the item's product is changed to {product}")
 def step_impl(context, product):
     r = patch('Item', context.item_ids[0], {'product_id': product_id(product)})
