@@ -6,6 +6,8 @@
 // The Admin UI swap is approved here (the CE never replaces admin.yaml without being told to), so the audit table shows in the Admin App.
 // Without a key the build still completes: the AI step falls back to the minimum-cost supplier, and the verdict is DEGRADED.
 // Lines starting with // are notes for the human reader.
+Questions: full speed ahead - ask me nothing; build, and list every guess for review.
+
 Before anything else, check two things, report them in ONE line, and continue whatever the answers (never stop): (1) is an LLM configured: any of APILOGICSERVER_LLM_API_KEY, APILOGICSERVER_LLM_BASE_URL or APILOGICSERVER_CHATGPT_APIKEY set (check only, never print a value); if none, say "no LLM configured: AI rules will use the minimum-cost fallback" and continue; do not install any packages for this; (2) is Docker or Podman running; if neither, Kafka publishing is simulated, and do not start or install anything.
 
 create project demo_ai_rules_supplier from samples/dbs/basic_demo.sqlite

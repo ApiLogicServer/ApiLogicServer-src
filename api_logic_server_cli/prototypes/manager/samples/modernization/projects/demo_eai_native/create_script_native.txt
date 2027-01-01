@@ -1,6 +1,8 @@
 // Non-GenAI-Logic baseline for create_script.txt: the same requirements, built with plain Python. Compare time, code size, and scenarios passed.
 // Fairness: same database, same requirements, same security, same Kafka verification, same kinds of tests, same closing summary.
 // Not used here: the genai-logic CLI, LogicBank rules, the project CE (.github, docs/context), Admin App generation, the traceability report, logic diagrams.
+Questions: full speed ahead - ask me nothing; build, and list every guess for review.
+
 Build this WITHOUT GenAI-Logic: do not run genai-logic, and do not read or follow .github/copilot-instructions.md, docs/context, or any other samples/ project. Use only Python, Flask, SQLAlchemy, confluent-kafka, and behave (all installed). Time each step below with `date +%H:%M:%S`, and tell me the total at the end.
 
 Check for Docker or Podman. If neither is running, continue in degraded mode (SQL security, simulated Kafka) and tell me so up front.

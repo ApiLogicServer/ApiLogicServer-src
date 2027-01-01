@@ -17,7 +17,7 @@ Usage in a generated mapper (e.g. integration/XyzMapper.py):
 
     from integration.system.EaiSubscribeMapper import populate_row, populate_row_from_dict
 
-See docs/context/eai_consume.md for full pattern documentation.
+See docs/context/eai_subscribe.md for full pattern documentation.
 
 Design note — why this file exists, and why it is not sufficient alone:
   EXISTS:      Provides the named 3-tier contract (Tier 1/2/3), type coercion,

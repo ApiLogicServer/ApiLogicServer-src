@@ -9,13 +9,13 @@ version: 3.1
 date: November 10, 2026
 source: docs/context/probabilistic_template.py
 
-See docs/context/probabilistic_logic.prompt for complete documentation.
+See docs/context/probabilistic_logic.md for complete documentation.
 
 IMPORTANT: When generating code from this template, include version tracking
 in generated files (supplier_selection.py, check_credit.py) with:
   version: 3.1
   date: [current date]
-  source: docs/context/probabilistic_logic.prompt
+  source: docs/context/probabilistic_logic.md
 """
 
 import database.models as models

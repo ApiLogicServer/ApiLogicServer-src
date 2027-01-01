@@ -1,6 +1,8 @@
 // Stage 2 for erp_project, first process: order_to_credit. Run from the Manager root, one instruction per line.
 // Lines starting with // are notes for the reader. Ask the 🔴 decisions in requirements.md (R3, R8, R10, section 9) when implementing.
 
+Questions: full speed ahead - ask me nothing; build, and list every guess for review.
+
 build the dev database for order_to_credit (python erp_project_modernization/build_dev_db.py order_to_credit)
 
 create project erp_project from erp_project_modernization/erp_project.sqlite

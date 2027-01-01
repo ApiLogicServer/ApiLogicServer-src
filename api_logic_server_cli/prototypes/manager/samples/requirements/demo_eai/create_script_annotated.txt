@@ -18,6 +18,8 @@
 // authentication instead of Keycloak, and Kafka tested through the debug endpoint instead of a broker. You are told
 // up front. Add a container later and nothing needs to change in the code (set KAFKA_SERVER and restart; run
 // add-auth for Keycloak). The no-container script is the opt-out: it degrades on purpose, even when containers exist.
+Questions: full speed ahead - ask me nothing; build, and list every guess for review.
+
 [opt-out] // create_script_no_container.txt: the opt-out. It never uses Docker or Podman, even when one is running.
 [opt-out] // Security uses the SQL authentication provider (no Keycloak); row-level security is still tested.
 [opt-out] // Kafka runs in fallback mode (KAFKA_SERVER unset): subscribe is tested through the debug endpoint

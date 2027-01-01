@@ -3,6 +3,8 @@
 // Kafka runs in fallback mode (KAFKA_SERVER unset): subscribe is tested through the debug endpoint
 // (/consume_debug/order_b2b, simulated); live Kafka delivery is not verified.
 // The main script, create_script.txt, does the same by itself when no container runtime is running.
+Questions: full speed ahead - ask me nothing; build, and list every guess for review.
+
 Do not use Docker or Podman, even if one is running: continue in degraded mode (SQL security, simulated Kafka) and tell me so up front.
 
 create project demo_eai from samples/dbs/basic_demo.sqlite

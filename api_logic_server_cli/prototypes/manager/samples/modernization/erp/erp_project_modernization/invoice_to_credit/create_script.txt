@@ -3,6 +3,8 @@
 // The project erp_project/ exists (order_to_credit). This process takes over two values order_to_credit only read:
 // c_orderline.qtyinvoiced (R25) and c_bpartner.so_creditused (R27).
 
+Questions: full speed ahead - ask me nothing; build, and list every guess for review.
+
 add the tables of invoice_to_credit to erp_project (python erp_project_modernization/build_dev_db.py invoice_to_credit --into erp_project/database/db.sqlite)
 
 apply erp_project_modernization/invoice_to_credit/schema_changes.sql to erp_project, and rebuild its models (keep the relationship declared for order_to_credit R10, and declare the one for R10 here: c_invoicelinetax to its c_invoicetax on c_invoice_id, c_tax_id, recalculate = 'Y')

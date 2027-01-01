@@ -4,6 +4,8 @@
 // invoice_to_credit only read; payments reach so_creditused only through it (invoice_to_credit R27, decision a).
 // sys_config exists in the project; schema_changes.sql adds auto_distribute_amt to it.
 
+Questions: full speed ahead - ask me nothing; build, and list every guess for review.
+
 add the tables of invoice_to_cash to erp_project (python erp_project_modernization/build_dev_db.py invoice_to_cash --into erp_project/database/db.sqlite)
 
 apply erp_project_modernization/invoice_to_cash/schema_changes.sql to erp_project, and rebuild its models (keep the relationships declared for the earlier processes; declare c_invoice.fin_paymentmethod_id and c_bpartner.fin_paymentmethod_id to fin_paymentmethod; name the two relationships from fin_payment_scheduledetail to fin_payment_schedule, the invoice one used by R3 and R18)

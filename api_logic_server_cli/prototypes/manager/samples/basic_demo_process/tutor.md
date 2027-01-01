@@ -505,7 +505,7 @@ The key observation: Logic is now running automatically when you change data."
 ```
 "Now let's see the actual rules that made this happen:
 
-Open logic/declare_logic.py and look for the comment '# Logic from GenAI:'.
+Open logic/declare_logic.py and look for the comment '# Logic from GenAI'.
 
 See those 5 rules between the GenAI comments? That's what you just watched execute:
 - Customer balance constraint (the error you saw)

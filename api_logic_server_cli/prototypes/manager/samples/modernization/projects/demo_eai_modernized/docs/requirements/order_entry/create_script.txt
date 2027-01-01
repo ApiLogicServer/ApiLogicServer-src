@@ -1,4 +1,6 @@
 // order_entry, the first process of demo_eai_modernized: creates the project. Run from the Manager root, venv active.
+Questions: full speed ahead - ask me nothing; build, and list every guess for review.
+
 Check for Docker or Podman. If neither is running, continue in degraded mode (SQL security, simulated Kafka) and tell me so up front.
 build the dev database for order_entry: python demo_eai_modernized_modernization/build_dev_db.py order_entry
 create project demo_eai_modernized from demo_eai_modernized_modernization/demo_eai_modernized.sqlite

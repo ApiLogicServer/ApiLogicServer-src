@@ -580,6 +580,8 @@ All file operations use the project subdirectory as prefix — you are running f
 - genai-logic rebuild: `cd <name> && genai-logic rebuild-from-database --db_url=sqlite:///database/db.sqlite && cd ..`
 - python seed:         `cd <name> && PROJECT_DIR=$(pwd) python database/test_data/alp_init.py && cd ..`
 - file reads/writes:   `<name>/logic/logic_discovery/...`, `<name>/database/...`
+- context files:      `<name>/docs/context/...`. A project created before Dec 2026 has `<name>/docs/training/` instead:
+                      read whichever exists, and never rename it unasked.
 
 ---
 

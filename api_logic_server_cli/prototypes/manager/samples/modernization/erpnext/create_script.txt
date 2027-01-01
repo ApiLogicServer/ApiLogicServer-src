@@ -1,3 +1,5 @@
+Questions: full speed ahead - ask me nothing; build, and list every guess for review.
+
 create project erpnext_credit_modernized from samples/dbs/starter.sqlite
 
 add security (degrade to SQL if Keycloak is not available)

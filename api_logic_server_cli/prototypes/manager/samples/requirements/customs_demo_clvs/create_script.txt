@@ -1,3 +1,5 @@
+Questions: full speed ahead - ask me nothing; build, and list every guess for review.
+
 Check for Docker or Podman. If neither is running, continue in degraded mode (Kafka simulated through the debug endpoint) and tell me so up front.
 
 create project demo_customs_clvs from samples/dbs/customs.sqlite
