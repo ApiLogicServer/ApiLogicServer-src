@@ -120,12 +120,13 @@ flowchart TD
   Starter --> Ask
   FromDB --> Ask
   Ask[Ask about the decisions<br>that shape it] --> Model{{Data model}}
-  Model -->|No database| Design[Design every table, then<br>load sample data]
+  Model -->|No database| Design[Design every table]
   Model -->|Your database| Add[Add only what the<br>requirements need]
   Design --> Derived
   Add --> Derived
   Derived[Add the derived columns<br>the rules fill] --> Rules
-  Rules[Write the rules,<br>one file per requirement] --> Check[Check the rules run]
+  Rules[Write the rules,<br>one file per requirement] --> Seed[Load sample data,<br>if no database]
+  Seed --> Check[Smoke-test the rules]
   Check --> Guesses[List the guesses]
   Guesses --> Summary[Write the summary<br>and walkthrough]
   Summary --> Tests[Tests and traceability]
@@ -150,7 +151,10 @@ flowchart TD
 ### Write the rules
 {not_run}
 
-### Check the rules run
+### Load sample data
+{not_run}
+
+### Smoke-test the rules
 {not_run}
 
 ### List the guesses
@@ -167,7 +171,7 @@ flowchart TD
 *(each "implement reqs" on an existing project adds a dated section here, in the steps of *Change a system*:
 Find the rules the requirement already has, Ask about the decisions that shape it, Data model, Add the derived
 columns, Write the rules
-(change only what changed), Check the rules run, List the guesses)*
+(change only what changed), Smoke-test the rules, List the guesses)*
 
 ## Use Cases
 

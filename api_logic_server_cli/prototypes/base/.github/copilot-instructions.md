@@ -1,4 +1,5 @@
 ---
+version: 3.115 - 1/1/27 - Build steps: "Load sample data" is its own step after Write the rules (node Seed; the seed runs through the rules), and "Check the rules run" is renamed "Smoke-test the rules", to tell it from the test suite.
 version: 3.114 - 1/1/27 - New build step "Add the derived columns" (node Derived, between Data model and Write the rules): Phase 1 lists every column a sum, count or stored formula fills, with its rule, and the creation report shows them. A model drawn from the nouns alone misses them; this was a hard-won fix, and the chart did not show it.
 version: 3.113 - 1/1/27 - The creation report: a step with nothing done is skipped in the chart (eg Ask under "full speed ahead"); the files-read list gives full paths and versions, and lists every copy of the guidance that was loaded.
 version: 3.112 - 1/1/27 - The creation report: create writes a Build section first (the Create a system chart, a heading per step); a build fills the steps in place and highlights its path in the chart; a change adds a dated section under Changes. Matches Docs "Building from Requirements" (The creation report).
@@ -1094,7 +1095,7 @@ These step names are how the user and the AI talk about a build: what happened, 
 along (the Docs page "Building from Requirements" shows them as two charts), but the names are first for diagnosis. Use
 them, exactly as written, whenever you report on a build: as you work ("Data model: adding a state table for billing"),
 in the hand-off, in ad-libs.md (each guess under the step that made it), in docs/requirements/project_creation_report.md,
-and when explaining a failure ("it failed in *Check the rules run*: ...").
+and when explaining a failure ("it failed in *Smoke-test the rules*: ...").
 
 **The creation report.** `genai-logic create` writes docs/requirements/project_creation_report.md with a `## Build`
 section first: the Create a system chart (Mermaid), then one `###` heading per step, each saying "not run yet".
@@ -1102,16 +1103,16 @@ section first: the Create a system chart (Mermaid), then one `###` heading per s
   names ("18 tables, 4 lookups"; "53 rules in 6 files"). A step it did not do says why ("Not created: not requested").
   Never append a second build section elsewhere in the file.
 - **Highlight the path in the chart**, by editing its `class` lines: add each node the build went through to `taken`
-  (node ids: Req, Start, Starter or FromDB, Ask, Model, Design or Add, Derived, Rules, Check, Guesses, Summary, Tests), and each
+  (node ids: Req, Start, Starter or FromDB, Ask, Model, Design or Add, Derived, Rules, Seed, Check, Guesses, Summary, Tests), and each
   step it did not run to `skipped`, eg `class Req,Start,FromDB,Ask,Model,Add,Derived,Rules,Check,Guesses,Summary taken` and
-  `class Starter,Design,Tests skipped`. Create already marked Where you start. A step with nothing done is `skipped`,
+  `class Starter,Design,Seed,Tests skipped`. Create already marked Where you start. A step with nothing done is `skipped`,
   even when that was the setting (eg *Ask about the decisions that shape it* under "full speed ahead"): the chart and the
   step's text must agree.
 - **The files read:** the report ends with "CE/Context Files Read": each file's full path and `version:` line, in the order
   read. Two copies of the same guidance (eg a parent folder's CLAUDE.md loading an older one) must both be listed.
 - **A change (Change a system)**, ie "implement reqs" on a project already built, adds one dated `### <date>: <name>`
   section under `## Changes`, with a line per step: Find the rules the requirement already has, Ask about the decisions
-  that shape it, Data model, Write the rules (change only what changed), Check the rules run, List the guesses.
+  that shape it, Data model, Write the rules (change only what changed), Smoke-test the rules, List the guesses.
 - A project created before Jan 2027 has the older report (no `## Build` section): add the Build section at the top, in
   this form, rather than appending at the end.
 
@@ -1121,10 +1122,11 @@ section first: the Create a system chart (Mermaid), then one `###` heading per s
 |---|---|
 | **Where you start** | an idea, no database (a starter database); or an existing database |
 | **Ask about the decisions that shape it** | the QUESTIONS SETTING: process first, then tables |
-| **Data model** | no database: design every table, then load sample data; your database: add only what the requirements need |
+| **Data model** | no database: design every table; your database: add only what the requirements need |
 | **Add the derived columns** | every column a sum, count or stored formula fills (balance, amount_total), found by Phase 1 of the global assessment before any rule is written; the report's section is a table of column, rule and requirement, or "None needed: the database had them" |
 | **Write the rules** | one logic file per requirement |
-| **Check the rules run** | start the server, try the requirements through the API |
+| **Load sample data** | no database only: the seed, run through the rules after they are written, so derived values are computed (node Seed; skipped for your database) |
+| **Smoke-test the rules** | start the server, try each requirement through the API once; not the test suite, which is *Tests and traceability* |
 | **List the guesses** | ad-libs.md: 🔴 to review, 🟡 standard patterns |
 | **Write the summary and walkthrough** | the readme TL;DR; a walkthrough when there is a process |
 | **Offer to walk you through the guesses** | the hand-off's last line |
