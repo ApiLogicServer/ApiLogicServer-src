@@ -3,10 +3,10 @@ title: EAI Consume Pattern — Kafka + XML/JSON → DB
 description: Two-message Kafka consume pattern with generic by-name XML/JSON mapper. Covers blob-row bridge, 3-tier mapping contract, local debug mode, and generated test data.
 source: Generic training for ApiLogicServer projects with GenAI integration
 usage: AI assistants read this when detecting Kafka consume, EAI, or XML/JSON-to-DB patterns in a user prompt
-version: 1.11
+version: 1.12
 date: December 9, 2026
 related:
-  - implement_requirements.md (Kafka outbound, row_event patterns)
+  - implement_requirements_reference.md, Part 2 (Kafka outbound, row_event patterns)
   - logic_bank_patterns.md (row_event, commit_row_event)
   - logic_bank_api.md (full rule API)
 changelog:
@@ -294,9 +294,9 @@ For XML: `field_name` = element local-name. For JSON: `field_name` = dict key.
 Handles the majority of fields in any well-named schema. Free, no exceptions dict needed.
 
 ### Tier 2 — Declarative exceptions dict
-Defined in `kafka_consumer.py` alongside the listener that owns it — one dict per topic.
-Passed into `parse()` as an argument; the mapper forwards it to `populate_row()`.
-With multiple consumers each listener has its own dict — no conflicts.
+Defined in the topic's mapper file (`FIELD_EXCEPTIONS`, or `_PARENT_EXCEPTIONS` / `_CHILD_EXCEPTIONS`), one per topic,
+as `integration/system/EaiSubscribeMapper.py` expects; the mapper passes it to `populate_row()`. Each topic has its own
+mapper, so multiple consumers never share a dict. (`parse()` also takes an `exceptions` argument, for the generic XML case.)
 
 ```python
 # Exceptions dicts for XML topics go in the consumer file, co-located with the listener.
@@ -521,8 +521,8 @@ def parse(payload: str, exceptions: dict = None) -> tuple:
     return parent_row, child_rows
 ```
 
-> **`parse()` return contract:** always return `(parent_row, dict[str, list[model_instance]])` — plain
-> model rows. Never return `(row, src_dict)` tuples. The caller (`process_xyz_payload`) zips
+> **`parse()` return contract:** always return `(parent_row, list[model_instance])` — plain
+> model rows, as above. Never return `(row, src_dict)` tuples. The caller (`process_xyz_payload`) zips
 > `child_rows` with `raw.get(XYZ_CHILD_KEY, [])` to call `resolve_lookups()` per child.
 
 > **Exceptions stay in the mapper, not in the caller.** Define `_PARENT_EXCEPTIONS` and

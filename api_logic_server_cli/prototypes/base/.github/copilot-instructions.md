@@ -1,4 +1,5 @@
 ---
+version: 3.116 - 1/1/27 - Reading cost: implement_requirements.md split into a core (read whole) and implement_requirements_reference.md (Parts 1-5, read by part at their step); CLAUDE.md no longer auto-loads logic_bank_api.md (read at Write the rules, as before). Build steps: Load sample data may be taken with your database; copy columns are derived columns; a self-answered interview counts as Ask. OrderB2B text matches what exists.
 version: 3.115 - 1/1/27 - Build steps: "Load sample data" is its own step after Write the rules (node Seed; the seed runs through the rules), and "Check the rules run" is renamed "Smoke-test the rules", to tell it from the test suite.
 version: 3.114 - 1/1/27 - New build step "Add the derived columns" (node Derived, between Data model and Write the rules): Phase 1 lists every column a sum, count or stored formula fills, with its rule, and the creation report shows them. A model drawn from the nouns alone misses them; this was a hard-won fix, and the chart did not show it.
 version: 3.113 - 1/1/27 - The creation report: a step with nothing done is skipped in the chart (eg Ask under "full speed ahead"); the files-read list gives full paths and versions, and lists every copy of the guidance that was loaded.
@@ -1107,12 +1108,13 @@ section first: the Create a system chart (Mermaid), then one `###` heading per s
   step it did not run to `skipped`, eg `class Req,Start,FromDB,Ask,Model,Add,Derived,Rules,Check,Guesses,Summary taken` and
   `class Starter,Design,Seed,Tests skipped`. Create already marked Where you start. A step with nothing done is `skipped`,
   even when that was the setting (eg *Ask about the decisions that shape it* under "full speed ahead"): the chart and the
-  step's text must agree.
+  step's text must agree. A scoped interview counts as Ask taken, even when no person answered (say so in its text).
 - **The files read:** the report ends with "CE/Context Files Read": each file's full path and `version:` line, in the order
   read. Two copies of the same guidance (eg a parent folder's CLAUDE.md loading an older one) must both be listed.
 - **A change (Change a system)**, ie "implement reqs" on a project already built, adds one dated `### <date>: <name>`
   section under `## Changes`, with a line per step: Find the rules the requirement already has, Ask about the decisions
-  that shape it, Data model, Write the rules (change only what changed), Smoke-test the rules, List the guesses.
+  that shape it, Data model, Add the derived columns, Write the rules (change only what changed), Smoke-test the rules,
+  List the guesses.
 - A project created before Jan 2027 has the older report (no `## Build` section): add the Build section at the top, in
   this form, rather than appending at the end.
 
@@ -1123,9 +1125,9 @@ section first: the Create a system chart (Mermaid), then one `###` heading per s
 | **Where you start** | an idea, no database (a starter database); or an existing database |
 | **Ask about the decisions that shape it** | the QUESTIONS SETTING: process first, then tables |
 | **Data model** | no database: design every table; your database: add only what the requirements need |
-| **Add the derived columns** | every column a sum, count or stored formula fills (balance, amount_total), found by Phase 1 of the global assessment before any rule is written; the report's section is a table of column, rule and requirement, or "None needed: the database had them" |
+| **Add the derived columns** | every column a rule fills (sum, count, stored formula, copy) (balance, amount_total), found by Phase 1 of the global assessment before any rule is written; the report's section is a table of column, rule and requirement, or "None needed: the database had them" |
 | **Write the rules** | one logic file per requirement |
-| **Load sample data** | no database only: the seed, run through the rules after they are written, so derived values are computed (node Seed; skipped for your database) |
+| **Load sample data** | the seed, run through the rules after they are written, so derived values are computed (node Seed). No database: always. Your database: skipped, unless the requirements or script ask for data (eg order history), then taken |
 | **Smoke-test the rules** | start the server, try each requirement through the API once; not the test suite, which is *Tests and traceability* |
 | **List the guesses** | ad-libs.md: 🔴 to review, 🟡 standard patterns |
 | **Write the summary and walkthrough** | the readme TL;DR; a walkthrough when there is a process |
@@ -1176,7 +1178,8 @@ STEP 1: Record the start time FIRST: run `date -u +%Y-%m-%dT%H:%M:%SZ` and keep 
 STEP 2: Read README.md if present (narrative context — do NOT implement)
 STEP 3: Read requirements.md — ALL steps, completely, before doing anything else
 STEP 4: Read message_formats/* if present — Kafka topic shapes / field mappings
-STEP 5: Read docs/context/implement_requirements.md COMPLETELY (silently)
+STEP 5: Read docs/context/implement_requirements.md COMPLETELY (silently): the core, ~30 KB. Its reference parts
+        (implement_requirements_reference.md) are read by part, at the step its "The reference parts" table names.
 
 ⛔ STOP — GLOBAL ASSESSMENT (before writing a single line of code)
          This is the step that separates correct implementations from broken ones.
@@ -1184,7 +1187,7 @@ STEP 5: Read docs/context/implement_requirements.md COMPLETELY (silently)
 
          Phase 1 — Schema Impact Assessment (files read: requirements.md, message_formats/*, database/models.py):
            [ ] EAI / Kafka consume detected? → blob table needed (ShipmentXml, OrderXml, etc.)
-           [ ] Rule.sum, Rule.count or a stored Rule.formula needed? → derived columns needed (the build step "Add the
+           [ ] Rule.sum, Rule.count, Rule.copy or a stored Rule.formula needed? → derived columns needed (the build step "Add the
                derived columns"): list each one now, with the rule that fills it, for the creation report
            [ ] row_event side-effects (matching, enrichment)? → no schema change, but note the pattern
            [ ] Request Pattern (a value chosen by AI, or an email / Kafka message / external call whose result the rules use)?
@@ -1210,7 +1213,7 @@ STEP 5: Read docs/context/implement_requirements.md COMPLETELY (silently)
                schema is frozen, or there is no evidence the natural key is unique: declare it in
                database/customize_models.py instead.
                SQLite cannot add a foreign key to an existing column: recreate the table (the recipe in
-               implement_requirements.md, "Relationships: a Foreign Key for Every Rule Path"). Each added relationship
+               implement_requirements_reference.md, "Relationships: a Foreign Key for Every Rule Path"). Each added relationship
                is a 🟡 FYI in ad-libs.md, with its evidence. Without this, rules fall back to queries in events.
                A database, DDL or package that declares no foreign keys is NOT a frozen schema: only the user's words
                ("frozen schema", "do not change the schema") freeze it. REAL CASE (Dec 2026): a modernization package
@@ -2367,7 +2370,7 @@ This auto-generates correct `models.py` with all boilerplate intact.
 
 7. **Add seed data — only if the source db had no data (new schema from `starter.sqlite`/DDL).** If the project was created from an existing db that already has sample rows (e.g. `samples/dbs/basic_demo.sqlite`), leave it as-is — do not clear/reinsert unless the user asks. Trust the shipped sample data; don't add a seeding step it didn't request.
 
-   When seed data IS needed: use `database/test_data/alp_init.py` (Flask context + LogicBank active → all computed fields auto-populated on insert). See `docs/context/implement_requirements.md` Part 5 for the canonical pattern and common failure/fix pairs. Do **not** run seed scripts outside Flask context (`APILOGICPROJECT_NO_FLASK=1`) — LogicBank is suppressed and all derived fields will be zero.
+   When seed data IS needed: use `database/test_data/alp_init.py` (Flask context + LogicBank active → all computed fields auto-populated on insert). See `docs/context/implement_requirements_reference.md` Part 5 for the canonical pattern and common failure/fix pairs. Do **not** run seed scripts outside Flask context (`APILOGICPROJECT_NO_FLASK=1`) — LogicBank is suppressed and all derived fields will be zero.
 
    ⛔ MANDATORY — ACTUALLY RUN the seed script and confirm it succeeds before moving on;
    writing the file's content is not the deliverable, populated data is:
@@ -2378,7 +2381,7 @@ This auto-generates correct `models.py` with all boilerplate intact.
    file itself looks correct. Do not assume success from having written correct-looking
    code. CONFIRMED REAL FAILURE (Aug 2026, basic_demo_rfi): a freshly-generated
    `alp_init.py` was missing the project-root `sys.path` fix documented in
-   `implement_requirements.md`'s Part 5 failure table (`ModuleNotFoundError: No module
+   `implement_requirements_reference.md`'s Part 5 failure table (`ModuleNotFoundError: No module
    named 'config'`, crashing before Flask context is ever entered) — the script was
    never actually executed this run, so the API came up with zero rows in every table
    and nothing in this run's own output caught or reported it. If the run crashes with
@@ -3710,10 +3713,11 @@ Users can create sophisticated custom API endpoints for B2B integration using na
 1. **Custom API Service** (`api/api_discovery/[service_name].py`) - automatically discovered by `api/api_discovery/auto_discovery.py`
 2. **Row Dict Mapper** (`integration/row_dict_maps/[MapperName].py`)
 
-**Example Implementation**: This project includes a working **OrderB2B API** that demonstrates the complete pattern:
+**Example Implementation**: the Manager's `samples/basic_demo_sample` has a working **OrderB2B API** (a new project does not):
 - **API**: `api/api_discovery/order_b2b_service.py`
 - **Mapper**: `integration/row_dict_maps/OrderB2BMapper.py`
-- **Test Cases**: `test_requests.http` and `test_b2b_order_api.py`
+- It is older than the template below: its class is `OrderB2BEndPoint` with a method `OrderB2B`. For new code, follow the
+  template (class named for the URL).
 
 **Pattern Recognition**: When users describe B2B integration scenarios involving:
 - External partner data formats (✅ Account → Customer lookup)
@@ -3790,8 +3794,8 @@ class OrderB2B(safrs.JABase):  # CRITICAL: name this EXACTLY the desired URL end
             raise safrs.ValidationError(f"Failed to create B2B order: {e}")
 ```
 
-**IMPORTANT**: The project includes a working B2B integration example:
-- **API Endpoint**: `OrderB2BEndPoint.OrderB2B` - Creates orders from external partner format
+**What the example shows** (`samples/basic_demo_sample`):
+- **API Endpoint**: `OrderB2BEndPoint.OrderB2B` there (older naming; new code: the template above) - Creates orders from external partner format
 - **Error Handling**: session rollback, then `raise safrs.ValidationError(...)` so a rejected order answers HTTP 400 (a returned `{...}, 400` tuple reaches the partner as HTTP 200)
 - **Business Logic**: Automatic inheritance of all LogicBank rules (pricing, calculations, validation)
 - **Testing**: Comprehensive test suite demonstrating success and error scenarios
@@ -3913,11 +3917,8 @@ class ItemB2BMapper(RowDictMapper):
 
 **Business Logic Integration**: All generated APIs automatically inherit the full LogicBank rule engine through the discovery systems (`logic/logic_discovery/auto_discovery.py` and `api/api_discovery/auto_discovery.py`), ensuring data integrity, calculations, and constraints without additional code. Rules are automatically loaded from all `*.py` files in `logic/logic_discovery/` and APIs from `api/api_discovery/[service_name].py` at startup.
 
-**Testing B2B APIs**: The project includes comprehensive testing infrastructure:
-- **REST Client Tests**: `test_requests.http` - Test directly in VS Code with REST Client extension
-- **Python Test Suite**: `test_b2b_order_api.py` - Automated testing with requests library
+**Testing B2B APIs**: write Behave scenarios for it (docs/context/testing.md, "Discover Custom APIs"); and try it in:
 - **Swagger UI**: `http://localhost:5656/api` - Interactive API testing and documentation
-- **Sample Requests**: `sample_b2b_request.json` - Copy-paste examples for testing
 
 **Working Example Results**: The OrderB2B API demonstrates:
 - ✅ External format mapping (Account → Customer, Name → Product)

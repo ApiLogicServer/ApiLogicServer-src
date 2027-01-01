@@ -165,7 +165,7 @@ STEP 4b: Relationship and storage scan. List every relationship the process's co
         A relationship to a parent natural key (a code, not the primary key): if the code treats the key as unique (a
         lookup that expects exactly one row and fails otherwise, eg `SELECT ... INTO`, `getSingleResult()`), add a
         unique constraint on it and a real foreign key, and record a 🔴 decision with the implications (existing
-        duplicates, other writers, scope of uniqueness: implement_requirements.md, "Relationships: a Foreign Key for
+        duplicates, other writers, scope of uniqueness: implement_requirements_reference.md, "Relationships: a Foreign Key for
         Every Rule Path"). Without that evidence (`.first()`, `LIMIT 1`, a loop), declare it in customize_models.py
         (logic_bank_api.md, "Application-generated keys", item 2).
 STEP 5: Write <process>/requirements.md (section 5).
@@ -405,7 +405,7 @@ so stage 2 generates them the same way (logic_bank_api.md, "Application-generate
   the undeclared relationships from requirements.md's relationships table (STEP 4b), declared in `CREATE TABLE`: SQLite
   cannot add a foreign key to an existing column with `ALTER TABLE`. When a later process finds a relationship on a table
   already in the database, the builder recreates that table with the foreign key (the table-copy recipe in
-  implement_requirements.md, "Relationships: a Foreign Key for Every Rule Path").
+  implement_requirements_reference.md, "Relationships: a Foreign Key for Every Rule Path").
 - Loads `<process>/sample_data/*.csv`. Derived columns hold values consistent with the requirements, as the legacy code
   would have left them, so the first update adjusts from correct values.
 - Is idempotent: running it again for the same process changes nothing.

@@ -4,9 +4,10 @@ description: Message in a bottle for AI assistants - how to conduct hands-on gui
 source: org_git/ApiLogicServer-src/api_logic_server_cli/prototypes/basic_demo/tutor.md
 propagation: created basic_demo projects get it from this prototype. Identical copies are committed in prototypes/manager/samples/ (basic_demo_existing_db, basic_demo_logic_gov, basic_demo_rule_reuse, native_ai_a_b_tests/basic_demo_genai_logic, reqmts_from_interview/basic_demo_rfi); copy this file over them after editing.
 usage: AI reads this when user says "Guide me through basic_demo"
-version: 3.15
+version: 3.16
 last_updated: 2026-12-26
 changelog:
+  - 3.16 (Jan 1 2027) - Level 2 findings: the Swagger link is named, not numbered; the Rule Patterns table has 6 rows (Old Value Checks, Rule Reuse); no claim that the tour covered Behave; the retired "evaluation checklist" replaced by triggers that exist.
   - 3.15 (Dec 26 2026) - Users now see this called the Hands-on Tutorial (was guided tour): the guide's spoken lines say 'tutorial'. The activation phrases are unchanged.
   - 3.14 (Dec 6 2026) - Sections 4 and 5: the "in your own project" examples use a requirements file and 'implement reqs' (discount, b2b_order), as Section 2 and Part E do. Tutor walked live end to end with Val (3.7 to 3.13 came from that walk).
   - 3.13 (Dec 6 2026) - Section 4 breakpoint: point the user to the Debug Console's Logic Phase lines, which show every rule that has already run in the transaction (how you got here).
@@ -266,7 +267,7 @@ no UI components to build."
 ```
 "Now let's see the API that's powering this:
 1. Click 'Home' in the left menu
-2. Click the 'Swagger' link (it's item 2)
+2. Click the 'API (Swagger)' link (in the line "For developers")
 3. Scroll through - every table has full CRUD endpoints automatically
 
 The system introspected your schema and generated a complete, working microservice with 
@@ -630,13 +631,14 @@ Here's your reference guide - open this now:"
 https://apilogicserver.github.io/Docs/Logic/#learning-rules
 
 ```
-"Scroll to the Rule Patterns table. See these 5 key patterns:
+"Scroll to the Rule Patterns table. See these 6 key patterns:
 
 1. Chain Up - parent aggregates from children
 2. Constrain a Derived Result - what you just saw
 3. Chain Down - parent changes cascade to children
-4. State Transition Logic - using old_row vs new_row
+4. Old Value Checks - using old_row vs row
 5. Counts as Existence Checks - 'can't ship empty orders'
+6. Rule Reuse - one rule serves every path that changes the data
 
 Don't memorize them - just scan the pattern names.
 
@@ -1396,7 +1398,6 @@ Build the habit of pattern-first thinking.
 - How rules work (automatic chaining, multi-table logic)
 - Pattern-based thinking (Chain Up, Counts, Copy, Formula)
 - Debugging with logic log and breakpoints
-- Testing with Behave
 
 **Now you're ready for the next level:** AI-assisted development with **Vibe**.
 
@@ -1492,7 +1493,7 @@ Close this project, return to Manager, and start the Vibe demo. You'll apply eve
 
 ## Tutorial Complete! 🎉
 
-**Congratulations!** You've seen GenAI-Logic in action - project creation, business logic, testing, and the rules engine.
+**Congratulations!** You've seen GenAI-Logic in action - project creation, business logic, security, integration, and the rules engine.
 
 **What's next?**
 
@@ -1500,8 +1501,8 @@ Close this project, return to Manager, and start the Vibe demo. You'll apply eve
 - Say "help me create my project" and I'll guide you through it
 
 **Want to explore deeper concepts first?**
-- Say "show me the evaluation checklist"
-- Covers: What IS this (4 layers), architecture, limitations, production use, etc.
+- Ask "what are rules", "why rules", or "how do I extend it"
+- For testing: "create tests", then "run the tests and the traceability report"
 - All optional - available anytime you need it
 
 **What would you like to do?**

@@ -118,7 +118,8 @@ in the logic diagram, the traceability report and the tests) and are adjusted in
    Put a TODO saying so in the totals logic file (to purge, clear payloads but keep rows, or freeze closed days).
 4b. **Existing rows get a day key too.** When the child table already has rows (e.g. the sample orders), the new
    day-key column is empty for them, so they are in no bucket. Backfill it once, through the ORM with the rules active
-   (a one-time script that sets `CreatedOnDay` from `CreatedOn`): `insert_parent` creates and adjusts the day rows
+   (a one-time script that sets `CreatedOnDay` from `CreatedOn`, kept in `database/test_data/`; a PATCH of each row
+   through the API does the same, since it also runs the rules): `insert_parent` creates and adjusts the day rows
    (LogicBank >= 1.34.05). See `logic_bank_api.md`, "initialize derived columns for pre-existing rows". Rows with no
    `CreatedOn` at all stay without a key; say so as an ad-lib.
 4c. **Admin App: no child-to-totals tab group.** `rebuild-from-database` writes a `toone` tab group from each child to

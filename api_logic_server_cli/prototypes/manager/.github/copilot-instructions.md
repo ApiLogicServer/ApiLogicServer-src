@@ -23,8 +23,9 @@ Source: ApiLogicServer-src/prototypes/manager/.github/copilot-instructions.md
 Propagation: BLT process → Manager workspace
 Usage: AI assistants read this when user opens Manager workspace
 User Activation: Say "What can I do here?" or "Help me get started"
-version: 2.67
+version: 2.68
 changelog:
+  - 2.68 (Jan 1 2027) - STEP 3: implement_requirements.md is now a core read whole; its reference parts are read by part (reading cost: a level 1 agent ran out of context).
   - 2.67 (Jan 1 2027) - Level 1 verdict: a failed scenario counts even when it tests the build's own guess (it found a real security gap). From Requirements STEP 1b/1a: the transcript is written after STEP 2 creates the project.
   - 2.66 (Jan 1 2027) - STEP 5d: each file in the CE/Context Files Read list gives its full path and version. A test run read an older copy of this guidance (2.38, from a parent folder's CLAUDE.md) beside the current one, and nothing in the report showed it.
   - 2.65 (Jan 1 2027) - STEP 5b fills in the creation report's Build section (written by create: the chart and one heading per step) in place, highlighting the path taken; a blind run had appended its steps at the end, below the scaffold text, with no chart.
@@ -813,7 +814,8 @@ STEP 2: Create the nearly-empty project:
 
 STEP 3: Read these files SILENTLY (internalize — do NOT display):
    <name>/.github/copilot-instructions.md          ← project CE (full subsystem workflow)
-   <name>/docs/context/implement_requirements.md       ← schema conventions
+   <name>/docs/context/implement_requirements.md       ← the core: workflow, assessment, ad-libs format (its reference
+                                                         parts, implement_requirements_reference.md, are read by part later)
    <name>/docs/context/logic_bank_api.md            ← rule API reference
    <name>/docs/context/logic_bank_patterns.md       ← implementation patterns
    <name>/docs/context/RequestObjectPattern.md      ← integration services pattern
