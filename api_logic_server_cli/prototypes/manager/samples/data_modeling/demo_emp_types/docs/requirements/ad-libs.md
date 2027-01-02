@@ -5,7 +5,7 @@
 ## Walkthrough
 
 Built by claude-opus-5-5 (Claude Code), as a trial of `create` + "implement reqs" in place of Method 4. Requirements:
-[requirements.md](requirements.md) (the prompt `samples/prompts/emp_types.prompt`, `//` lines removed). Checked through the
+[project_creation_prompt.md](project_creation_prompt.md) (the prompt `samples/prompts/emp_types.prompt`, `//` lines removed). Checked through the
 API with SQL logins: u2 (manager) and s1 (sales). 12 checks, all as expected (each refusal gave its rule's message).
 
 ## Pre-Coding Analysis

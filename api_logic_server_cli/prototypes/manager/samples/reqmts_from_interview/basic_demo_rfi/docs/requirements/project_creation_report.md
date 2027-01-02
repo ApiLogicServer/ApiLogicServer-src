@@ -6,6 +6,90 @@ This project was created by `genai-logic create`.
 - **Database:** `sqlite:///samples/dbs/starter.sqlite`
 - **Created:** November 05, 2026 21:12:41
 
+## Build
+
+The steps of *Create a system*, as in Docs "Building from Requirements". The path this build took is highlighted;
+a step it did not run is greyed.
+
+```mermaid
+flowchart TD
+  Req([Your requirements]) --> Start{Where you start}
+  Start -->|An idea, no database| Starter[Create the project<br>from a starter database]
+  Start -->|An existing database| FromDB[Create the project<br>from your database]
+  Starter --> Ask
+  FromDB --> Ask
+  Ask[Ask about the decisions<br>that shape it] --> Model{Data model}
+  Model -->|No database| Design[Design every table]
+  Model -->|Your database| Add[Add only what the<br>requirements need]
+  Design --> Derived
+  Add --> Derived
+  Derived[Add the derived columns<br>the rules fill] --> Rules
+  Rules[Write the rules,<br>one file per requirement] --> Seed[Load sample data,<br>if no database]
+  Seed --> Check[Smoke-test the rules]
+  Check --> Guesses[List the guesses]
+  Guesses --> Summary[Write the summary<br>and walkthrough]
+  Summary --> Tests[Tests and traceability]
+  classDef taken fill:#c8e6c9,stroke:#2e7d32,stroke-width:2px
+  classDef skipped fill:#eeeeee,stroke:#9e9e9e,color:#9e9e9e,stroke-dasharray:4
+  %% BUILD PATH: the AI build adds the steps it ran to "taken", and the ones it did not run to "skipped"
+  class Req,Start,Starter,Ask,Model,Design,Derived,Rules,Seed,Check,Guesses taken
+  class FromDB,Add,Summary,Tests skipped
+```
+
+### Where you start
+An idea, no database: `samples/dbs/starter.sqlite`, From Requirements, with the prompt pasted into the AI assistant
+and preserved verbatim in [project_creation_prompt.md](project_creation_prompt.md) (its `//` line, an existing
+database, was not taken). Built 2026-11-05, by claude-sonnet-5-5. `genai-logic create --project-name=basic_demo_rfi
+--db_url=sqlite:///samples/dbs/starter.sqlite`.
+
+### Ask about the decisions that shape it
+Taken: a scoped interview (STEP 1b) on the one flagged clause, the green-products discount: 3 questions (a flag on
+Product; one global percentage in `sys_config`; extend rule 4, option A), then a read-back the user confirmed. The Q&A
+is in [basic_demo_rfi-transcript.md](basic_demo_rfi-transcript.md); the raw paste in
+[transacript.md](transacript.md), and both combined in
+[transacript_reconstructed.md](transacript_reconstructed.md).
+
+### Data model
+Every table designed: one DDL run via `sqlite3` (1 ALTER, 4 CREATE TABLE: customer, product, order with the
+requested `notes`, item), then `genai-logic rebuild-from-database --db_url=sqlite:///database/db.sqlite`; 5 tables in
+`models.py`. `sys_config.green_discount_pct` (a global flat percentage, default 0.10), `product.green` (a TEXT flag);
+money columns `DECIMAL(15,2)`.
+
+### Add the derived columns
+In the same DDL: `customer.balance`, `order.amount_total`, `item.amount`, `item.discount_amount`, and `item.green`
+(a snapshot of the product's flag). `item.amount` is extended by the discount (interview option A).
+
+### Write the rules
+8 rules in 3 logic files under `logic/logic_discovery/place_order/` ([check_credit](check_credit/requirements.md),
+[green_discount](green_discount/requirements.md), [app_integration](app_integration/requirements.md)): 2 sums, 2
+copies, 2 formulas, 1 constraint and 1 after-flush event (the Kafka publish), with the mapper
+`integration/kafka/kafka_publish_discovery/order_shipping.py`.
+
+### Load sample data, if no database
+Taken: `database/test_data/alp_init.py` (2 customers, 4 products, 3 orders, 4 items; one order shipped, which
+published). One error-correction loop: an optimistic-locking error on the shipping update, fixed in the seed script.
+No `db_seeded.sqlite` is kept.
+
+### Smoke-test the rules
+The server started clean; a green item, a credit rejection and the publish were checked live (Kafka not enabled, so
+the publish took the simulated path).
+
+### List the guesses
+[ad-libs.md](ad-libs.md): 6 to review, 8 FYI. It has no Patterns recognized table.
+
+### Write the summary and walkthrough
+Not run: this build wrote no TL;DR (`readme.md` is the demo readme), and there are no tasks or timers, so no
+walkthrough.
+
+### Tests and traceability
+Not run: no tests were requested. No Behave tests and no traceability report.
+
+## Use Cases
+
+*(each `impl req` run appends a link here to its `docs/requirements/<use_case>/ad-libs.md`)*
+
+- [basic_demo_rfi](ad-libs.md) — check credit + green-product discount + order_shipping publish, 2026-11-05
+
 ## Scaffold
 
 Every project starts from a scaffold - the template `create` clones and customizes.
@@ -39,21 +123,6 @@ the create command, unless a real requirements prompt was supplied).
 
 You can still add business logic at any time - say **"implement requirements"** (or
 "impl req") to an AI assistant, or write rules directly in `logic/logic_discovery/`.
-
-## Use Cases
-
-*(each `impl req` run appends a link here to its `docs/requirements/<use_case>/ad-libs.md`)*
-
-- [basic_demo_rfi](ad-libs.md) — check credit + green-product discount + order_shipping publish, 2026-11-05
-
-## Method 4 provenance (Manager STEP 5)
-
-- **Source prompt:** pasted into the AI assistant, preserved verbatim in [project_creation_prompt.md](project_creation_prompt.md). It contained an interview clause (STEP 1b); the Q&A is in [basic_demo_rfi-transcript.md](basic_demo_rfi-transcript.md).
-- **Date / model:** 2026-11-05, claude-sonnet-5-5.
-- **Commands:** `genai-logic create --project-name=basic_demo_rfi --db_url=sqlite:///samples/dbs/starter.sqlite`; DDL via `sqlite3`; `genai-logic rebuild-from-database --db_url=sqlite:///database/db.sqlite`; seed via `database/test_data/alp_init.py`.
-- **Schema decisions:** `sys_config.green_discount_pct` (global flat percentage); `product.green` (TEXT flag); `item.green` (snapshot) and `item.discount_amount` (derived); `item.amount` extended by the discount (interview option A); money columns `DECIMAL(15,2)`.
-- **Use-case requirements:** [check_credit](check_credit/requirements.md), [green_discount](green_discount/requirements.md), [app_integration](app_integration/requirements.md).
-- **Judgment calls:** see [ad-libs.md](ad-libs.md).
 
 ## CE/Context Files Read
 
