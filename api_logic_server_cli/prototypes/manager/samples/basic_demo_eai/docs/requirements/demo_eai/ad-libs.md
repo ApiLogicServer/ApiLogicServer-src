@@ -1,5 +1,5 @@
 ## Ad-Libs Report
-**4 items need your review. 9 FYIs — standard patterns, no action needed.**
+**6 items need your review. 9 FYIs — standard patterns, no action needed.**
 
 ---
 
@@ -137,6 +137,8 @@ Loop 1:
 | `security/declare_security.py:63` | The 3000 threshold is a literal in the grant filter: the project has no sys_config table to hold it | Confirm, or add sys_config and read it there |
 | `database/models.py` | Domain-floor constraints `quantity > 0` and `unit_price > 0` on Item were not added: the spec does not state them | Say so if you want them |
 | `logic/logic_discovery/order_b2b_consume.py:34` | The bridge publishes on insert of a blob with a payload; in simulated mode the blob is created processed, in one transaction, and the bridge's guard skips the publish | Confirm the simulated path is acceptable (it runs the same parse function) |
+| `security/declare_security.py:59` | The requirement states only the sales row filter; sales was made read only (no insert, update or delete) | Say what else sales may do |
+| `api/api_discovery/dashboard_services.py:97` | The dashboard is not filtered by security (its iframe sends no login token; see docs/context/queries_dashboards.md): a sales user sees totals over all customers' orders | Totals only, no rows or names; confirm that is acceptable |
 
 ---
 

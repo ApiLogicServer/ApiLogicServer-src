@@ -14,7 +14,7 @@
 
 ```
 Step 1a. Read database/models.py → Understand schema (IDs, aggregates, columns)
-Step 1b. Read logic/declare_logic.py → Identify rules to test  
+Step 1b. Read logic/logic_discovery/**/*.py → Identify rules to test (logic/declare_logic.py is a stub)
 Step 1c. Scan api/api_discovery/*.py → Discover custom APIs (PHASE 2!)
 Step 1d. Scan integration/kafka/kafka_subscribe_discovery/*.py → Kafka subscribers: mode-aware scenarios (Step 1d below)
 Step 2.  Decide Phase 1 vs Phase 2 → Based on custom API existence

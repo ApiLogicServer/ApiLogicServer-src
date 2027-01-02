@@ -248,5 +248,5 @@ Feature: Row-Level Security # features/row_level_security.feature:1
     Then a sales user cannot see the customer                       # features/steps/demo_eai_steps.py:458
 
 &nbsp;&nbsp;
-/Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/samples/basic_demo_eai/test/api_logic_server_behave/behave_run.py completed at January 01, 2027 09:23:37
-Behave run time: 7.161 s
+/Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/samples/basic_demo_eai/test/api_logic_server_behave/behave_run.py completed at January 01, 2027 17:28:07
+Behave run time: 7.136 s

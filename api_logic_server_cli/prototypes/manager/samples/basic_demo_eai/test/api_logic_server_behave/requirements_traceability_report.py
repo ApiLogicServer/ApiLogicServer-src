@@ -42,6 +42,19 @@ Tips
 * for tab: & emsp;
 
 Changelog:
+  2.46 - "Rules seen": a constraint counts as seen when its table's constraint fires, and the table is read from the
+         log line itself. The engine continues a long rule list under '[...]', which had been taken as the table name,
+         so basic_demo_process showed 16 fulfillment-task guards as never seen although its tests fire them.
+  2.45 - Model aliases in logic files are resolved: `Task = models.SysTaskOrderApproval` at the top of a file, then
+         `Rule.formula(derive=Task.respond_by, ...)`, is read as SysTaskOrderApproval.respond_by. The report matched rules
+         to the engine's log by the class name as written, so an aliased file showed its rules as never run (17 of 50 in
+         a basic_demo_process rebuild, 49 of 50 without aliases) while the Executive Summary stayed ✅. Aliases are plain
+         Python and the AI writes them, so the report understands them rather than the CE forbidding them (_logic_src).
+  2.44 - Logic log rows are shortened in the report: an update shows its changed columns (old --> new), an insert its
+         non-empty columns, then how many were left out; the full rows stay in logs/. A 150-column legacy table made
+         a 7 MB report, almost all of it unchanged columns.
+         A requirement's Feature: line must start the line: a note saying 'No `Feature:` line' was read as a feature,
+         so a data section was reported as an unimplemented requirement.
   2.43 - The logic diagram how-to gives the project's own generator, run from the project root
          (python docs/generators/logic_diagram_gv.py --each); it was a Manager tool (Dec 20 2026).
   2.42 - Modernization: like-for-like code counts. Legacy code lines are split into data model (entities, mapped
@@ -214,7 +227,7 @@ Changelog:
 
 """
 
-__version__ = "2.42"
+__version__ = "2.46"
 
 tab = "&emsp;"
 behave_debug_info = " # "
@@ -252,6 +265,29 @@ def remove_trailer(line: str) -> str:
     end_here = line.find("\t\t##")
     result = line[0:end_here]
     return result
+
+
+ROW_LINE = re.compile(r'^(\s*\.*\w+\[[^\]]*\] \{[^}]*\} )(.*?)(\s{2}row: 0x.*)?$')
+ROW_SHORTEN_ABOVE = 12          # columns: a row with more is shortened
+
+
+def shorten_row_line(line: str) -> str:
+    """ an engine row line, shortened for the report (2.44): an update keeps its changed columns (NAME:  [old-->] new),
+        an insert its non-empty ones, then '(+N not shown)'. Rows of up to ROW_SHORTEN_ABOVE columns are left whole;
+        the full line stays in logs/. """
+    m = ROW_LINE.match(line)
+    if not m:
+        return line
+    head, body = m.group(1), m.group(2)
+    parts = re.split(r', (?=[A-Za-z_][A-Za-z0-9_]*: )', body)
+    if len(parts) <= ROW_SHORTEN_ABOVE:
+        return line
+    if '{Insert' in head or 'ins_upd_dlt: ins' in (m.group(3) or ''):
+        keep = [p for p in parts if not p.rstrip().endswith(': None')]
+    else:
+        keep = [p for p in parts if '-->' in p]
+    left_out = len(parts) - len(keep)
+    return head + ", ".join(keep) + (f"  (+{left_out} not shown)" if left_out else "")
 
 
 def clean_rule_line(line: str) -> str:
@@ -368,7 +404,7 @@ def show_logic(scenario: str, logic_logs_dir: str):
             wiki_data.append("")
         start, end = sec["log"]
         for each_logic_log in logic_lines[start:end]:
-            wiki_data.append(clean_rule_line(remove_trailer(each_logic_log)))
+            wiki_data.append(shorten_row_line(clean_rule_line(remove_trailer(each_logic_log))))
     wiki_data.append("```")
     wiki_data.append("</details>")
 
@@ -520,6 +556,48 @@ def _rel(path: Path, root: Path) -> str:
         return path.as_posix()
 
 
+def _model_aliases(tree) -> dict:
+    """ module-level model aliases: {'Task': 'SysTaskOrderApproval'} from `Task = models.SysTaskOrderApproval` (2.45) """
+    aliases = {}
+    for node in getattr(tree, "body", []):
+        if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name) \
+                and isinstance(node.value, ast.Attribute) and isinstance(node.value.value, (ast.Name, ast.Attribute)) \
+                and ast.unparse(node.value.value) in ("models", "database.models") \
+                and node.targets[0].id != node.value.attr:
+            aliases[node.targets[0].id] = node.value.attr
+    return aliases
+
+
+def _logic_src(path: Path) -> str:
+    """ a logic file's source, with module-level model aliases replaced by the model class (2.45).
+        Only code names change (not strings or comments, not attributes like x.Task), and no line moves, so line
+        numbers and source segments stay right. """
+    src = _read(path)
+    try:
+        aliases = _model_aliases(ast.parse(src))
+    except SyntaxError:
+        return src
+    if not aliases:
+        return src
+    import io
+    import tokenize
+    edits = []                                  # (line, col, length, class)
+    prev = None
+    try:
+        for tok in tokenize.generate_tokens(io.StringIO(src).readline):
+            if tok.type == tokenize.NAME and tok.string in aliases and not (prev and prev.string == "."):
+                edits.append((tok.start[0], tok.start[1], len(tok.string), aliases[tok.string]))
+            if tok.type not in (tokenize.NL, tokenize.COMMENT):
+                prev = tok
+    except (tokenize.TokenError, IndentationError):
+        return src
+    lines = src.splitlines(True)
+    for line, col, length, cls in sorted(edits, reverse=True):
+        text = lines[line - 1]
+        lines[line - 1] = text[:col] + cls + text[col + length:]
+    return "".join(lines)
+
+
 def _seg(src: str, node) -> str:
     return ast.get_source_segment(src, node) or ""
 
@@ -595,7 +673,7 @@ POSITIONAL = {"sum": ["derive", "as_sum_of", "where"],
 
 def extract_rules(path: Path, root: Path) -> list:
     """ every Rule.* / Allocate(...) call in a logic file, as plain text (no import of the project) """
-    src = _read(path)
+    src = _logic_src(path)
     try:
         tree = ast.parse(src)
     except SyntaxError:
@@ -920,7 +998,7 @@ def parse_requirements(root: Path) -> list:
                 key = (int(m.group(1)), m.group(2))
                 item = items.setdefault(key, {"num": int(m.group(1)), "title": m.group(2),
                                               "features": set(), "sources": []})
-                item["features"] |= {f.strip() for f in re.findall(r'Feature:\s*(.+)', section)}
+                item["features"] |= {f.strip() for f in re.findall(r'^\s*Feature:\s*(.+)', section, re.M)}
                 item["uses"] = list(dict.fromkeys(item.get("uses", []) + _uses(section)))
                 if not item.get("text"):
                     item["text"] = _requirement_text(section)
@@ -948,9 +1026,11 @@ def parse_requirements(root: Path) -> list:
                     item["sources"].append(rel)
             continue
         use_case = each.parent.name
+        if use_case == root.name and any(o.parent != each.parent for o in base.rglob("requirements.md")):
+            continue    # the whole requirements set (From Requirements STEP 4a), not one more requirement: its parts have folders
         item = items.setdefault((None, _norm(use_case)), {"num": None, "title": _humanize(use_case),
                                                           "features": set(), "sources": []})
-        item["features"] |= {f.strip() for f in re.findall(r'Feature:\s*(.+)', text)}
+        item["features"] |= {f.strip() for f in re.findall(r'^\s*Feature:\s*(.+)', text, re.M)}
         item["uses"] = list(dict.fromkeys(item.get("uses", []) + _uses(text)))
         if not item.get("text"):
             item["text"] = _requirement_text(text)
@@ -1148,8 +1228,11 @@ def _engine_keys(used: OrderedDict) -> set:
             if m:
                 keys.add(("event", m.group(1), m.group(2)))
                 continue
-            if text.startswith(("Constraint", "Required")) and owner:
-                keys.add(("constraint", owner))
+            if text.startswith(("Constraint", "Required")):
+                m = re.match(r'^(?:Constraint|Required)\s+(\w+)[.\s]', text)   # the log names the table (2.46)
+                table = m.group(1) if m else owner
+                if table and table != "[...]":   # a long rule list continues under '[...]', not the table name
+                    keys.add(("constraint", table))
     return keys
 
 
@@ -1354,7 +1437,7 @@ def _rule_states(root: Path) -> OrderedDict:
     tables = None
     for path in logic_files(root):
         try:
-            tree = ast.parse(_read(path))
+            tree = ast.parse(_logic_src(path))
         except SyntaxError:
             continue
         for node in ast.walk(tree):
@@ -1363,9 +1446,9 @@ def _rule_states(root: Path) -> OrderedDict:
                 continue
             kw = {k.arg: k.value for k in node.keywords}
             column = kw.get("column")
-            if not isinstance(column, ast.Attribute) or not isinstance(column.value, ast.Attribute):
+            if not isinstance(column, ast.Attribute) or not isinstance(column.value, (ast.Attribute, ast.Name)):
                 continue
-            table, col = column.value.attr, column.attr
+            table, col = getattr(column.value, "attr", None) or column.value.id, column.attr   # models.Order.x or Order.x
             trans = kw.get("transitions")
             rows = []
             if isinstance(trans, (ast.List, ast.Tuple)):
@@ -1407,7 +1490,7 @@ def collect_states(root: Path) -> list:
         [{table, column, states, edges: [(from, to, label)], final, file, actions_on_form}] """
     found = _rule_states(root)
     for path in logic_files(root):
-        src = _read(path)
+        src = _logic_src(path)
         try:
             tree = ast.parse(src)
         except SyntaxError:
@@ -1974,7 +2057,7 @@ def infer_subtype_groups(project):
         return group
 
     for f in files:
-        mod = ast.parse(f.read_text(encoding="utf-8"))
+        mod = ast.parse(_logic_src(f))
         funcs = {n.name: n for n in ast.walk(mod) if isinstance(n, ast.FunctionDef)}
         for call in [n for n in ast.walk(mod) if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute)
                      and isinstance(n.func.value, ast.Name) and n.func.value.id == "Rule"]:
