@@ -19,6 +19,8 @@ def _unique(prefix: str) -> str:
 def _value(context, text: str):
     if text == 'union':
         return context.union_id
+    if text == 'none':
+        return None
     try:
         return int(text)
     except ValueError:
@@ -102,6 +104,12 @@ def step_impl(context):
     assert r.status_code == 200, f"move: {r.status_code} {r.text}"
 
 
+@when('the Union dues rate is changed to {rate}')
+def step_impl(context, rate):
+    r = _patch(context, "LaborUnion", context.union_id, {"dues_rate": float(rate)})
+    assert r.status_code == 200, f"Union change: {r.status_code} {r.text}"
+
+
 @when('the first Employee is deleted')
 def step_impl(context):
     r = requests.delete(f"{API}/Employee/{context.emps[0]}/", headers=context.header)
@@ -119,6 +127,12 @@ def step_impl(context, amount):
 def step_impl(context, amount):
     r = _patch(context, "Order", context.orders[-1], {"amount": amount})
     assert r.status_code == 200, f"Order change: {r.status_code} {r.text}"
+
+
+@when('the Order is moved to the second Employee')
+def step_impl(context):
+    r = _patch(context, "Order", context.orders[-1], {"employee_id": context.emps[1]})
+    assert r.status_code == 200, f"Order move: {r.status_code} {r.text}"
 
 
 @when('the Order is deleted')
@@ -155,3 +169,9 @@ def step_impl(context, n, expected):
 def step_impl(context, column, expected):
     actual = _get(context, "Employee", context.emps[-1])[column]
     assert _same(actual, expected), f"{column} {actual}, expected {expected}"
+
+
+@then('Employee {n:d} {column} is {expected}')
+def step_impl(context, n, column, expected):
+    actual = _get(context, "Employee", context.emps[n - 1])[column]
+    assert _same(actual, expected), f"Employee {n} {column} {actual}, expected {expected}"

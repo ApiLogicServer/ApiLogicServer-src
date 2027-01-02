@@ -728,7 +728,7 @@ CRITICAL — RULE NAMES (LogicBank >= 1.34.06): every rule has a name, <Table>.<
 rules by it.
   - Derivations (sum, count, formula, copy) are named by the column they derive: `Order.amount_total`. Nothing to add.
   - Constraints and events: ALWAYS pass `name=`, a short snake_case name for what the rule does, unique on its table:
-        Rule.constraint(validate=models.Customer, as_condition=lambda row: row.balance <= row.credit_limit,
+        Rule.constraint(validate=models.Customer, as_condition=lambda row: row.balance < row.credit_limit,
                         error_msg="balance ({row.balance}) exceeds credit ({row.credit_limit})", name="credit_limit_check")
         Rule.after_flush_row_event(on_class=models.Order, calling=..., when_condition=..., name="shipping_publish")
     Qualified, these are `Customer.credit_limit_check` and `Order.shipping_publish`. Without name=, a rule with a

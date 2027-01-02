@@ -33,9 +33,10 @@ flowchart TD
 &nbsp;
 
 
-**Project:** basic_demo_process &nbsp;|&nbsp; **Generated:** December 27, 2026 22:54 &nbsp;|&nbsp; **Rules:** 72 &nbsp;|&nbsp; **Test scenarios:** 61 &nbsp;|&nbsp; **Generator:** requirements_traceability_report.py 2.45
+**Project:** basic_demo_process &nbsp;|&nbsp; **Generated:** January 01, 2027 17:02 &nbsp;|&nbsp; **Rules:** 72 &nbsp;|&nbsp; **Test scenarios:** 61 &nbsp;|&nbsp; **Generator:** requirements_traceability_report.py 2.46
 
-**Last test run:** December 27, 2026 22:54, took 2.1 s (0m before this report; test results and logic logs below are from that run)
+**Last test run:** December 27, 2026 22:56, took 2.1 s (114h 5m before this report; test results and logic logs below are from that run)  
+⚠ **7 files changed after that run** (e.g. `api/api_discovery/authentication_expose_api_models.py`): re-run the tests before relying on the results.
 
 
 &nbsp;
@@ -48,16 +49,16 @@ flowchart TD
 
 ### Executive Summary
 
-**✅ all 4 requirements implemented; all tested; all 61 scenarios pass.**
+**⚠ all 4 requirements implemented; all tested; all 61 scenarios pass; files changed since the last run.**
 
 | Item | Status |
 |---|---|
-| Last test run | ✅ 61 passed, 0 failed (December 27, 2026 22:54, 0m ago); took 2.1 s |
+| Last test run | ✅ 61 passed, 0 failed (December 27, 2026 22:56, 114h 5m ago); took 2.1 s |
 | Rules | 72 (65 declarative, 7 Python events) |
-| Rule coverage | 56 of 72 rules ran in tests - not run: Order Fulfillment (8 rules), `SysConfig: by_admin()`, `SysOrderState: by_admin()`, `SysApprovalTaskState: by_admin()`, `SysApprovalTaskTransition: by_admin()`, `SysFulfillmentTaskState: by_admin()`, `SysFulfillmentTaskTransition: by_admin()`, `each_class: False`; 1 cannot be checked from the log (see [Rule coverage by tests](#rule-coverage-by-tests)) |
+| Rule coverage | 64 of 72 rules ran in tests - not run: `SysConfig: by_admin()`, `SysOrderState: by_admin()`, `SysApprovalTaskState: by_admin()`, `SysApprovalTaskTransition: by_admin()`, `SysFulfillmentTaskState: by_admin()`, `SysFulfillmentTaskTransition: by_admin()`, `each_class: False`; 1 cannot be checked from the log (see [Rule coverage by tests](#rule-coverage-by-tests)) |
 | AI judgment calls | **10 to review** 🔴, 18 FYI 🟡: the assumptions the AI made beyond the requirements ([ad-libs.md](ad-libs.md)) |
 | Security | enabled (SQL provider); 14 roles, 0 row-level grants |
-| Messages and APIs | 0 Kafka topics in, 1 out; 8 HTTP endpoints |
+| Messages and APIs | 0 Kafka topics in, 1 out; 11 HTTP endpoints |
 | Kafka | simulated, no broker: messages are tested through /consume_debug; live delivery not verified |
 
 _Status: ✅ every requirement is implemented and tested, all scenarios pass, and the results are current. ⚠ a requirement is untested or unimplemented, there is no test run, or files changed since the last run. ❌ a scenario failed. This reports what was traced and tested, not that the system is correct._
@@ -75,8 +76,10 @@ flowchart LR
     hin0("PUT /page_help/#lt;table#gt;") --> sys
     hin1("POST /page_suggestions/#lt;table#gt;") --> sys
     hin2("PATCH /page_suggestions/#lt;table#gt;/#lt;int:suggestion_id#gt;") --> sys
+    hin3("POST /tour/now") --> sys
     sys -.-> hget0("Page help: /page_help, /page_help/…, /page_suggestions/…")
-    sys -.-> hget1("Tour: /tour, /tour/source")
+    sys -.-> hget1("Tour: /tour, /tour/agent-change.jpg, /tour/source")
+    sys -.-> hget2("Work queues: /work_queues")
     sys --> kout0[/"Kafka: order_shipped"/]
 ```
 
@@ -278,11 +281,11 @@ Every requirement should have rules that implement it, and tests that prove it. 
 | Tested (at least one scenario) | 4 of 4 |
 | Processes | 1: Order To Cash |
 | Use cases | 1: Place Order |
-| Implementation not traced to a requirement | `integration/kafka/kafka_publish_discovery/order_shipped.py`, `api/api_discovery/page_help.py`, `api/api_discovery/tour.py`, `security/declare_security.py` |
+| Implementation not traced to a requirement | `integration/kafka/kafka_publish_discovery/order_shipped.py`, `api/api_discovery/page_help.py`, `api/api_discovery/tour.py`, `api/api_discovery/work_queues.py`, `security/declare_security.py` |
 | Tests not traced to a requirement | none |
 | Test results (last run) | ✅ 61 passed, 0 failed; took 2.1 s |
 | Scenarios with a logic log | 56 of 61 |
-| Rules seen in at least one scenario's log | 56 of 72 - not seen: `SysTaskOrderFulfillment: not logic_row.is_inserted() or logic_row.nest_level > 0`, `SysTaskOrderFulfillment: Security.current_user_has_role(assigned_role)`, `SysTaskOrderFulfillment: logic_row.old_row.claimed_by == Security.current_user_name()`, `SysTaskOrderFulfillment: logic_row.is_inserted() or task_action in ('claim', 'release') or not logic_row.are_attributes_changed([SysTaskOrderFulfillment.claimed_by, SysTaskOrderFulfillment.claimed_on, SysTaskOrderFulfillment.assigned_role])`, `SysTaskOrderFulfillment: logic_row.nest_level > 0`, `SysTaskOrderFulfillment: logic_row.is_inserted() or logic_row.is_updated() and not logic_row.are_attributes_changed([SysTaskOrderFulfillment.created_by, SysTaskOrderFulfillment.created_on, SysTaskOrderFulfillment.reason, SysTaskOrderFulfillment.order_id, SysTaskOrderFulfillment.created_amount_total])`, `SysTaskOrderFulfillment: logic_row.is_inserted() or task_action == 'ship' or not logic_row.are_attributes_changed([SysTaskOrderFulfillment.decided_by, SysTaskOrderFulfillment.decided_on])`, `SysTaskOrderFulfillment: logic_row.is_inserted() or not logic_row.are_attributes_changed([SysTaskOrderFulfillment.decision_comment]) or logic_row.old_row.task_status == 'Claimed' and logic_row.old_row.claimed_by == Security.current_user_name()`, `SysConfig: by_admin()`, `SysOrderState: by_admin()`, `SysApprovalTaskState: by_admin()`, `SysApprovalTaskTransition: by_admin()`, `SysFulfillmentTaskState: by_admin()`, `SysFulfillmentTaskTransition: by_admin()`, `each_class: False` (1 not counted: the engine's log does not name `all classes.early_row_event → handle_all()`, so it cannot be matched) |
+| Rules seen in at least one scenario's log | 64 of 72 - not seen: `SysConfig: by_admin()`, `SysOrderState: by_admin()`, `SysApprovalTaskState: by_admin()`, `SysApprovalTaskTransition: by_admin()`, `SysFulfillmentTaskState: by_admin()`, `SysFulfillmentTaskTransition: by_admin()`, `each_class: False` (1 not counted: the engine's log does not name `all classes.early_row_event → handle_all()`, so it cannot be matched) |
 
 _Test results are as current as the last run (see the header). A gap is any requirement with no implementation or no test._
 
@@ -376,14 +379,14 @@ This is the requirements traceability matrix (RTM) that auditors expect: each re
 | `SysTaskOrderFulfillment.decided_by = Security.current_user_name() set on task_action == 'ship'` | Order Fulfillment | 23: Shipping an Order sends its id to order_shipped; Submitting an Order sends no message; Changing a shipped Order sends no second message; +20 more |
 | `SysTaskOrderFulfillment.decided_on = now() set on task_action == 'ship'` | Order Fulfillment | 23: Shipping an Order sends its id to order_shipped; Submitting an Order sends no message; Changing a shipped Order sends no second message; +20 more |
 | `SysTaskOrderFulfillment.row_event → _ship_the_order() [when task_action == 'ship']` | Order Fulfillment | 5: Shipping an Order sends its id to order_shipped; Changing a shipped Order sends no second message; Shipping an Order takes it out of the balance; +2 more |
-| `SysTaskOrderFulfillment: not logic_row.is_inserted() or logic_row.nest_level > 0` | Order Fulfillment | ⚠ not seen in any scenario's log |
-| `SysTaskOrderFulfillment: Security.current_user_has_role(assigned_role)` | Order Fulfillment | ⚠ not seen in any scenario's log |
-| `SysTaskOrderFulfillment: logic_row.old_row.claimed_by == Security.current_user_name()` | Order Fulfillment | ⚠ not seen in any scenario's log |
-| `SysTaskOrderFulfillment: logic_row.is_inserted() or task_action in ('claim', 'release') or not logic_row.are_attributes_changed([SysTaskOrderFulfillment.claimed_by, SysTaskOrderFulfillment.claimed_on, SysTaskOrderFulfillment.assigned_role])` | Order Fulfillment | ⚠ not seen in any scenario's log |
-| `SysTaskOrderFulfillment: logic_row.nest_level > 0` | Order Fulfillment | ⚠ not seen in any scenario's log |
-| `SysTaskOrderFulfillment: logic_row.is_inserted() or logic_row.is_updated() and not logic_row.are_attributes_changed([SysTaskOrderFulfillment.created_by, SysTaskOrderFulfillment.created_on, SysTaskOrderFulfillment.reason, SysTaskOrderFulfillment.order_id, SysTaskOrderFulfillment.created_amount_total])` | Order Fulfillment | ⚠ not seen in any scenario's log |
-| `SysTaskOrderFulfillment: logic_row.is_inserted() or task_action == 'ship' or not logic_row.are_attributes_changed([SysTaskOrderFulfillment.decided_by, SysTaskOrderFulfillment.decided_on])` | Order Fulfillment | ⚠ not seen in any scenario's log |
-| `SysTaskOrderFulfillment: logic_row.is_inserted() or not logic_row.are_attributes_changed([SysTaskOrderFulfillment.decision_comment]) or logic_row.old_row.task_status == 'Claimed' and logic_row.old_row.claimed_by == Security.current_user_name()` | Order Fulfillment | ⚠ not seen in any scenario's log |
+| `SysTaskOrderFulfillment: not logic_row.is_inserted() or logic_row.nest_level > 0` | Order Fulfillment | 8: Only the holder writes the comment on an approval; A warehouse task cannot be posted directly; Only the warehouse can claim a warehouse task; +5 more |
+| `SysTaskOrderFulfillment: Security.current_user_has_role(assigned_role)` | Order Fulfillment | 8: Only the holder writes the comment on an approval; A warehouse task cannot be posted directly; Only the warehouse can claim a warehouse task; +5 more |
+| `SysTaskOrderFulfillment: logic_row.old_row.claimed_by == Security.current_user_name()` | Order Fulfillment | 8: Only the holder writes the comment on an approval; A warehouse task cannot be posted directly; Only the warehouse can claim a warehouse task; +5 more |
+| `SysTaskOrderFulfillment: logic_row.is_inserted() or task_action in ('claim', 'release') or not logic_row.are_attributes_changed([SysTaskOrderFulfillment.claimed_by, SysTaskOrderFulfillment.claimed_on, SysTaskOrderFulfillment.assigned_role])` | Order Fulfillment | 8: Only the holder writes the comment on an approval; A warehouse task cannot be posted directly; Only the warehouse can claim a warehouse task; +5 more |
+| `SysTaskOrderFulfillment: logic_row.nest_level > 0` | Order Fulfillment | 8: Only the holder writes the comment on an approval; A warehouse task cannot be posted directly; Only the warehouse can claim a warehouse task; +5 more |
+| `SysTaskOrderFulfillment: logic_row.is_inserted() or logic_row.is_updated() and not logic_row.are_attributes_changed([SysTaskOrderFulfillment.created_by, SysTaskOrderFulfillment.created_on, SysTaskOrderFulfillment.reason, SysTaskOrderFulfillment.order_id, SysTaskOrderFulfillment.created_amount_total])` | Order Fulfillment | 8: Only the holder writes the comment on an approval; A warehouse task cannot be posted directly; Only the warehouse can claim a warehouse task; +5 more |
+| `SysTaskOrderFulfillment: logic_row.is_inserted() or task_action == 'ship' or not logic_row.are_attributes_changed([SysTaskOrderFulfillment.decided_by, SysTaskOrderFulfillment.decided_on])` | Order Fulfillment | 8: Only the holder writes the comment on an approval; A warehouse task cannot be posted directly; Only the warehouse can claim a warehouse task; +5 more |
+| `SysTaskOrderFulfillment: logic_row.is_inserted() or not logic_row.are_attributes_changed([SysTaskOrderFulfillment.decision_comment]) or logic_row.old_row.task_status == 'Claimed' and logic_row.old_row.claimed_by == Security.current_user_name()` | Order Fulfillment | 8: Only the holder writes the comment on an approval; A warehouse task cannot be posted directly; Only the warehouse can claim a warehouse task; +5 more |
 | `Customer: balance <= credit_limit` | Check Credit | 3: Order over the credit limit is refused; Raising a quantity over the credit limit is refused; Only an admin changes a credit limit |
 | `Customer.balance = sum(Order.amount_total) where date_shipped is None and order_status != 'Cancelled'` | Check Credit | 52: Shipping an Order sends its id to order_shipped; Submitting an Order sends no message; Changing a shipped Order sends no second message; +49 more |
 | `Order.amount_total = sum(Item.amount)` | Check Credit | 50: Shipping an Order sends its id to order_shipped; Submitting an Order sends no message; Changing a shipped Order sends no second message; +47 more |
@@ -865,8 +868,8 @@ Who can do what: each role's permissions, and which rows each role can see.
 | customer | ✅ | ✅ | ✅ | — |
 | readonly | ✅ | — | — | — |
 | public | ✅ | — | — | — |
-| default-roles-kcals | ✅ | ✅ | ✅ | — |
-| uma_authorization | ✅ | ✅ | ✅ | — |
+| default-roles-kcals | ✅ | — | — | — |
+| uma_authorization | ✅ | — | — | — |
 | sales | ✅ | ✅ | ✅ | ✅ |
 | sales_manager | ✅ | ✅ | ✅ | — |
 | sales_director | ✅ | ✅ | ✅ | — |
@@ -899,7 +902,10 @@ How data enters and leaves beyond the standard API: Kafka topics in and out, cus
 | ➡ in | HTTP | `POST /page_suggestions/<table>` | ⚠ no test mentions it | `add_page_suggestion()` - {"page": "record", "suggestion": "Markdown"} |  |  |  |
 | ➡ in | HTTP | `PATCH /page_suggestions/<table>/<int:suggestion_id>` | ⚠ no test mentions it | `decide_page_suggestion()` - {"status": "Accepted", "response": "Markdown", "version": as read} |  |  |  |
 | ➡ in | HTTP | `GET /tour` | ⚠ no test mentions it | `tour()` - the Live Demo page |  |  |  |
+| ➡ in | HTTP | `GET /tour/agent-change.jpg` | ⚠ no test mentions it | `tour_agent()` - step 3's picture: a real business change, made in the Agent window |  |  |  |
 | ➡ in | HTTP | `GET /tour/source` | ⚠ no test mentions it | `tour_source()` - the project's prompt and rules, for the demo to show |  |  |  |
+| ➡ in | HTTP | `POST /tour/now` | ✅ | `tour_now()` - where the person is in the demo, for their AI partner: written to logs/demo_now.md, which demo_debrief.md tells it to read. Only a step number, a yes/no and an Order number are taken from the page, so no text can be passed to the AI. |  |  |  |
+| ➡ in | HTTP | `GET /work_queues` | ⚠ no test mentions it | `work_queues()` - API service work_queues: the task tables' counts, as a page for the Admin App's home (ui/admin/home.js) |  |  |  |
 
 _"Tests mention it" checks the test sources, not delivery._
 
@@ -6344,11 +6350,12 @@ Behave run time: 2.149 s
 
 | Item | Value |
 |---|---|
-| Generated | December 27, 2026 22:54 |
-| Generator | `requirements_traceability_report.py` 2.45 |
-| Report text from | reports/Requirements Traceability Report Template.md (sha256 9cb7ea3d8f0e) |
-| Tests last ran | December 27, 2026 22:54 |
+| Generated | January 01, 2027 17:02 |
+| Generator | `requirements_traceability_report.py` 2.46 |
+| Report text from | reports/Requirements Traceability Report Template.md (sha256 327c8cc6bec2) |
+| Tests last ran | December 27, 2026 22:56; 7 files changed since |
 | Project | basic_demo_process |
+| Source commit | fa3ed1f2 (uncommitted changes) |
 | Project created | December 27, 2026 22:20:51 |
 | Requirement files read | `docs/requirements/app_integration/requirements.md` (sha256 82f5f12b)<br>`docs/requirements/check_credit/requirements.md` (sha256 0eeb7980)<br>`docs/requirements/order_approval/requirements.md` (sha256 524224cf)<br>`docs/requirements/order_fulfillment/requirements.md` (sha256 f8708549) |
 | Regenerate | `python requirements_traceability_report.py run`, from `test/api_logic_server_behave` |

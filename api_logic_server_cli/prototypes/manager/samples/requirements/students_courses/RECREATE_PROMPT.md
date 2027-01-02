@@ -9,8 +9,8 @@ samples/requirements/students_courses/docs/requirements/students_courses/db.sqli
 genai-logic create --project_name=students_courses --db_url=sqlite:///samples/requirements/students_courses/docs/requirements/students_courses/db.sqlite
 
 Then:
-1. Copy samples/requirements/students_courses/docs/requirements/students_courses/ (requirements.md and
-   db.sqlite) into students_courses/docs/requirements/students_courses/ (the created project already has
+1. Copy samples/requirements/students_courses/docs/requirements/students_courses/ (db.sqlite, and
+   course_dropoff/requirements.md) into students_courses/docs/requirements/students_courses/ (the created project already has
    a docs/requirements/ folder — just add this subfolder).
 2. cd into students_courses and say "implement reqs students_courses".
 3. After implementation, run the seed/test data step and start the server to confirm it

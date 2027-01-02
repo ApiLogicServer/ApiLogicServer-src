@@ -264,6 +264,10 @@ Rule.constraint(validate=models.Department,
 ```
 
 **Rules for this pattern**
+- **A requirement names a role, and no one asked for security:** add SQL security anyway
+  (`genai-logic add-auth --provider-type=sql`, with a user who has the role and one who has not), so the role's path
+  can be tested, and record it as a 🔴 ad-lib. Without it, the role's exception can never happen. REAL CASE
+  (demo_emp_types rebuild, Jan 2027): "a manager may exceed the budget" was built with no security, so no one could.
 - **No user is a real case.** A seed script, a Kafka consumer, a direct insert, or `SECURITY_ENABLED = False` has no signed-in
   user. `Security.current_user_has_role()` then returns **False** (not authorized: the rule is enforced), so call it directly:
   no wrapper, no try/except. Record the choice as a 🔴 ad-lib.

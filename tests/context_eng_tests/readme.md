@@ -9,14 +9,19 @@ Claude Code session, or an agent) at the Manager root, `build_and_test/genai-log
 
 ## The suite
 
-| Test | Prompt | What it checks | Takes |
-|---|---|---|---|
-| **The three sample prompts** | [prompts/three_prompts.md](prompts/three_prompts.md) | From Requirements, from your database, from none, and with an interview: the route, the rules, the creation report | ~15 min |
-| **Level 1 diagnostic** | [prompts/level1.md](prompts/level1.md) | `demo_eai` end to end: build, tests, traceability report, live Kafka; a timed report with a verdict | ~20-40 min |
-| **Level 2 diagnostic** | [prompts/level2.md](prompts/level2.md) | the basic_demo tour (`tutor.md`): every command works and every claim is true | ~20 min |
-| **Keycloak samples** | [prompts/keycloak_samples.md](prompts/keycloak_samples.md) | the Behave tests of the samples that use Keycloak, after a security change | ~15 min |
+Run them in this order, **cheapest first**, so a broken piece of guidance shows up early and cheaply (see *Fix as you
+go*, below):
 
-### Sample rebuilds (proposed, Jan 2027)
+| Order | Test | Prompt | What it checks | Takes |
+|---|---|---|---|---|
+| first | **Level 2 diagnostic** | [prompts/level2.md](prompts/level2.md) | the basic_demo tour (`tutor.md`): every command works and every claim is true; no AI build | ~5 min |
+| then | **Quick check: the existing-database prompt** | [prompts/three_prompts.md](prompts/three_prompts.md), its first prompt only | the route, the rules and the creation report, on the smallest build | ~3 min |
+| then | **The other two prompts** | [prompts/three_prompts.md](prompts/three_prompts.md), the second and third | from no database, and with an interview | ~10 min |
+| if security changed | **Keycloak samples** | [prompts/keycloak_samples.md](prompts/keycloak_samples.md) | the Behave tests of the samples that use Keycloak | ~15 min |
+| then | **Sample rebuilds** | [prompts/sample_rebuild.md](prompts/sample_rebuild.md), one per row of the table below | guidance the tests above do not reach, compared with the reference sample | 10-20 min each |
+| last | **Level 1 diagnostic** | [prompts/level1.md](prompts/level1.md) | `demo_eai` end to end: build, tests, traceability report, live Kafka; a timed report with a verdict | ~20-40 min |
+
+### The sample rebuilds
 
 Each rebuilds a sample blind from its own prompt, then compares the result with the sample, the reference
 implementation. Each covers a part of the guidance that the tests above do not. One prompt serves them all:
@@ -27,7 +32,7 @@ implementation. Each covers a part of the guidance that the tests above do not. 
 | **Change a system** | `samples/prompts/basic_demo_existing_db_iteration.prompt` | `samples/basic_demo_existing_db` | the only test of changing a requirement in an existing project: finds the rule it already has, changes only what changed |
 | **A process** | `samples/requirements/basic_demo_process/create_script.md` | `samples/basic_demo_process` | tasks, work queues, a timer, states, the walkthrough: the largest part of the guidance |
 | **Subtypes** | `samples/prompts/emp_types.prompt.md` | `samples/data_modeling/demo_emp_types` | kinds of a thing in one table: `show_when` in the Admin App, type guards, SysConfig |
-| **An event that never arrives** | `samples/requirements/students_courses/RECREATE_PROMPT.md` | `samples/failure_to_post/students_courses` | logic about a missing row, resolved by a timer sweep |
+| **An event that never arrives** | `samples/requirements/students_courses/RECREATE_PROMPT.md` | `samples/failure_to_post/students_courses` | logic about a missing row, blocked and flagged, not guessed. Blind: the build reads only the prompt's own instructions and inputs, never the folder's README.md or the prompt's evaluator notes (they describe the traps) |
 
 Later, as time allows: `samples/requirements/customs_demo_clvs/create_script.txt` (a larger domain: lookups, rates,
 a reason and a flag), `samples/requirements/demo_ai_rules_supplier/create_script.txt` (the Request Pattern, an AI
@@ -48,6 +53,14 @@ finishes that build from where it stopped, rather than starting over.
   files-read list, with versions, shows what was actually read.
 - **Watch the context budget.** The project guidance is several thousand lines. Each prompt says to read it in parts;
   an agent that reads it whole, or prints long logs, runs out of room and stops.
+
+## Fix as you go
+
+- **Stop at the first real finding.** Fix it in gold, then copy the changed files into this Manager (its installed
+  package, `venv/lib/python3.13/site-packages/api_logic_server_cli/...`, and its own `.github/`), so the next test
+  uses the fix. No BLT is needed for that: run one BLT at the end, to confirm.
+- **After a fix, rerun the cheap tests** (Level 2 and the quick check): tests that passed earlier ran on the older
+  guidance. Level 1 runs once, last.
 
 ## What to check, beyond the verdicts
 

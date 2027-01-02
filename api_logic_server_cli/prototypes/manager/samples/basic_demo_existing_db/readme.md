@@ -1,24 +1,27 @@
 ---
-title: basic_demo_existing_db
-Description: The Ideal — existing database, executable business prompt, held to an enterprise standard
-version: 17.04.01 (09/22/2026)
+title: Instant Microservices - with Logic and Security
+source: docs/Sample-Basic-Demo
+notes: gold is proto (-- doc); alert for apostrophe
+do_process_code_block_titles: True
+version: 1.0 from docsite, for readme, for readme 2/16/2026
 ---
-<style>
-  -typeset h1,
-  -content__button {
-    display: none;
-  }
-</style>
 
-!!! pied-piper ":bulb: TL;DR - Existing database, executable business prompt"
 
-    Created by: › genai-logic create --project_name=basic_demo_existing_db --db_url=sqlite:///samples/dbs/basic_demo.sqlite, then the check-credit prompt below
+<blockquote>
 
-    * Starts from an existing database — no schema design needed
-    * A short, procedurally-phrased prompt ("check credit," Kafka on ship) produces 5 governed rules, not code
-    * The exact sample used in the Manager readme's "The Ideal" walkthrough
+**TL;DR - The main tutorial project: start here**
 
-    Status: Reference implementation
+
+Created by: › genai-logic create --project_name=basic_demo --db_url=sqlite:///samples/dbs/basic_demo.sqlite
+
+* Instant microservice — JSON:API + Admin UI + declarative logic + security, from one command
+* Rebuild it yourself via this readme (CLI) or `readme_vibe.md` (natural language)
+* The reference project most other samples and docs build on
+
+Status: Primary tutorial
+
+
+</blockquote>
 
 # Hands-on Tutorial (Start Here)
 
@@ -27,6 +30,8 @@ This illustrates basic [GenAI-Logic](https://www.genai-logic.com/product/key-fea
 1. Creating projects from new or existing databases, providing a MCP-enabled API and an Admin App
 2. Adding declarative logic and security, and 
 3. Customizing your project using your IDE and Python<br><br>
+
+<br>
 
 <details markdown>
 <summary><strong>Say "hi" to your coding assistant</strong> — click to see important notes on models</summary>
@@ -39,13 +44,13 @@ This illustrates basic [GenAI-Logic](https://www.genai-logic.com/product/key-fea
 
 <br>
 
-The entire process takes 45 minutes; usage notes:
+The entire process takes 20 minutes; usage notes:
 
 * Important: look for **readme files** in created projects
 * You may find it more convenient to view this [in your Browser](https://apilogicserver.github.io/Docs/Sample-Basic-Tour)
 * A slide show summary is available [on our Web Site](https://www.genai-logic.com/product/tour)
 
-![product-tour](https://github.com/ApiLogicServer/Docs/blob/main/docs/images/basic_demo/product-tour.png?raw=true)
+![product-tour](https://raw.githubusercontent.com/ApiLogicServer/Docs/main/docs/images/basic_demo/product-tour.png)
 
 
 &nbsp;
@@ -72,7 +77,7 @@ genai-logic create --project_name=basic_demo --db_url=sqlite:///samples/dbs/basi
 
 <summary> The database is Customer, Orders, Items and Product</summary>
 
-![basic_demo_data_model](https://github.com/ApiLogicServer/Docs/blob/main/docs/images/basic_demo/basic_demo_data_model.jpeg?raw=true)
+![basic_demo_data_model](https://raw.githubusercontent.com/ApiLogicServer/Docs/main/docs/images/basic_demo/basic_demo_data_model.png)
 
 </details>
 <br>
@@ -129,7 +134,7 @@ The system creates an API with end points for each table, with filtering, sortin
 
 <summary>See the Swagger </summary>
 
-![swagger](https://github.com/ApiLogicServer/Docs/blob/main/docs/images/basic_demo/api-swagger.jpeg?raw=true)
+![swagger](https://raw.githubusercontent.com/ApiLogicServer/Docs/main/docs/images/basic_demo/api-swagger.jpeg)
 </details>
 <br>
 
@@ -142,7 +147,7 @@ You can click Customer Alice, and see their Orders, and Items.
 <details markdown>
 
 <summary>See the Admin App </summary>
-![admin-app-initial](https://github.com/ApiLogicServer/Docs/blob/main/docs/images/basic_demo/admin-app-initial.jpeg?raw=true)
+![admin-app-initial](https://raw.githubusercontent.com/ApiLogicServer/Docs/main/docs/images/basic_demo/admin-app-initial.jpeg)
 </details>
 
 <br>
@@ -151,56 +156,24 @@ You can click Customer Alice, and see their Orders, and Items.
 
 The app above is suitable for collaborative iteration to nail down the requirements, and back office data maintenance.  It's also easy to make simple customizations, using the yaml file.
 
-For more custom apps, you get complete control by generating app source code, which you can then customize in your IDE, e.g. using Vibe Natural Language:
-
-```bash
-# create react source (requires OpenAI key)
-genai-logic genai-add-app --vibe
-cd ui/react-app
-npm install
-npm start
-```
-
-And you are ready to Vibe:
+For more custom apps, you get complete control by generating app source code, which you can then customize in your IDE, e.g. using Vibe Natural Language.  In the Manager, see the Sample: **Vibe Development Backend**.
 
 * Instead of creating data mockups, you have a **running API server with real data**
 * Instead of starting from scratch, you have a **running multi-page app** 
 * And, you'll have projects that are **architecturally correct:** shared logic, enforced in the server, available for both User Interfaces and services.
 * Then, use you favorite Vibe tools with your running API:
 
-
-**Customize using Natural Language:**
-```txt title='Customize using Natural Language'
-In the ui/react app, Update the Product list to provide users an option to see results in a list, or in cards.
-```
 <br>
 
 > Below is an example from Northwind: [click here](https://apilogicserver.github.io/Docs/Admin-Vibe-Sample)
 
-![vibe-cards](https://github.com/ApiLogicServer/Docs/blob/main/docs/images/ui-vibe/nw/vibe-gallery.png?raw=true)
+![vibe-cards](https://raw.githubusercontent.com/ApiLogicServer/Docs/main/docs/images/ui-vibe/nw/vibe-gallery.png)
 
 <br>
 
 ## 3. MCP-Ready APIs
 
-Your project is MCP-ready - this will run a simple query *List customers with credit_limit > 1000* (we'll explore more interesting examples below, including provisions for user input):
-
-```bash
-Create a table SysEmail in `database/db.sqlite` as a child of customer, 
-with columns id, message, subject, customer_id and CreatedOn.
-```
-
-Follow the suggestions to update the admin app.
-
-TODO: add mcp client  here, and test
-
-TODO: test the service
-
-```bash
-List the orders date_shipped is null and CreatedOn before 2023-07-14, and send a discount email (subject: 'Discount Offer') to the customer for each one.
-```
-
-![mcp-retrieval](https://github.com/ApiLogicServer/Docs/blob/main/docs/images/basic_demo/mcp-retrieval.png?raw=true)
+Your project is MCP-ready - enter this in your AI Assistant to run a simple query: *List customers with credit_limit > 1000*.  For more on MCP, in the Manager, try the sample: **Govererned MCP Server**.
 
 <br>
 
@@ -262,7 +235,7 @@ Observe you now see fewer customers, since user `s1` has role `sales`.  This rol
 
 *  The logging in the lower panel, to assist in debugging by showing which Grants (`+ Grant:`) are applied:
 
-![security-filters](https://github.com/ApiLogicServer/Docs/blob/main/docs/images/basic_demo/security-filters.jpeg?raw=true)
+![security-filters](https://raw.githubusercontent.com/ApiLogicServer/Docs/main/docs/images/basic_demo/security-filters.jpeg)
 
 </details>
 
@@ -297,7 +270,7 @@ The update is properly rejected because it exceeds the credit limit.  Observe th
 
 <br>[Declare logic](Logic#declaring-rules) with WebGenAI, or in your IDE using code completion or Natural Language:
 
-![Nat Lang Logic](https://github.com/ApiLogicServer/Docs/blob/main/docs/images/sample-ai/copilot/copilot-logic-chat.png?raw=true)
+![Nat Lang Logic](https://raw.githubusercontent.com/ApiLogicServer/Docs/main/docs/images/sample-ai/copilot/copilot-logic-chat.png)
 
 **a. Chaining**
 
@@ -305,7 +278,7 @@ The screenshot below shows our logic declarations, and the logging for inserting
 
 Note that it's a `Multi-Table Transaction`, as indicated by the indentation.  This is because - like a spreadsheet - **rules automatically chain, *including across tables.***
 
-![logic-chaining](https://github.com/ApiLogicServer/Docs/blob/main/docs/images/basic_demo/logic-chaining.jpeg?raw=true)
+![logic-chaining](https://raw.githubusercontent.com/ApiLogicServer/Docs/main/docs/images/basic_demo/logic-chaining.jpeg)
 
 **b. 40X More Concise**
 
@@ -339,12 +312,12 @@ Optionally, you can use the Behave TDD approach to define tests, and the Rules R
 
 Logic is automatically executed in your MCP-enabled API.  For example, consider the following MCP orchestration:
 
-![mcp-ui](https://github.com/ApiLogicServer/Docs/blob/main/docs/images/basic_demo/mcp-ui.png?raw=true)
+![mcp-ui](https://raw.githubusercontent.com/ApiLogicServer/Docs/main/docs/images/basic_demo/mcp-ui.png)
 
 
 When sending email, we require ***business rules*** to ensure it respects the opt-out policy:
 
-![email request](https://github.com/ApiLogicServer/Docs/blob/main/docs/images/integration/mcp/3a-email-logic.png?raw=true)
+![email request](https://raw.githubusercontent.com/ApiLogicServer/Docs/main/docs/images/integration/mcp/3a-email-logic.png)
 
 The server is automatically mcp-enabled, but we might also want an mcp user-interface client:
 
@@ -434,7 +407,7 @@ genai-logic rebuild-from-database --db_url=sqlite:///database/db.sqlite
 
 At the breakpoint, observe you can use standard debugger services to debug your logic (examine `Item` attributes, step, etc).
 
-![logic-debugging](https://github.com/ApiLogicServer/Docs/blob/main/docs/images/basic_demo/logic-debugging.jpeg?raw=true)
+![logic-debugging](https://raw.githubusercontent.com/ApiLogicServer/Docs/main/docs/images/basic_demo/logic-debugging.jpeg)
 
 &nbsp;
 
@@ -486,7 +459,7 @@ Explore the custom API in `api/api_discovery/order_b2b.py`, and test it using sw
 2. **Access the swagger**
 3. **Test the b2b API / Logic, as shown below:**
 
-![b2b_swagger](https://github.com/ApiLogicServer/Docs/blob/main/docs/images/integration/b2b_swagger.png?raw=true)
+![b2b_swagger](https://raw.githubusercontent.com/ApiLogicServer/Docs/main/docs/images/integration/b2b_swagger.png)
 
 &nbsp;
 
@@ -494,7 +467,7 @@ Explore the custom API in `api/api_discovery/order_b2b.py`, and test it using sw
 
 Along with APIs, messaging is another technology commonly employed for application integration.  See the screenshot below; for more information, see [Sample Integration](Sample-Integration#produce-ordershipping-message).
 
-![order-to-shipping](https://github.com/ApiLogicServer/Docs/blob/main/docs/images/integration/order-to-shipping.jpg?raw=true)
+![order-to-shipping](https://raw.githubusercontent.com/ApiLogicServer/Docs/main/docs/images/integration/order-to-shipping.jpg)
 &nbsp;
 
 ## 6. Deploy Containers: No Fees

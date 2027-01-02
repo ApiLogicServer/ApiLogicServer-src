@@ -1,6 +1,6 @@
 # Create basic_demo_process: Order to Cash
 
-Create project `basic_demo_process` from `samples/dbs/basic_demo.sqlite`, add security using SQL, and implement these requirements.
+Create project `basic_demo_process` from `samples/dbs/basic_demo.sqlite`, add security using SQL, and implement these requirements. Full speed ahead: ask nothing, and list every guess.
 
 ## Requirements
 
@@ -45,4 +45,4 @@ Create project `basic_demo_process` from `samples/dbs/basic_demo.sqlite`, add se
 6. Write the walkthrough for each process with a team queue, and check it against the running server
 7. Run the requirements traceability report
 
-When the report is done, print this verbatim: "Next: follow docs/requirements/order_to_cash/walkthrough.md (log in as each user, and see the queues work). Then scan docs/requirements/ad-libs.md (the judgment calls the AI made), and open docs/requirements/Requirements Traceability Report.md (in VS Code: Cmd/Ctrl+Shift+V for the rendered preview)."
+When the report is done, print this verbatim: "Next: follow docs/requirements/order_to_cash/walkthrough.md (log in as each user, and see the queues work). Then scan docs/requirements/basic_demo_process/ad-libs.md (the judgment calls the AI made), and open docs/requirements/Requirements Traceability Report.md (in VS Code: Cmd/Ctrl+Shift+V for the rendered preview)."

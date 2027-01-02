@@ -74,6 +74,47 @@ Feature: Employee Pay
       And the Employee order_count is 0
       And the Employee salary is 3000
 
+  Scenario: Joining a union sets dues
+    Given logged in as u2
+      And a Department with budget 100000
+      And a Union with dues rate 1.5
+      And a hourly Employee is added with hours_worked=40,hourly_rate=50
+     When the Employee is changed with union_id=union
+     Then it is accepted
+      And the Employee union_dues is 60
+
+  Scenario: Leaving the union sets dues to 0
+    Given logged in as u2
+      And a Department with budget 100000
+      And a Union with dues rate 1.5
+      And a hourly Employee is added with hours_worked=40,hourly_rate=50,union_id=union
+     When the Employee is changed with union_id=none
+     Then it is accepted
+      And the Employee union_dues is 0
+
+  Scenario: A new union dues rate re-derives members' dues
+    Given logged in as u2
+      And a Department with budget 100000
+      And a Union with dues rate 1.5
+      And a hourly Employee is added with hours_worked=40,hourly_rate=50,union_id=union
+     When the Union dues rate is changed to 2
+     Then the Employee union_dues is 80
+
+  Scenario: Moving an Order adjusts both Employees
+    Given logged in as u2
+      And a Department with budget 100000
+      And a commissioned Employee is added with base_salary=3000
+      And an Order of 1200 is added for the Employee
+      And a commissioned Employee is added with base_salary=1000
+     When the Order is moved to the second Employee
+     Then Employee 1 commission_total is 0
+      And Employee 1 order_count is 0
+      And Employee 1 salary is 3000
+      And Employee 2 commission_total is 1200
+      And Employee 2 order_count is 1
+      And Employee 2 salary is 2200
+      And the Department total salary is 5200
+
   Scenario: Salaried salary is entered
     Given logged in as u2
       And a Department with budget 100000
@@ -118,3 +159,19 @@ Feature: Employee Pay
       And a hourly Employee is added with hours_worked=40,hourly_rate=50
      When an Order of 500 is added for the Employee
      Then it is rejected with "Only commissioned employees may have Orders"
+
+  Scenario: Changing a commissioned employee with Orders to salaried is rejected
+    Given logged in as u2
+      And a Department with budget 100000
+      And a commissioned Employee is added with base_salary=3000
+      And an Order of 1200 is added for the Employee
+     When the Employee is changed with Type=salaried,base_salary=none
+     Then it is rejected with "Only commissioned employees may have Orders"
+
+  Scenario: Changing a union member to salaried is rejected
+    Given logged in as u2
+      And a Department with budget 100000
+      And a Union with dues rate 1.5
+      And a hourly Employee is added with hours_worked=40,hourly_rate=50,union_id=union
+     When the Employee is changed with Type=salaried,hours_worked=none,hourly_rate=none
+     Then it is rejected with "Only hourly employees may have a union"

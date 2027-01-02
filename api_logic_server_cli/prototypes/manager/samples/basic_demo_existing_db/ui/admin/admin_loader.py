@@ -4,7 +4,7 @@
 """
 
 import logging, sys, io
-from flask import Flask, redirect, send_from_directory, send_file, abort
+from flask import Flask, redirect, send_from_directory, send_file, abort, jsonify
 from werkzeug.utils import safe_join
 from config.config import Config
 from config.config import Args
@@ -12,6 +12,7 @@ from pathlib import Path
 import os, inspect, re, mimetypes
 from safrs import ValidationError
 from api.system.api_utils import safe_log
+from api.system.rule_notes import add_rule_notes
 
 admin_logger = logging.getLogger(__name__)  # log levels: critical < error < warning(20) < info(30) < debug
 
@@ -99,6 +100,30 @@ def get_sra_directory(args: Args) -> str:
     return directory
 
 
+def get_project_apps(flask_app: Flask, args: Args) -> list[str]:
+    """
+    return this project's admin apps: each ui/admin/<name>.yaml is an app, at /admin/<name>.  admin.yaml is first.
+
+    Omits files that are not apps this server can run:
+        * not an admin app (no resources), or cannot be read
+        * none of its tables are in the api, eg authentication_admin.yaml in a project without add-auth
+        * admin-merge.yaml (from rebuild)
+    """
+    served = {str(each_rule) for each_rule in flask_app.url_map.iter_rules()}
+    apps = []
+    for each_file in sorted(Path('ui/admin').glob('*.yaml'), key=lambda file: (file.stem != 'admin', file.stem.lower())):
+        try:
+            content = each_file.read_text(encoding='utf-8')
+        except (OSError, UnicodeDecodeError):
+            continue
+        # a text scan: parsing a large yaml is slow
+        resources = re.search(r'^resources:[^\n]*\n((?:[ ]+[^\n]*\n|[ ]*#[^\n]*\n|[ ]*\n)*)', content + '\n', re.MULTILINE)
+        names = re.findall(r"""^  ['"]?([^\s'":#]+)['"]?:""", resources.group(1), re.MULTILINE) if resources else []
+        if each_file.stem != 'admin-merge' and any(f'{args.api_prefix}/{each}/' in served or f'{args.api_prefix}/{each}' in served for each in names):
+            apps.append(each_file.stem)
+    return apps
+
+
 def admin_events(flask_app: Flask, args: Args, validation_error: ValidationError):
     """ events for serving minified safrs-admin, using admin.yaml
     """
@@ -116,13 +141,24 @@ def admin_events(flask_app: Flask, args: Args, validation_error: ValidationError
         directory = get_sra_directory(args)  # e.g, ...venv/lib/python3.11/site-packages/api_logic_server_cli/create_from_model/safrs-react-admin-npm-build
         return send_from_directory(directory, 'index.html')  # unsure how admin finds custom url
 
+    @flask_app.route('/admin')
+    @flask_app.route('/admin/')
+    @flask_app.route('/admin/index.html')
     @flask_app.route('/')
     def start_default_app():
         """ Step 1 - Start default Admin App 
             Default URL: http://localhost:5656/ 
+
+            gla: /admin/admin, since each ui/admin/<name>.yaml is an app at /admin/<name>.  /admin-app/index.html also works.
         """
-        admin_logger.info(f'API Logic Server - Start Default App - redirect /admin-app/index.html')
-        return redirect('/admin-app/index.html')  # --> return_spa
+        start = '/admin-app/index.html' if get_admin_app() in ('sra', 'ui/safrs-react-admin') else '/admin/admin'
+        admin_logger.info(f'API Logic Server - Start Default App - redirect {start}')
+        return redirect(start)
+
+    @flask_app.route('/admin_apps')
+    def admin_apps():
+        """ this project's admin apps, for the user menu: ["admin", "Todo_admin"] """
+        return jsonify(get_project_apps(flask_app, args))
 
     @flask_app.route("/admin-app/<path:path>")
     def return_spa(path=None):
@@ -164,6 +200,10 @@ def admin_events(flask_app: Flask, args: Args, validation_error: ValidationError
             safe_path = safe_join('ui/admin', path)
             if safe_path is None:
                 abort(404)
+            if 'suggestions' in [each.lower() for each in Path(os.path.normpath(path)).parts]:
+                abort(404)  # not for everyone: api/api_discovery/page_help.py serves them, to signed-in users
+            if not os.path.isfile(safe_path):
+                abort(404)  # eg, /admin/no_such_app
             with open(safe_path, "r", encoding='utf-8') as f:  # path is admin.yaml for default url/app
                 content = f.read()
 
@@ -199,6 +239,10 @@ def admin_events(flask_app: Flask, args: Args, validation_error: ValidationError
                     content = content.replace("'{system-default}'", Config.SECURITY_PROVIDER.auth_config)
                 else:
                     sys.exit(f"ERROR[admin_loader]: unknown security type: {Config.SECURITY_PROVIDER}")         
+
+            if path.endswith('.yaml'):
+                # what the rules say: a tip on each derived column, and which fields are for one type only
+                content = add_rule_notes(content, for_sra=get_admin_app() in ('sra', 'ui/safrs-react-admin'))
 
             admin_logger.debug(f'loading ui/admin/admin.yaml')
             mem = io.BytesIO(str.encode(content))

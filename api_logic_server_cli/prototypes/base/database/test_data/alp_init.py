@@ -26,6 +26,7 @@ args = server_setup.get_args(flask_app)
 server_setup.api_logic_server_setup(flask_app, args)
 
 from database.models import *
+from database import models   # the guidance's snippets use models.X
 import safrs
 from datetime import date
 import os

@@ -63,7 +63,8 @@ and a change to an already-shipped order (no second publish).
 
 **FEATURE NAMES (default):** one Feature per requirement, named exactly as that requirement's `Feature:` line in
 `docs/requirements/<name>/requirements.md` (the Requirements Traceability Report matches tests to requirements on that
-name). A prompt that says "using default names" means exactly this; a list of names in the prompt overrides it.
+name). A requirement with no `Feature:` line (a verbatim excerpt, as From Requirements writes) is matched on its folder
+name made readable: `check_credit` → `Feature: Check Credit`. A prompt that says "using default names" means exactly this; a list of names in the prompt overrides it.
 
 **CRITICAL PRE-TEST CHECKLIST:**
 - [ ] Step 1c completed? (Custom APIs discovered)

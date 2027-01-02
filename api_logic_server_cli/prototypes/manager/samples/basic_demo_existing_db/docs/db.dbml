@@ -54,6 +54,19 @@ Table Supplier {
     region VARCHAR 
     }
 
+Table SysOutbox {
+    id INTEGER [primary key]
+    topic TEXT 
+    message_key TEXT 
+    payload TEXT 
+    status TEXT 
+    created_on DATETIME 
+    claimed_on DATETIME 
+    sent_on DATETIME 
+    attempts INTEGER 
+    last_error TEXT 
+    }
+
 
 
 // Relationships

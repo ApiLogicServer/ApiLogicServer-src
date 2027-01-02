@@ -1,6 +1,12 @@
 """
 
-Version 2.1
+Version 2.3
+
+2.3 - deferred=True on each publish function: the message is saved in sys_outbox with the data, sent right after the
+    commit, and retried until it is sent.  See integration/kafka/outbox.py.
+
+2.2 - kafka_available(): a cached broker check, so a configured-but-down broker costs one short wait
+    instead of a 10 s flush on every publish (and no backlog of undeliverable messages in the producer queue).
 
 Invoked at server start (api_logic_server_run.py -> config/setup.py)
 
@@ -17,6 +23,7 @@ except ImportError:
     KafkaException = None
     # Kafka support not available on this platform
 import socket
+import time
 import logging, os
 from logic_bank.exec_row_logic.logic_row import LogicRow
 from integration.system.RowDictMapper import RowDictMapper
@@ -28,6 +35,36 @@ producer = None
 
 conf = None
 """ filled from config (KAFKA_CONNECT) """
+
+_availability = {"checked": None, "up": False}
+""" last broker check: when (time.monotonic) and the result """
+
+
+def kafka_available(ttl: float = 30.0, timeout: float = 1.0) -> bool:
+    """ Is a broker configured AND answering?  Cheap enough to call before every publish.
+
+    No producer (KAFKA_SERVER unset) is False at once.  Otherwise the broker is asked (list_topics, `timeout`
+    seconds) at most once per `ttl` seconds; in between, the last answer is used.  A failed publish marks the
+    broker down (see mark_unavailable), so the next calls skip it until `ttl` has passed. """
+    if producer is None:
+        return False
+    now = time.monotonic()
+    checked = _availability["checked"]
+    if checked is not None and now - checked < ttl:
+        return _availability["up"]
+    try:
+        producer.list_topics(timeout=timeout)
+        up = True
+    except Exception as e:
+        logger.warning(f"kafka_available: broker not reachable ({e}); publishing is skipped for {ttl:.0f}s")
+        up = False
+    _availability.update(checked=now, up=up)
+    return up
+
+
+def mark_unavailable():
+    """ a publish did not get through: treat the broker as down until the next check """
+    _availability.update(checked=time.monotonic(), up=False)
 
 logger = logging.getLogger('integration.kafka')
 if Producer is None:
@@ -75,7 +112,8 @@ def get_primary_key(logic_row: LogicRow):
 
 
 def send_kafka_message(kafka_topic: str, kafka_key: str = None, msg: str="", json_root_name: str = "", 
-                        logic_row: LogicRow = None, row_dict_mapper: RowDictMapper = None, payload: dict = None):
+                        logic_row: LogicRow = None, row_dict_mapper: RowDictMapper = None, payload: dict = None,
+                        deferred: bool = False):
     """ Send Kafka message regarding logic_row, mapped by row_dict_mapper
 
     * Typically called from declare_logic event
@@ -87,6 +125,7 @@ def send_kafka_message(kafka_topic: str, kafka_key: str = None, msg: str="", jso
         kafka_key (str): the kafka key
         msg (str, optional): string to log
         json_root_name (str, optional): json name for json payload root; default is logic_row.name
+        deferred (bool): save the message in sys_outbox and send it after the commit (integration/kafka/outbox.py)
     """
 
     if '1' == os.getenv("APILOGICPROJECT_NO_FLASK", None):
@@ -115,12 +154,20 @@ def send_kafka_message(kafka_topic: str, kafka_key: str = None, msg: str="", jso
     log_msg = msg if msg != "" else f"Sending {root_name} to Kafka topic '{kafka_topic}'" 
 
     json_string = jsonify({f'{root_name}': row_obj_dict}).data.decode('utf-8')
-    log_msg = log_msg
-    if producer:  # enabled in config/config.py?
+    if deferred:
+        if logic_row is None:
+            raise ValueError(f"send_kafka_message topic '{kafka_topic}': deferred=True needs a logic_row (its transaction saves the message)")
+        from integration.kafka import outbox
+        note = outbox.save(topic=kafka_topic, key=kafka_key, payload=json_string, logic_row=logic_row)
+        logic_row.log(f"{log_msg}: {note}")
+        logger.debug(f'\n\n{log_msg}: {note}\n{json_string}')
+        return
+    if producer and kafka_available():  # enabled in config/config.py, and the broker answers
         try:
             producer.produce(value=json_string, topic=kafka_topic, key=kafka_key)
             outstanding = producer.flush(timeout=10)  # ensure message is actually sent (not just buffered)
             if outstanding > 0:
+                mark_unavailable()
                 logger.error(f"kafka_producer#send_kafka_message: {outstanding} messages NOT delivered to topic '{kafka_topic}'")
             else:
                 logger.debug(f"kafka_producer#send_kafka_message: delivered to topic '{kafka_topic}'")
@@ -129,13 +176,13 @@ def send_kafka_message(kafka_topic: str, kafka_key: str = None, msg: str="", jso
         except KafkaException as ke:
             logger.error(f"kafka_producer#send_kafka_message error: {ke}") 
     else:
-        log_msg += " [Note: **Kafka not enabled** ]"
+        log_msg += " [Note: **Kafka broker not reachable** ]" if producer else " [Note: **Kafka not enabled** ]"
     if logic_row is not None:
         logic_row.log(f'{log_msg}')
     logger.debug(f'\n\n{log_msg}\n{json_string}')
 
 
-def publish_kafka_message(topic: str, logic_row: LogicRow, mapper=None):
+def publish_kafka_message(topic: str, logic_row: LogicRow, mapper=None, deferred: bool = False):
     """
     Publish a message to a Kafka topic using the EAI publish pattern.
 
@@ -145,6 +192,9 @@ def publish_kafka_message(topic: str, logic_row: LogicRow, mapper=None):
         mapper:     optional publish mapper module from kafka_publish_discovery/
                     (must expose row_to_dict(row) → dict and import EaiPublishMapper).
                     If None, sends primary key only: {"id": 42}
+        deferred:   True: save the message in sys_outbox, in this transaction, and send it after the commit; retried
+                    until it is sent (integration/kafka/outbox.py).  False: send it now, before the commit; it is
+                    lost if Kafka is down, and is out even if the commit then fails
     """
     import json
 
@@ -157,18 +207,26 @@ def publish_kafka_message(topic: str, logic_row: LogicRow, mapper=None):
     kafka_key = str(get_primary_key(logic_row))
     log_msg = f"publish_kafka_message: topic='{topic}', key={kafka_key}"
 
-    if producer:
+    if deferred:
+        from integration.kafka import outbox
+        log_msg += ": " + outbox.save(topic=topic, key=kafka_key, payload=json_string, logic_row=logic_row)
+        logic_row.log(log_msg)
+        logger.debug(f'\n\n{log_msg}\n{json_string}')
+        return
+
+    if producer and kafka_available():
         try:
             producer.produce(value=json_string, topic=topic, key=kafka_key)
             outstanding = producer.flush(timeout=10)
             if outstanding > 0:
+                mark_unavailable()
                 logger.error(f"publish_kafka_message: {outstanding} messages NOT delivered to topic '{topic}'")
             else:
                 logger.debug(f"publish_kafka_message: delivered to topic '{topic}'")
         except KafkaException as ke:
             logger.error(f"publish_kafka_message error: {ke}")
     else:
-        log_msg += " [Note: **Kafka not enabled**]"
+        log_msg += " [Note: **Kafka broker not reachable**]" if producer else " [Note: **Kafka not enabled**]"
 
     if logic_row is not None:
         logic_row.log(log_msg)
@@ -176,4 +234,23 @@ def publish_kafka_message(topic: str, logic_row: LogicRow, mapper=None):
 
 
 def send_row_to_kafka(row: object, old_row: object, logic_row: LogicRow, with_args: dict):
-    send_kafka_message(logic_row=logic_row, kafka_topic=with_args["topic"])
+    """Publish event: sends the row to the Kafka topic in with_args, for use directly as calling= (no wrapper function).
+
+    with_args:
+        topic:  the Kafka topic (required)
+        mapper: optional publish mapper module from kafka_publish_discovery/ (the by-example message shape).
+                Given, the message goes through publish_kafka_message: the mapped payload, the broker check, and a note
+                on the logic row when Kafka is not enabled or not reachable. Omitted, the whole row is sent (as before).
+        deferred: True: save the message with the data and send it after the commit (needs a sys_outbox table)
+
+    Example (publish once, when the order is shipped):
+        Rule.after_flush_row_event(on_class=models.Order, calling=kafka_producer.send_row_to_kafka,
+                                   when_condition=lambda row: row.date_shipped is not None,
+                                   with_args={"topic": "order_shipping", "mapper": order_shipping, "deferred": True}, name="shipping_publish")
+    """
+    mapper = with_args.get("mapper")
+    deferred = with_args.get("deferred", False)
+    if mapper is not None:
+        publish_kafka_message(topic=with_args["topic"], logic_row=logic_row, mapper=mapper, deferred=deferred)
+    else:
+        send_kafka_message(logic_row=logic_row, kafka_topic=with_args["topic"], deferred=deferred)

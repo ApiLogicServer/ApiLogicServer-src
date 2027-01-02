@@ -15,6 +15,15 @@ Feature: Military Compensation
      Then the Employee military_stipend is 600
       And the Employee total_compensation is 3600
 
+  Scenario: Leaving military status clears the stipend
+    Given logged in as u2
+      And a Department with budget 100000
+      And a salaried Employee is added with salary=3000,military=yes,branch=Army,rank=Sergeant,service_years=2
+     When the Employee is changed with military=no,branch=none,rank=none,service_years=none
+     Then it is accepted
+      And the Employee military_stipend is 0
+      And the Employee total_compensation is 3000
+
   Scenario: Non-military employee has no stipend
     Given logged in as u2
       And a Department with budget 100000
@@ -38,4 +47,10 @@ Feature: Military Compensation
     Given logged in as u2
       And a Department with budget 100000
      When a salaried Employee is added with salary=3000,military=yes,branch=Space,rank=Captain,service_years=2
+     Then it is rejected with "Branch must be"
+
+  Scenario: Military employee without a branch is rejected
+    Given logged in as u2
+      And a Department with budget 100000
+     When a salaried Employee is added with salary=3000,military=yes,rank=Captain,service_years=2
      Then it is rejected with "Branch must be"

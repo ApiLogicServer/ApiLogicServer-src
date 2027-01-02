@@ -49,7 +49,7 @@ implement requirements samples/requirements/demo_eai/docs/requirements/demo_eai
 // C1 - Admin App
 // The build added tables (the daily totals, the messages, the requests). rebuild-from-database adds them to admin.yaml
 // itself when nobody has edited it (keeping admin.yaml.bak); it writes admin-merge.yaml only when admin.yaml was edited.
-update the Admin App to show the new tables: if ui/admin/admin-merge.yaml exists (written only when admin.yaml had been edited), replace admin.yaml with it, keeping a backup; then show the message and request payloads as text areas, and on each table that has daily totals, drop its toone tab group to the totals table (fks: [CreatedOnDay]; queries_dashboards.md, step 4c)
+update the Admin App to show the new tables: if ui/admin/admin-merge.yaml exists (written only when admin.yaml had been edited), replace admin.yaml with it, keeping a backup; then show the message and request payloads as text areas, and on each table that has daily totals, drop its toone tab group to the totals table, and drop any other toone tab group on a foreign key that can be empty (eg a rejected request's order) (fks: [CreatedOnDay]; queries_dashboards.md, step 4c)
 
 // C2 - Seed order history
 // The dashboard (requirement 6) needs history to show flow. The 30 days before today are seeded through the rules (a

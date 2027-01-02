@@ -109,9 +109,7 @@ records: `docs/requirements/project_creation_report.md` (the build, step by step
    - "Should I read subsystem creation guidelines?"
    - When uncertain, consult before implementing
 
-6. **Domain Automation Log:**
-   - Include: created date, tables, rule counts, and the verbatim prompt
-   - Multiple subsystems → multiple files; the folder is the project's automation index
+6. **Domain Automation Log:** retired (Part 6): the creation report and docs/requirements/<name>/ record it.
 
 7. **Executable Requirements Ad-Lib Report:**
    - If running an 'implement reqs' workflow, you MUST create the `docs/requirements/<name>/ad-libs.md` report and Diagnostic Appendix. Do NOT skip this.
@@ -284,13 +282,13 @@ records: `docs/requirements/project_creation_report.md` (the build, step by step
    scannable summary; full diagnostic detail (DDL list, rule plan, rejected alternatives,
    replay log) is collapsed below, not repeated here.
 
-   1. **Basic data model** — [entities/tables inferred from the spec]
-   2. **Derived/predicted schema additions** — [constants found → SysConfig; FK/lookup
-      columns added; allocate junction tables detected (or "none"); Request Pattern
-      columns added (or "none")]
-   3. **Create db** — [DDL + rebuild-from-database — table count]
-   4. **Run impl-req** — [rule types used: sum/count/formula/constraint/Allocate/events]
-   5. **Test data / testing** — [alp_init.py seed status; Behave tests if created]
+   In the Build Steps names (project CE, "Build Steps: the Shared Vocabulary"):
+   1. **Data model** — [tables inferred from the spec; constants → SysConfig; FK/lookup columns; allocate junction
+      tables and Request Pattern columns (or "none")]
+   2. **Add the derived columns** — [the columns the rules fill, or "none"; DDL + rebuild-from-database — table count]
+   3. **Write the rules** — [rule types used: sum/count/formula/constraint/Allocate/events]
+   4. **Load sample data** — [seed status, or "your database's data"]
+   5. **Smoke-test the rules / Tests and traceability** — [checks run; Behave tests if created]
 
    <details markdown>
    <summary>Full diagnostic detail (DDL change list, rule plan, rejected alternatives, replay log)</summary>

@@ -10,6 +10,10 @@ Students enroll in courses with scheduled class sessions. Attendance at each sch
 2. **Absence Tracking**:
    - `Student.consecutive_absences = count(Attendance where status == 'absent')`.
    - `Student.total_sessions_completed = count(Attendance where status == 'attended')`.
+
+> **Build note (from the column name, STEP 8):** `consecutive_absences` means the current run of absences: it resets
+> to 0 when the student attends or is excused. The `count(...)` above would be a lifetime total. Not built yet: it reads
+> `absent` rows, and nothing writes an `absent` row when a student does not show up (see `ad-libs.md`).
 3. **Course Drop-Off Alert**:
    - If a student has a `consecutive_absences` value of 2 or more, a `course_dropoff` alert is automatically dispatched for advisor follow-up.
 

@@ -83,6 +83,7 @@ task's state is about the **work** (Queued, Claimed, decided). Never let a task 
 | Decision record and snapshot at close | Formulas with `when_condition` the decision; read the subject inside a call (`str(...)`, `Decimal(...)`) so a later change to the subject does not rewrite it |
 | The decision's effect on the subject ("Approve marks it Approved") | An event on the task, `when_condition` the decision, that **requests the subject's action** (`logic_row.user_row_update`, set the subject's action attribute, `update(reason=...)`), so the subject's own `Rule.state` and constraints check it. A constraint on the subject rejects that action unless it is nested (`logic_row.nest_level > 0`): it is decided on the task, not by a direct PATCH |
 | "Cannot be paid until approved" | A transition on the subject's state (Mark Paid only from Approved) |
+| A decision that inserts rows (the next task, a `sys_outbox` or `SysEmail` row) | The deciding roles need **insert** access to those tables in `security/declare_security.py`, not only update on the task: the decision is their transaction. Without it, Approve fails with a grant error |
 | Emails | Insert a `SysEmail` row (request pattern) from an event; its address and text are formulas on `SysEmail`. Email is **optional**: people who work from the task list need none; occasional approvers and every escalation get one |
 
 ### Guards: the closing check
@@ -283,8 +284,8 @@ and roles (`security/`, the seed of the authentication database), the seed data,
 
 **Orientation is everything.** A person who is lost after one step gives up. So the walkthrough is a story a person
 follows, with a map: who they are, where they are, what to press, what they will see. Write it in this order
-(reference: samples/basic_demo_process, docs/requirements/order_to_cash/walkthrough.md; built and refined with a
-first-time user, Dec 2026):
+(an example: samples/basic_demo_process, docs/requirements/order_to_cash/walkthrough.md, built and refined with a
+first-time user, Dec 2026; a blind build or a test run does not read it, this recipe is enough):
 
 1. **Who's who:** a table of the users (from the seed), their role, and what they do. Passwords.
 2. **Start:** F5 or `python api_logic_server_run.py`, http://localhost:5656, log out to switch people, and the queue

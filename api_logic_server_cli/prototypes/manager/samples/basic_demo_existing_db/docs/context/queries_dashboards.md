@@ -1,6 +1,6 @@
 ---
 title: Queries and Dashboards
-version: 1.8 (Nov 2026) — per-period totals: backfill the day key for existing rows; remove the child-to-totals toone tab group (404 on a null key). 1.7 (Nov 2026) — home.js and /dashboard iframes use relative URLs (src="/dashboard", src="/chart_graphics/<name>") (was http://localhost:5656/dashboard, which broke on Codespaces, containers and deployed servers). 1.6 (Nov 2026) — per-period totals maintained by rules (insert_parent + stamped day key); quiet days shown as zero; charts no longer cached (the template froze them at server start). 1.5 (Jul 2026) — Added link to published user-facing demo (Admin-Customization#ai-assistant), which documents this exact capability with the same sales-by-region/sales-by-category example this file was tested against
+version: 2.0 (Dec 31 2026) — the dashboard is not filtered by security: its iframe sends no login token, so its routes run with no user, and Grants (row filters) do not apply. Say so, and keep row-level data off it. 1.9 (Dec 2026) — home.js now has a `const dashboard = ''` slot between the summary and the links: set it, change nothing else (the old 'insert before the Welcome h2' applies only to older home.js). 1.8 (Nov 2026) — per-period totals: backfill the day key for existing rows; remove the child-to-totals toone tab group (404 on a null key). 1.7 (Nov 2026) — home.js and /dashboard iframes use relative URLs (src="/dashboard", src="/chart_graphics/<name>") (was http://localhost:5656/dashboard, which broke on Codespaces, containers and deployed servers). 1.6 (Nov 2026) — per-period totals maintained by rules (insert_parent + stamped day key); quiet days shown as zero; charts no longer cached (the template froze them at server start). 1.5 (Jul 2026) — Added link to published user-facing demo (Admin-Customization#ai-assistant), which documents this exact capability with the same sales-by-region/sales-by-category example this file was tested against
 usage: AI reads this when user asks for a dashboard, chart, graph, or a saved/reusable query
 overhead: zero until invoked — file is read on demand only
 ---
@@ -118,7 +118,8 @@ in the logic diagram, the traceability report and the tests) and are adjusted in
    Put a TODO saying so in the totals logic file (to purge, clear payloads but keep rows, or freeze closed days).
 4b. **Existing rows get a day key too.** When the child table already has rows (e.g. the sample orders), the new
    day-key column is empty for them, so they are in no bucket. Backfill it once, through the ORM with the rules active
-   (a one-time script that sets `CreatedOnDay` from `CreatedOn`): `insert_parent` creates and adjusts the day rows
+   (a one-time script that sets `CreatedOnDay` from `CreatedOn`, kept in `database/test_data/`; a PATCH of each row
+   through the API does the same, since it also runs the rules): `insert_parent` creates and adjusts the day rows
    (LogicBank >= 1.34.05). See `logic_bank_api.md`, "initialize derived columns for pre-existing rows". Rows with no
    `CreatedOn` at all stay without a key; say so as an ad-lib.
 4c. **Admin App: no child-to-totals tab group.** `rebuild-from-database` writes a `toone` tab group from each child to
@@ -225,37 +226,20 @@ def sales_by_category_query():
 
 **3. 🚨 Manual step — embed the iframe into `ui/admin/home.js`:**
 
-Nothing generates this automatically, and a freshly-created project's `home.js` has no
-dashboard hook by default — you must add it.
+Nothing generates this automatically: you must add it.
 
-**Placement: put the iframe at the TOP, before the welcome content — not appended after.**
-This matches `samples/nw_sample/ui/admin/home.js` (the working reference implementation):
-the chart is the first thing a user sees, not something they scroll past a page of text to
-reach. Edit the `sla_doc` string itself (not `getContent()`) — insert the iframe right after
-the opening wrapper `<div>`, before the "Welcome to..." `<h2>`:
+`home.js` (Dec 2026) builds the landing page from three parts: `summary` (the readme's TL;DR, from `/project_summary`),
+`dashboard`, and `links`. `dashboard` is an empty string, with the line to use in a comment just above it. Set it:
 
 ```javascript
-const sla_doc =
-    '<div class="MuiTypography-root jss4" style="color: rgba(0, 0, 0, 0.66)">' +
-    '<div style="text-align:center">' +
-    '<div class="dashboard-iframe">' +
-    '<iframe id="iframeTargetDashboard" src="/dashboard" style="flex: 1; border: none; width: 100%; height: 200px;"></iframe>' +
-    '</div>' +
-    '<h2>Welcome to Your GenAI-Logic Project</h2>' +
-    '</div><br>' +
-    // ...rest of existing welcome content unchanged...
-    '</div>'
-
-function getContent(){
-    let result = "";
-    result += sla_doc;
-    return result;
-}
+const dashboard = '<div class="dashboard-iframe"><iframe id="iframeTargetDashboard" src="/dashboard" style="border: none; width: 100%; height: 420px;"></iframe></div>';
 ```
 
-If `home.js` uses a different structure (e.g. `getContent()` builds the string directly
-rather than via a `const sla_doc`), insert the iframe as the first element appended, before
-any other content — the principle is "chart first," not the specific variable name.
+Change nothing else in `home.js`: the summary stays first (what the system is), the dashboard follows it, then the
+links. Set the height to fit the charts `/dashboard` returns (about 210px per row of charts).
+
+**Older `home.js`** (no `const dashboard`; a "Welcome to..." `<h2>` in `sla_doc`): insert the same iframe at the top of
+`sla_doc`, right after the opening wrapper `<div>`, as `samples/nw_sample/ui/admin/home.js` does.
 
 Use a **relative** `src="/dashboard"`, never `http://localhost:5656/dashboard`. The Admin App is served by
 the project's own server, so a relative URL reaches whatever host and port the page was opened on. A hard-coded
@@ -263,6 +247,17 @@ the project's own server, so a relative URL reaches whatever host and port the p
 browser asks its own localhost, and the chart frame is blank. The same holds for the chart iframes `/dashboard` returns: `src="/chart_graphics/<name>"`, not
 `request.host_url`, which behind a proxy (Codespaces) can come out as `http://` on an `https://` page, and the browser
 blocks it as mixed content.
+
+⚠️ **Security does not apply to the dashboard.** The iframe loads `/dashboard` with no login token, so its routes
+run with no user, and the project's Grants (row filters such as "sales see only their own opportunities") do not
+filter its queries: every user sees the same totals, over all rows. So:
+- Show aggregates (counts and totals by status, by month), not rows or names a role should not see.
+- If a requirement restricts what a role sees, list "the dashboard shows totals for all users" as a 🔴 item in
+  ad-libs.md, so the person decides.
+- Do not add the token to the iframe URL, and do not turn off security to make a chart work.
+
+REAL CASE (analysis_tech_crm blind build, Dec 2026): sales users saw only their own opportunities in the Admin App,
+while the pipeline dashboard on the same page showed everyone's.
 
 **Verify:** restart the server, open the Admin App home page — the iframe should load
 `/dashboard`, which loads `/chart_graphics/<name>` for each chart, and show an actual

@@ -11,7 +11,7 @@ formatters:
 
 handlers:
     console:
-        class: logging.StreamHandler
+        class: config.console_log.ConsoleHandler   # normal messages in the normal color; warnings and errors in red
         level: DEBUG
         formatter: simple
 

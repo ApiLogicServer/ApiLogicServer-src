@@ -8,219 +8,291 @@ Feature: About Sample # features/about.feature:6
 Feature: Department Budget # features/department_budget.feature:1
 
   Scenario: Salary rolls up to the Department          # features/department_budget.feature:3
-    Given logged in as u2                              # features/steps/emp_types.py:64
-    And a Department with budget 100000                # features/steps/emp_types.py:71
-    When a salaried Employee is added with salary=3000 # features/steps/emp_types.py:85
-    And a salaried Employee is added with salary=4000  # features/steps/emp_types.py:85
-    Then the Department total salary is 7000           # features/steps/emp_types.py:142
+    Given logged in as u2                              # features/steps/emp_types.py:66
+    And a Department with budget 100000                # features/steps/emp_types.py:73
+    When a salaried Employee is added with salary=3000 # features/steps/emp_types.py:87
+    And a salaried Employee is added with salary=4000  # features/steps/emp_types.py:87
+    Then the Department total salary is 7000           # features/steps/emp_types.py:156
 
   Scenario: Changing a salary adjusts the Department  # features/department_budget.feature:10
-    Given logged in as u2                             # features/steps/emp_types.py:64
-    And a Department with budget 100000               # features/steps/emp_types.py:71
-    And a salaried Employee is added with salary=3000 # features/steps/emp_types.py:85
-    When the Employee is changed with salary=5000     # features/steps/emp_types.py:94
-    Then the Department total salary is 5000          # features/steps/emp_types.py:142
+    Given logged in as u2                             # features/steps/emp_types.py:66
+    And a Department with budget 100000               # features/steps/emp_types.py:73
+    And a salaried Employee is added with salary=3000 # features/steps/emp_types.py:87
+    When the Employee is changed with salary=5000     # features/steps/emp_types.py:96
+    Then the Department total salary is 5000          # features/steps/emp_types.py:156
 
   Scenario: Deleting an Employee reduces the Department  # features/department_budget.feature:17
-    Given logged in as u2                                # features/steps/emp_types.py:64
-    And a Department with budget 100000                  # features/steps/emp_types.py:71
-    And a salaried Employee is added with salary=3000    # features/steps/emp_types.py:85
-    And a salaried Employee is added with salary=4000    # features/steps/emp_types.py:85
-    When the first Employee is deleted                   # features/steps/emp_types.py:105
-    Then the Department total salary is 4000             # features/steps/emp_types.py:142
+    Given logged in as u2                                # features/steps/emp_types.py:66
+    And a Department with budget 100000                  # features/steps/emp_types.py:73
+    And a salaried Employee is added with salary=3000    # features/steps/emp_types.py:87
+    And a salaried Employee is added with salary=4000    # features/steps/emp_types.py:87
+    When the first Employee is deleted                   # features/steps/emp_types.py:113
+    Then the Department total salary is 4000             # features/steps/emp_types.py:156
 
   Scenario: Moving an Employee adjusts both Departments  # features/department_budget.feature:25
-    Given logged in as u2                                # features/steps/emp_types.py:64
-    And a Department with budget 100000                  # features/steps/emp_types.py:71
-    And a salaried Employee is added with salary=3000    # features/steps/emp_types.py:85
-    And a Department with budget 100000                  # features/steps/emp_types.py:71
-    When the Employee is moved to the second Department  # features/steps/emp_types.py:99
-    Then Department 1 total salary is 0                  # features/steps/emp_types.py:148
-    And Department 2 total salary is 3000                # features/steps/emp_types.py:148
+    Given logged in as u2                                # features/steps/emp_types.py:66
+    And a Department with budget 100000                  # features/steps/emp_types.py:73
+    And a salaried Employee is added with salary=3000    # features/steps/emp_types.py:87
+    And a Department with budget 100000                  # features/steps/emp_types.py:73
+    When the Employee is moved to the second Department  # features/steps/emp_types.py:101
+    Then Department 1 total salary is 0                  # features/steps/emp_types.py:162
+    And Department 2 total salary is 3000                # features/steps/emp_types.py:162
 
   Scenario: Total salary at the budget is accepted     # features/department_budget.feature:34
-    Given logged in as s1                              # features/steps/emp_types.py:64
-    And a Department with budget 5000                  # features/steps/emp_types.py:71
-    When a salaried Employee is added with salary=5000 # features/steps/emp_types.py:85
-    Then it is accepted                                # features/steps/emp_types.py:130
-    And the Department total salary is 5000            # features/steps/emp_types.py:142
+    Given logged in as s1                              # features/steps/emp_types.py:66
+    And a Department with budget 5000                  # features/steps/emp_types.py:73
+    When a salaried Employee is added with salary=5000 # features/steps/emp_types.py:87
+    Then it is accepted                                # features/steps/emp_types.py:144
+    And the Department total salary is 5000            # features/steps/emp_types.py:156
 
   Scenario: Non-manager cannot exceed the budget       # features/department_budget.feature:41
-    Given logged in as s1                              # features/steps/emp_types.py:64
-    And a Department with budget 5000                  # features/steps/emp_types.py:71
-    When a salaried Employee is added with salary=6000 # features/steps/emp_types.py:85
-    Then it is rejected with "exceeds its budget"      # features/steps/emp_types.py:135
+    Given logged in as s1                              # features/steps/emp_types.py:66
+    And a Department with budget 5000                  # features/steps/emp_types.py:73
+    When a salaried Employee is added with salary=6000 # features/steps/emp_types.py:87
+    Then it is rejected with "exceeds its budget"      # features/steps/emp_types.py:149
 
   Scenario: Manager may exceed the budget              # features/department_budget.feature:47
-    Given logged in as u2                              # features/steps/emp_types.py:64
-    And a Department with budget 5000                  # features/steps/emp_types.py:71
-    When a salaried Employee is added with salary=6000 # features/steps/emp_types.py:85
-    Then it is accepted                                # features/steps/emp_types.py:130
-    And the Department total salary is 6000            # features/steps/emp_types.py:142
+    Given logged in as u2                              # features/steps/emp_types.py:66
+    And a Department with budget 5000                  # features/steps/emp_types.py:73
+    When a salaried Employee is added with salary=6000 # features/steps/emp_types.py:87
+    Then it is accepted                                # features/steps/emp_types.py:144
+    And the Department total salary is 6000            # features/steps/emp_types.py:156
 
 Feature: Employee Pay # features/employee_pay.feature:1
 
   Scenario: Hourly salary is hours times rate                           # features/employee_pay.feature:3
-    Given logged in as u2                                               # features/steps/emp_types.py:64
-    And a Department with budget 100000                                 # features/steps/emp_types.py:71
-    When a hourly Employee is added with hours_worked=40,hourly_rate=50 # features/steps/emp_types.py:85
-    Then the Employee salary is 2000                                    # features/steps/emp_types.py:154
-    And the Employee union_dues is 0                                    # features/steps/emp_types.py:154
+    Given logged in as u2                                               # features/steps/emp_types.py:66
+    And a Department with budget 100000                                 # features/steps/emp_types.py:73
+    When a hourly Employee is added with hours_worked=40,hourly_rate=50 # features/steps/emp_types.py:87
+    Then the Employee salary is 2000                                    # features/steps/emp_types.py:168
+    And the Employee union_dues is 0                                    # features/steps/emp_types.py:168
 
   Scenario: Hourly union dues are hours times dues rate                                # features/employee_pay.feature:10
-    Given logged in as u2                                                              # features/steps/emp_types.py:64
-    And a Department with budget 100000                                                # features/steps/emp_types.py:71
-    And a Union with dues rate 1.5                                                     # features/steps/emp_types.py:78
-    When a hourly Employee is added with hours_worked=40,hourly_rate=50,union_id=union # features/steps/emp_types.py:85
-    Then the Employee union_dues is 60                                                 # features/steps/emp_types.py:154
+    Given logged in as u2                                                              # features/steps/emp_types.py:66
+    And a Department with budget 100000                                                # features/steps/emp_types.py:73
+    And a Union with dues rate 1.5                                                     # features/steps/emp_types.py:80
+    When a hourly Employee is added with hours_worked=40,hourly_rate=50,union_id=union # features/steps/emp_types.py:87
+    Then the Employee union_dues is 60                                                 # features/steps/emp_types.py:168
 
   Scenario: Changing hours re-derives salary                                          # features/employee_pay.feature:17
-    Given logged in as u2                                                             # features/steps/emp_types.py:64
-    And a Department with budget 100000                                               # features/steps/emp_types.py:71
-    And a Union with dues rate 1.5                                                    # features/steps/emp_types.py:78
-    And a hourly Employee is added with hours_worked=40,hourly_rate=50,union_id=union # features/steps/emp_types.py:85
-    When the Employee is changed with hours_worked=45                                 # features/steps/emp_types.py:94
-    Then the Employee salary is 2250                                                  # features/steps/emp_types.py:154
-    And the Employee union_dues is 67.5                                               # features/steps/emp_types.py:154
-    And the Department total salary is 2250                                           # features/steps/emp_types.py:142
+    Given logged in as u2                                                             # features/steps/emp_types.py:66
+    And a Department with budget 100000                                               # features/steps/emp_types.py:73
+    And a Union with dues rate 1.5                                                    # features/steps/emp_types.py:80
+    And a hourly Employee is added with hours_worked=40,hourly_rate=50,union_id=union # features/steps/emp_types.py:87
+    When the Employee is changed with hours_worked=45                                 # features/steps/emp_types.py:96
+    Then the Employee salary is 2250                                                  # features/steps/emp_types.py:168
+    And the Employee union_dues is 67.5                                               # features/steps/emp_types.py:168
+    And the Department total salary is 2250                                           # features/steps/emp_types.py:156
 
   Scenario: Hourly salary at the cap is accepted                         # features/employee_pay.feature:27
-    Given logged in as u2                                                # features/steps/emp_types.py:64
-    And a Department with budget 100000                                  # features/steps/emp_types.py:71
-    When a hourly Employee is added with hours_worked=50,hourly_rate=100 # features/steps/emp_types.py:85
-    Then it is accepted                                                  # features/steps/emp_types.py:130
-    And the Employee salary is 5000                                      # features/steps/emp_types.py:154
+    Given logged in as u2                                                # features/steps/emp_types.py:66
+    And a Department with budget 100000                                  # features/steps/emp_types.py:73
+    When a hourly Employee is added with hours_worked=50,hourly_rate=100 # features/steps/emp_types.py:87
+    Then it is accepted                                                  # features/steps/emp_types.py:144
+    And the Employee salary is 5000                                      # features/steps/emp_types.py:168
 
   Scenario: Hourly salary over the cap is rejected                       # features/employee_pay.feature:34
-    Given logged in as u2                                                # features/steps/emp_types.py:64
-    And a Department with budget 100000                                  # features/steps/emp_types.py:71
-    When a hourly Employee is added with hours_worked=60,hourly_rate=100 # features/steps/emp_types.py:85
-    Then it is rejected with "exceeds the weekly maximum"                # features/steps/emp_types.py:135
+    Given logged in as u2                                                # features/steps/emp_types.py:66
+    And a Department with budget 100000                                  # features/steps/emp_types.py:73
+    When a hourly Employee is added with hours_worked=60,hourly_rate=100 # features/steps/emp_types.py:87
+    Then it is rejected with "exceeds the weekly maximum"                # features/steps/emp_types.py:149
 
   Scenario: Raising hours over the cap is rejected                      # features/employee_pay.feature:40
-    Given logged in as u2                                               # features/steps/emp_types.py:64
-    And a Department with budget 100000                                 # features/steps/emp_types.py:71
-    And a hourly Employee is added with hours_worked=40,hourly_rate=100 # features/steps/emp_types.py:85
-    When the Employee is changed with hours_worked=60                   # features/steps/emp_types.py:94
-    Then it is rejected with "exceeds the weekly maximum"               # features/steps/emp_types.py:135
+    Given logged in as u2                                               # features/steps/emp_types.py:66
+    And a Department with budget 100000                                 # features/steps/emp_types.py:73
+    And a hourly Employee is added with hours_worked=40,hourly_rate=100 # features/steps/emp_types.py:87
+    When the Employee is changed with hours_worked=60                   # features/steps/emp_types.py:96
+    Then it is rejected with "exceeds the weekly maximum"               # features/steps/emp_types.py:149
 
   Scenario: Commissioned salary is base plus commission        # features/employee_pay.feature:47
-    Given logged in as u2                                      # features/steps/emp_types.py:64
-    And a Department with budget 100000                        # features/steps/emp_types.py:71
-    And a commissioned Employee is added with base_salary=3000 # features/steps/emp_types.py:85
-    When an Order of 1200 is added for the Employee            # features/steps/emp_types.py:111
-    And an Order of 800 is added for the Employee              # features/steps/emp_types.py:111
-    Then the Employee commission_total is 2000                 # features/steps/emp_types.py:154
-    And the Employee order_count is 2                          # features/steps/emp_types.py:154
-    And the Employee salary is 5000                            # features/steps/emp_types.py:154
-    And the Department total salary is 5000                    # features/steps/emp_types.py:142
+    Given logged in as u2                                      # features/steps/emp_types.py:66
+    And a Department with budget 100000                        # features/steps/emp_types.py:73
+    And a commissioned Employee is added with base_salary=3000 # features/steps/emp_types.py:87
+    When an Order of 1200 is added for the Employee            # features/steps/emp_types.py:119
+    And an Order of 800 is added for the Employee              # features/steps/emp_types.py:119
+    Then the Employee commission_total is 2000                 # features/steps/emp_types.py:168
+    And the Employee order_count is 2                          # features/steps/emp_types.py:168
+    And the Employee salary is 5000                            # features/steps/emp_types.py:168
+    And the Department total salary is 5000                    # features/steps/emp_types.py:156
 
   Scenario: Changing an Order amount adjusts commission        # features/employee_pay.feature:58
-    Given logged in as u2                                      # features/steps/emp_types.py:64
-    And a Department with budget 100000                        # features/steps/emp_types.py:71
-    And a commissioned Employee is added with base_salary=3000 # features/steps/emp_types.py:85
-    And an Order of 1200 is added for the Employee             # features/steps/emp_types.py:111
-    When the Order amount is changed to 1500                   # features/steps/emp_types.py:118
-    Then the Employee commission_total is 1500                 # features/steps/emp_types.py:154
-    And the Employee salary is 4500                            # features/steps/emp_types.py:154
+    Given logged in as u2                                      # features/steps/emp_types.py:66
+    And a Department with budget 100000                        # features/steps/emp_types.py:73
+    And a commissioned Employee is added with base_salary=3000 # features/steps/emp_types.py:87
+    And an Order of 1200 is added for the Employee             # features/steps/emp_types.py:119
+    When the Order amount is changed to 1500                   # features/steps/emp_types.py:126
+    Then the Employee commission_total is 1500                 # features/steps/emp_types.py:168
+    And the Employee salary is 4500                            # features/steps/emp_types.py:168
 
   Scenario: Deleting an Order reduces commission               # features/employee_pay.feature:67
-    Given logged in as u2                                      # features/steps/emp_types.py:64
-    And a Department with budget 100000                        # features/steps/emp_types.py:71
-    And a commissioned Employee is added with base_salary=3000 # features/steps/emp_types.py:85
-    And an Order of 1200 is added for the Employee             # features/steps/emp_types.py:111
-    When the Order is deleted                                  # features/steps/emp_types.py:124
-    Then the Employee commission_total is 0                    # features/steps/emp_types.py:154
-    And the Employee order_count is 0                          # features/steps/emp_types.py:154
-    And the Employee salary is 3000                            # features/steps/emp_types.py:154
+    Given logged in as u2                                      # features/steps/emp_types.py:66
+    And a Department with budget 100000                        # features/steps/emp_types.py:73
+    And a commissioned Employee is added with base_salary=3000 # features/steps/emp_types.py:87
+    And an Order of 1200 is added for the Employee             # features/steps/emp_types.py:119
+    When the Order is deleted                                  # features/steps/emp_types.py:138
+    Then the Employee commission_total is 0                    # features/steps/emp_types.py:168
+    And the Employee order_count is 0                          # features/steps/emp_types.py:168
+    And the Employee salary is 3000                            # features/steps/emp_types.py:168
 
-  Scenario: Salaried salary is entered                 # features/employee_pay.feature:77
-    Given logged in as u2                              # features/steps/emp_types.py:64
-    And a Department with budget 100000                # features/steps/emp_types.py:71
-    When a salaried Employee is added with salary=6000 # features/steps/emp_types.py:85
-    Then the Employee salary is 6000                   # features/steps/emp_types.py:154
+  Scenario: Joining a union sets dues                                  # features/employee_pay.feature:77
+    Given logged in as u2                                              # features/steps/emp_types.py:66
+    And a Department with budget 100000                                # features/steps/emp_types.py:73
+    And a Union with dues rate 1.5                                     # features/steps/emp_types.py:80
+    And a hourly Employee is added with hours_worked=40,hourly_rate=50 # features/steps/emp_types.py:87
+    When the Employee is changed with union_id=union                   # features/steps/emp_types.py:96
+    Then it is accepted                                                # features/steps/emp_types.py:144
+    And the Employee union_dues is 60                                  # features/steps/emp_types.py:168
 
-  Scenario: Unknown type is rejected                     # features/employee_pay.feature:83
-    Given logged in as u2                                # features/steps/emp_types.py:64
-    And a Department with budget 100000                  # features/steps/emp_types.py:71
-    When a contractor Employee is added with salary=1000 # features/steps/emp_types.py:85
-    Then it is rejected with "Employee type must be"     # features/steps/emp_types.py:135
+  Scenario: Leaving the union sets dues to 0                                          # features/employee_pay.feature:86
+    Given logged in as u2                                                             # features/steps/emp_types.py:66
+    And a Department with budget 100000                                               # features/steps/emp_types.py:73
+    And a Union with dues rate 1.5                                                    # features/steps/emp_types.py:80
+    And a hourly Employee is added with hours_worked=40,hourly_rate=50,union_id=union # features/steps/emp_types.py:87
+    When the Employee is changed with union_id=none                                   # features/steps/emp_types.py:96
+    Then it is accepted                                                               # features/steps/emp_types.py:144
+    And the Employee union_dues is 0                                                  # features/steps/emp_types.py:168
 
-  Scenario: Salaried employee with an hourly rate is rejected          # features/employee_pay.feature:89
-    Given logged in as u2                                              # features/steps/emp_types.py:64
-    And a Department with budget 100000                                # features/steps/emp_types.py:71
-    When a salaried Employee is added with salary=3000,hourly_rate=50  # features/steps/emp_types.py:85
-    Then it is rejected with "Only hourly employees have hours worked" # features/steps/emp_types.py:135
+  Scenario: A new union dues rate re-derives members' dues                            # features/employee_pay.feature:95
+    Given logged in as u2                                                             # features/steps/emp_types.py:66
+    And a Department with budget 100000                                               # features/steps/emp_types.py:73
+    And a Union with dues rate 1.5                                                    # features/steps/emp_types.py:80
+    And a hourly Employee is added with hours_worked=40,hourly_rate=50,union_id=union # features/steps/emp_types.py:87
+    When the Union dues rate is changed to 2                                          # features/steps/emp_types.py:107
+    Then the Employee union_dues is 80                                                # features/steps/emp_types.py:168
 
-  Scenario: Changing type keeps hourly columns is rejected             # features/employee_pay.feature:95
-    Given logged in as u2                                              # features/steps/emp_types.py:64
-    And a Department with budget 100000                                # features/steps/emp_types.py:71
-    And a hourly Employee is added with hours_worked=40,hourly_rate=50 # features/steps/emp_types.py:85
-    When the Employee is changed with Type=salaried,salary=3000        # features/steps/emp_types.py:94
-    Then it is rejected with "Only hourly employees have hours worked" # features/steps/emp_types.py:135
+  Scenario: Moving an Order adjusts both Employees             # features/employee_pay.feature:103
+    Given logged in as u2                                      # features/steps/emp_types.py:66
+    And a Department with budget 100000                        # features/steps/emp_types.py:73
+    And a commissioned Employee is added with base_salary=3000 # features/steps/emp_types.py:87
+    And an Order of 1200 is added for the Employee             # features/steps/emp_types.py:119
+    And a commissioned Employee is added with base_salary=1000 # features/steps/emp_types.py:87
+    When the Order is moved to the second Employee             # features/steps/emp_types.py:132
+    Then Employee 1 commission_total is 0                      # features/steps/emp_types.py:174
+    And Employee 1 order_count is 0                            # features/steps/emp_types.py:174
+    And Employee 1 salary is 3000                              # features/steps/emp_types.py:174
+    And Employee 2 commission_total is 1200                    # features/steps/emp_types.py:174
+    And Employee 2 order_count is 1                            # features/steps/emp_types.py:174
+    And Employee 2 salary is 2200                              # features/steps/emp_types.py:174
+    And the Department total salary is 5200                    # features/steps/emp_types.py:156
 
-  Scenario: Salaried employee with a union is rejected                # features/employee_pay.feature:102
-    Given logged in as u2                                             # features/steps/emp_types.py:64
-    And a Department with budget 100000                               # features/steps/emp_types.py:71
-    And a Union with dues rate 1.5                                    # features/steps/emp_types.py:78
-    When a salaried Employee is added with salary=3000,union_id=union # features/steps/emp_types.py:85
-    Then it is rejected with "Only hourly employees may have a union" # features/steps/emp_types.py:135
+  Scenario: Salaried salary is entered                 # features/employee_pay.feature:118
+    Given logged in as u2                              # features/steps/emp_types.py:66
+    And a Department with budget 100000                # features/steps/emp_types.py:73
+    When a salaried Employee is added with salary=6000 # features/steps/emp_types.py:87
+    Then the Employee salary is 6000                   # features/steps/emp_types.py:168
 
-  Scenario: Hourly employee with a base salary is rejected                               # features/employee_pay.feature:109
-    Given logged in as u2                                                                # features/steps/emp_types.py:64
-    And a Department with budget 100000                                                  # features/steps/emp_types.py:71
-    When a hourly Employee is added with hours_worked=40,hourly_rate=50,base_salary=1000 # features/steps/emp_types.py:85
-    Then it is rejected with "Only commissioned employees have a base salary"            # features/steps/emp_types.py:135
+  Scenario: Unknown type is rejected                     # features/employee_pay.feature:124
+    Given logged in as u2                                # features/steps/emp_types.py:66
+    And a Department with budget 100000                  # features/steps/emp_types.py:73
+    When a contractor Employee is added with salary=1000 # features/steps/emp_types.py:87
+    Then it is rejected with "Employee type must be"     # features/steps/emp_types.py:149
 
-  Scenario: Order for an hourly employee is rejected                       # features/employee_pay.feature:115
-    Given logged in as u2                                                  # features/steps/emp_types.py:64
-    And a Department with budget 100000                                    # features/steps/emp_types.py:71
-    And a hourly Employee is added with hours_worked=40,hourly_rate=50     # features/steps/emp_types.py:85
-    When an Order of 500 is added for the Employee                         # features/steps/emp_types.py:111
-    Then it is rejected with "Only commissioned employees may have Orders" # features/steps/emp_types.py:135
+  Scenario: Salaried employee with an hourly rate is rejected          # features/employee_pay.feature:130
+    Given logged in as u2                                              # features/steps/emp_types.py:66
+    And a Department with budget 100000                                # features/steps/emp_types.py:73
+    When a salaried Employee is added with salary=3000,hourly_rate=50  # features/steps/emp_types.py:87
+    Then it is rejected with "Only hourly employees have hours worked" # features/steps/emp_types.py:149
+
+  Scenario: Changing type keeps hourly columns is rejected             # features/employee_pay.feature:136
+    Given logged in as u2                                              # features/steps/emp_types.py:66
+    And a Department with budget 100000                                # features/steps/emp_types.py:73
+    And a hourly Employee is added with hours_worked=40,hourly_rate=50 # features/steps/emp_types.py:87
+    When the Employee is changed with Type=salaried,salary=3000        # features/steps/emp_types.py:96
+    Then it is rejected with "Only hourly employees have hours worked" # features/steps/emp_types.py:149
+
+  Scenario: Salaried employee with a union is rejected                # features/employee_pay.feature:143
+    Given logged in as u2                                             # features/steps/emp_types.py:66
+    And a Department with budget 100000                               # features/steps/emp_types.py:73
+    And a Union with dues rate 1.5                                    # features/steps/emp_types.py:80
+    When a salaried Employee is added with salary=3000,union_id=union # features/steps/emp_types.py:87
+    Then it is rejected with "Only hourly employees may have a union" # features/steps/emp_types.py:149
+
+  Scenario: Hourly employee with a base salary is rejected                               # features/employee_pay.feature:150
+    Given logged in as u2                                                                # features/steps/emp_types.py:66
+    And a Department with budget 100000                                                  # features/steps/emp_types.py:73
+    When a hourly Employee is added with hours_worked=40,hourly_rate=50,base_salary=1000 # features/steps/emp_types.py:87
+    Then it is rejected with "Only commissioned employees have a base salary"            # features/steps/emp_types.py:149
+
+  Scenario: Order for an hourly employee is rejected                       # features/employee_pay.feature:156
+    Given logged in as u2                                                  # features/steps/emp_types.py:66
+    And a Department with budget 100000                                    # features/steps/emp_types.py:73
+    And a hourly Employee is added with hours_worked=40,hourly_rate=50     # features/steps/emp_types.py:87
+    When an Order of 500 is added for the Employee                         # features/steps/emp_types.py:119
+    Then it is rejected with "Only commissioned employees may have Orders" # features/steps/emp_types.py:149
+
+  Scenario: Changing a commissioned employee with Orders to salaried is rejected  # features/employee_pay.feature:163
+    Given logged in as u2                                                         # features/steps/emp_types.py:66
+    And a Department with budget 100000                                           # features/steps/emp_types.py:73
+    And a commissioned Employee is added with base_salary=3000                    # features/steps/emp_types.py:87
+    And an Order of 1200 is added for the Employee                                # features/steps/emp_types.py:119
+    When the Employee is changed with Type=salaried,base_salary=none              # features/steps/emp_types.py:96
+    Then it is rejected with "Only commissioned employees may have Orders"        # features/steps/emp_types.py:149
+
+  Scenario: Changing a union member to salaried is rejected                            # features/employee_pay.feature:171
+    Given logged in as u2                                                              # features/steps/emp_types.py:66
+    And a Department with budget 100000                                                # features/steps/emp_types.py:73
+    And a Union with dues rate 1.5                                                     # features/steps/emp_types.py:80
+    And a hourly Employee is added with hours_worked=40,hourly_rate=50,union_id=union  # features/steps/emp_types.py:87
+    When the Employee is changed with Type=salaried,hours_worked=none,hourly_rate=none # features/steps/emp_types.py:96
+    Then it is rejected with "Only hourly employees may have a union"                  # features/steps/emp_types.py:149
 
 Feature: Military Compensation # features/military_compensation.feature:1
 
   Scenario: Military stipend is years times the rate                                                            # features/military_compensation.feature:3
-    Given logged in as u2                                                                                       # features/steps/emp_types.py:64
-    And a Department with budget 100000                                                                         # features/steps/emp_types.py:71
-    When a salaried Employee is added with salary=3000,military=yes,branch=Navy,rank=Lieutenant,service_years=4 # features/steps/emp_types.py:85
-    Then the Employee military_stipend is 400                                                                   # features/steps/emp_types.py:154
-    And the Employee total_compensation is 3400                                                                 # features/steps/emp_types.py:154
+    Given logged in as u2                                                                                       # features/steps/emp_types.py:66
+    And a Department with budget 100000                                                                         # features/steps/emp_types.py:73
+    When a salaried Employee is added with salary=3000,military=yes,branch=Navy,rank=Lieutenant,service_years=4 # features/steps/emp_types.py:87
+    Then the Employee military_stipend is 400                                                                   # features/steps/emp_types.py:168
+    And the Employee total_compensation is 3400                                                                 # features/steps/emp_types.py:168
 
   Scenario: Changing service years re-derives the stipend                                                    # features/military_compensation.feature:10
-    Given logged in as u2                                                                                    # features/steps/emp_types.py:64
-    And a Department with budget 100000                                                                      # features/steps/emp_types.py:71
-    And a salaried Employee is added with salary=3000,military=yes,branch=Army,rank=Sergeant,service_years=4 # features/steps/emp_types.py:85
-    When the Employee is changed with service_years=6                                                        # features/steps/emp_types.py:94
-    Then the Employee military_stipend is 600                                                                # features/steps/emp_types.py:154
-    And the Employee total_compensation is 3600                                                              # features/steps/emp_types.py:154
+    Given logged in as u2                                                                                    # features/steps/emp_types.py:66
+    And a Department with budget 100000                                                                      # features/steps/emp_types.py:73
+    And a salaried Employee is added with salary=3000,military=yes,branch=Army,rank=Sergeant,service_years=4 # features/steps/emp_types.py:87
+    When the Employee is changed with service_years=6                                                        # features/steps/emp_types.py:96
+    Then the Employee military_stipend is 600                                                                # features/steps/emp_types.py:168
+    And the Employee total_compensation is 3600                                                              # features/steps/emp_types.py:168
 
-  Scenario: Non-military employee has no stipend       # features/military_compensation.feature:18
-    Given logged in as u2                              # features/steps/emp_types.py:64
-    And a Department with budget 100000                # features/steps/emp_types.py:71
-    When a salaried Employee is added with salary=3000 # features/steps/emp_types.py:85
-    Then the Employee military_stipend is 0            # features/steps/emp_types.py:154
-    And the Employee total_compensation is 3000        # features/steps/emp_types.py:154
+  Scenario: Leaving military status clears the stipend                                                       # features/military_compensation.feature:18
+    Given logged in as u2                                                                                    # features/steps/emp_types.py:66
+    And a Department with budget 100000                                                                      # features/steps/emp_types.py:73
+    And a salaried Employee is added with salary=3000,military=yes,branch=Army,rank=Sergeant,service_years=2 # features/steps/emp_types.py:87
+    When the Employee is changed with military=no,branch=none,rank=none,service_years=none                   # features/steps/emp_types.py:96
+    Then it is accepted                                                                                      # features/steps/emp_types.py:144
+    And the Employee military_stipend is 0                                                                   # features/steps/emp_types.py:168
+    And the Employee total_compensation is 3000                                                              # features/steps/emp_types.py:168
 
-  Scenario: Military flag must be yes or no                           # features/military_compensation.feature:25
-    Given logged in as u2                                             # features/steps/emp_types.py:64
-    And a Department with budget 100000                               # features/steps/emp_types.py:71
-    When a salaried Employee is added with salary=3000,military=maybe # features/steps/emp_types.py:85
-    Then it is rejected with "Military must be yes or no"             # features/steps/emp_types.py:135
+  Scenario: Non-military employee has no stipend       # features/military_compensation.feature:27
+    Given logged in as u2                              # features/steps/emp_types.py:66
+    And a Department with budget 100000                # features/steps/emp_types.py:73
+    When a salaried Employee is added with salary=3000 # features/steps/emp_types.py:87
+    Then the Employee military_stipend is 0            # features/steps/emp_types.py:168
+    And the Employee total_compensation is 3000        # features/steps/emp_types.py:168
 
-  Scenario: Non-military employee with a branch is rejected          # features/military_compensation.feature:31
-    Given logged in as u2                                            # features/steps/emp_types.py:64
-    And a Department with budget 100000                              # features/steps/emp_types.py:71
-    When a salaried Employee is added with salary=3000,branch=Navy   # features/steps/emp_types.py:85
-    Then it is rejected with "Only military employees have a branch" # features/steps/emp_types.py:135
+  Scenario: Military flag must be yes or no                           # features/military_compensation.feature:34
+    Given logged in as u2                                             # features/steps/emp_types.py:66
+    And a Department with budget 100000                               # features/steps/emp_types.py:73
+    When a salaried Employee is added with salary=3000,military=maybe # features/steps/emp_types.py:87
+    Then it is rejected with "Military must be yes or no"             # features/steps/emp_types.py:149
 
-  Scenario: Unknown branch is rejected                                                                        # features/military_compensation.feature:37
-    Given logged in as u2                                                                                     # features/steps/emp_types.py:64
-    And a Department with budget 100000                                                                       # features/steps/emp_types.py:71
-    When a salaried Employee is added with salary=3000,military=yes,branch=Space,rank=Captain,service_years=2 # features/steps/emp_types.py:85
-    Then it is rejected with "Branch must be"                                                                 # features/steps/emp_types.py:135
+  Scenario: Non-military employee with a branch is rejected          # features/military_compensation.feature:40
+    Given logged in as u2                                            # features/steps/emp_types.py:66
+    And a Department with budget 100000                              # features/steps/emp_types.py:73
+    When a salaried Employee is added with salary=3000,branch=Navy   # features/steps/emp_types.py:87
+    Then it is rejected with "Only military employees have a branch" # features/steps/emp_types.py:149
+
+  Scenario: Unknown branch is rejected                                                                        # features/military_compensation.feature:46
+    Given logged in as u2                                                                                     # features/steps/emp_types.py:66
+    And a Department with budget 100000                                                                       # features/steps/emp_types.py:73
+    When a salaried Employee is added with salary=3000,military=yes,branch=Space,rank=Captain,service_years=2 # features/steps/emp_types.py:87
+    Then it is rejected with "Branch must be"                                                                 # features/steps/emp_types.py:149
+
+  Scenario: Military employee without a branch is rejected                                       # features/military_compensation.feature:52
+    Given logged in as u2                                                                        # features/steps/emp_types.py:66
+    And a Department with budget 100000                                                          # features/steps/emp_types.py:73
+    When a salaried Employee is added with salary=3000,military=yes,rank=Captain,service_years=2 # features/steps/emp_types.py:87
+    Then it is rejected with "Branch must be"                                                    # features/steps/emp_types.py:149
 
 &nbsp;&nbsp;
-/Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/trial_emp_types_ir/test/api_logic_server_behave/behave_run.py completed at December 30, 2026 21:59:58
-Behave run time: 0.700 s
+/Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/samples/data_modeling/demo_emp_types/test/api_logic_server_behave/behave_run.py completed at January 01, 2027 17:01:45
+Behave run time: 0.844 s

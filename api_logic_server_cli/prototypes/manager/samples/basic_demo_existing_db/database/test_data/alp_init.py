@@ -1,5 +1,8 @@
 #!/usr/bin/env python
 import os, logging, logging.config, sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).parent.parent.parent))   # the project root, so config, api and database import
+os.environ.setdefault("OPT_LOCKING", "ignored")   # a seed is our own code, not a user's edit: a row the seed changes twice (an action after its insert) would fail the optimistic-locking check
 from config import server_setup
 import api.system.api_utils as api_utils
 from flask import Flask
@@ -23,6 +26,7 @@ args = server_setup.get_args(flask_app)
 server_setup.api_logic_server_setup(flask_app, args)
 
 from database.models import *
+from database import models   # the guidance's snippets use models.X
 import safrs
 from datetime import date
 import os

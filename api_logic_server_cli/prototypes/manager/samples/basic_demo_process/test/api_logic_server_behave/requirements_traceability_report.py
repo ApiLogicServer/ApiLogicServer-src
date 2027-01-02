@@ -42,6 +42,9 @@ Tips
 * for tab: & emsp;
 
 Changelog:
+  2.46 - "Rules seen": a constraint counts as seen when its table's constraint fires, and the table is read from the
+         log line itself. The engine continues a long rule list under '[...]', which had been taken as the table name,
+         so basic_demo_process showed 16 fulfillment-task guards as never seen although its tests fire them.
   2.45 - Model aliases in logic files are resolved: `Task = models.SysTaskOrderApproval` at the top of a file, then
          `Rule.formula(derive=Task.respond_by, ...)`, is read as SysTaskOrderApproval.respond_by. The report matched rules
          to the engine's log by the class name as written, so an aliased file showed its rules as never run (17 of 50 in
@@ -224,7 +227,7 @@ Changelog:
 
 """
 
-__version__ = "2.45"
+__version__ = "2.46"
 
 tab = "&emsp;"
 behave_debug_info = " # "
@@ -1023,6 +1026,8 @@ def parse_requirements(root: Path) -> list:
                     item["sources"].append(rel)
             continue
         use_case = each.parent.name
+        if use_case == root.name and any(o.parent != each.parent for o in base.rglob("requirements.md")):
+            continue    # the whole requirements set (From Requirements STEP 4a), not one more requirement: its parts have folders
         item = items.setdefault((None, _norm(use_case)), {"num": None, "title": _humanize(use_case),
                                                           "features": set(), "sources": []})
         item["features"] |= {f.strip() for f in re.findall(r'^\s*Feature:\s*(.+)', text, re.M)}
@@ -1223,8 +1228,11 @@ def _engine_keys(used: OrderedDict) -> set:
             if m:
                 keys.add(("event", m.group(1), m.group(2)))
                 continue
-            if text.startswith(("Constraint", "Required")) and owner:
-                keys.add(("constraint", owner))
+            if text.startswith(("Constraint", "Required")):
+                m = re.match(r'^(?:Constraint|Required)\s+(\w+)[.\s]', text)   # the log names the table (2.46)
+                table = m.group(1) if m else owner
+                if table and table != "[...]":   # a long rule list continues under '[...]', not the table name
+                    keys.add(("constraint", table))
     return keys
 
 

@@ -44,6 +44,11 @@ import logging
 logger = logging.getLogger('integration.eai')
 
 
+class LookupNotFound(ValueError):
+    """resolve_lookups: a message names a lookup value (a customer, a product) that matches no row, or several.
+    A business rejection, not an internal error: its message is safe to return to the caller (see EaiDebug)."""
+
+
 # ---------------------------------------------------------------------------
 # Internal helpers
 # ---------------------------------------------------------------------------
@@ -295,12 +300,12 @@ def resolve_lookups(
 
         rows = query.all()
         if len(rows) == 0:
-            raise ValueError(
+            raise LookupNotFound(
                 f"resolve_lookups: no {lookup_model.__name__} found "
                 f"for fk_col={fk_col!r} from source fields"
             )
         if len(rows) > 1:
-            raise ValueError(
+            raise LookupNotFound(
                 f"resolve_lookups: multiple {lookup_model.__name__} found "
                 f"for fk_col={fk_col!r} — lookup must be unique"
             )
@@ -308,3 +313,27 @@ def resolve_lookups(
         pk_cols = sa_inspect(lookup_model).mapper.primary_key
         pk_val = getattr(found, pk_cols[0].name)
         setattr(row, fk_col, pk_val)
+
+
+# ---------------------------------------------------------------------------
+# Public: record a Tx 2 failure on its blob row
+# ---------------------------------------------------------------------------
+
+def record_error_text(blob_model, blob_id: int, error_text: str) -> None:
+    """
+    Persist why Consumer 2 failed onto the blob row - through the governed session, so the rules see it.
+
+    The failed Tx 2 left its pending rows in safrs.DB.session (any query would autoflush them and raise the original
+    error again), so this first ROLLS BACK that session - discarding the failed Tx 2, the one rollback the consumer
+    needs - then writes error_text and commits on the same, now clean session. LogicBank listens on that session, so a
+    rule on the blob (e.g. a count of failed messages per day) is maintained like any other.  The caller still wraps
+    this in its own try/except, so a failure here cannot end the consumer.
+    (Before Nov 2026 this wrote in a fresh Session(engine): safe, but invisible to the rules.)
+    """
+    import safrs
+    session = safrs.DB.session
+    session.rollback()
+    blob = session.get(blob_model, blob_id)
+    if blob:
+        blob.error_text = error_text
+        session.commit()

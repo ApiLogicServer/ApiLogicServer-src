@@ -155,6 +155,40 @@
                 "email",
                 "region"
             ]
+        },
+        {
+            "name": "SysOutbox",
+            "path": "/SysOutbox",
+            "methods": [
+                "GET",
+                "PATCH",
+                "POST",
+                "DELETE"
+            ],
+            "fields": [
+                "id",
+                "topic",
+                "message_key",
+                "payload",
+                "status",
+                "created_on",
+                "claimed_on",
+                "sent_on",
+                "attempts",
+                "last_error"
+            ],
+            "filterable": [
+                "id",
+                "topic",
+                "message_key",
+                "payload",
+                "status",
+                "created_on",
+                "claimed_on",
+                "sent_on",
+                "attempts",
+                "last_error"
+            ]
         }
     ]
 }

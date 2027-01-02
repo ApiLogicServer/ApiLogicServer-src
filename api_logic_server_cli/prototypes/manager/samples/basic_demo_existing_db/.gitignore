@@ -12,3 +12,5 @@ logs/*
 !logs/readme.md
 # real secrets (see devops/docker-compose-prod/secrets.env.example) - never commit
 secrets.env
+# dated copies of the Requirements Traceability Report to send (requirements_traceability_report.py transmittal)
+docs/requirements/transmittal/

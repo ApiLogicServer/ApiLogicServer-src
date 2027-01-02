@@ -1,0 +1,60 @@
+  Leaving the union sets dues to 0  - 2027-01-01 17:01:45,481 - logic_logger - INFO
+
+Logic Phase:		ROW LOGIC		(session=0x10aa4ee00, at=17:01:45.487, user=u2, request=POST /api/Department/) (sqlalchemy before_flush)			 - 2027-01-01 17:01:45,487 - logic_logger - INFO
+..Department[None] {Insert - client} id: None, name: Dept 1798851705485274000-45, budget: 100000, total_salary: None  row: 0x10aa87070  session: 0x10aa4ee00  ins_upd_dlt: ins, initial: ins - 2027-01-01 17:01:45,487 - logic_logger - INFO
+..Department[None] {server_defaults: total_salary } id: None, name: Dept 1798851705485274000-45, budget: 100000, total_salary: 0  row: 0x10aa87070  session: 0x10aa4ee00  ins_upd_dlt: ins, initial: ins - 2027-01-01 17:01:45,487 - logic_logger - INFO
+..Department[None] {server aggregate_defaults: total_salary } id: None, name: Dept 1798851705485274000-45, budget: 100000, total_salary: 0  row: 0x10aa87070  session: 0x10aa4ee00  ins_upd_dlt: ins, initial: ins - 2027-01-01 17:01:45,487 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10aa4ee00, at=17:01:45.487, user=u2, request=POST /api/Department/)   										 - 2027-01-01 17:01:45,487 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10aa4ee00, at=17:01:45.488, user=u2, request=POST /api/Department/)   										 - 2027-01-01 17:01:45,488 - logic_logger - INFO
+
+These Rules Fired (see Logic Phases, above, for actual order):		## - 2027-01-01 17:01:45,488 - logic_logger - INFO
+
+Logic Phase:		COMPLETE			(session=0x10aa4ee00, at=17:01:45.488, user=u2, request=POST /api/Department/)       	 - 2027-01-01 17:01:45,488 - logic_logger - INFO
+
+Logic Phase:		ROW LOGIC		(session=0x10aa4d040, at=17:01:45.493, user=u2, request=POST /api/LaborUnion/) (sqlalchemy before_flush)			 - 2027-01-01 17:01:45,493 - logic_logger - INFO
+..LaborUnion[None] {Insert - client} id: None, name: Union 1798851705490995000-46, dues_rate: 1.5  row: 0x10abb4c90  session: 0x10aa4d040  ins_upd_dlt: ins, initial: ins - 2027-01-01 17:01:45,493 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10aa4d040, at=17:01:45.493, user=u2, request=POST /api/LaborUnion/)   										 - 2027-01-01 17:01:45,493 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10aa4d040, at=17:01:45.493, user=u2, request=POST /api/LaborUnion/)   										 - 2027-01-01 17:01:45,493 - logic_logger - INFO
+
+These Rules Fired (see Logic Phases, above, for actual order):		## - 2027-01-01 17:01:45,493 - logic_logger - INFO
+
+Logic Phase:		COMPLETE			(session=0x10aa4d040, at=17:01:45.494, user=u2, request=POST /api/LaborUnion/)       	 - 2027-01-01 17:01:45,494 - logic_logger - INFO
+
+Logic Phase:		ROW LOGIC		(session=0x10aa4e470, at=17:01:45.498, user=u2, request=POST /api/Employee/) (sqlalchemy before_flush)			 - 2027-01-01 17:01:45,498 - logic_logger - INFO
+..Employee[None] {Insert - client} id: None, name: Emp 1798851705496425000-47, dept_id: 21, type: hourly, salary: None, hours_worked: 40.0, hourly_rate: 50.0, union_id: 5, union_dues: None, base_salary: None, commission_total: None, order_count: None, military: None, branch: None, rank: None, service_years: None, military_stipend: None, total_compensation: None  row: 0x10abed220  session: 0x10aa4e470  ins_upd_dlt: ins, initial: ins - 2027-01-01 17:01:45,498 - logic_logger - INFO
+..Employee[None] {server_defaults: salary union_dues commission_total order_count military military_stipend total_compensation } id: None, name: Emp 1798851705496425000-47, dept_id: 21, type: hourly, salary: 0, hours_worked: 40.0, hourly_rate: 50.0, union_id: 5, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: no, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10abed220  session: 0x10aa4e470  ins_upd_dlt: ins, initial: ins - 2027-01-01 17:01:45,498 - logic_logger - INFO
+..Employee[None] {server aggregate_defaults: commission_total order_count } id: None, name: Emp 1798851705496425000-47, dept_id: 21, type: hourly, salary: 0, hours_worked: 40.0, hourly_rate: 50.0, union_id: 5, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: no, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10abed220  session: 0x10aa4e470  ins_upd_dlt: ins, initial: ins - 2027-01-01 17:01:45,498 - logic_logger - INFO
+..Employee[None] {Formula salary} id: None, name: Emp 1798851705496425000-47, dept_id: 21, type: hourly, salary: 2000.00, hours_worked: 40.0, hourly_rate: 50.0, union_id: 5, union_dues: 0, base_salary: None, commission_total: 0, order_count: 0, military: no, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10abed220  session: 0x10aa4e470  ins_upd_dlt: ins, initial: ins - 2027-01-01 17:01:45,499 - logic_logger - INFO
+..Employee[None] {Formula union_dues} id: None, name: Emp 1798851705496425000-47, dept_id: 21, type: hourly, salary: 2000.00, hours_worked: 40.0, hourly_rate: 50.0, union_id: 5, union_dues: 60.0, base_salary: None, commission_total: 0, order_count: 0, military: no, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 0  row: 0x10abed220  session: 0x10aa4e470  ins_upd_dlt: ins, initial: ins - 2027-01-01 17:01:45,499 - logic_logger - INFO
+..Employee[None] {Formula total_compensation} id: None, name: Emp 1798851705496425000-47, dept_id: 21, type: hourly, salary: 2000.00, hours_worked: 40.0, hourly_rate: 50.0, union_id: 5, union_dues: 60.0, base_salary: None, commission_total: 0, order_count: 0, military: no, branch: None, rank: None, service_years: None, military_stipend: 0, total_compensation: 2000.00  row: 0x10abed220  session: 0x10aa4e470  ins_upd_dlt: ins, initial: ins - 2027-01-01 17:01:45,499 - logic_logger - INFO
+....Department[21] {Update - Adjusting dept: total_salary} id: 21, name: Dept 1798851705485274000-45, budget: 100000.00, total_salary:  [0.00-->] 2000.00  row: 0x10abb7ee0  session: 0x10aa4e470  ins_upd_dlt: upd, initial: upd - 2027-01-01 17:01:45,499 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10aa4e470, at=17:01:45.500, user=u2, request=POST /api/Employee/)   										 - 2027-01-01 17:01:45,500 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10aa4e470, at=17:01:45.500, user=u2, request=POST /api/Employee/)   										 - 2027-01-01 17:01:45,500 - logic_logger - INFO
+
+These Rules Fired (see Logic Phases, above, for actual order):		## - 2027-01-01 17:01:45,500 - logic_logger - INFO
+  Department		## - 2027-01-01 17:01:45,500 - logic_logger - INFO
+    1. Derive <class 'database.models.Department'>.total_salary as Sum(Employee.salary Where  - None)		## - 2027-01-01 17:01:45,500 - logic_logger - INFO
+  Employee		## - 2027-01-01 17:01:45,500 - logic_logger - INFO
+    2. Derive <class 'database.models.Employee'>.salary as Formula (1): <function>		## - 2027-01-01 17:01:45,500 - logic_logger - INFO
+    3. Derive <class 'database.models.Employee'>.total_compensation as Formula (4): Rule.formula(derive=models.Employee.total_compens [...]		## - 2027-01-01 17:01:45,500 - logic_logger - INFO
+    4. Derive <class 'database.models.Employee'>.union_dues as Formula (2): Rule.formula(derive=models.Employee.union_dues, a [...]		## - 2027-01-01 17:01:45,500 - logic_logger - INFO
+    5. Derive <class 'database.models.Employee'>.military_stipend as Formula (3): Rule.formula(derive=models.Employee.military_stip [...]		## - 2027-01-01 17:01:45,501 - logic_logger - INFO
+
+Logic Phase:		COMPLETE			(session=0x10aa4e470, at=17:01:45.501, user=u2, request=POST /api/Employee/)       	 - 2027-01-01 17:01:45,501 - logic_logger - INFO
+
+Logic Phase:		ROW LOGIC		(session=0x10aa4d590, at=17:01:45.505, user=u2, request=PATCH /api/Employee/22/) (sqlalchemy before_flush)			 - 2027-01-01 17:01:45,505 - logic_logger - INFO
+..Employee[22] {Update - client} id: 22, name: Emp 1798851705496425000-47, dept_id: 21, type: hourly, salary: 2000.00, hours_worked: 40.0, hourly_rate: 50.0, union_id:  [5-->] None, union_dues: 60.00, base_salary: None, commission_total: 0.00, order_count: 0, military: no, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 2000.00  row: 0x10abece60  session: 0x10aa4d590  ins_upd_dlt: upd, initial: upd - 2027-01-01 17:01:45,505 - logic_logger - INFO
+..Employee[22] {Prune Formula: salary [['type', 'hours_worked', 'hourly_rate', 'type', 'base_salary', 'commission_total', 'salary']]} id: 22, name: Emp 1798851705496425000-47, dept_id: 21, type: hourly, salary: 2000.00, hours_worked: 40.0, hourly_rate: 50.0, union_id:  [5-->] None, union_dues: 60.00, base_salary: None, commission_total: 0.00, order_count: 0, military: no, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 2000.00  row: 0x10abece60  session: 0x10aa4d590  ins_upd_dlt: upd, initial: upd - 2027-01-01 17:01:45,505 - logic_logger - INFO
+..Employee[22] {Formula union_dues} id: 22, name: Emp 1798851705496425000-47, dept_id: 21, type: hourly, salary: 2000.00, hours_worked: 40.0, hourly_rate: 50.0, union_id:  [5-->] None, union_dues:  [60.00-->] 0, base_salary: None, commission_total: 0.00, order_count: 0, military: no, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 2000.00  row: 0x10abece60  session: 0x10aa4d590  ins_upd_dlt: upd, initial: upd - 2027-01-01 17:01:45,505 - logic_logger - INFO
+..Employee[22] {Prune Formula: military_stipend [['service_years', 'military']]} id: 22, name: Emp 1798851705496425000-47, dept_id: 21, type: hourly, salary: 2000.00, hours_worked: 40.0, hourly_rate: 50.0, union_id:  [5-->] None, union_dues:  [60.00-->] 0, base_salary: None, commission_total: 0.00, order_count: 0, military: no, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 2000.00  row: 0x10abece60  session: 0x10aa4d590  ins_upd_dlt: upd, initial: upd - 2027-01-01 17:01:45,505 - logic_logger - INFO
+..Employee[22] {Prune Formula: total_compensation [['salary', 'military_stipend']]} id: 22, name: Emp 1798851705496425000-47, dept_id: 21, type: hourly, salary: 2000.00, hours_worked: 40.0, hourly_rate: 50.0, union_id:  [5-->] None, union_dues:  [60.00-->] 0, base_salary: None, commission_total: 0.00, order_count: 0, military: no, branch: None, rank: None, service_years: None, military_stipend: 0.00, total_compensation: 2000.00  row: 0x10abece60  session: 0x10aa4d590  ins_upd_dlt: upd, initial: upd - 2027-01-01 17:01:45,505 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10aa4d590, at=17:01:45.506, user=u2, request=PATCH /api/Employee/22/)   										 - 2027-01-01 17:01:45,506 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10aa4d590, at=17:01:45.506, user=u2, request=PATCH /api/Employee/22/)   										 - 2027-01-01 17:01:45,506 - logic_logger - INFO
+
+These Rules Fired (see Logic Phases, above, for actual order):		## - 2027-01-01 17:01:45,506 - logic_logger - INFO
+  Department		## - 2027-01-01 17:01:45,506 - logic_logger - INFO
+    1. Derive <class 'database.models.Department'>.total_salary as Sum(Employee.salary Where  - None)		## - 2027-01-01 17:01:45,506 - logic_logger - INFO
+  Employee		## - 2027-01-01 17:01:45,506 - logic_logger - INFO
+    2. Derive <class 'database.models.Employee'>.union_dues as Formula (2): Rule.formula(derive=models.Employee.union_dues, a [...]		## - 2027-01-01 17:01:45,506 - logic_logger - INFO
+
+Logic Phase:		COMPLETE			(session=0x10aa4d590, at=17:01:45.506, user=u2, request=PATCH /api/Employee/22/)       	 - 2027-01-01 17:01:45,506 - logic_logger - INFO

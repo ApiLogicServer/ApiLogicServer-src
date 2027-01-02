@@ -23,8 +23,9 @@ Source: ApiLogicServer-src/prototypes/manager/.github/copilot-instructions.md
 Propagation: BLT process → Manager workspace
 Usage: AI assistants read this when user opens Manager workspace
 User Activation: Say "What can I do here?" or "Help me get started"
-version: 2.68
+version: 2.69
 changelog:
+  - 2.69 (Jan 1 2027) - STEP 3: logic_bank_api.md is read at Write the rules, not up front. STEP 6: covered by the build's smoke test when it ran after the last change.
   - 2.68 (Jan 1 2027) - STEP 3: implement_requirements.md is now a core read whole; its reference parts are read by part (reading cost: a level 1 agent ran out of context).
   - 2.67 (Jan 1 2027) - Level 1 verdict: a failed scenario counts even when it tests the build's own guess (it found a real security gap). From Requirements STEP 1b/1a: the transcript is written after STEP 2 creates the project.
   - 2.66 (Jan 1 2027) - STEP 5d: each file in the CE/Context Files Read list gives its full path and version. A test run read an older copy of this guidance (2.38, from a parent folder's CLAUDE.md) beside the current one, and nothing in the report showed it.
@@ -748,8 +749,8 @@ STEP 1b: Partial interview (only when a supplied prompt explicitly asks for one)
      clause's fate, not adjudicated silently in favor of whichever option is
      less code to write.
    - Write the scoped Q&A to `<name>/docs/requirements/<name>-transcript.md`, same file
-     (the project does not exist yet during the interview: keep the Q&A, and write this file right after STEP 2 creates it)
-     STEP 1a would use — if STEP 1a's full-domain interview never ran, this is the first
+     STEP 1a would use (the project does not exist yet during the interview: keep the Q&A, and write this file right
+     after STEP 2 creates it) — if STEP 1a's full-domain interview never ran, this is the first
      and only transcript for the project; if it's layered on top of an already-interviewed
      project, append to the existing transcript rather than overwriting it. Format: read
      `.github/rfi_transcript_format.md` now, first time this file is written this session.
@@ -816,9 +817,10 @@ STEP 3: Read these files SILENTLY (internalize — do NOT display):
    <name>/.github/copilot-instructions.md          ← project CE (full subsystem workflow)
    <name>/docs/context/implement_requirements.md       ← the core: workflow, assessment, ad-libs format (its reference
                                                          parts, implement_requirements_reference.md, are read by part later)
-   <name>/docs/context/logic_bank_api.md            ← rule API reference
-   <name>/docs/context/logic_bank_patterns.md       ← implementation patterns
-   <name>/docs/context/RequestObjectPattern.md      ← integration services pattern
+   <name>/docs/context/logic_bank_api.md            ← rule API reference: NOT now; read it at Write the rules, as the
+                                                      project CE says (~180 KB)
+   <name>/docs/context/logic_bank_patterns.md       ← implementation patterns: NOT now; when Phase 2 needs a pattern
+   <name>/docs/context/RequestObjectPattern.md      ← integration services: NOT now; only for a Request Pattern
 
 BUILD STEPS: report on the build in the step names of the project CE's "Build Steps: the Shared Vocabulary" section
 (Where you start, Ask about the decisions that shape it, Data model, Write the rules, ...): as you work, in the hand-off,
@@ -912,7 +914,9 @@ STEP 5: ⛔ MANDATORY PROVENANCE — before telling the user the project is done
       one) — not a token/cost/time metric, which this assistant has no reliable
       access to; do not estimate or invent those numbers.
 
-STEP 6: Start the server YOURSELF to confirm it runs — do NOT tell the user to press F5 here.
+STEP 6: Start the server YOURSELF to confirm it runs — do NOT tell the user to press F5 here. (If the build's
+   *Smoke-test the rules* step already ran the server and checked it, after the last change, that run covers this
+   step: say so, and skip the restart.)
    Run (from Manager root): cd <name> && python api_logic_server_run.py &
    Confirm via curl/logs that it started cleanly, then stop it.
    ⚠️ WHY NOT F5: VS Code caches the last-used debug config per workspace. In a fresh

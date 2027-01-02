@@ -16,7 +16,12 @@ Any column holding a currency amount (`salary`, `amount`, `budget`, `*_total`, `
 cannot represent most cents exactly, so sums drift and a budget or credit-limit comparison can fail by a fraction of a
 cent. Rates, percentages and counts (`dues_rate`, `tax_rate`, `hours_worked`) may stay `REAL`.
 
-In rule code, money arithmetic uses `Decimal`; convert any `REAL` operand with `Decimal(str(x))`:
+In rule code, money arithmetic uses `Decimal`; convert any `REAL` operand with `Decimal(str(x))`. **Never wrap a parent
+reference** (`row.union.dues_rate`) in the call inline: a parent value inside a function call is not seen as a dependency,
+so changing the parent does not re-derive the children (logic_bank_api.md, "Parent attribute references"). Write the
+reference bare, set off by spaces, and do the conversion elsewhere: in a formula on the parent column, or on a local
+variable after the bare reference. REAL CASE (demo_emp_types rebuild, Jan 2027): a union's
+`dues_rate` change did not reach its members' `union_dues`; the smoke test caught it.
 
 ```python
 return Decimal(str(row.hours_worked or 0)) * Decimal(str(row.hourly_rate or 0))   # REAL * REAL -> Decimal

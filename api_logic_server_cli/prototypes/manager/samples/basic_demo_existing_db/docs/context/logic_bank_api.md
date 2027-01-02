@@ -1,9 +1,167 @@
 ---
 # LogicBank API Reference
-# Version: 1.0.24
-# Last Updated: August 18, 2026
+# Version: 1.0.66
+# Last Updated: December 31, 2026
 # Description: The Logic Rosetta Stone: simplified API for creating declarative business logic rules
 # Changelog:
+#   1.0.66 (Dec 31 2026) - Directory Structure: requirements files are FLAT, named after the logic file (as the samples
+#            and the report have them); 1.0.50's "mirror the logic path" is withdrawn. The report reads use case and
+#            process from the logic folders. A blind CRM build found the two statements contradicting each other.
+#   1.0.65 (Dec 27 2026) - after_flush_row_event: Kafka messages use deferred send ("deferred": True, a sys_outbox table).
+#   1.0.64 (Dec 24 2026) - LogicBank 1.36.05: collect=True withdraws a failure that a later pass satisfies, so "at least one Item" is a
+#            Rule.constraint(collect=True), checked before commit events (replaces 1.0.59's check inside the event). LATEST CHILD: the child
+#            pushes its values to the parent. A named intermediate value is a column with a formula, not a helper function.
+#   1.0.63 (Dec 24 2026) - REASONS: never a function that builds a list. If the row must carry them, a formula per reason plus one that
+#            joins them; else a constraint per reason with collect=True, now the default for several user-facing checks in one save. The
+#            examples showed a calling= function as correct, and a customs modernization copied it.
+#   1.0.62 (Dec 24 2026) - Rule.copy of a price, rate or limit: add a constraint that refuses a direct change, unless users may
+#            override it ("Guard a copied price"). old_row is None on a delete: the lock example read it and failed every Order
+#            delete with a 500; corrected.
+#   1.0.61 (Dec 24 2026) - LogicBank 1.36.04 ignores a caller's change to a sum, count or formula column (no error), so those need no guard: "Guard what an action sets" now covers only what stays open (a formula with a when_condition, or that reads its own column; Rule.copy).
+#   1.0.60 (Dec 24 2026) - A relationship written by hand in customize_models.py is declared on both classes: adding the first rule to the child class otherwise fails every update of the parent ("Relationship is missing 'back populates'"). Not a reason to use an event instead of the rule.
+#   1.0.59 (Dec 24 2026) - commit_constraint runs after commit events: a check that must precede an outside call made in a commit event belongs in that event, before the call. Every test passed while each refused save used up an externally issued number.
+#   1.0.58 (Dec 23 2026) - Absence of an Event: a deadline on a row that EXISTS (a task's respond_by, an order's due_by) is not blocked: implement it with a DeadlineTimer (tasks_and_timers.md). The blocking question remains for a row expected but never written; a timer is one of its options.
+#   1.0.57 (Dec 20 2026) - Commit events: a value set there does not update the formulas, sums or constraints that read it. Set it in row logic when you can; else re-apply by hand and flag it 🔴.
+#   1.0.56 (Dec 20 2026) - States: other processes that set the state column directly are no reason to skip Rule.state; add a row with no action for each move they make.
+#   1.0.55 (Dec 15 2026) - The 'FK set by an early_row_event' warning applies only to FKs an event sets; a client-sent FK (clone) uses its relationship.
+#   1.0.54 (Dec 15 2026) - Required on child rows at a parent's action: counts by default; child Rule.required when the line must be named; never when_condition.
+#   1.0.53 (Dec 15 2026) - States: a message that requests an action asks Rule.state_allows first, keeps the message, records why it was ignored.
+#   1.0.52 (Dec 15 2026) - Audit: copy_row's initialize_target sets old values (LogicBank >= 1.36.01); parent values by Rule.copy.
+#   1.0.51 (Dec 15 2026) - Clone: two parts made explicit (a self foreign key; cloning is an insert that sets it), the
+#            nest_level guard, and nw's order_clone as the example.
+#   1.0.50 (Dec 14 2026) - Directory Structure: use case = one sitting (Cockburn's user goal); a Rule row (the executable
+#            declaration, not the analyst's business rule); requirements files mirror the logic path, process included.
+#   1.0.49 (Dec 14 2026) - Form patterns (LogicBank >= 1.36.00): Rule.required (every empty field named, when= a
+#            plain condition), collect=True on constraints (report every failure at once), RuleExtension.keep_old_if_empty,
+#            and a table of LogicRow helpers (are_attributes_changed, set_same_named_attributes, new_logic_row, copy_children,
+#            missing). "Required" at a moment is Rule.required, not nullable=False. Sample: demo_form_validation.
+#   1.0.48 (Dec 13 2026) - The docstring examples no longer use a guarded Kafka publish wrapper (a publish is one Rule line:
+#            send_row_to_kafka with when_condition); they use a credit-audit event instead.
+#   1.0.47 (Dec 13 2026) - AFTER DATABASE SCHEMA CHANGES: rebuild-from-database replaces an unedited admin.yaml itself
+#            (keeping admin.yaml.bak), and writes admin-merge.yaml only when admin.yaml was edited (it said: never overwrites).
+#   1.0.46 (Dec 12 2026) - States 2a: transitions may be given as a Mermaid stateDiagram in the requirements; each
+#            arrow is one transition row (label: action [condition]); conditions are defined in the text, else 🔴.
+#   1.0.45 (Dec 11 2026) - The per-requirement requirements.md folder is named after the logic file (check_credit), not
+#            its use-case directory (place_order); a blind build followed the old wording and wrote place_order/.
+#   1.0.44 (Dec 11 2026) - States: SysConfig.current() with no session (it uses the request's session), so a one-line
+#            formula or condition reads a setting; an action's value is guarded by a constraint ("set only by its action"),
+#            and so is a derived column a user could PATCH (a formula whose inputs did not change is not re-derived).
+#   1.0.43 (Dec 11 2026) - States, admin.yaml: label the transition table's from_state and to_state columns "from state" and
+#            "to state" (the Admin App otherwise heads both with the state table's name).
+#   1.0.42 (Dec 11 2026) - Rule.formula(when_condition=) (LogicBank >= 1.35.02): a column SET ON an event is a formula, not an
+#            event. "An event that only sets columns is a formula with when_condition"; events stay for inserting rows,
+#            publishing and calling services. The States example's approve event is now three formulas; the Edge table
+#            says so. Val: "I see event, I say oh no; formulas: you see it, you are done". A comment above each
+#            Rule.state says what the action attribute is (the button pressed, not a column, cleared after).
+#   1.0.41 (Dec 11 2026) - Wording rule for generated code and docs: "transitions" (and "the action changes the state"),
+#            never "moves" - a build wrote "the moves are rows of fulfillment_transition".
+#            State and transition tables are named sys_<column>_state / sys_<column>_transition, like
+#            sys_config: they are configuration (policy the business edits as data), and they sort together at the end
+#            of the Admin App menu. Models: SysFulfillmentState, SysFulfillmentTransition.
+#   1.0.40 (Dec 11 2026) - States example: the manager check is Security.current_user_has_role('manager') (it returns False with no
+#            user), not a per-project _current_user_is_manager() helper; Security.current_user_name() records who approved.
+#   1.0.39 (Dec 10 2026) - Admin App 0.3.0 actions can also set columns (`set: {Ready: true}`, a PATCH of just those
+#            values, no server method): the button form of a ready flag or any one-column change. Rule.state actions
+#            still use the method or the action attribute.
+#   1.0.38 (Dec 10 2026) - States: the document's state column is a foreign key to its state table (DDL shown), so the
+#            Admin App shows it as a lookup and a bad state cannot be stored. The action attribute is exposed to the API
+#            (@jsonapi_attr in customize_models.py), so PATCH {"fulfillment_action": "submit"} works alongside the POST
+#            method; without it SAFRS ignored the PATCH silently (200, nothing changed). A rejected action is a 400 with the
+#            reason (LogicBank >= 1.35.01; 1.35.00 returned 500). From basic_demo_states, Dec 2026.
+#            Wording: Rule.state derives the state column; the rows are transitions, not moves (messages say
+#            'cannot change from X to Y').
+#   1.0.37 (Dec 10 2026) - "Work in Progress, then Actions" rewritten for Rule.state (LogicBank >= 1.35.00): states moved by
+#            actions are a state table and a transition table (from, action, to, condition) plus one Rule.state per state
+#            column; the action is a transient attribute, never a column; routing conditions choose between rows and never
+#            move the state themselves; checks and side effects stay ordinary rules, gated on entering a state or on the
+#            action; the lock is one constraint per table; the buttons are @jsonapi_rpc methods in customize_models.py and
+#            admin.yaml actions:. Replaces "set the status, commit" (a build wrote ~250 lines of dicts and events for it).
+#   1.0.36 (Dec 9 2026) - Condition lambdas may take (row, logic_row) (LogicBank >= 1.34.13): as_condition, if_condition and
+#            when_condition. A check on how the row changed (old_row, is_inserted(), are_attributes_changed()) is then a
+#            one-line lambda, not a calling= function; when_condition(row, logic_row) states a from-to edge itself.
+#   1.0.35 (Dec 8 2026) - Parent references (cascade): from LogicBank 1.34.11 the parent's rules on the sum or count the
+#            cascade adjusts run too (issue #40: they kept stale values, and a constraint on the sum was not checked).
+#            after_flush_row_event: "when X is set" is when_condition with no guard; re-publishing on a changed value is
+#            a separate requirement (basic_demo_eai had built it as a calling= guard, and is now when_condition).
+#            kafka_producer.send_row_to_kafka takes an optional "mapper" in with_args, so a shaped publish needs no
+#            wrapper function: one Rule line (calling=send_row_to_kafka, when_condition, with_args topic + mapper).
+#   1.0.34 (Dec 7 2026) - New section "Work in Progress, then Actions (Ready Flag → Status)": the ready flag and the
+#            transition constraint are one pattern. Level gating (where= / "not ready or ...") for what holds in a
+#            state, edge gating (when_condition) for an action's checks and side effects, and a derived block-reason
+#            column for the button's availability. From a modernization trial whose screen had one procedure per
+#            button and a status column that only recorded the result.
+#   1.0.33 (Dec 1 2026) - "A parent must exist" is built in: LogicBank rejects a non-null FK to a missing parent
+#            (Missing Parent: <relationship>) before any rule runs, so never write a constraint for it. A modernization
+#            build wrote two such constraints for R5 ("customer / product must exist"); they could never fire.
+#   1.0.32 (Nov 21 2026) - Rule names (LogicBank >= 1.34.06): name= on constraints and events; derivations are named
+#     by their column. Requirements refer to rules by name (Uses:); see "RULE NAMES" below.
+#   1.0.31 (Nov 19 2026) - insert_parent: LogicBank 1.34.05 fixes two more cases (several new children of the same
+#     new parent in one transaction; moving a row to a parent that does not exist yet). Projects no longer pre-create
+#     bucket rows to work around them.
+#   1.0.30 (Nov 4 2026) - Documented `when_condition` on Rule.after_flush_row_event. It existed only as a bare
+#     parameter in the signature, and the text said "use if_condition", so a scripted demo_ai_rules_supplier build
+#     implemented "publish the Order to Kafka if date_shipped is not None" with if_condition: the Order was
+#     re-published on every later commit of a shipped order (e.g. a notes edit). when_condition fires once, when the
+#     condition goes from False to True (an insert counts as "was False"), which is what "when/once/on X" usually
+#     means for Kafka, email and other publish events. Choosing between the two is now stated.
+#   1.0.29 (Oct 13 2026) - Added "EXTENDED RULE: insert_parent" section (composite natural-key
+#     bucket/rollup rows, auto-created on first reference, adjusted not recreated thereafter).
+#     insert_parent itself was documented only as a one-line parameter description with no
+#     worked example anywhere in the user-facing CE - the full story (the bucket pattern, the
+#     late-set-composite-key gotcha that was a real LogicBank engine bug, fixed in 1.34.0)
+#     existed only in internal dev-architecture.md, never reaching a normal project session.
+#     Modeled on basic_demo_sales_by_month's SalesRepTotal(sales_rep_id, year_month) sample.
+#   1.0.28 (Sep 26 2026) - Corrected 1.0.27's "Absence of an Event" section again: 1.0.27 fixed
+#     the trigger-mechanism guessing problem but still said to implement the reactive rule (the
+#     streak/threshold/alert logic) while flagging the trigger question separately. That is
+#     itself wrong, for a subtler reason: a hand-seeded test of the reactive logic cannot
+#     exercise the actual gap (whether the input row ever arrives in production), so its
+#     passing result misleadingly reads as "this feature works." Now: do NOT implement the
+#     reactive half either until the missing-row mechanism is decided - write the ad-lib +
+#     FIXME and stop on that clause; implement every other clause normally.
+#   1.0.27 (Sep 26 2026) - Corrected 1.0.26's "Absence of an Event" section: its own "CORRECT"
+#     guidance said to PICK one of (a)/(b) and build toward it - the exact unrequested-design-
+#     decision problem this file warns against elsewhere. Real case (health_fit blind-test
+#     build, same day): the AI correctly flagged the missing-row gap in ad-libs.md, but ALSO
+#     wired `Rule.early_row_event(on_class=Attendance, calling=_update_absence_streak)` -
+#     silently committing to "a synthesized absent row will exist" before the user had chosen
+#     a strategy. User caught it: a health/fitness domain plausibly has wearables reporting in
+#     periodically, in which case the right design might be watching for the ABSENCE of a
+#     heartbeat/sync (last-seen + elapsed time), not synthesizing an Attendance row at all -
+#     a third strategy the original two-option guidance didn't even list. Fixed: the section
+#     now explicitly says do NOT pick a mechanism and wire code to it; implement only the part
+#     safe to build (the reactive rule once a qualifying row exists), list candidate strategies
+#     in ad-libs.md as OPTIONS for the user to choose between (added a third: periodic-signal-
+#     absence, for domains where devices/wearables report in on their own schedule), and name
+#     that the list may not be exhaustive.
+#   1.0.26 (Sep 26 2026) - Added "Absence of an Event" detection section: LogicBank rules only
+#     fire on rows that get written (insert/update/delete) - no rule type can react to a row that
+#     was EXPECTED but never arrives. Real case (heartfit_companion, Sep 2026): an
+#     exertion_dropoff alert depended on Attendance.status='absent' rows, but nothing in the
+#     generated project ever wrote one outside hardcoded seed data - no batch job, no
+#     scheduled/clock-driven reconciliation, no event tied to ClassSchedule.end_time elapsing.
+#     The requirement and the code agreed with each other; the gap was that neither, nor
+#     anything else in the system, supplied the row the rule needed to react to. This is
+#     structurally different from a wrong-rule-type bug (see 1.0.25) - the fix isn't "pick a
+#     different Rule.* type," it's "identify that no rule can originate this row at all, and
+#     design/state the companion write path explicitly (scheduled job, clock-tick event, or an
+#     external system's documented responsibility)."
+#   1.0.25 (Sep 26 2026) - Added "Running Streaks (Consecutive Counts)" section: a requirement
+#     phrased with "count(...)" in its OWN formula text can still be a streak, not an aggregate,
+#     when the column name says "consecutive"/"streak"/"in a row" - Rule.count is order-blind
+#     and non-resetting, so it silently implements a lifetime total instead. Real case
+#     (heartfit_companion, Sep 2026): `Patient.consecutive_absences = count(Attendance where
+#     status == 'absent')` was implemented literally as Rule.count - never resets, never
+#     decreases, so a patient absent twice years ago who has since attended every class would
+#     still read consecutive_absences >= 2, risking a false drop-off alert on an unrelated later
+#     absence. Caught not by a name-pattern scanner but by a mandatory second pass reading the
+#     requirement clause and the generated rule side by side and asking "does this rule's actual
+#     behavior satisfy what these exact words claim" - see the new "MANDATORY BEHAVIORAL
+#     VERIFICATION PASS" section this same version adds to the Executable Requirements / SCS
+#     workflow (copilot-instructions.md), which generalizes this beyond just streak bugs. Also:
+#     the streak semantics here existed ONLY in the column name, not in the written requirement
+#     text - see that same section's mandate that any requirement inferred from a name/convention
+#     be written back into requirements.md or ad-libs.md, not fixed silently in code only.
 #   1.0.24 (Aug 18 2026) - Added "MISSING LOOKUP MUST NOT SILENTLY PASS A CONSTRAINT" section,
 #     right after the existing early_row_event/relationship-staleness warning whose own ❌ WRONG
 #     example already has this exact bug shape unlabeled. Real case: a live BLT run of the
@@ -112,13 +270,32 @@ see docs/context/logic_bank_patterns.md
 🗂️ CRITICAL: Directory Structure = Requirements Traceability
 =============================================================================
 
+**Three levels: process > use case > requirement** (> rule). Each level that the prompt names becomes a directory
+or a file; a level it does not name is left out, never invented.
+
+| Level | What it is | Becomes | Example |
+|---|---|---|---|
+| **Process** (business process) | a business area with its own use cases: order to cash, HR, payroll, procurement | directory `logic/logic_discovery/<process>/` | `hr/` |
+| **Use case** | something a user does in one sitting (it may span screens, even transactions, but feels like one thing): place order, hire employee | directory `.../<use_case>/` | `hr/hire_employee/` |
+| **Requirement** | one business policy, usually a colon-terminated phrase | file `<requirement>.py` | `hr/hire_employee/check_eligibility.py` |
+| **Rule** | the executable declaration that implements it (not the analyst's "business rule", which is the requirement) | a line in that file | `Rule.sum(...)` |
+
 **Pattern Recognition:**
-- Context phrases ("When X", "For Y", "On Z") → directory: logic/logic_discovery/x/
+- A **process** is named by any of these words, used as a heading or a label: *process*, *business process*,
+  *subsystem*, *system*, *module*, *application area*, *functional area*, *domain*, *department* — for example
+  "HR process:", "Process: Order to Cash", "Payroll module", "Subsystem: Procurement", a heading "## HR" that groups
+  several use cases. Also: requirements that clearly belong to different business areas (orders and HR in one prompt)
+  each get their process directory, named for the area.
+- Context phrases ("When X", "For Y", "On Z") → use case directory: .../x/
 - After context, each colon-terminated phrase → file: phrase.py
 - Prefixes like "Use case:", "Requirement:" are optional (just noise words)
 - No context phrase → single file (flat structure OK)
+- **Existing project:** if `logic/logic_discovery/` already has process directories, put a new use case under the
+  matching process; create a new process directory only for a new business area.
 
-**Naming:** Convert to snake_case, remove articles
+**Naming:** Convert to snake_case, remove articles; drop the level word itself
+- "HR process" / "HR subsystem" / "Module: HR" → hr/
+- "Order to Cash process" → order_to_cash/
 - "When Placing Orders" / "On Placing Orders" → place_order/
 - "Check Credit:" → check_credit.py
 - "Use case: App Integration:" → app_integration.py
@@ -130,6 +307,12 @@ Result: logic/logic_discovery/place_order/check_credit.py
 Trace:  Use Case Name → File Path → Rules → Logic Report
 ```
 
+**Requirements files are flat, named after the logic file** (see the paragraph after the examples). The process and use
+case levels come from the logic folders: the Requirements Traceability Report reads them from
+`logic/logic_discovery/order_to_cash/place_order/check_credit.py`, so `docs/requirements/check_credit/requirements.md`
+needs no folders of its own. A process folder, `docs/requirements/<process>/`, holds only process-level files (for
+example its `walkthrough.md`), never a `requirements.md`.
+
 **Examples:**
 ```
 Prompt: "When Placing Orders, Check Credit: ... App Integration: ..."
@@ -140,7 +323,19 @@ Result: logic/logic_discovery/customer_management/{__init__.py, validate_credit.
 
 Prompt: "Check Credit: ..." (no context)
 Result: logic/logic_discovery/check_credit.py (flat)
+
+Prompt: "Order to Cash process. On Placing Orders, Check Credit: ...
+         HR process. On Hiring, Check Eligibility: ... On Termination, Final Pay: ..."
+Result: logic/logic_discovery/order_to_cash/place_order/check_credit.py
+        logic/logic_discovery/hr/hiring/check_eligibility.py
+        logic/logic_discovery/hr/termination/final_pay.py
+        (an __init__.py in each directory)
 ```
+
+The per-requirement `docs/requirements/<name>/requirements.md` is named after the LOGIC FILE, flat, whatever the depth:
+`logic/logic_discovery/order_to_cash/place_order/check_credit.py` → `docs/requirements/check_credit/requirements.md`
+(not `place_order/`: the use case's directory holds several files). The diagram and report tools find it by the logic
+file's name.
 
 =============================================================================
 
@@ -169,6 +364,16 @@ CRITICAL - DEPENDENCY TRACKING: LogicBank scans the expression body for `row.<at
      in the downstream rule.
   3. Parent attribute references (row.parent.attr) ARE supported in lambdas and calling functions —
      LB tracks cross-table dependencies correctly when the reference appears in the scanned body.
+     ⚠️ For a change in the PARENT to re-derive the child (cascade), write the reference bare, set off by spaces:
+     `lambda row: row.c_orderline.line_total` cascades; `lambda row: D(row.c_orderline.line_total)` does NOT (the
+     cascade scanner does not look inside calls), so the child goes stale when the parent changes, with no error.
+     If the value needs converting, do it in a formula on the parent column, not around the reference. A
+     reference inside a call is right only for a snapshot (eg an allocation amount fixed when it is made).
+     REAL CASE (an ERP modernization, Nov 2026): `taxbaseamt = D(row.c_orderline.line_total)` did not follow line
+     changes; the bare reference did.
+     The parent's own rules on what the cascade adjusts (a formula or constraint reading the parent's sum, the
+     grandparent's sums and counts) run too, from LogicBank 1.34.11. Before it, they kept stale values with no error
+     (LogicBank issue #40): require LogicBank >= 1.34.11 rather than working around it.
   4. `old_row.<attr>` references are NEVER tracked as dependencies, even when they appear directly
      in the scanned body (unlike `row.<attr>`, which is tracked whether it's in a lambda or a
      calling= function). If a rule's *only* reference to an attribute is via `old_row.X` — no
@@ -191,10 +396,38 @@ CRITICAL - HOW TO WIRE A FUNCTION INTO A RULE:
   Rule.formula(derive=models.Item.amount, calling=my_func)
   ```
 
-  Use `as_expression=` ONLY for a literal inline lambda with no function call:
+  Use `as_expression=` for an inline lambda whose `row.<attr>` references are all in the lambda itself:
   ```python
   Rule.formula(derive=models.Item.amount, as_expression=lambda row: row.qty * row.unit_price)
   ```
+
+  PREFER ONE LINE FOR ARITHMETIC, EVEN MONEY ARITHMETIC: a value helper is fine inside the lambda, as long as it
+  receives values (`D(row.price)`), never `row` itself (`my_func(row)` hides the references: see BROKEN below).
+  Then the logic diagram, the report and the logic log show the actual expression, not a function name and a
+  docstring paraphrase, and there is no docstring to drift from the code:
+  ```python
+  def D(value) -> Decimal:
+      """Any numeric value (Decimal from the database, float or int from the API, None) as a Decimal."""
+      return Decimal(str(value or 0))
+
+  def round2(value: Decimal) -> Decimal:
+      """Rounded to cents, half up."""
+      return value.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+
+  Rule.formula(derive=models.Item.amount, as_expression=lambda row: round2(D(row.quantity) * D(row.unit_price)))
+  Rule.formula(derive=models.OrderTax.taxamt,
+               as_expression=lambda row: round2(D(row.taxbaseamt) * D(row.rate) / 100) if row.doctaxamount == 'D' else D(row.linetaxamt))
+  ```
+  `D()` is needed, not decoration: a value PATCHed through the API arrives as a float, and Decimal x float raises.
+  Use `calling=` only when the logic needs a lookup or more than one statement.
+  A list of reasons is not such a case (see REASONS below). A conditional expression (`'Y' if ... else 'N'`) is one line, not a branch:
+  a flag or status derived from other columns is a lambda. Neighbouring `calling=` functions are no reason to add
+  another, and a requirement tag goes on the rule line as a comment (`# R23`), not in a docstring.
+  REAL CASE (an ERP modernization, Nov 2026): four money formulas were written as `calling=` functions only because the
+  Decimal conversions made them multi-line; as one-line rules the diagram showed `taxamt = round2(round2(D(taxbaseamt))
+  * D(rate) / 100)` instead of `taxamt = _line_tax_amount(row)`, and the file shrank from 113 to 90 lines. A later
+  process of the same build wrote `ispaid` (`'Y' if completed and nothing outstanding else 'N'`) as a function,
+  following an example here that then used `calling=` for a one-line flag.
 
   These two forms are equivalent. Every other form is wrong:
   ```python
@@ -204,27 +437,28 @@ CRITICAL - HOW TO WIRE A FUNCTION INTO A RULE:
   LB scans the lambda body `my_func(row)` and finds zero `row.attr` references,
   so it never knows to re-fire the rule when qty or unit_price change.
 
-  ✅ CORRECT — multi-condition eligibility with a reasons list, using calling= for BOTH formulas:
+  ✅ CORRECT — REASONS: why something is not allowed, or not eligible. Never a function that appends to a list. Ask one
+  question: does the ROW need to carry the reasons (a screen, a report or a status shows them before the user acts)?
+
+  **Yes: a formula per reason, and one that joins them.** Each reason is a stored column (add it in Phase 1, default '',
+  existing rows backfilled), so it can be read, tested and traced on its own:
   ```python
-  def _eligible_reason(row, old_row, logic_row):
-      reasons = []
-      if row.customer_approved != 'Y':
-          reasons.append("not approved")
-      if row.amount_total > row.credit_limit:
-          reasons.append(f"amount {row.amount_total} exceeds credit {row.credit_limit}")
-      if row.restricted_item_count > 0:
-          reasons.append("contains restricted items")
-      return ", ".join(reasons)
-
-  def _eligible_flag(row, old_row, logic_row):
-      return 'N' if row.eligible_reason else 'Y'
-
-  Rule.formula(derive=models.Order.eligible_reason, calling=_eligible_reason)
-  Rule.formula(derive=models.Order.eligible, calling=_eligible_flag)
+  Rule.formula(derive=models.Order.block_approval, as_expression=lambda row: 'Not approved. ' if row.customer_approved != 'Y' else '')
+  Rule.formula(derive=models.Order.block_credit, as_expression=lambda row: 'Over the credit limit. ' if row.amount_total > row.credit_limit else '')
+  Rule.formula(derive=models.Order.block_items, as_expression=lambda row: 'Has restricted items. ' if row.restricted_item_count > 0 else '')
+  Rule.formula(derive=models.Order.block_reason, as_expression=lambda row: row.block_approval + row.block_credit + row.block_items)
+  Rule.formula(derive=models.Order.eligible, as_expression=lambda row: 'N' if row.block_reason else 'Y')
+  Rule.constraint(validate=models.Order, when_condition=submitting, as_condition=lambda row: not row.block_reason, error_msg="Cannot submit: {row.block_reason}")
   ```
+  - Put the separator in each reason's text, so joining is a plain `+`. Every reason returns '' (never None) when it does not apply.
+  - Messages of which only ONE can apply (complete / pending / missing) are one formula with a conditional expression, not three.
+  - A reason that applies only when another does not reads that column: `... if row.x and not row.block_approval else ''`.
+  - The constraint on the joined reason already reports them all: it needs no `collect`.
 
-  Note: _eligible_flag references row.eligible_reason directly — LB sees that dependency.
-  Note: both functions reference row.attr DIRECTLY — no nested helper functions.
+  **No: a constraint per reason, with `collect=True`** (see `Rule.constraint`): every failure is reported at once, with no new columns.
+
+  REAL CASE (a customs modernization, Dec 2026): a 30-line `calling=` function built seven reasons, following an earlier
+  version of this section. As seven one-line formulas, the log and the traceability report show which reason fired.
 
 CRITICAL — DOCSTRING ON EVERY calling= FUNCTION:
   Every function wired via calling= MUST have a one-line docstring summarising what it derives.
@@ -238,8 +472,8 @@ CRITICAL — DOCSTRING ON EVERY calling= FUNCTION:
       """Derive clvs_eligible: 1 if shipment meets all CLVS criteria, else 0."""
       ...
 
-  def _clvs_reason(row, old_row, logic_row):
-      """Derive clvs_reason: comma-delimited list of CLVS ineligibility reasons (blank if eligible)."""
+  def _duty_rate(row, old_row, logic_row):
+      """Derive duty_rate: the tariff in effect on the ship date for the item's HS code and origin."""
       ...
   ```
 
@@ -253,6 +487,23 @@ CRITICAL — DOCSTRING ON EVERY calling= FUNCTION:
   WHY: Without a docstring the logic flow diagram shows only the function name.
   With one it shows: `clvs_eligible = _clvs_eligible(row) — "1 if shipment meets all CLVS criteria"`
   Developers reading the diagram immediately understand intent without opening the file.
+
+CRITICAL — A VALUE SET IN A COMMIT EVENT DOES NOT UPDATE WHAT READS IT.
+  commit_row_event runs after Row Logic: the formulas, sums, counts and constraints of the transaction have already
+  run, and they do not run again for what the commit event sets. A column it sets is saved, but every rule that reads
+  that column keeps the value it computed before: a stored derivation is stale, a parent sum misses it, a constraint
+  never sees it. No error, just wrong data.
+
+  - Set a value the rules read in Row Logic (early_row_event, or a formula) whenever you can. Use a commit event only
+    when the value must come after every check has passed (an outside service that issues a number, a message to send).
+  - Before deciding it must be late, ask what an early value would cost. Often only a wasted number on a refused save,
+    which the legacy may already accept.
+  - If it must be late and a rule reads it: set the dependent values in the same event (call the formula's own calling=
+    function rather than copying its logic), and list it as 🔴 in ad-libs.md, naming each rule that would be stale.
+
+  REAL CASE (an IID modernization, Dec 2026): a commit event set the shipment's transaction number from an outside
+  service, after every check. A formula reads that number to say "the IID already exists"; it stayed empty, so the grid
+  showed the shipment as still eligible. The build re-applied the formula's function in the event and flagged it.
 
 CRITICAL — DOCSTRING ON EVERY EVENT (early_row_event, row_event, commit_row_event,
 after_flush_row_event) — SAME REQUIREMENT AS calling= FUNCTIONS, STATED SEPARATELY
@@ -302,6 +553,65 @@ BECAUSE EVENTS ARE EASY TO MISS:
   reviewing a logic file — an undocumented or absent event for a stated requirement clause is
   a visible gap, not a silent one.
 
+CRITICAL — THE SAME DOCSTRING RULE COVERS EVERY OTHER "ACTION" FUNCTION, NOT JUST calling= AND EVENTS:
+  The two rules above name Rule.formula/Rule.constraint calling= functions and the four event
+  types. They are one rule, not two special cases: ANY function you write that a Rule.*,
+  Allocate, or an integration discovery file calls gets a one-line docstring, first line in
+  the form  """<Object> <kind>: <what it does and why>."""  where <kind> is one of:
+
+    kind                  | what it is                                          | example first line
+    ----------------------|-----------------------------------------------------|----------------------------------
+    formula               | calling= on Rule.formula/Rule.constraint            | Derive clvs_eligible: ...
+    event                 | any of the 4 Rule.*_row_event types                 | ShipmentCommodity event: ...
+    allocator             | Allocate while_calling_allocator= callback          | Allocator: ...
+    recipients            | Allocate recipients= function                       | Recipients: ...
+    publish handler       | function a row event calls to send a Kafka message  | Order publish: ...
+    subscribe handler     | register(bus) / topic handler in kafka_subscribe_discovery/ | Kafka subscribe order_b2b: ...
+    mapper                | RowDictMapper / EaiPublishMapper / parse() helper   | Order mapper: ...
+    API service           | class or function exposed by api_discovery/         | API service OrderB2B: ...
+
+  Why every kind, not only the two above: the Behave Logic Report and the logic diagram read
+  the FIRST docstring line to describe the rule or message flow to a human (an auditor, a
+  reviewer) who will not open the code. A function with no docstring shows up there as a bare
+  function name, which is exactly the "nobody knows what the code does" state the report exists
+  to prevent. Integration code is the most common place this is missed, because it feels like
+  plumbing rather than "a rule".
+
+  ✅ CORRECT:
+  ```python
+  def _audit_credit_change(row, old_row, logic_row):
+      """Customer event: writes a CreditAudit row when the credit limit changes, with the old and
+      new limits and the user who changed it."""
+      ...
+
+  def allocate_charge_to_dept(allocation_logic_row, provider_logic_row) -> bool:
+      """Allocator: creates one department allocation per project funding line, sized by the
+      line's percent of the charge amount (Level 1 of the charge cascade)."""
+      ...
+
+  def funding_lines_for_charge(provider):
+      """Recipients: the project funding lines that apply to this charge's project."""
+      ...
+  ```
+
+  ❌ WRONG — an action function with no docstring (the rule ties to it, but a reader cannot tell what it does):
+  ```python
+  def _audit_credit_change(row, old_row, logic_row):
+      if row.credit_limit != old_row.credit_limit:
+          ...
+  ```
+
+  What does NOT need one: lambdas passed as where=, as_condition=, as_expression= (a lambda
+  cannot carry a docstring — the logic file's own docstring, which is the verbatim requirement
+  text, is what describes those rules), and trivial private helpers called only from a function
+  that already has a docstring. The test: "would a reader of the Behave Logic Report or the logic
+  diagram see this function's name and have to open the code to learn what it does?" If yes, it
+  needs the docstring.
+
+  Docstring content: describe WHAT it does and WHY, in plain English. This is a different thing
+  from the logic FILE's module docstring (next section), which holds only the verbatim
+  requirement text. Function docstrings are the one place implementation intent belongs.
+
 CRITICAL — ONE VALUE PER FORMULA:
   A Rule.formula calling function must return exactly one value — the column named in derive=.
   Setting other row attributes as side-effects inside the function is WRONG:
@@ -329,49 +639,33 @@ CRITICAL — ONE VALUE PER FORMULA:
   derived column — this is usually possible when one value is a detail (a reason string, a
   computed amount) and the other is a status/flag summarizing it:
   ```python
-  def _clvs_reason(row, old_row, logic_row):
-      """Derive clvs_reason: comma-delimited list of CLVS ineligibility reasons (blank if eligible)."""
-      reasons = []
-      if float(row.local_customs_value_amt or 0) > 3300:
-          reasons.append("value exceeds threshold")
-      if row.prohibited_commodity_count > 0:
-          reasons.append(f"{row.prohibited_commodity_count} prohibited line(s)")
-      return ", ".join(reasons)
-
-  Rule.formula(derive=models.Shipment.clvs_reason, calling=_clvs_reason)
-  Rule.formula(derive=models.Shipment.clvs_eligible, as_expression=lambda row: 1 if row.clvs_reason == "" else 0)
+  Rule.formula(derive=models.Shipment.block_value, as_expression=lambda row: 'Value exceeds threshold. ' if D(row.local_customs_value_amt) > 3300 else '')
+  Rule.formula(derive=models.Shipment.block_goods, as_expression=lambda row: 'Has prohibited lines. ' if row.prohibited_commodity_count > 0 else '')
+  Rule.formula(derive=models.Shipment.clvs_reason, as_expression=lambda row: row.block_value + row.block_goods)
+  Rule.formula(derive=models.Shipment.clvs_eligible, as_expression=lambda row: 0 if row.clvs_reason else 1)
   ```
-  No helper, no anchor tuple needed on either rule: `_clvs_reason` references every row.attr
-  it needs directly in its own body, and `clvs_eligible` depends on the real, scannable
-  `row.clvs_reason` column. This is the preferred shape whenever it fits — reach for it first.
+  No function, no helper, no anchor tuple: every rule reads real, scannable columns. This is the
+  preferred shape whenever it fits — reach for it first (REASONS, above).
 
   ⚠️ FALLBACK ONLY — a shared helper genuinely called from 2+ independent rule functions
-  (not decomposable into "one derives from the other"): every calling function that delegates
+  (not decomposable into "one derives from the other"; reasons always are, so they never need it): every calling function that delegates
   to the helper needs a manually-maintained dependency-anchor tuple, since LB does not scan
   into helpers:
   ```python
-  def _clvs_eligible(row, old_row, logic_row):
-      """Derive clvs_eligible: 1 if shipment meets all CLVS criteria, else 0."""
-      # Dependency anchor — LB scans this function's own body only; _reasons() holds the
-      # real reads. Keep this list in sync with every row.attr read inside _reasons().
-      _ = row.local_customs_value_amt, row.prohibited_commodity_count
-      return 1 if not _reasons(row) else 0
+  def _duty_rate(row, old_row, logic_row):
+      """Derive duty_rate: the tariff in effect on the ship date for the item's HS code and origin."""
+      # Dependency anchor — LB scans this function's own body only; _find_tariff() holds the
+      # real reads. Keep this list in sync with every attribute read inside _find_tariff().
+      _ = row.hs_code, row.origin_country, row.ship_date
+      return _find_tariff(row, logic_row).rate
 
-  def _clvs_reason(row, old_row, logic_row):
-      """Derive clvs_reason: comma-delimited list of CLVS ineligibility reasons (blank if eligible)."""
-      _ = row.local_customs_value_amt, row.prohibited_commodity_count
-      return ", ".join(_reasons(row))
+  def _duty_basis(row, old_row, logic_row):
+      """Derive duty_basis: the legal basis of the tariff in effect (statute or order)."""
+      _ = row.hs_code, row.origin_country, row.ship_date
+      return _find_tariff(row, logic_row).basis
 
-  def _reasons(row):
-      reasons = []
-      if float(row.local_customs_value_amt or 0) > 3300:
-          reasons.append("value exceeds threshold")
-      if row.prohibited_commodity_count > 0:
-          reasons.append(f"{row.prohibited_commodity_count} prohibited line(s)")
-      return reasons
-
-  Rule.formula(derive=models.Shipment.clvs_eligible, calling=_clvs_eligible)
-  Rule.formula(derive=models.Shipment.clvs_reason,   calling=_clvs_reason)
+  Rule.formula(derive=models.Item.duty_rate,  calling=_duty_rate)
+  Rule.formula(derive=models.Item.duty_basis, calling=_duty_basis)
   ```
   Before writing this shape, confirm the helper truly can't be collapsed into the "derive one
   from the other" form above — that form needs zero anchors and is almost always available
@@ -379,14 +673,11 @@ CRITICAL — ONE VALUE PER FORMULA:
 
   ❌ WRONG — shared helper called from as_expression: LB sees zero dependencies on BOTH rules:
   ```python
-  def _reasons(row): ...          # helper — LB does NOT scan this
-  def _eligible(row): return 'N' if _reasons(row) else 'Y'   # LB does NOT scan this
-  def _reason_str(row): return ", ".join(_reasons(row))       # LB does NOT scan this
-
-  Rule.formula(derive=models.Order.eligible,
-               as_expression=lambda row: _eligible(row))      # LB sees no row.attr refs
-  Rule.formula(derive=models.Order.eligible_reason,
-               as_expression=lambda row: _reason_str(row))    # LB sees no row.attr refs
+  def _find_tariff(row): ...      # helper — LB does NOT scan this
+  Rule.formula(derive=models.Item.duty_rate,
+               as_expression=lambda row: _find_tariff(row).rate)       # LB sees no column references
+  Rule.formula(derive=models.Item.duty_basis,
+               as_expression=lambda row: _find_tariff(row).basis)      # LB sees no column references
   ```
 
 CRITICAL - DOCSTRINGS: COPY THE REQUIREMENT, NOTHING ELSE:
@@ -433,6 +724,19 @@ CRITICAL - DOCSTRINGS: COPY THE REQUIREMENT, NOTHING ELSE:
   Any restatement or paraphrase — even a neutral-looking summary — violates this rule.
   The requirement text already contains everything needed. Copy it verbatim; add nothing.
 
+CRITICAL — RULE NAMES (LogicBank >= 1.34.06): every rule has a name, <Table>.<name>, and requirements refer to
+rules by it.
+  - Derivations (sum, count, formula, copy) are named by the column they derive: `Order.amount_total`. Nothing to add.
+  - Constraints and events: ALWAYS pass `name=`, a short snake_case name for what the rule does, unique on its table:
+        Rule.constraint(validate=models.Customer, as_condition=lambda row: row.balance < row.credit_limit,
+                        error_msg="balance ({row.balance}) exceeds credit ({row.credit_limit})", name="credit_limit_check")
+        Rule.after_flush_row_event(on_class=models.Order, calling=..., when_condition=..., name="shipping_publish")
+    Qualified, these are `Customer.credit_limit_check` and `Order.shipping_publish`. Without name=, a rule with a
+    calling function is named after it, and a lambda has no name; a duplicate name= on one table stops the server.
+    The name appears in the logic log ("Constraint Failure (Customer.credit_limit_check): ...").
+  - Choose names that read as the requirement does (credit_limit_check, not constraint_1): other requirements
+    refer to them, and reviewers see them in the log and the report.
+
 CRITICAL: Keep simple rules on ONE LINE (no exceptions). Goal: Visual scannability - see rule count at a glance.
 
 ✅ CORRECT - One rule per line:
@@ -466,7 +770,7 @@ class Rule:
             derive: name of parent <class.attribute> being derived
             as_sum_of: name of child <class.attribute> being summed
             where: optional where clause, designates which child rows are summed.  All referenced columns must be part of the data model - create columns in the data model as required.  Do not repeat the foreign key / primary key mappings, and use only attributes from the child table.
-            child_role_name: REQUIRED if the parent and child classes are related by 2+ relationships (e.g. Employee.works_for_dept and Employee.on_loan_dept, both pointing at Department) - names the SQLAlchemy relationship attribute on the CHILD class (e.g. "works_for_dept") that this sum should follow. Omit only when there is exactly one relationship between the two classes - LogicBank raises "Ambiguous Relationship" if omitted and 2+ exist.
+            child_role_name: REQUIRED if the parent and child classes are related by 2+ relationships (e.g. Employee.works_for_dept and Employee.on_loan_dept, both pointing at Department) - names the relationship this sum follows: the child's relationship attribute (e.g. "works_for_dept") or the parent's collection name (e.g. "EmployeeWorksForList"); both work from LogicBank 1.34.10 (before it, only the collection name: see "child_role_name REQUIRED" below). Omit only when there is exactly one relationship between the two classes - LogicBank raises "Ambiguous Relationship" if omitted and 2+ exist.
             insert_parent: create parent if it does not exist.  Do not use unless directly requested.
         """
         return Sum(derive, as_sum_of, where, child_role_name, insert_parent)
@@ -499,9 +803,26 @@ class Rule:
                    calling: Callable = None,
                    as_condition: any = None,
                    error_msg: str = "(error_msg not provided)",
-                   error_attributes=None):
+                   error_attributes=None,
+                   name: str = None,
+                   when_condition: any = None,
+                   collect: bool = False):
         """
         Constraints declare condition that must be true for all commits
+
+        collect=True (LogicBank >= 1.36.00): record the failure and go on; the transaction then fails once, before
+        Commit Logic and after-flush events, with every collected message (ConstraintException.failures). Use it when
+        one save has several checks whose messages a user reads (a form, a submit), unless the requirement says to stop
+        at the first problem. The requirement need not ask for it: log it as an ad-lib if it does not say.
+        A check on a value that another check already refuses must allow it ("not a valid date" only when the format is
+        right), or one mistake is reported twice.
+        "At least one Item" (LogicBank >= 1.36.05): a constraint on the count, with collect=True. It fails when the
+        Order is inserted, and is withdrawn as the Items adjust the count; if there are none, the save is refused before
+        commit events (so before an outside call made in one). Do not add a when_condition: the later pass is then no
+        longer the transition, and the failure stands; test the state in as_condition (row.status != 'S' or ...).
+            Rule.count(derive=Order.item_count, as_count_of=Item)
+            Rule.constraint(validate=Order, as_condition=lambda row: row.item_count > 0, error_msg="An Order needs an Item", collect=True)
+        If the row must carry the reasons, use a formula per reason (REASONS).
 
         Example
             Prompt
@@ -514,11 +835,15 @@ class Rule:
         Args:
             validate: name of mapped <class>
             as_condition: lambda, passed row (simple constraints).  All referenced columns must be part of the data model - create columns in the data model as required.  Also, conditions may not contain sum or count python functions - these must be used to declare additional columns and sum/count rules.
+                Or passed (row, logic_row) (LogicBank >= 1.34.13) when the condition needs how THIS row changed:
+                logic_row.old_row, logic_row.is_inserted() / is_updated() / is_deleted(),
+                logic_row.are_attributes_changed([...]). Still one line, so prefer it to calling=:
+                    as_condition=lambda row, logic_row: row.status == 'started' or not logic_row.are_attributes_changed([models.Order.notes])
+                (a lock: notes change only while started). old_row values are not dependencies (only row. tokens are).
             calling: function, passed (row, old_row, logic_row) - use INSTEAD OF as_condition when the
-                condition needs old_row (e.g. to compare a before/after value) or logic_row (e.g.
-                logic_row.is_inserted() / is_updated() / is_deleted(), to scope the check to how THIS
-                row was changed). as_condition's lambda receives only `row` - it cannot see old_row or
-                logic_row at all. See "Insert-Only Constraints (Grandfather Clauses)" below for the
+                condition needs more than one statement or a lookup. Before LogicBank 1.34.13, as_condition's lambda
+                received only `row`, so every old_row / is_inserted() check needed calling=; on an older LogicBank,
+                still use calling=. See "Insert-Only Constraints (Grandfather Clauses)" below for the
                 canonical use case.
             ⚠️ If this constraint's condition reads a relationship attribute that an
                 early_row_event set the FK for earlier in the SAME transaction (e.g.
@@ -529,12 +854,34 @@ class Rule:
                 to constraints, not just formulas/row_events.
             error_msg: string, with {row.attribute} replacements
             error_attributes: list of attributes
+            name: the rule's name, unique on the class (eg, "credit_limit_check"); always pass it - see RULE NAMES
+            when_condition: lambda, passed row (LogicBank >= 1.34.09) - a TRANSITION constraint: checked only on the
+                change that makes when_condition True (it was False, or the row is new), not while it stays True,
+                and not when a parent changes. Use it for the checks of an action: "an invoice cannot be completed
+                without a payment method" is
+                    on_completion = lambda row: row.docstatus == 'CO'
+                    Rule.constraint(validate=models.Invoice, when_condition=on_completion,
+                                    as_condition=lambda row: row.paymentmethod_id is not None,
+                                    error_msg="The field payment method is mandatory", name="payment_method_check")
+                NOT a calling= function that tests old_row in every check (`if not _completing(...): return True`).
+                Rows that were completed before the rule existed are not re-checked when they change later.
+                Transition constraints run after the row's other constraints. Same "was False, now True" meaning as
+                after_flush_row_event's when_condition. early_row_event, row_event and commit_row_event take the same
+                when_condition, for what an action does (lock the document on completion):
+                    Rule.early_row_event(on_class=models.Invoice, when_condition=on_completion, calling=_lock_on_completion, name="lock_on_completion")
+                and the function then has no guard of its own.
+                FROM one state TO another (LogicBank >= 1.34.13): pass when_condition (row, logic_row) and write the edge;
+                it is evaluated once and applies when True (the one-argument form sees only the new state):
+                    Rule.constraint(validate=models.Order, when_condition=lambda row, logic_row: logic_row.is_updated() and logic_row.old_row.status == 'review' and row.status == 'submitted',
+                                    as_condition=lambda row: row.approved_by is not None, error_msg="A reviewed Order needs an approver", name="review_needs_approver")
+                The same two-argument form works on the events' when_condition and on after_flush_row_event's if_condition.
 
         """
         if error_attributes is None:
             error_attributes = []
         return Constraint(validate=validate, calling=calling, as_condition=as_condition,
-                          error_attributes=error_attributes, error_msg=error_msg)
+                          error_attributes=error_attributes, error_msg=error_msg, name=name,
+                          when_condition=when_condition)
 
 
     @staticmethod
@@ -558,6 +905,12 @@ class Rule:
 
         Note: not run for rows deleted this transaction. Runs after flush - like
         Rule.after_flush_row_event, must not alter the row.
+
+        WARNING: runs AFTER every commit_row_event. If a commit event calls an outside service
+        (eg, to get a number), that call has been made by the time this refuses the save, and
+        the rollback does not undo it. Tests still pass. In that case use Rule.constraint with
+        collect=True (LogicBank >= 1.36.05, see Rule.constraint), which is checked before commit
+        events. Do not repeat the check in the event.
         """
         if error_attributes is None:
             error_attributes = []
@@ -566,11 +919,57 @@ class Rule:
 
 
     @staticmethod
+    def required(on: object, columns: list, any_of: list = None, when: any = None,
+                 error_msg: str = None, zero_is_empty: list = None, name: str = None, collect: bool = True):
+        """
+        Required fields (LogicBank >= 1.36.00): one rule names EVERY empty column, not just the first.
+        Empty is None or blank text (and 0, for the columns listed in zero_is_empty). when is a plain condition (row, or row and
+        logic_row), checked on every change while it is True, so "required to submit" and "required when the
+        country is US or CA" are each one rule. any_of: at least one of these must be filled. Deletes are skipped.
+        collect defaults to True: with several required rules, the user sees all the missing fields at once.
+
+        Example
+            Prompt
+                To submit, the Declaration needs an entry location and a declared value;
+                a Party needs a postal code when its country is US or CA.
+            Response
+                Rule.required(on=Declaration, columns=[Declaration.entry_location, Declaration.declared_value],
+                              when=lambda row: row.status == 'Submitted')
+                Rule.required(on=Party, columns=[Party.postal_code],
+                              when=lambda row: row.country in ('US', 'CA'))
+
+        Always required, from the first insert: nullable=False in the schema (below). Required at a moment
+        (submit, approve) or under a condition: Rule.required. Never a validation function that lists the gaps.
+        Example: samples/data_modeling/demo_form_validation (logic/logic_discovery/declaration/submit.py)
+        """
+
+
+    @staticmethod
+    def state(column: Column, action: str = None, transitions = None, conditions: dict = None, name: str = None):
+        """
+        Derives a state column from its old value and a requested action; the transitions are rows of a table (LogicBank >= 1.35.00).
+        See "Work in Progress, then Actions" below for the schema, the rows, the buttons and the rules around it.
+
+        Example
+            Rule.state(column=Order.fulfillment_status, action="fulfillment_action", transitions=SysFulfillmentTransition,
+                       conditions={"green": lambda row: row.green_quantity > 10})
+        """
+
+
+    @staticmethod
     def formula(derive: Column,
                 as_expression: Callable = None,
-                no_prune: bool = False):
+                no_prune: bool = False,
+                when_condition: any = None):
         """
         Formulas declare column value, based on current and parent rows
+
+        With when_condition (LogicBank >= 1.35.02) the column is SET ON an event: the formula runs only on the change
+        that makes when_condition True (it was False, or the row is new), and the column keeps its value otherwise.
+        Use it for what happened when something happened: a date stamped, an approver recorded, a value fixed:
+            Rule.formula(derive=Order.date_shipped, as_expression=lambda row: date.today(),
+                         when_condition=lambda row: row.fulfillment_status == 'Shipped')
+        Same when_condition as Rule.constraint and the events: (row), or (row, logic_row) stating the edge itself.
 
         Example
             Prompt
@@ -583,10 +982,11 @@ class Rule:
             derive: <class.attribute> being derived
             as_expression: lambda, passed row (for syntax checking).  All referenced columns must be part of the data model - create columns in the data model as required.  Expressions may not contain sum or count python functions - these must be used to declare additional columns and sum/count rules.
             no_prune: disable pruning (rarely used, default False)
+            when_condition: lambda, (row) or (row, logic_row): set the column only on the change that makes it True
         """
         return Formula(derive=derive,
                        as_expression=as_expression,
-                       no_prune=no_prune)
+                       no_prune=no_prune, when_condition=when_condition)
 
 
     @staticmethod
@@ -612,32 +1012,63 @@ class Rule:
     def after_flush_row_event(on_class: object, calling: Callable = None,
                               if_condition: any = None,
                               when_condition: any = None,
-                              with_args: dict = None):
+                              with_args: dict = None,
+                              name: str = None):
         """
         Events are triggered after database flush for integration (Kafka, etc.)
         
         IMPORTANT: Use this simple pattern - do NOT create custom functions unless absolutely necessary.
-        Use if_condition parameter for conditional logic instead of writing custom event handlers.
+        Use if_condition / when_condition for conditional logic instead of writing custom event handlers.
+
+        CHOOSE THE CONDITION BY WHAT THE REQUIREMENT MEANS:
+            when_condition - fires ONCE, on the transition: the condition was False (or the row is new) and is True now.
+                             Use for "when X becomes true", "once X", "on shipping", "when approved" - the usual intent
+                             for a published message, an email or any one-time side effect.
+            if_condition   - fires on EVERY commit of the row while the condition holds (a notes edit on a shipped
+                             Order fires it again). Use only when each commit really should act.
+            A bare "if X" in a requirement is ambiguous: prefer when_condition for a publish/notify event, and log the
+            choice as a 🔴 ad-lib so the user can confirm the transition reading.
+            "When X is set" is when_condition (`lambda row: row.date_shipped is not None`), with no guard in the
+            function. Do not add "and again when the value changes": re-publishing when a set value changes to
+            another value is a separate requirement, written as such ("when the ship date is set or changed"); only
+            then write a calling= guard comparing old_row, and say so in the docstring.
+            REAL CASE (basic_demo_eai, Nov 2026): "When date_shipped is set" was built as a calling= guard
+            (`old_row is None or row.date_shipped != old_row.date_shipped`) that also re-published on a changed ship
+            date, and flagged 🔴; the sample people copy then taught the guard instead of when_condition.
+            Both lambdas must return a real bool (they are compared with == True / == False).
 
         Example:
             Prompt:
-                Send the Order to Kafka topic 'order_shipping' if the date_shipped is not None
+                Send the Order to Kafka topic 'order_shipping' when the date_shipped is not None
             Response:
                 Rule.after_flush_row_event(on_class=Order, calling=kafka_producer.send_row_to_kafka,
-                               if_condition=lambda row: row.date_shipped is not None,
-                               with_args={"topic": "order_shipping"})
+                               when_condition=lambda row: row.date_shipped is not None,
+                               with_args={"topic": "order_shipping", "deferred": True}, name="shipping_publish")
+            Prompt (the message has a shape, message_formats/order_shipping.json, with a publish mapper):
+                Send the Order to Kafka topic 'order_shipping' when the date_shipped is set, shaped as order_shipping.json
+            Response (no wrapper function: the mapper goes in with_args):
+                Rule.after_flush_row_event(on_class=models.Order, calling=kafka_producer.send_row_to_kafka,
+                               when_condition=lambda row: row.date_shipped is not None,
+                               with_args={"topic": "order_shipping", "mapper": order_shipping, "deferred": True}, name="shipping_publish")
+                # order_shipping: the module in integration/kafka/kafka_publish_discovery/
             Prompt:
                 Send the Product to Kafka topic 'ready_to_ship' if the is_complete is True
             Response:
                 Rule.after_flush_row_event(on_class=Product, calling=kafka_producer.send_row_to_kafka,
                                if_condition=lambda row: row.is_complete is True,
-                               with_args={"topic": "ready_to_ship"})
+                               with_args={"topic": "ready_to_ship", "deferred": True}, name="ready_publish")   # every commit while complete
+            DEFERRED SEND ("deferred": True) is the default for a published message, asked for or not: this event runs
+            before the commit, so an immediate send is lost if Kafka is down, and is out even if the commit fails. Needs a
+            sys_outbox table; see integration/kafka/outbox.py and STEP 2.6 of .github/copilot-instructions.md.
 
         Args:
             on_class: The model class to watch for changes
             calling: Use kafka_producer.send_row_to_kafka for Kafka integration
-            if_condition: Lambda function to specify when the event should trigger
-            with_args: Dictionary with parameters like {"topic": "topic_name"}
+            if_condition: Lambda function; execute calling on every commit while it is True
+            when_condition: Lambda function; execute calling only when it was False (or the row is new) and is now True
+            with_args: Dictionary with parameters like {"topic": "topic_name"}; for send_row_to_kafka, optionally
+                       "mapper" (a kafka_publish_discovery module) for a shaped message, and "deferred": True
+            name: the rule's name, unique on the class (eg, "shipping_publish"); always pass it - see RULE NAMES
         """
 
 
@@ -895,6 +1326,7 @@ flush — it can still reflect the pre-update state (typically `None`), so a dow
 `Rule.formula` that branches on `row.customs_office.some_flag` silently evaluates against
 stale/missing data, even though the FK column itself is correct.
 
+  (These examples show the lookup. For the reasons themselves, use a formula per reason: REASONS, above.)
   ❌ WRONG — relationship attribute read in the same flush that set the FK; not guaranteed fresh:
       def _reasons(row):
           if row.customs_office_id is None:
@@ -918,13 +1350,18 @@ stale/missing data, even though the FK column itself is correct.
               if office is not None and office.clvs_release != 1:
                   reasons.append("not CLVS-designated")
 
+  ⚠️ Scope: only an FK that an EVENT sets in the same transaction. An FK the client sent with the row (a clone's
+  copied_from_id, an Order's customer_id) loads its relationship normally, also on a new row: use the relationship,
+  not session.get. REAL CASE (Dec 2026): a build stretched this warning to a clone and wrote
+  `session.get(..., row.CLONED_FROM_OID)` ("the relationship is not loaded on a pending row"); `row.CLONED_FROM_O` worked.
+
   This applies anywhere a `calling=` function or `early_row_event` reads a parent row through
   a relationship attribute that was populated earlier in the same transaction — prefer a direct
   `session.query(...).get(fk_value)` over `row.<relationship_name>` whenever the FK was just set.
 
 ALSO APPLIES inside row_event / calling= functions:
-  A row_event that checks a child-row condition as part of a multi-condition evaluation
-  (e.g. a reasons-list) is still subject to the same rule. The count column feeds the
+  A row_event that checks a child-row condition as part of a multi-condition evaluation is
+  still subject to the same rule (and if it only builds reasons, it should be formulas: REASONS, above). The count column feeds the
   event; it does not replace it.
 
   ❌ WRONG — session.query() inside a row_event; goes stale when child rows change:
@@ -945,6 +1382,17 @@ ALSO APPLIES inside row_event / calling= functions:
 
   The event is now reactive: inserting or updating a ShipmentCommodity re-fires the count,
   which re-fires the row_event, keeping eligibility current on every write path.
+
+CRITICAL — "THE PARENT MUST EXIST" IS BUILT IN: never write a constraint for it.
+  On every insert and update, LogicBank checks that each non-null foreign key points to an existing parent row (one
+  inserted earlier in the same transaction counts). If not, it raises ConstraintException "Missing Parent: <relationship>"
+  (eg "Missing Parent: customer") before any of your rules run. So a requirement like "an order's customer must exist" or
+  "reject an item whose product is not found" needs no rule:
+    - a Rule.constraint for it can never fire (the built-in check rejects first); do not write one
+    - the message is LogicBank's, not the requirement's wording: if the legacy message text matters to a client, log it
+      as a 🔴 ad-lib
+    - a NULL foreign key is not checked: "an order must have a customer" (required) is NOT NULL in the schema
+  Contrast the next section: a parent that EXISTS but is in the wrong state ("must be active") does need a constraint.
 
 CRITICAL — A "MISSING LOOKUP" NULL-GUARD MUST NOT SILENTLY PASS A CONSTRAINT:
   A common defensive pattern is to guard a constraint condition against a not-yet-set or
@@ -1026,9 +1474,9 @@ WHY A PLAIN Rule.constraint(as_condition=...) ON THE CHILD FAILS HERE:
   fails the very FIRST time a past-due letter is added to a customer who
   already has orders — every one of that customer's pre-existing orders gets
   re-checked and rejected in the same transaction, even though none of them
-  were touched. `as_condition`'s lambda only receives `row` — it has no way
+  were touched. A one-argument `as_condition` lambda receives only `row` — it has no way
   to tell "this row is being freshly inserted right now" from "this row is
-  being re-validated because a parent aggregate changed."
+  being re-validated because a parent aggregate changed." (The two-argument form, below, can.)
 
 ✅ CORRECT — put the constraint on the PARENT, gated on the CHILD COUNT INCREASING:
   Do not try to detect "is this child row new" on the child at all. Instead,
@@ -1074,16 +1522,14 @@ WHY A PLAIN Rule.constraint(as_condition=...) ON THE CHILD FAILS HERE:
 WHEN YOU DO NEED is_inserted()/is_updated()/is_deleted() INSIDE A CONSTRAINT:
   Some requirements genuinely need to know how THIS row (not a count) was
   changed — e.g. "a new row must satisfy X, but an update to an existing row
-  is exempt." For those, use Rule.constraint(calling=...) directly on the
-  row in question — `calling=` is the only constraint form with logic_row
-  access, so it's the only form that can call logic_row.is_inserted():
+  is exempt." For those, give the constraint's as_condition a second argument, logic_row
+  (LogicBank >= 1.34.13):
 
-      def _new_rows_must_be_pre_approved(row, old_row, logic_row):
-          """Constraint: newly-inserted rows must be pre-approved; existing rows are grandfathered."""
-          return not (logic_row.is_inserted() and not row.pre_approved)
+      Rule.constraint(validate=models.SomeClass,
+                      as_condition=lambda row, logic_row: not (logic_row.is_inserted() and not row.pre_approved),
+                      error_msg="New rows must be pre-approved", name="new_rows_pre_approved")
 
-      Rule.constraint(validate=models.SomeClass, calling=_new_rows_must_be_pre_approved,
-                      error_msg="New rows must be pre-approved")
+  On an older LogicBank, a calling=(row, old_row, logic_row) function does the same.
 
   NOTE: which rows get re-validated on commit is not limited to rows the
   caller directly touched. It's every row SQLAlchemy marks dirty/new/deleted,
@@ -1163,6 +1609,7 @@ Formulas can reference parent values in 2 versions - choose formula vs copy base
     DEFAULT: Use Rule.copy unless you have a specific reason for live propagation.
         Rule.copy is the safer default: wrong choice is visible (stale value) and correctable.
         Rule.formula as wrong default silently re-derives historical records when reference data changes — a data integrity risk.
+        A caller can change a copied value later: for a price, rate or limit, add the constraint in "Guard a copied price".
 
     Design guidance - choose based on intent:
         DEFAULT (ambiguous prompt)              → Rule.copy   (snapshot, safe default)
@@ -1211,9 +1658,16 @@ CRITICAL — child_role_name REQUIRED when 2+ relationships connect the same par
     cannot infer which relationship to follow — you MUST pass child_role_name to disambiguate.
     Omitting it raises "Ambiguous Relationship" at rule-declaration time (fail-fast, not silent).
 
-    child_role_name is the SQLAlchemy relationship attribute name on the CHILD class (not the
-    parent), e.g. "works_for_dept" or "on_loan_dept" — whatever the relationship() is named in
-    the child's model class.
+    child_role_name names the relationship to follow, in either form (LogicBank >= 1.34.10):
+    the child's relationship attribute ("works_for_dept", as named in the child's model class) or
+    the parent's collection of children ("EmployeeWorksForList", the child relationship's
+    back_populates). An unknown name stops the server at startup.
+    ⚠️ Before 1.34.10, Rule.sum/Rule.count matched ONLY the parent's collection name: the child's
+    name was accepted but never matched, and the sum or count was silently never adjusted (stuck at
+    its stored value, no error). Rule.copy took the child's name. On an older LogicBank, use the
+    collection name for sum/count. REAL CASE (an ERP modernization, Nov 2026): a build following
+    the earlier wording of this section found the sum never adjusted and switched to the collection
+    name.
 
     Example — Department <-> Employee via two distinct relationships:
         Prompt:
@@ -1266,8 +1720,57 @@ Required (must-have) related parent constraints require an update to the data mo
     Prompt: Each Item must have a valid entry in the Product table.
     Response: product_id = Column(ForeignKey('product.id'), nullable=False)
 
+Required at a moment, or under a condition, is NOT nullable=False (the row is saved before it is complete):
+    Prompt: To submit, the Declaration needs an entry location
+    Response: Rule.required(on=Declaration, columns=[Declaration.entry_location], when=lambda row: row.status == 'Submitted')
+
+Required on the CHILD rows at a parent's action ("to Submit, every Line needs an origin country"):
+    Default: a Rule.count of the lines missing it on the parent, and a constraint (count == 0) gated on the action.
+        Submit then reads one count, already adjusted as lines were edited.
+    Only when the requirement says the user must see WHICH line: Rule.required on the child, gated on the parent's state:
+        Rule.required(on=DeclarationLine, columns=[DeclarationLine.origin_country], when=lambda row: row.declaration.status == 'Submitted')
+        The parent's change re-checks every line (costlier at Submit), and each message names its line.
+    ⚠️ Never gate a child check on the parent with when_condition: a parent's change is not a transition of the child,
+        so LogicBank skips it on that cascade and the check silently never runs. Use when= (Rule.required) or as_condition.
+
+FORM PATTERNS AND LogicRow HELPERS (LogicBank >= 1.36.00; example: samples/data_modeling/demo_form_validation):
+  Legacy form code is full of these. Each is one line here; never port the loop.
+
+  | The legacy code does | Use |
+  |---|---|
+  | "if the new value is blank, keep the old one", field by field | RuleExtension.keep_old_if_empty(on=Declaration, columns=[...], zero_is_empty=[...]): an early event, so the other rules see the restored values. A user can then no longer clear those fields: record a 🔴 ad-lib. |
+  | checks each required field, collects the missing ones, reports them together | Rule.required (above); other checks: Rule.constraint(..., collect=True) |
+  | "if any of these columns changed" | logic_row.are_attributes_changed([Declaration.status, Declaration.declared_value]) |
+  | copies the like-named fields from one row to another | target_logic_row.set_same_named_attributes(logic_row) |
+  | inserts a related row (audit, history) | new_row = logic_row.new_logic_row(DeclarationAudit); new_row.link(to_parent=logic_row); new_row.insert(reason="...") — the rules run on it. A plain audit row: RuleExtension.copy_row(copy_from=, copy_to=, copy_when=, initialize_target=lambda target, source: setattr(target.row, "old_status", source.old_row.status)) — old values through initialize_target (LogicBank >= 1.36.01); values from the audit row's other parents by Rule.copy, never a formula (logic_bank_patterns.md, PATTERN 3c) |
+  | clones a parent and its children | (1) a foreign key to the same table, eg copied_from_id (Phase 1; it gives row.copied_from_); (2) cloning is an ordinary insert setting it (POST the new row; no clone endpoint); then
+  |   | Rule.row_event(on_class=Declaration, calling=clone, when_condition=lambda row: row.copied_from_id is not None), and in it: if logic_row.nest_level == 0: logic_row.copy_children(copy_from=row.copied_from_, which_children=["DeclarationLineList", "PartyList"]). Use the relationship (row.copied_from_), not session.get: the client set the FK, so it is loaded. The copies run their own rules (totals adjust). Example: nw logic/logic_discovery/order_clone/clone_order.py |
+  | which of these are empty | logic_row.missing([...]) returns their names (for a constraint's message) |
+
+CRITICAL — AN EVENT THAT ONLY SETS COLUMNS IS A FORMULA WITH when_condition (LogicBank >= 1.35.02):
+  "Record the ship date when the Order ships", "record who approved it, and when", "stamp the submit time", "fix the
+  discount on approval" all set a column at a moment. Write one formula per column, not an event:
+
+    ❌ WRONG — an event whose body only assigns columns (the reader must open it to learn what it derives):
+        def _approve_discount(row, old_row, logic_row):
+            row.approved_by = Security.current_user_name()
+            row.date_approved = datetime.now()
+        Rule.early_row_event(on_class=models.Order, calling=_approve_discount, when_condition=lambda row: row.fulfillment_action == 'approve_discount')
+
+    ✅ CORRECT — the column is named on the rule, and it reads like the requirement:
+        approving = lambda row: row.fulfillment_action == 'approve_discount'
+        Rule.formula(derive=models.Order.approved_by, as_expression=lambda row: Security.current_user_name(), when_condition=approving)
+        Rule.formula(derive=models.Order.date_approved, as_expression=lambda row: datetime.now(), when_condition=approving)
+
+  Why: derive= names the column (the diagram, the report and the lineage show it as derived, "set on" its condition),
+  a second rule deriving it stops the server (Duplicate Derivation; two events setting it are not detected), and
+  there is no function or docstring to read. The value is kept until the condition becomes True again (a snapshot,
+  like Rule.copy): it is not re-derived when its inputs change later.
+  Events stay for what a formula cannot do: insert or delete rows, publish a message, call a service or an AI,
+  set a foreign key before a count reads it (early_row_event).
+
 CRITICAL: For event handling (Kafka integration, etc.), do NOT create custom event functions.
-Use Rule.after_flush_row_event with if_condition parameter instead.
+Use Rule.after_flush_row_event with the when_condition (once, on the transition) or if_condition (every commit) parameter instead.
 
 WRONG (do not do this):
     def my_custom_kafka_function(row, old_row, logic_row):
@@ -1275,6 +1778,499 @@ WRONG (do not do this):
     Rule.commit_row_event(on_class=Order, calling=my_custom_kafka_function)
 
 RIGHT (do this instead): see Rule.after_flush_row_event example above.
+
+=============================================================================
+📒 Running Balances (stock on hand, credit used, account balance) — a LEDGER, summed
+=============================================================================
+
+DETECTION: a stored quantity or amount that other things move up and down: "units in stock decrease when an order
+ships", "credit used increases when an invoice is completed", "the account balance". Legacy code moves these
+incrementally (`UPDATE stock SET qty = qty - :shipped`), often from several places.
+
+Read it as a LEDGER: the balance is the sum of a table of MOVEMENT rows, one row per change (a shipment, a receipt,
+a completed invoice, an adjustment). Declare it as a Rule.sum over that table; never set it directly, and never move
+it with an event that adds or subtracts.
+
+    Rule.sum(derive=models.Product.qty_on_hand, as_sum_of=models.MaterialTransaction.movement_qty)
+
+A RESET is a movement too: a physical count posts an ADJUSTMENT row for counted − book quantity, and an opening
+balance posts one row for the starting quantity. Take the book quantity when the count is POSTED (stock may move
+between counting and posting), with a snapshot of the balance:
+
+    # CountLine: counted_qty entered by the user; book_qty and movement written when the count is posted
+    Rule.formula(derive=models.CountLine.adjustment_qty, as_expression=lambda row: D(row.counted_qty) - D(row.book_qty))
+    # an event on posting the count: sets book_qty from the product's qty_on_hand, then inserts a MaterialTransaction
+    # for adjustment_qty (logic_row.new_logic_row(models.MaterialTransaction), set its columns, .insert(): the same
+    # form as Recipe B of logic_bank_patterns.md PATTERN 3c)
+
+Why a ledger, not an adjusting event: the sum is right on every path (insert, delete, correct a quantity, move a row
+to another product), the balance can always be rebuilt from the rows, and the adjustment row is the audit record
+(who counted, when, what the books said). An event that adds and subtracts must handle each path itself, and a
+direct `SET qty = :counted` loses the history.
+
+If the requirement names no movement table (only "stock decreases when shipped"), the movements are the rows that
+already exist (order lines shipped, invoice lines completed) when they are the only writers; otherwise add a movement
+table to the DDL and log the choice in ad-libs. REAL CASE (an ERP modernization, Nov 2026): customer credit used,
+moved incrementally by invoice completion, reactivation and payments in the legacy, was rebuilt as a sum over the
+customers' completed invoices' outstanding amounts, and every scenario passed.
+
+=============================================================================
+🚦 Work in Progress, then Actions (Ready Flag → States: Rule.state)
+=============================================================================
+
+DETECTION: a document is edited over several transactions, then an action makes it count: "when the order is
+ready", checkout, submit, complete, approve, post, cancel. Often buttons ("actions") change it through named states
+("Started, Submitted, Shipped"), and their availability depends on the state ("Submit is disabled until ...").
+
+TWO SIZES:
+- **A ready flag** (two states, no buttons named): a boolean column, and rules gated on it (table below). No Rule.state.
+- **States changed by actions** (named states, buttons, or a next state that depends on the data): `Rule.state`
+  (LogicBank >= 1.35.00). WORDING, in comments, docstrings and docs: say "transitions" (a row) and "the action changes
+  the state"; never "moves" (Rule.state derives the state column; the rows are its transitions).
+  The transitions are DATA, not code: do not write dicts of allowed transitions, an event per
+  button, or "transition allowed" constraints.
+
+**1. Schema** (DDL, then rebuild-from-database): per state column, a state table and a transition table. The
+transition rows reference the state table twice, so they read as names and cannot name a state that does not exist.
+Name them `sys_<column>_state` and `sys_<column>_transition`, like `sys_config`: they are configuration (policy the
+business edits as data, not transactions), and the `sys_` prefix groups them at the end of the Admin App menu.
+
+    CREATE TABLE sys_fulfillment_state (name TEXT PRIMARY KEY);
+    CREATE TABLE sys_fulfillment_transition (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        from_state TEXT REFERENCES sys_fulfillment_state(name),  -- NULL: the initial state of a new row
+        action TEXT,                                             -- NULL: a change made by setting the state directly
+        to_state TEXT NOT NULL REFERENCES sys_fulfillment_state(name),
+        condition TEXT);                                         -- NULL, or the name of a routing condition
+    -- the document's state column is a FOREIGN KEY to the state table (a lookup in the Admin App; no bad states):
+    --   fulfillment_status TEXT DEFAULT 'Started' REFERENCES sys_fulfillment_state(name)
+    -- SQLite cannot add a foreign key to an existing column: recreate the table (create new with the FK, copy, drop,
+    -- rename), then rebuild-from-database. New tables: declare it in the CREATE TABLE.
+
+**2. Transition rows** (seed them with the DDL): one row per transition. Several rows for one (from, action) ROUTE it.
+
+    from_state       action            to_state         condition
+    NULL             NULL              Started                       -- a new Order is Started
+    Started          submit            Discount Review  green        -- routed: taken when "green" holds
+    Started          submit            Submitted                     --         otherwise this one
+    Discount Review  approve_discount  Submitted
+    Discount Review  reject_discount   Submitted
+    Submitted        ship              Shipped
+    Started          cancel            Cancelled                     -- (and from Discount Review, Submitted)
+
+**2a. Transitions given as a Mermaid state diagram.** Requirements may give the transitions as a Mermaid
+`stateDiagram` (or `stateDiagram-v2`), instead of or beside sentences. Then the diagram IS the transition list:
+
+    [*] --> Started                        ->  NULL, NULL, Started          (the initial state)
+    Started --> DR: submit [green]         ->  Started, submit, Discount Review, green
+    Started --> Submitted: submit          ->  Started, submit, Submitted   (no condition: the default route)
+    state "Discount Review" as DR          ->  the state's name is the quoted text, not the alias
+
+- Every arrow becomes exactly one transition row, and every state one state row. An arrow label is `action` or
+  `action [condition]`; an arrow with no label is a direct change (action NULL).
+- A condition in a diagram is only a NAME. Its meaning comes from the requirement text ("green: more than 10 units of
+  green Products"). A condition the text does not define: implement your best reading and flag it 🔴 in ad-libs.
+- Sentences and diagram both given: they must agree. A transition in one and not the other is a 🔴 in ad-libs (say
+  which you built); never drop one silently.
+- What an action DOES (record the time, check Paid, who may do it) is still in the text; a diagram carries only the
+  arrows. After the build, the traceability report draws the diagram from the rows: compare it with the one given.
+
+**3. The rule**: one per state column, with this comment above it (a reader sees row.fulfillment_action in the rules
+and cannot tell it is the button, not a column):
+
+    # Rule.state derives fulfillment_status from the transition rows of SysFulfillmentTransition.
+    # fulfillment_action is the button pressed ('submit', 'approve_discount', ...): not a column. The Order's action
+    # methods set it (or a PATCH of it), the rules below read it in the same transaction, and it is cleared after.
+    Rule.state(column=models.Order.fulfillment_status, action="fulfillment_action", transitions=models.SysFulfillmentTransition,
+               conditions={"green": lambda row: row.green_quantity > models.SysConfig.current().discount_review_quantity})
+
+- `action=` names a TRANSIENT attribute that Rule.state adds to the class; a button sets it. Not a column: never add
+  an action column. Two state columns get two attributes (fulfillment_action, payment_action), so action names may repeat.
+- A condition CHOOSES between the rows of a requested action; it never changes the state by itself (green_quantity
+  passing 10 with no action does nothing). The row names the condition; conditions= defines it (a lambda, row or
+  row and logic_row). Rates and thresholds come from SysConfig, as everywhere.
+- Enforced on every path: a new row starts in an initial state (set if not given); an action needs a row from the
+  current state; setting the state column directly needs a row with no action (none: always rejected, which is right
+  for most documents).
+- Other writers that set the state column directly (processes not yet built as actions, a batch job, a legacy screen)
+  are NOT a reason to skip Rule.state. Add a row with no action for each move they make (eg `Y | (none) | N` for a
+  delete), and use Rule.state. A direct move is then allowed only where that row exists. Never allow every move
+  directly: the action-gated checks (eg "manager only" on approve) would be bypassed by setting the state.
+
+**4. What an action does: your rules, gated on the state (Edge) or on the action.** Rule.state changes the state; the
+requirement's checks and side effects stay ordinary rules:
+
+| | Level: what holds IN a state | Edge: what happens on ENTERING a state |
+|---|---|---|
+| Form | `where=lambda row: row.ready` on a sum or count; a lock (below) | `when_condition=lambda row: row.fulfillment_status == 'Shipped'` on a constraint, a formula (sets a column) or an event (publish) |
+| Checked | on every change while the row is in the state | once, on the change into the state |
+| Use for | what counts in the state; what must stay true in it | the checks of reaching it (constraint: must be Paid), the columns it sets (formula: date_shipped), messages (event: publish) |
+
+When two actions share from and to (approve and reject both go Discount Review → Submitted), gate on the ACTION, which
+the row's rules can read in the same transaction:
+
+    Rule.constraint(validate=models.Order, when_condition=lambda row: row.fulfillment_action in ('approve_discount', 'reject_discount'),
+                    as_condition=lambda row: Security.current_user_has_role('manager'), error_msg="Only a manager may approve or reject a discount", name="discount_decision_by_manager")
+    approving = lambda row: row.fulfillment_action == 'approve_discount'
+    Rule.formula(derive=models.Order.approved_by, as_expression=lambda row: Security.current_user_name(), when_condition=approving)
+    Rule.formula(derive=models.Order.date_approved, as_expression=lambda row: datetime.now(), when_condition=approving)
+    Rule.formula(derive=models.Order.discount_percent, as_expression=lambda row: models.SysConfig.current().green_discount_percent, when_condition=approving)
+    # SysConfig.current() with no session uses the request's session (customize_models.py), so a lambda can read a setting
+
+What an action SETS is a formula with when_condition (one per column), never an event that assigns columns (see "AN
+EVENT THAT ONLY SETS COLUMNS"). An action's values feed the rules: approve sets a discount percent, and the Item
+amounts, totals and balance re-derive.
+
+**Guard what an action sets.** A formula with when_condition keeps its value between actions, so a user can PATCH the
+column directly (a discount with no approval). One constraint per such column: it changes only on its action.
+
+    Rule.constraint(validate=models.Order, as_condition=lambda row, logic_row: row.fulfillment_action == 'approve_discount' or (not row.discount_percent if logic_row.is_inserted() else not logic_row.are_attributes_changed([models.Order.discount_percent])),
+                    error_msg="Order {row.id}: the discount is set only by Approve Discount", name="discount_by_approval")
+
+Other derived columns need no guard (LogicBank 1.36.04+): a caller's change to a sum, a count or a formula is **ignored**,
+with no error, and the logic log says "Ignored - client changes to derived attributes". Do not write a constraint or an
+event for them, and do not set them in service code: change what they derive from. Three kinds stay open to callers, since
+the value may be meant; when one carries money or policy, guard it as above:
+
+- a formula with a `when_condition`;
+- a formula that reads its own column (`row.language or 'en'`);
+- `Rule.copy` (eg, a user edits the address copied from the Customer; but also a price copied from the Product).
+
+**Guard a copied price.** When the copied value is a price, a rate or a limit, add one constraint, unless the requirements say
+users may override it (then none, and list it in ad-libs.md). Otherwise a PATCH of `unit_price` to 1 is accepted, the amount and
+balance follow it, and the credit limit is dodged:
+
+    Rule.copy(derive=models.Item.unit_price, from_parent=models.Product.unit_price)
+    Rule.constraint(validate=models.Item, as_condition=lambda row, logic_row: not logic_row.are_attributes_changed([models.Item.unit_price]) or logic_row.are_attributes_changed([models.Item.product_id]),
+                    error_msg="Item unit_price comes from the Product: it cannot be changed directly", name="unit_price_from_product")
+
+The second half lets a change of Product re-copy the price. Inserts need nothing: the copy replaces what the caller sent.
+Copied addresses, names and descriptions get no such constraint.
+
+**`old_row` is None on a delete**, and constraints run on deletes too. `logic_row.is_inserted() or logic_row.old_row.x ...` therefore
+fails every delete with a 500. Prefer `are_attributes_changed` (empty on inserts and deletes), or start with
+`not logic_row.is_updated() or ...`. Include a delete in the tests of any rule that reads `old_row`.
+
+Test a guard with a scenario that PATCHes the column and expects a rejection; test a sum, count or formula by expecting the
+value to be unchanged (the PATCH itself answers 200).
+
+**The lock** ("once Submitted, it cannot be changed except by these actions") is one constraint per table, naming the
+columns a user edits (the actions change other columns, so they pass):
+
+    Rule.constraint(validate=models.Order, as_condition=lambda row, logic_row: logic_row.is_inserted() or (row if logic_row.is_deleted() else logic_row.old_row).fulfillment_status == 'Started' or logic_row.is_updated() and not logic_row.are_attributes_changed([models.Order.notes, models.Order.customer_id, models.Order.item_count]), error_msg="Order {row.id} is {row.fulfillment_status}: it can be changed only by its actions", name="order_locked")
+
+A locked Order cannot be deleted either; a Started one can.
+
+⚠️ A CHILD's lock must be gated on the child's own change (`not logic_row.is_inserted() and not
+logic_row.are_attributes_changed([...])`), never on the parent's state alone: a level constraint on the child that reads
+the parent's state is re-checked on every child when the state changes, and so rejects the very action.
+
+**5. The buttons and the API** (two files, not rules). An action reaches the rule two ways, both in
+`database/customize_models.py`; write both:
+- **The action attribute, exposed:** `PATCH /api/Order/<id>` with `{"fulfillment_action": "submit"}`, alone or with other
+  edits in the same transaction. Rule.state installs a plain attribute, which SAFRS does not publish (a PATCH of it is
+  silently ignored: 200, nothing changes). Define it first, as a `@jsonapi_attr`; Rule.state then uses yours. Keep its
+  contract: the value lives in `self.__dict__["_<action>"]` (LogicBank clears it after the flush), and setting it marks
+  the state column changed:
+
+      from safrs import jsonapi_attr
+      from sqlalchemy.orm.attributes import flag_modified
+
+      def _action_attribute(on_class, action: str, state_column: str):
+          """Order action attribute: what a button sets, as a writable API attribute (PATCH)."""
+          private = f"_{action}"
+
+          def getter(self):
+              return self.__dict__.get(private) if isinstance(self, on_class) else None
+
+          def setter(self, value):
+              self.__dict__[private] = value or None
+              if value:
+                  getattr(self, state_column)                # load it (a committed row is expired), so it can be flagged
+                  flag_modified(self, state_column)          # an action alone is an UPDATE, so the rules run
+
+          setattr(on_class, action, jsonapi_attr(getter).setter(setter))
+
+      _action_attribute(models.Order, "fulfillment_action", "fulfillment_status")
+
+- **A method per action** (the button, named in Swagger and to MCP): one `@jsonapi_rpc` method,
+  `POST /api/Order/<id>/<action>`, that sets the attribute and commits (a factory keeps it short):
+
+      import safrs
+      from safrs import jsonapi_rpc
+
+      def _order_action(method_name: str, attribute: str):
+          """Order action method factory: the button, as an API operation (POST /api/Order/<id>/<method_name>)."""
+          @jsonapi_rpc(http_methods=["POST"])
+          def order_action(self, *args, **kwargs):
+              setattr(self, attribute, method_name)
+              safrs.DB.session.commit()
+              return {"result": f"{method_name}: done"}
+          order_action.__name__ = method_name
+          order_action.__doc__ = f"Order action {method_name}: sets Order.{attribute}; Rule.state changes the state."
+          setattr(models.Order, method_name, order_action)
+
+      for _name in ("submit", "approve_discount", "reject_discount", "ship", "cancel"):
+          _order_action(_name, "fulfillment_action")
+
+- `ui/admin/admin.yaml` (Admin App 0.2.0): an `actions:` list under the resource, a button per action, shown in the
+  states its transitions start from. Quote show_when (YAML reads an unquoted `[...]` as a list):
+
+      Order:
+        actions:
+        - name: submit                 # the method name
+          label: Submit
+          show_when: 'record["fulfillment_status"] == "Started"'
+        - name: cancel
+          label: Cancel
+          show_when: '["Started", "Discount Review", "Submitted"].includes(record["fulfillment_status"])'
+
+  Also label the transition table's two state columns, which the Admin App otherwise heads with the state table's
+  name twice ("SysFulfillmentState", "SysFulfillmentState"): under `SysFulfillmentTransition:` (and each other transition
+  table), `- name: from_state` gets `label: from state`, and `- name: to_state` gets `label: to state`.
+
+  A check across states can hide a button too (Invoice: `... && record["fulfillment_status"] == "Submitted"`), but the
+  rule is what enforces it.
+
+- **Simpler: a button that sets a column** (Admin App 0.3.0), for a ready flag or any one-column change, with no
+  server method. The Admin App sends a PATCH of just these values, and the rules run as on any update:
+
+      Order:
+        actions:
+        - name: make_ready
+          label: Make Ready
+          set: {Ready: true}
+          show_when: 'record["Ready"] != true'
+
+  For Rule.state, set the action attribute this way (`set: {fulfillment_action: submit}`, with the attribute
+  exposed as above), or use the method.
+
+A rejected action, on either path, is a 400 with the rule's reason (LogicBank >= 1.35.01).
+
+**A message that requests an action** (Kafka, a partner, an authority, a carrier) may arrive when the action does not
+apply: early, late, or twice. Do not let Rule.state reject it, which would lose the message. Ask first with
+`Rule.state_allows(row, column, action)` (LogicBank >= 1.36.01): it returns the state the action would change the row to,
+or None, using the same transitions and conditions as the Rule.state, and changes nothing. Keep the message either way,
+and record why it was ignored. Never query the transition table yourself (it misses the conditions, and drifts).
+
+    to_state = Rule.state_allows(order, models.Order.fulfillment_status, "ship")    # "Shipped", or None
+    if to_state:
+        order_logic_row = logic_row.user_row_update(row=order, ins_upd_dlt="upd")
+        order.fulfillment_action = "ship"
+        order_logic_row.update(reason="warehouse message")
+    else:
+        row.ignored_reason = f"Order is {order.fulfillment_status}: ship does not apply"
+
+A user's button does not ask: the rejection, with its reason, is what the user needs. Use state_allows for messages
+only, not as a check before every action.
+
+The Requirements Traceability Report draws each state column as a state diagram from the rule and its rows.
+
+Make an action's availability a derived value when the reasons matter to the user: a formula per reason ("agency
+data required") and a block-reason column that joins them (REASONS, above), checked by a constraint with `when_condition` on the action.
+
+Legacy code usually has one procedure per button (an action code passed to a service). Rebuilding it as Rule.state is a
+design change: log it as an ad-lib. Keep procedural only what is not a change of state: replacing a document's lines
+(the client sends the rows), deleting the document, a lock committed in its own transaction.
+
+Derivations that do not depend on the action (totals, flags, the block reason) are NOT gated on the state: they stay
+current while the document is in progress, so the screen can show them before the user acts.
+
+=============================================================================
+🔁 Running Streaks (Consecutive Counts) — NOT Rule.count
+=============================================================================
+
+DETECTION: a derived column named `consecutive_*`, `streak_*`, `*_in_a_row`, or similar —
+even if the REQUIREMENT'S OWN TEXT describes it with the word "count" or literally as
+`count(...)`. Do not trust that wording. Ask instead: can a child row ever transition OUT of
+the qualifying state, or is each row an immutable historical fact (once "absent," a class
+attendance record never becomes "not absent")? If each row is immutable, a plain `Rule.count`
+over a `where=` filter can only ever grow — it has no way to reset when a non-qualifying row
+appears in between. That is a lifetime total, not a streak, regardless of what the requirement
+calls it.
+
+❌ WRONG — matches the requirement's own "count(...)" phrasing, but is a cumulative total that
+never resets and never decreases. A patient absent twice years ago, who has attended every
+class since, still reads consecutive_absences >= 2 today:
+    Rule.count(derive=Patient.consecutive_absences, as_count_of=Attendance,
+               where=lambda row: row.status == 'absent')
+
+WHY NOT Rule.formula either: a formula is a pure function of the CURRENT row's own/parent
+attributes — it has no way to reference "my own prior derived value" as an input to computing
+its next value. A streak needs a fold/accumulator: `next_state = f(prior_state, this_event)`.
+None of the five documented rule types encode "read my own current value, then update myself
+based on it plus the new child" — this requires a purpose-built pattern, not a rule type choice.
+
+✅ CORRECT SHAPE — two parent columns + one child-side early_row_event, functioning as the
+fold/accumulator a streak actually is:
+    Patient.consecutive_missed_last   # bool: did the most recent child qualify?
+    Patient.consecutive_missed_count  # int: current streak length
+
+    def _update_absence_streak(row, old_row, logic_row):
+        """Attendance event: extends or resets Patient.consecutive_missed_count based on
+        whether this attendance qualifies (absent) and whether the prior one did too - a
+        fold/accumulator, NOT a Rule.count (see 'Running Streaks' above)."""
+        patient = row.patient
+        qualifies = (row.status == 'absent')
+        if qualifies and patient.consecutive_missed_last:
+            patient.consecutive_missed_count = (patient.consecutive_missed_count or 0) + 1
+        elif qualifies:
+            patient.consecutive_missed_count = 1
+        else:
+            patient.consecutive_missed_count = 0
+        patient.consecutive_missed_last = qualifies
+
+    Rule.early_row_event(on_class=Attendance, calling=_update_absence_streak)
+
+Note the accumulator shape generalizes to ANY "consecutive/streak" requirement, not just
+absences: `consecutive_missed_last` is the carried state (was the prior child a "hit"), and
+`consecutive_missed_count` is the running total that survives only hit-after-hit — a single
+non-qualifying row anywhere in the sequence collapses it back to 0.
+
+⚠️ CAVEAT — relationship-freshness risk: this pattern reads `patient.consecutive_missed_last`
+through the SQLAlchemy relationship inside an early_row_event on the child. See "after an
+early_row_event sets an FK column, do NOT read the FK's relationship attribute" earlier in this
+file for the general risk (a relationship attribute set earlier in the same flush is not
+guaranteed fresh) — verify this pattern's actual behavior with a real insert/commit/re-read
+test before trusting it in production logic; do not assume it from this write-up alone.
+
+=============================================================================
+⬆️ Latest Child — the child pushes its values to the parent
+=============================================================================
+
+"A Customer shows its last payment date and amount"; "the Shipment shows its latest status". No rule type picks one row
+from a list. Do not loop over the children, or query for the latest, in the parent's logic: when a child is inserted, its
+event pushes the values to the parent, and the last one wins. The parent's own rules then run on them.
+
+    def push_last_payment(row, old_row, logic_row):
+        """Payment event: a new Payment that is the latest becomes the Customer's last payment."""
+        customer = logic_row.user_row_update(row=row.customer, ins_upd_dlt="upd")
+        customer.row.last_payment_date, customer.row.last_payment_amount = row.payment_date, row.amount
+        customer.update(reason="last payment")
+
+    Rule.row_event(on_class=Payment, calling=push_last_payment,
+                   when_condition=lambda row, logic_row: logic_row.is_inserted() and row.customer is not None
+                   and (row.customer.last_payment_date is None or row.payment_date >= row.customer.last_payment_date))
+
+The date test keeps a backdated Payment from winning. Without it, "last" means last entered.
+
+Use it only when BOTH hold; else choose from the list, in an event, at the moment the choice is needed:
+  - the choice depends only on the child row (and what the parent already holds). If it also depends on other data that can
+    change later ("the contact for the Order's only product line"), the pushed value goes stale;
+  - children are rarely updated or deleted. Deleting the latest leaves its values on the parent.
+
+A NAMED INTERMEDIATE VALUE IS A COLUMN. When code looks up or computes a value a business user would recognize (a contact's
+type text, "the customer uses their own number"), give it a column and a formula, not a helper function: it is then
+visible, traced and tested, and every reader uses the same one. A value that is only a step of a calculation needs no column.
+
+=============================================================================
+🚫 Absence of an Event — No Rule Can Fire on a Row That Never Arrives
+=============================================================================
+
+FIRST, TELL THE TWO CASES APART (Dec 2026):
+  - A DEADLINE ON A ROW THAT EXISTS ("if the task is not decided by its Respond By date, escalate";
+    "an unpaid order is past due 30 days after it ships"): the row is there, with a date. This is
+    the Deadline pattern, NOT blocked: a date column, a DeadlineTimer in timers/ that requests an
+    action when the date passes, and an event that handles it. See tasks_and_timers.md, section 2.
+  - A ROW THAT IS EXPECTED BUT NEVER WRITTEN (a no-show: no Attendance row at all): the rest of this
+    section applies, unchanged. A timer over the row that does exist (the class, its end time) is
+    one of the options to list for the user; do not choose it unasked.
+
+THE UNDERLYING FACT: every LogicBank rule type — Rule.sum, Rule.count, Rule.formula,
+Rule.constraint, Rule.row_event, Rule.early_row_event, Rule.commit_row_event,
+Rule.after_flush_row_event — fires only in reaction to a row being inserted, updated, or
+deleted. There is no rule type, and no mechanism in the DSL, that fires on a row FAILING to
+arrive by some deadline. This is not a missing feature to work around with a cleverer rule —
+it is structural: rules react to writes, and "nothing was written" produces no event of any
+kind for any rule to react to.
+
+DETECTION: any requirement phrased as "no-show," "absent," "missed deadline," "failed to
+respond," "did not renew," or any condition defined by the NON-occurrence of an expected row
+within a time window. For each such clause, ask explicitly: "does this depend on a row that
+gets written, or on a row that's expected but might never be written?" If the latter, a
+Rule.count/Rule.constraint/etc. downstream of that row (e.g. `where=status=='absent'`) is fine
+ONCE the row exists — but nothing in the rules layer can be the thing that WRITES that row when
+a deadline silently passes with no activity.
+
+❌ WRONG — assuming the presence of a `status` column with an 'absent'/'no_show'/etc. value
+means the feature is complete, without checking whether anything ever sets that value outside
+of hand-seeded test data:
+    Rule.count(derive=Patient.consecutive_absences, as_count_of=Attendance,
+               where=lambda row: row.status == 'absent')
+    # ^ Correct AS A RULE (modulo the streak issue above) — but if nothing outside seed data
+    # ever INSERTS an Attendance row with status='absent', this rule has no real trigger path.
+    # It only ever "works" against demo data, never against live usage.
+
+REAL FAILURE CASE (heartfit_companion, Sep 2026): `Attendance.status` supports
+'attended'/'absent'/'excused', and `exertion_dropoff.py`'s Rule.count and after_flush_row_event
+were both written correctly against that column. But searching the entire generated project,
+the ONLY place `status='absent'` was ever written was two hardcoded rows in the seed script.
+There was no API endpoint, no scheduled/periodic job, and no event tied to
+`ClassSchedule.end_time` elapsing that would ever produce a real `absent` row in operation. A
+patient who is scheduled and simply doesn't show up generates NO ROW AT ALL — nothing "fails to
+post" that a rule could react to. The entire alert chain was correct in isolation and
+untriggerable end-to-end.
+
+✅ CORRECT — treat the missing-row case as a BLOCKING design question, not a detail to flag
+and route around. Do NOT implement the reactive rule while this question is unresolved —
+write the ad-lib and a FIXME, and STOP on this clause:
+
+  ⛔ DO NOT choose a trigger mechanism and wire code to it (e.g. `Rule.early_row_event(
+  on_class=Attendance, ...)` assuming a synthesized absent row will exist). That silently
+  forecloses other, possibly better-fitting strategies before the user has said which one
+  matches their actual system — the same class of unrequested-design-decision problem this
+  whole file exists to catch elsewhere (see the streak pattern above: don't guess).
+
+  ⛔ ALSO DO NOT implement the reactive half either (the streak/threshold/alert logic that
+  fires once a qualifying row exists) and consider the clause "done modulo the trigger."
+  This is a STRICTER rule than it sounds, and it is not just about avoiding a bad guess —
+  it is about what implementing the reactive half, on its own, actually communicates and
+  invites. The reactive logic's own correctness is not in question here; the question is
+  whether its input will ever exist in production. Building and testing the reactive half
+  first produces a subtle, worse failure than skipping it: it manufactures the APPEARANCE
+  of a working, verified feature, and the verification is structurally blind to the actual
+  gap — any test of the reactive logic necessarily inserts the row by hand (there is no
+  other way to test it yet), so the test can only ever confirm "the code reacts correctly
+  to a row," never "the row will exist." A passing test, an ad-lib footnote, and 30+ lines
+  of carefully-engineered accumulator logic together read as "this feature works" to
+  anyone who didn't read the footnote closely — that is worse than an honest gap, because
+  it looks finished. Confirmed real case (health_fit, Sep 2026): a full streak accumulator
+  was built and empirically verified (via hand-seeded rows) to correctly build, reset, and
+  restart a consecutive-absence count — genuinely correct code — while the question of
+  what ever produces a real absent row remained completely unresolved and was never once
+  exercised by that verification. The requirement this rule serves ("alert after N missed
+  classes") is not implementable until that question is answered, because the answer may
+  change what "reactive logic" even means — see option (c) below, which is not a variant of
+  the same accumulator, it is a different computation entirely.
+
+  Candidate strategies exist — write them in `ad-libs.md` as OPTIONS for the user to choose
+  from, not as a menu to silently pick from and build toward:
+  (a) A companion write path: a scheduled job or an event tied to some OTHER row's write
+      (e.g. a "close out this class" action, or a nightly sweep) that diffs "who was
+      expected" against "who checked in" once a deadline passes, and explicitly INSERTS the
+      missing-row fact (e.g. `Attendance(status='absent')`). In a project, the scheduled part is a
+      Timer in timers/ (tasks_and_timers.md), not a hand-written thread or cron job — a rule only
+      takes over once that row exists.
+  (b) An external system (front-desk check-in app, coordinator UI, partner feed) is solely
+      responsible for writing the negative-fact row; this project's rules only react to it
+      once written.
+  (c) If devices/wearables in this domain report in periodically (a heartbeat/sync, not an
+      attendance record), the natural design may not involve synthesizing an absence row at
+      all — it may mean watching for the ABSENCE of that periodic signal (last-seen timestamp
+      + a check against elapsed time), a fundamentally different computation from (a)/(b),
+      not just a different way of populating the same accumulator. Whether this applies
+      depends on facts about the actual system (does anything ping in periodically?) that
+      are not yet known and must not be assumed either way.
+  There may be other strategies specific to the domain — this list is not exhaustive.
+
+  What TO do instead: write a 🔴 Review Required entry in `ad-libs.md` naming the gap,
+  listing the candidate strategies, and stating plainly that this clause is NOT implemented
+  pending the user's decision. Add a `# FIXME: <use_case> clause N not implemented — see
+  ad-libs.md, missing-row trigger mechanism not yet decided` comment at the point in the
+  logic file where the rule would go, so a reader of the code (not just the ad-lib) sees the
+  gap immediately. Do implement every OTHER clause in the same requirements.md that does not
+  depend on this open question — this blocks only the clause(s) whose correctness depends on
+  the missing-row mechanism, not the whole use case.
 
 =============================================================================
 🗂️ FILE ORGANIZATION: Complete Example with Directory Structure
@@ -1345,6 +2341,138 @@ def declare_logic():
 
 
 =============================================================================
+🪣 EXTENDED RULE: insert_parent — Auto-Created Bucket/Rollup Rows
+=============================================================================
+
+**Pattern:** a parent row keyed by a value computed on the child (often a composite natural
+key like `(sales_rep_id, year_month)`) does not need to be pre-seeded. The first child insert
+for a given key auto-creates its parent "bucket" row; every later child for the same key
+adjusts that existing bucket — it is NOT recreated.
+
+**🚨 DETECTION — use `insert_parent=True` (not a plain `Rule.sum`/`Rule.count`) when:**
+- A rollup/bucket parent is identified by a key that only exists once children start arriving
+  (e.g. "monthly sales total per rep" — there is no `SalesRepTotal` row for a given rep/month
+  until the first `Order` for that rep in that month is placed)
+- The prompt describes the bucket as something that "shows up" or "accumulates" rather than
+  something pre-existing to look up
+
+**Example — `SalesRepTotal(sales_rep_id, year_month)` monthly bucket**
+(`samples/data_modeling/basic_demo_sales_by_month`):
+
+```python
+Rule.sum(derive=models.SalesRepTotal.total_amount, as_sum_of=models.Order.amount_total,
+    insert_parent=True)
+
+Rule.count(derive=models.SalesRepTotal.order_count, as_count_of=models.Order,
+    insert_parent=True)
+```
+
+Placing an `Order` for a sales rep auto-creates `SalesRepTotal` on first reference for that
+rep/month, and adjusts it (not re-creates it) on every later order for the same rep/month. The
+bucket is never explicitly inserted by application code — the rule engine creates it the first
+time it's needed, from the FK/natural-key values already present on the child row being
+inserted.
+
+**⚠️ The composite key must be fully set BEFORE row construction, not set late by an event:**
+If a component of the parent's natural key (e.g. a computed `year_month` bucket key) is set by
+an `early_row_event` or stamping handler rather than being present at the child row's
+construction time, `insert_parent` can silently fail to find/create the correct parent — this
+was a real LogicBank engine bug (two bugs, actually: a relationship-setter side effect that
+nulled the child's own composite-FK columns, and the aggregate-adjustment code path silently
+giving up when no parent was found instead of honoring `insert_parent=True`), fixed in
+**LogicBank 1.34.0**. If your project's `logicbank` package predates that version, either set
+every composite-key component at construction time (not in a later event) or upgrade.
+`basic_demo_sales_by_month`'s own stamping handler
+(`logic/logic_discovery/system/all_classes_stamping.py`) sets `Order.CreatedOnYearMonth`
+generically, cross-cutting — confirm your `pip show logicbank` is `>=1.34.0` before relying on
+a similarly late-set key component.
+
+**LogicBank 1.34.05 fixes two more `insert_parent` cases** — do not pre-create bucket rows to work around them:
+- several new children of the same new parent in ONE transaction (for example a seed or batch that commits a whole
+  day of orders at once): the first child creates the parent, the others reuse it (was: `UNIQUE constraint failed`)
+- an UPDATE that moves a child to a parent that does not exist yet (for example a backfill that sets a day key on
+  existing rows): the parent is created (was: `Unable to Adjust Missing Adopting Parent`)
+
+**LogicBank 1.34.07: the parent's key need not be its primary key.** A summary keyed by a generated id (typical of
+legacy schemas) works through a relationship declared on its grouping key: see "Application-generated keys" below.
+
+**`insert_parent` is rare — do not reach for it by default.** Per `Rule.sum`/`Rule.count`'s own
+parameter doc: "Do not use unless directly requested." The overwhelming majority of
+parent/child aggregates have a parent that already exists (a `Customer` placing an `Order`,
+a `Course` with `Enrollment` rows) — `insert_parent=True` is specifically for the
+bucket/rollup-row case where the parent's own existence is itself implied by the first
+qualifying child, not stated anywhere else in the prompt.
+
+=============================================================================
+🔑 APPLICATION-GENERATED KEYS ("honorary autonums") — string / UUID primary keys
+=============================================================================
+
+**Detection:** a primary key that is a string the legacy APPLICATION generates, not the database and not a person:
+`VARCHAR(32)` holding 32 hex characters (eg a legacy `get_uuid()`), `VARCHAR(36)` UUIDs, a `CHAR(n)` id built by a
+sequence routine. Typical of legacy schemas (keep them: see extraction.md, "The dev database"). A key a person types
+(a product code, a country code) is a NATURAL key: never generate it.
+
+**1. Generate the key for every insert path** — in `database/customize_models.py` (it survives rebuilds), in the legacy
+format, so new rows match the rows the legacy system wrote. Without it, every API client, event and test has to invent
+keys, and an event that creates a row (find-or-create, Allocate) cannot create one.
+
+```python
+import uuid as _uuid
+from sqlalchemy import ColumnDefault as _ColumnDefault, String as _String
+
+def _legacy_uuid() -> str:
+    """A new 32-character key, in the format of the legacy get_uuid() (eg UUID, no dashes, upper case)."""
+    return _uuid.uuid4().hex.upper()
+
+for _cls in list(models.Base.registry._class_registry.values()):
+    _table = getattr(_cls, "__table__", None)
+    if _table is None:
+        continue
+    _pk = list(_table.primary_key.columns)
+    if len(_pk) == 1 and isinstance(_pk[0].type, _String) and _pk[0].type.length == 32 and _pk[0].default is None:
+        _pk[0].default = _ColumnDefault(_legacy_uuid)
+        _pk[0].default._set_parent(_pk[0])
+        _cls._s_upsert = False   # SAFRS: a POST without the key would otherwise look the row up by the missing key
+```
+Adapt the length test and the format to the legacy generator. `_s_upsert = False` is required: the API accepts
+client-supplied ids, and without it a POST that omits the key fails (`KeyError: '<pk>'`). A client may still send its
+own key. Verify with a POST that omits the key.
+
+**A relationship written by hand is declared on BOTH classes**, each naming the other in `back_populates` (also when
+`viewonly=True`), as in the example in 2. below. With only the parent's side, everything works until the child class gets
+its first rule; then every change to the parent fails with `Relationship is missing 'back populates'`. The fix is the
+second side of the relationship. ❌ Do not drop the rule, or move its logic to an event, to make the error go away.
+
+**2. Group-by summaries over a surrogate-keyed table: `insert_parent` over a relationship on the natural key**
+(LogicBank >= 1.34.07). The summary is keyed by a generated id and identified by a natural key (eg an order tax summary `C_ORDERTAX`:
+key `c_ordertax_id`, unique on `(c_order_id, c_tax_id)`); the child has no column holding the id. Keep the legacy key
+(do not make the natural key the primary key: that reshapes the production schema) and:
+- declare a relationship on the natural key in `customize_models.py` (model only, no schema change):
+  ```python
+  _join = ("and_(foreign(COrderlinetax.c_order_id) == COrdertax.c_order_id, "
+           "foreign(COrderlinetax.c_tax_id) == COrdertax.c_tax_id)")
+  models.COrderlinetax.c_ordertax = relationship("COrdertax", primaryjoin=_join, back_populates="OrderLineTaxList", overlaps="...")
+  models.COrdertax.OrderLineTaxList = relationship("COrderlinetax", primaryjoin=_join, back_populates="c_ordertax", overlaps="...")
+  ```
+- declare the sums and counts over it with `insert_parent=True`:
+  ```python
+  Rule.sum(derive=models.COrdertax.taxbaseamt, as_sum_of=models.COrderlinetax.taxbaseamt, child_role_name="OrderLineTaxList", insert_parent=True)
+  ```
+  LogicBank finds the summary by the join columns (a row created earlier in the transaction, else a query) and
+  creates it when missing, setting only the join columns; its id comes from step 1.
+- add an `early_row_event` on the summary, for inserts, that fills its other required columns (client, org, user,
+  a line number): `insert_parent` cannot know them.
+- if the legacy deletes the summary at zero, add a `commit_row_event` on the summary that deletes it.
+
+The grouping key need not be declared unique in the legacy schema: it is the WHERE clause of the legacy upsert (or the
+GROUP BY of a batch job). Declaring the relationship is enough. If the child already has a foreign key to the summary's
+primary key, use `insert_parent` as usual (no relationship to declare).
+REAL CASE (an ERP modernization, Nov 2026): the guide said "the summary's key must be its primary key"; the build asked, kept the
+UUID key and wrote the find-or-create as an event. LogicBank 1.34.07 then made `insert_parent` find a parent by a
+non-primary key, and the event shrank to filling the summary's required columns. Test: LogicBank
+`examples/insert_parent_unique_key`.
+
+=============================================================================
 💳 EXTENDED RULE: Allocate (Provider → Recipients)
 =============================================================================
 
@@ -1397,12 +2525,14 @@ ApiLogicServer rebuild-from-database --project_name=<YourProject> --db_url=<same
 | Artifact | Location | What changes |
 |---|---|---|
 | SQLAlchemy models | `database/models.py` | New tables/columns added as classes/attributes |
-| Admin app (merge) | `ui/admin/admin-merge.yaml` | New tables/columns — NOT written directly to `admin.yaml` |
+| Admin app | `ui/admin/admin.yaml`, or `ui/admin/admin-merge.yaml` if it was edited | New tables/columns (see below) |
 | DBML diagram | `docs/db.dbml` | New tables and relationships reflected; paste to dbdiagram.io |
 
 **IMPORTANT — admin.yaml is user-owned:**
-- `rebuild-from-database` never overwrites `admin.yaml` directly — it writes `admin-merge.yaml` instead
 - `admin.yaml` is designed to be customized (column order, labels, search/sort, hiding fields)
+- `rebuild-from-database` replaces `admin.yaml` itself ONLY if nobody has edited it since it was generated (its hash
+  still matches `admin.yaml.generated`); it keeps the old one as `admin.yaml.bak`. Nothing to offer then.
+- If `admin.yaml` was edited, it writes `admin-merge.yaml` instead and leaves `admin.yaml` alone
 - After rebuild, if `admin-merge.yaml` exists, offer the user a swap with this message:
 
   ⛔ NEVER copy admin-merge.yaml to admin.yaml without explicit user confirmation — no exceptions.

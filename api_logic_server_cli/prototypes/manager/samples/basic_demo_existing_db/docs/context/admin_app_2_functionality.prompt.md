@@ -78,7 +78,7 @@ regardless of batching, since it's the visibility a raw API call never had:
   already existing.
 - At the end: a total summary — every file produced, its one-line description, its
   individual time, and the **total elapsed time** for the whole generation run — the same
-  way other generation steps in this project (Method 4, Executable Requirements) report back
+  way other generation steps in this project (From Requirements, Executable Requirements) report back
   with a summary instead of silently finishing.
 
 ---

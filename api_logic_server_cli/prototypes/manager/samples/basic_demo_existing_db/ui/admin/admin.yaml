@@ -1,12 +1,12 @@
 about:
-  date: September 19, 2026 11:09:54
+  date: January 01, 2027 15:58:19
   recent_changes: works with modified safrs-react-admin
   version: 0.0.0
 api_root: '{http_type}://{swagger_host}:{port}/{api}'
 authentication: '{system-default}'
 info:
   number_relationships: 5
-  number_tables: 6
+  number_tables: 7
 info_toggle_checked: true
 resources:
   Customer:
@@ -154,10 +154,37 @@ resources:
       resource: ProductSupplier
     type: Supplier
     user_key: name
+  SysOutbox:
+    attributes:
+    - label: ' id*'
+      name: id
+      search: true
+      sort: true
+    - name: topic
+      required: true
+    - name: message_key
+    - name: status
+      required: true
+    - name: created_on
+      required: true
+      type: DATETIME
+    - name: claimed_on
+      type: DATETIME
+    - name: sent_on
+      type: DATETIME
+    - name: attempts
+      required: true
+    - name: last_error
+    - name: payload
+      required: true
+    type: SysOutbox
+    user_key: id
 settings:
   HomeJS: /admin-app/home.js
   max_list_columns: 8
   style_guide:
+    admin_app: gla
+    admin_theme: violet
     applicationLocales:
     - en
     - es
@@ -179,6 +206,7 @@ settings:
     min_decimal_digits: '2'
     new_mode: dialog
     pick_style: list
+    questions: full speed ahead
     row_height: small,
     serviceType: JSONAPI
     startSessionPath: /auth/login

@@ -36,7 +36,8 @@ def declare_logic():
     Rule.constraint(validate=models.Course,
                      as_condition=lambda row: row.enrolled_count <= row.max_capacity,
                      error_msg="Course {row.course_name} enrolled_count ({row.enrolled_count}) "
-                               "exceeds max_capacity ({row.max_capacity})")
+                               "exceeds max_capacity ({row.max_capacity})",
+                     name="capacity_check")
 
     # --- Clause 2 (total_sessions_completed only) ---
     Rule.count(derive=models.Student.total_sessions_completed, as_count_of=models.Attendance,

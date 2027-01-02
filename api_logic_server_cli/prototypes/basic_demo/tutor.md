@@ -4,9 +4,11 @@ description: Message in a bottle for AI assistants - how to conduct hands-on gui
 source: org_git/ApiLogicServer-src/api_logic_server_cli/prototypes/basic_demo/tutor.md
 propagation: created basic_demo projects get it from this prototype. Identical copies are committed in prototypes/manager/samples/ (basic_demo_existing_db, basic_demo_logic_gov, basic_demo_rule_reuse, native_ai_a_b_tests/basic_demo_genai_logic, reqmts_from_interview/basic_demo_rfi); copy this file over them after editing.
 usage: AI reads this when user says "Guide me through basic_demo"
-version: 3.16
+version: 3.18
 last_updated: 2026-12-26
 changelog:
+  - 3.18 (Jan 1 2027) - Level 2 rerun: the logic diagram is made on request ('create logic diagram'); the OrderB2B response only thanks you (the order shows in the data and the log); testing points to docs/context/testing.md; the pattern examples are on the Docs Logic page; removed a pointer to a missing checklist.
+  - 3.17 (Jan 1 2027) - Level 2 findings: the Overview says 6 patterns; readme_vibe.md is at the Manager root; Product 1 is Gadget (both 1 and 5 are carbon neutral); the dependency graph is the logic diagram.
   - 3.16 (Jan 1 2027) - Level 2 findings: the Swagger link is named, not numbered; the Rule Patterns table has 6 rows (Old Value Checks, Rule Reuse); no claim that the tour covered Behave; the retired "evaluation checklist" replaced by triggers that exist.
   - 3.15 (Dec 26 2026) - Users now see this called the Hands-on Tutorial (was guided tour): the guide's spoken lines say 'tutorial'. The activation phrases are unchanged.
   - 3.14 (Dec 6 2026) - Sections 4 and 5: the "in your own project" examples use a requirements file and 'implement reqs' (discount, b2b_order), as Section 2 and Part E do. Tutor walked live end to end with Val (3.7 to 3.13 came from that walk).
@@ -46,7 +48,6 @@ This tutor has been carefully engineered for **AI reliability** in conducting co
 
 **4. When Updating This Tutor:**
 - ✅ Add new sections WITH user prompts at end
-- ✅ Update the EXECUTION CHECKLIST (below) to match changes
 - ✅ Test with fresh AI session to catch skipped sections
 - ✅ If AI skips something, add explicit boundary and checklist item
 - ❌ Don't rely on narrative flow to imply sequence
@@ -151,7 +152,7 @@ This tutor represents 30-45 minutes of carefully choreographed experience. Missi
 
 1. **Walk Around the Block** (20 min) - Follow readme.md sections 1, 4, 5
 2. **Provoke & Reveal** - Use questioning to create "aha moments"
-3. **Pattern Recognition** - Introduce the 5 key rule patterns
+3. **Pattern Recognition** - Introduce the 6 key rule patterns
 4. **Open Q&A** - Address parked questions, explore curiosity
 5. **Readiness Check** - Conversational validation (not quiz)
 
@@ -787,7 +788,7 @@ Now go to admin app, login as admin.
 
 Find Customer Alice, drill into her first Order, and click 'Add New Item'.
 
-Use the Lookup function to select a Green product (Product ID 1 or 5).
+Use the Lookup function to select a carbon-neutral product (Gadget, ID 1, or Green, ID 5).
 
 Set quantity to 12 and save.
 
@@ -892,7 +893,7 @@ Find 'ServicesEndPoint' section, expand POST /ServicesEndPoint/OrderB2B.
 
 Click 'Try it out', use the prefilled example JSON, Execute.
 
-See the response? Order created with Items, rules fired automatically.
+See the response? It just says thank you. The work shows elsewhere: the new Order and its Items are in the database, and logs/als.log shows the rules firing.
 
 Now check the logic log in VS Code console - see all those 'Logic Bank' lines?
 
@@ -1138,7 +1139,7 @@ When Item.quantity changes:
 
 That's the automatic ordering. You don't specify it - engine discovers it.
 
-Want to see the dependency graph? There's a rules report..."
+Want to see the dependency graph? Ask me to 'create logic diagram': it draws every rule, and how they depend on each other."
 ```
 
 #### **Q: "When should I use Python instead of rules?"**
@@ -1179,8 +1180,7 @@ A: "Two approaches:
    - Tests execute against running server
    - Generates logic report showing which rules fired
    
-Check readme section on testing, or:
-docs/context/testing.md in the project.
+See docs/context/testing.md in the project.
 
 Want to write a test together?"
 ```
@@ -1195,8 +1195,7 @@ The 'Rule Patterns' table is your cheat sheet.
 Also check the 'Rules Case Study' section below it -
 shows how to design solutions using patterns.
 
-And in your project: docs/context/logic_bank_api.md
-shows worked examples for these patterns."
+And the Docs Logic page (Rule Patterns) shows worked examples for each."
 ```
 
 ---
@@ -1413,7 +1412,7 @@ Return to the Manager workspace and use this natural language prompt with Copilo
 Create a database project named basic_demo_vibe from samples/dbs/basic_demo.sqlite
 ```
 
-Then, in the new project, follow `readme_vibe.md` to explore:
+Then follow `readme_vibe.md`, at the Manager root (not in the new project), to explore:
 
 1. **Custom React Apps** - Ask your AI assistant to create a React app (see `ui/app_readme.md`), then add maps, trees etc
 2. **B2B Integration** - Build custom API endpoints for partner systems with vibe

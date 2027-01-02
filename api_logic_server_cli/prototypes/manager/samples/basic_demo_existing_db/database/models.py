@@ -1,6 +1,6 @@
 # coding: utf-8
 from sqlalchemy import DECIMAL, DateTime  # API Logic Server GenAI assist
-from sqlalchemy import Boolean, Column, DECIMAL, Date, ForeignKey, Integer, String
+from sqlalchemy import Boolean, Column, DECIMAL, Date, DateTime, ForeignKey, Integer, String, Text, text
 from sqlalchemy.orm import relationship
 from sqlalchemy.ext.declarative import declarative_base
 
@@ -10,8 +10,8 @@ from sqlalchemy.ext.declarative import declarative_base
 # Alter this file per your database maintenance policy
 #    See https://apilogicserver.github.io/Docs/Project-Rebuild/#rebuilding
 #
-# Created:  September 19, 2026 11:09:54
-# Database: sqlite:////Users/val/dev/ApiLogicServer/ApiLogicServer-dev/build_and_test/genai-logic/basic_demo_existing_db/database/db.sqlite
+# Created:  January 01, 2027 15:58:19
+# Database: sqlite:////Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/basic_demo_existing_db/database/db.sqlite
 # Dialect:  sqlite
 #
 # mypy: ignore-errors
@@ -94,6 +94,27 @@ class Supplier(Base):  # type: ignore
 
     # child relationships (access children)
     ProductSupplierList : Mapped[List["ProductSupplier"]] = relationship(back_populates="supplier")
+
+
+
+class SysOutbox(Base):  # type: ignore
+    __tablename__ = 'sys_outbox'
+    _s_collection_name = 'SysOutbox'  # type: ignore
+
+    id = Column(Integer, primary_key=True)
+    topic = Column(Text, nullable=False)
+    message_key = Column(Text)
+    payload = Column(Text, nullable=False)
+    status = Column(Text, server_default=text("'Pending'"), nullable=False)
+    created_on = Column(DateTime, nullable=False)
+    claimed_on = Column(DateTime)
+    sent_on = Column(DateTime)
+    attempts = Column(Integer, server_default=text("0"), nullable=False)
+    last_error = Column(Text)
+
+    # parent relationships (access parent)
+
+    # child relationships (access children)
 
 
 

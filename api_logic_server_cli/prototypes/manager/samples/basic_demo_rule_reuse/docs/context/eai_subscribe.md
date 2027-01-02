@@ -189,7 +189,8 @@ def process_xyz_payload(payload: str, session, blob_id: int = None):
     if blob_id:
         blob = session.get(models.XyzMessage, blob_id)
         if blob:
-            blob.is_processed = True
+            _ = blob.is_processed    # read before set: a fetched row's old value must be loaded, or the rules
+            blob.is_processed = True # that count processed rows (daily totals) see no change
     else:
         blob = models.XyzMessage(payload=payload, is_processed=True)
         session.add(blob)
@@ -377,6 +378,7 @@ XYZ_CHILD_KEY = 'Items'   # key in raw payload that holds the child array
                 if blob_id:
                     blob = session.get(models.XyzMessage, blob_id)
                     if blob:
+                        _ = blob.is_processed    # read before set (see Consumer 2 above)
                         blob.is_processed = True
                 session.commit()
             except Exception as e:
